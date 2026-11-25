@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Христос в тебе — вера, жизнь, служение</title>
+    <meta
+      name="description"
+      content="Личный христианский проект: свидетельство, уроки по Библии, служение, материалы и чаты."
+    />
+    <meta name="theme-color" content="#FDF9F3" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="no-js">
+    <script>
+      document.body.classList.remove("no-js")
+    </script>
+
+    <!-- SVG symbols -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path
+          d="M12 1.5c.9 6.6 3.9 9.6 10.5 10.5-6.6.9-9.6 3.9-10.5 10.5C11.1 16 8.1 13 1.5 12 8.1 11.1 11.1 8.1 12 1.5Z"
+        />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path
+          d="M5 12h14M13 6l6 6-6 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24">
+        <path
+          d="M7 17 17 7M8 7h9v9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-chat" viewBox="0 0 48 48">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M20 8C11.7 8 5 13.4 5 20c0 3.2 1.6 6.1 4.2 8.2L8 35l6.2-3c1.8.6 3.8 1 5.8 1 8.3 0 15-5.400 15-12S28.300 8 20 8Z"
+          />
+          <path
+            d="M36 20.500c4.200 1.300 7 4.500 7 8.200 0 2.400-1.200 4.600-3.200 6.200L41 41l-5-2.400c-1.400.5-2.900.8-4.500.8-3.700 0-7-1.500-9-3.900"
+          />
+        </g>
+      </symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h8l4 4v14H6z" />
+          <path d="M14 3v4h4M9 12h6M9 16h6" />
+        </g>
+      </symbol>
+    </svg>
+
+    <header class="header" id="top">
+      <div class="container header__in">
+        <a href="#top" class="logo" aria-label="Христос в тебе — на главную">
+          <span class="logo__mark" aria-hidden="true"
+            ><svg><use href="#i-spark" /></svg
+          ></span>
+          <span>Христос в тебе<span class="dot">.</span></span>
+        </a>
+        <nav class="nav" aria-label="Основное меню">
+          <a href="#about">Обо мне</a>
+          <a href="#story">История покаяния</a>
+          <a href="#ministry">Служение</a>
+          <a href="#blog">Блог</a>
+          <a href="#support">Поддержать</a>
+        </nav>
+        <!-- ЗАМЕНИТЬ: ссылка на личный Telegram автора -->
+        <a class="btn btn--dark" href="https://t.me/daniilbielikov" aria-label="Написать мне в Telegram"
+          >Написать мне <svg class="arr" aria-hidden="true"><use href="#i-up" /></svg
+        ></a>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= HERO ================= -->
+      <section class="hero" id="about" aria-labelledby="h1">
+        <div class="container hero__grid">
+          <div class="hero__art reveal">
+            <div class="halo" aria-hidden="true"></div>
+            <div class="disc">
+              <!-- ЗАМЕНИТЬ: положить иллюстрацию в img/hero.png (круглая композиция, квадратный файл) -->
+              <div class="ph" aria-hidden="true">
+                <svg viewBox="0 0 200 170" fill="none">
+                  <path
+                    d="M100 60c-22-24-58-6-44 24 10 20 34 34 44 42 10-8 34-22 44-42 14-30-22-48-44-24Z"
+                    fill="#E7745A"
+                    opacity=".85"
+                  />
+                  <circle cx="100" cy="140" r="16" fill="#fff" opacity=".6" />
+                </svg>
+                <span>Здесь будет иллюстрация</span><small>img/hero.png</small>
+              </div>
+              <img
+                src="img/hero.jpg"
+                alt="Улыбающийся юноша с кубком; над ним ладони, держащие сердце"
+                onerror="this.remove()"
+                loading="eager"
+              />
+            </div>
+            <div class="float float--tl">
+              <svg aria-hidden="true"><use href="#i-spark" /></svg><b>Жить из любви</b><span>а не ради одобрения</span>
+            </div>
+            <div class="float float--br"><b>Библия · общение · рост</b><span>Шаг за шагом со Христом</span></div>
+          </div>
+
+          <div class="hero__text reveal">
+            <span class="tag">Вера · Жизнь · Служение</span>
+            <h1 id="h1">Христос<br />в тебе<span class="dot">.</span></h1>
+            <p class="hero__sub">
+              Здесь о реальных переменах, повседневной жизни с Богом, надежде и путях следования за Иисусом.
+            </p>
+            <div class="hero__cta">
+              <a class="btn btn--lg btn--accent" href="#story"
+                >Моя история
+                <span class="circ"
+                  ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
+              ></a>
+              <!-- ЗАМЕНИТЬ: ссылка на Telegram-чат -->
+              <a class="btn btn--lg btn--dark" href="https://t.me/cuoredidio"
+                ><svg class="ico" aria-hidden="true"><use href="#i-chat" /></svg> Заходите в чаты
+                <span class="circ" style="background: rgba(255, 255, 255, 0.14)"
+                  ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
+              ></a>
+            </div>
+            <nav class="chips" aria-label="Быстрые ссылки">
+              <a class="chip" href="#story">История покаяния</a>
+              <a class="chip" href="#ministry">Моё служение</a>
+              <a class="chip" href="#blog">Блог</a>
+              <a class="chip" href="#support">Поддержать</a>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4 CARDS ================= -->
+      <section class="cards" aria-label="Разделы проекта">
+        <div class="container cards__grid">
+          <article class="card reveal">
+            <div class="card__art">
+              <!-- ЗАМЕНИТЬ: img/story.png -->
+              <svg viewBox="0 0 96 110" aria-hidden="true">
+                <circle cx="48" cy="50" r="38" fill="#FBE6D8" />
+                <path d="M6 100c10-26 26-40 42-40s34 14 42 40Z" fill="#B7A48C" />
+                <path
+                  d="M44 100c-12-8 10-14-2-24s20-10 14-20"
+                  fill="none"
+                  stroke="#FFF1E4"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                />
+                <path d="M48 24v26M40 32h16" stroke="#7B5E45" stroke-width="3.500" stroke-linecap="round" />
+              </svg>
+              <img
+                src="img/story.png"
+                alt="Холм с крестом и дорогой"
+                onerror="this.remove()"
+                onload="this.classList.add('ok')"
+                loading="lazy"
+              />
+            </div>
+            <h3>История покаяния</h3>
+            <p>Как Бог изменил мою жизнь.</p>
+            <a class="go card__link" href="#story" aria-label="Перейти к истории покаяния"
+              ><svg aria-hidden="true"><use href="#i-arrow" /></svg
+            ></a>
+          </article>
+
+          <article class="card reveal">
+            <div class="card__art">
+              <!-- ЗАМЕНИТЬ: img/lessons.png -->
+              <svg viewBox="0 0 96 110" aria-hidden="true">
+                <circle cx="48" cy="52" r="36" fill="#FBE6D8" />
+                <g stroke="#F0B25E" stroke-width="2.500" stroke-linecap="round">
+                  <path d="M48 14v10M28 22l6 8M68 22l-6 8" />
+                </g>
+                <path
+                  d="M10 50c14-4 28-2 38 6 10-8 24-10 38-6v40c-14-4-28-2-38 6-10-8-24-10-38-6Z"
+                  fill="#FFF6E8"
+                  stroke="#8A5A3A"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                />
+                <path d="M48 56v40" stroke="#8A5A3A" stroke-width="3" />
+                <g stroke="#E5B88A" stroke-width="2" stroke-linecap="round">
+                  <path d="M18 60c8-1 16 0 24 4M18 70c8-1 16 0 24 4M54 64c8-4 16-5 24-4M54 74c8-4 16-5 24-4" />
+                </g>
+              </svg>
+              <img
+                src="img/lessons.png"
+                alt="Открытая книга — Библия"
+                onerror="this.remove()"
+                onload="this.classList.add('ok')"
+                loading="lazy"
+              />
+            </div>
+            <h3>Уроки</h3>
+            <p>Библия на каждый день. Просто и применимо.</p>
+            <a class="go card__link" href="#lessons" aria-label="Перейти к урокам"
+              ><svg aria-hidden="true"><use href="#i-arrow" /></svg
+            ></a>
+          </article>
+
+          <article class="card reveal">
+            <div class="card__art">
+              <!-- ЗАМЕНИТЬ: img/ministry.png -->
+              <svg viewBox="0 0 96 110" aria-hidden="true">
+                <g fill="none" stroke="#8A5A3A" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M54 14 36 52c-3 6 3 10 8 6l8-10" fill="#FBD9C0" />
+                  <path d="M12 98l22-34c4-6 12-6 14 0 2 4-2 6-6 8l18-4c6 0 6 8 0 10L38 90Z" fill="#F7CBAE" />
+                </g>
+                <g stroke="#C6724F" stroke-width="2.500" stroke-linecap="round">
+                  <path d="M70 44l8-4M72 62l9 2M20 34l8 6" />
+                </g>
+              </svg>
+              <img
+                src="img/ministry.png"
+                alt="Соединённые руки"
+                onerror="this.remove()"
+                onload="this.classList.add('ok')"
+                loading="lazy"
+              />
+            </div>
+            <h3>Моё служение</h3>
+            <p>Люди, проекты и возможности послужить вместе.</p>
+            <a class="go card__link" href="#ministry" aria-label="Перейти к служению"
+              ><svg aria-hidden="true"><use href="#i-arrow" /></svg
+            ></a>
+          </article>
+
+          <article class="card reveal">
+            <div class="card__art">
+              <!-- ЗАМЕНИТЬ: img/materials.png -->
+              <svg viewBox="0 0 96 110" aria-hidden="true">
+                <circle cx="48" cy="52" r="36" fill="#FBE6D8" />
+                <path d="M48 98V58" stroke="#5B6B4A" stroke-width="3" stroke-linecap="round" />
+                <path
+                  d="M48 62C30 62 22 48 24 34c16 0 26 10 24 28Z"
+                  fill="#7E8F68"
+                  stroke="#4E5C3F"
+                  stroke-width="2.500"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M48 54C48 36 58 24 76 24c2 18-8 30-28 30Z"
+                  fill="#8FA075"
+                  stroke="#4E5C3F"
+                  stroke-width="2.500"
+                  stroke-linejoin="round"
+                />
+                <path d="M30 98c4-6 14-6 18 0Z" fill="#B7A48C" />
+              </svg>
+              <img
+                src="img/materials.png"
+                alt="Молодой росток"
+                onerror="this.remove()"
+                onload="this.classList.add('ok')"
+                loading="lazy"
+              />
+            </div>
+            <h3>Материалы</h3>
+            <p>Статьи, заметки и полезные ресурсы для роста.</p>
+            <a class="go card__link" href="#materials" aria-label="Перейти к материалам"
+              ><svg aria-hidden="true"><use href="#i-arrow" /></svg
+            ></a>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= STORY ================= -->
+      <section class="story" id="story" aria-labelledby="story-title">
+        <div class="container">
+          <div class="story__card reveal">
+            <svg class="story__spark" aria-hidden="true"><use href="#i-spark" /></svg>
+            <div class="story__head">
+              <div class="story__art">
+                <!-- ЗАМЕНИТЬ: img/story-wide.png -->
+                <svg viewBox="0 0 190 120" aria-hidden="true">
+                  <g stroke="#F0B25E" stroke-width="3" stroke-linecap="round">
+                    <path d="M95 6v12M62 16l6 10M128 16l-6 10M38 36l9 6M152 36l-9 6" />
+                  </g>
+                  <path d="M8 116c18-34 46-52 87-52s70 18 87 52Z" fill="#B7A48C" />
+                  <path
+                    d="M88 116c-24-10 18-18-6-30s34-12 22-26"
+                    fill="none"
+                    stroke="#FFF1E4"
+                    stroke-width="9"
+                    stroke-linecap="round"
+                  />
+                  <path d="M95 30v36M84 42h22" stroke="#7B5E45" stroke-width="4.500" stroke-linecap="round" />
+                </svg>
+                <img
+                  src="img/story-wide.png"
+                  alt="Холм с крестом, дорога и лучи света"
+                  onerror="this.remove()"
+                  onload="this.classList.add('ok')"
+                  loading="lazy"
+                />
+              </div>
+              <div class="story__main">
+                <p class="label">История покаяния</p>
+                <h2 id="story-title">Как я встретил Иисуса</h2>
+                <div class="collapse" id="preview-wrap">
+                  <div>
+                    <p class="preview">
+                      Я не родился в верующей семье. В пятнадцать лет переехал в Италию и переживал одиночество. Тогда
+                      во мне начали рождаться вопросы о смысле жизни, смерти и вечности.<button
+                        class="more"
+                        type="button"
+                        data-toggle
+                        aria-label="Читать дальше"
+                        aria-controls="full-story"
+                        aria-expanded="false"
+                      >
+                        …
+                      </button>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="story__side">
+              <button
+                class="btn btn--outline"
+                type="button"
+                id="story-btn"
+                data-toggle
+                aria-controls="full-story"
+                aria-expanded="false"
+              >
+                <span id="story-btn-t">Развернуть историю</span>
+                <svg class="arr" width="18" height="18" aria-hidden="true"><use href="#i-up" /></svg>
+              </button>
+              <span class="note"
+                ><svg aria-hidden="true"><use href="#i-doc" /></svg>Длинный рассказ внутри</span
+              >
+            </div>
+
+            <div class="collapse is-closed full" id="full-story" role="region" aria-label="Полный текст истории">
+              <div>
+                <div class="prose">
+                  <p>
+                    Я не родился в верующей семье. В моём окружении не было христиан, я не ходил с детства в церковь и
+                    не знал Бога близко.
+                  </p>
+                  <p>
+                    Я родился и вырос в Украине, окончил там девять классов и хорошо сдал экзамены. А потом моя жизнь
+                    изменилась: сначала в Италию переехала мама, а позже, когда мне было пятнадцать-шестнадцать лет, она
+                    забрала туда и меня.
+                  </p>
+                  <p>
+                    Новая страна, незнакомый язык и другая культура оказались для меня непростыми. У меня почти не было
+                    общения и друзей. Моя жизнь стала похожа на замкнутый круг: дом, школа, школа, дом. Я переживал
+                    одиночество и изоляцию. Но именно в этот период, когда вокруг было тихо и я часто оставался наедине
+                    с собой, во мне начали рождаться серьёзные вопросы:
+                  </p>
+                  <blockquote>
+                    <p>
+                      «Кто я? Почему я существую? Как я появился? Неужели всё это случайность? Что будет после смерти?
+                      Разве земная жизнь — это всё?»
+                    </p>
+                  </blockquote>
+                  <p>
+                    Меня всё сильнее занимал смысл жизни — моей собственной жизни, человеческого существования и всего
+                    мира. Мне не хотелось просто принять мысль, что однажды всё закончится. Я искал жизнь вечную. Искал
+                    продолжение за пределами смерти, искал ответ, который помог бы понять, ради чего я живу.
+                  </p>
+                  <p>
+                    В какой-то мере к этим поискам подтолкнул и страх смерти. На моих глазах мой друг внезапно упал и
+                    чуть не умер. Тогда я особенно ясно почувствовал, насколько хрупкой и короткой может быть жизнь:
+                    сегодня мы есть, а завтра нас может не быть. И я снова спрашивал себя: «А что потом?» Позже я понял,
+                    что даже этот страх Бог обратил мне во благо: через него Он побудил меня искать жизнь вечную.
+                  </p>
+                  <p>
+                    Я пробовал найти ответы в разных учениях, философиях и рассуждениях. Изучал законы вселенной,
+                    знакомился с буддизмом, слушал мотивационные речи известных людей. Во всём этом были мысли, над
+                    которыми можно было размышлять, но ни один ответ не приносил мне внутреннего покоя. Иногда мне
+                    казалось, что я уже близко, но я чувствовал: это ещё не то. Я искал не просто утешительную мысль или
+                    личное объяснение, которое подошло бы только мне. Я хотел узнать истину — ту, за которой можно идти,
+                    которой можно доверять, Кому можно служить и Кому можно быть благодарным за саму жизнь.
+                  </p>
+                  <p>
+                    И однажды, сидя на уроке в итальянской школе, я снова искал в телефоне ответ на вопрос о смысле
+                    моего существования и о том, что происходит после смерти. Так я открыл Википедию и страницу об
+                    Иисусе Христе. Я подумал: «Давай почитаю об этом Господе Иисусе Христе».
+                  </p>
+                  <p>
+                    До этого дня я почти не знал, Кто Он. В детстве я что-то слышал об Иисусе, но по-настоящему никогда
+                    не пытался узнать о Нём. Мне было около девятнадцати лет, и это был первый раз, когда я решил
+                    прочитать о Нём подробнее.
+                  </p>
+                  <p>
+                    Тогда я жил совсем иначе. Я мог сквернословить и грубо говорить о Боге, жил так, как мне казалось
+                    правильным, был увлечён пошлыми вещами и зависел от порнографии. Внутри я был раненым юношей,
+                    который пытался заполнить пустоту и получить внимание — порой способами, о которых теперь вспоминаю
+                    с сожалением. Я не понимал, насколько сильно нуждаюсь в исцелении и в Божьей любви.
+                  </p>
+                  <p>
+                    И вот в статье об Иисусе я прочитал, что верующий в Него имеет жизнь вечную. Эти слова словно
+                    ответили на вопрос, с которым я так долго жил. Я искал жизнь вечную — и впервые увидел, что она
+                    связана не с философией и не с человеческой теорией, а с Личностью Иисуса Христа.
+                  </p>
+                  <p>
+                    Я не услышал в тот момент проповедь и не сидел с Библией. Я прочитал об Иисусе в Википедии. Но Бог
+                    встретил меня именно там, где я был. Когда я осознал, что Иисус даёт вечную жизнь, во мне что-то
+                    изменилось. Я почувствовал, будто мой дух ожил. То, что прежде было для меня просто поиском ответа,
+                    стало личной встречей со Христом.
+                  </p>
+                  <p>
+                    Я понял: Иисус — Тот, Кого я искал. Я нашёл в Нём смысл жизни и надежду, которая сильнее смерти. Я
+                    хотел знать истину — и встретился с Тем, Кто сказал:
+                  </p>
+                  <blockquote>
+                    <p>«Я есмь путь и истина и жизнь» <cite>(Ин. 14:6)</cite></p>
+                  </blockquote>
+                  <p>
+                    Я искал Того, Кому можно поклоняться, Кому можно доверить свою жизнь и Кого можно благодарить за то,
+                    что я сотворён. И узнал, что Бог не только дал мне жизнь, но и возлюбил меня, отдав за меня Своего
+                    Сына.
+                  </p>
+                  <p>Мне вспоминаются слова отца из притчи Иисуса о блудном сыне:</p>
+                  <blockquote>
+                    <p>«сын мой был мёртв и ожил» <cite>(Лк. 15:24)</cite></p>
+                  </blockquote>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BLOG ================= -->
+      <section class="blog" id="blog" aria-labelledby="blog-title">
+        <div class="container">
+          <div class="sec-head reveal" id="lessons">
+            <div>
+              <h2 id="blog-title">Блог<span class="dot">.</span></h2>
+              <p>Статьи и заметки о жизни с Богом</p>
+            </div>
+            <!-- ЗАМЕНИТЬ: ссылка на список всех статей -->
+            <a class="textlink" href="#">Все статьи <span aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="posts" id="materials">
+            <!-- Реальная публикация: молитва по Колоссянам 3:23 (полный текст в диалоге #post-colossians) -->
+            <article class="post reveal">
+              <img
+                class="post__cover post__cover--img"
+                src="img/post-colossians-3-23.jpg"
+                alt="Открытка «Работай для Господа» со стихом из Колоссянам 3:23"
+                loading="lazy"
+              />
+              <div class="post__body">
+                <time datetime="2026-10-31">31 октября 2026</time>
+                <h3>Работай для Господа</h3>
+                <p>
+                  Господи, помоги мне сегодня трудиться от сердца и во всём быть верным Тебе. Научи исполнять даже
+                  обычные дела с любовью. Колоссянам 3:23.
+                </p>
+                <button class="textlink" type="button" data-open="post-colossians">
+                  Читать <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Реальная публикация: молитва по Ефесянам 2:10 (полный текст в диалоге #post-ephesians) -->
+            <article class="post reveal">
+              <img
+                class="post__cover post__cover--img"
+                src="img/post-ephesians-2-10.jpg"
+                alt="Открытка «Мы — Его творение» со стихом из Ефесянам 2:10"
+                loading="lazy"
+              />
+              <div class="post__body">
+                <time datetime="2026-10-31">31 октября 2026</time>
+                <h3>Мы — Его творение</h3>
+                <p>
+                  Небесный Отец, благодарю Тебя за новую жизнь во Христе. Помоги мне жить из Твоей благодати и замечать,
+                  кому я могу послужить. Ефесянам 2:10.
+                </p>
+                <button class="textlink" type="button" data-open="post-ephesians">
+                  Читать <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Реальная публикация: молитва по Притчам 3:6 (полный текст открывается в диалоге #post-proverbs) -->
+            <article class="post reveal">
+              <img
+                class="post__cover post__cover--img"
+                src="img/post-proverbs-3-6.jpg"
+                alt="Открытка «Доверь Богу свой путь» со стихом из Притч 3:6"
+                loading="lazy"
+              />
+              <div class="post__body">
+                <time datetime="2026-10-31">31 октября 2026</time>
+                <h3>Доверь Богу свой путь</h3>
+                <p>
+                  Господи, помоги мне искать Твою волю в каждом решении. Научи доверять Тебе и поступать по Твоему
+                  Слову. Притчи 3:6.
+                </p>
+                <button class="textlink" type="button" data-open="post-proverbs">
+                  Читать <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CHAT BAR ================= -->
+      <section class="chat" id="ministry" aria-label="Чаты">
+        <div class="container">
+          <!-- ЗАМЕНИТЬ: ссылка на Telegram-чат -->
+          <!-- <a class="chatbar reveal" href="#">
+      <svg class="chatbar__ico" aria-hidden="true"><use href="#i-chat"/></svg>
+      <span class="chatbar__t"><b>Заходите в чаты</b><span>Общение, поддержка и ответы на вопросы.</span></span>
+      <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+    </a> -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer" id="support">
+      <div class="container footer__in">
+        <a href="#top" class="logo" aria-label="Христос в тебе — наверх">
+          <span class="logo__mark" aria-hidden="true"
+            ><svg><use href="#i-spark" /></svg
+          ></span>
+          <span>Христос в тебе<span class="dot">.</span></span>
+        </a>
+        <nav class="fnav" aria-label="Меню в подвале">
+          <a href="#about">Обо мне</a>
+          <a href="#story">История покаяния</a>
+          <a href="#ministry">Служение</a>
+          <a href="#blog">Блог</a>
+          <a href="#support">Поддержать</a
+          ><!-- ЗАМЕНИТЬ: ссылка на страницу/реквизиты поддержки -->
+        </nav>
+        <div class="social">
+          <!-- ЗАМЕНИТЬ: ссылки на соцсети -->
+          <a href="#" aria-label="Telegram"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M21.900 4.300 18.700 19.400c-.2 1-.8 1.300-1.700.8l-4.700-3.500-2.300 2.200c-.3.300-.5.500-1 .5l.3-4.800 8.700-7.900c.4-.3-.1-.5-.6-.2L6.600 13.300 2 11.900c-1-.3-1-1 .2-1.500L20.200 3.500c.8-.3 1.600.2 1.700.8Z"
+              /></svg
+          ></a>
+          <a href="#" aria-label="YouTube"
+            ><svg viewBox="0 0 24 24">
+              <path
+                fill="currentColor"
+                d="M22 8.200c-.2-1.300-1-2.100-2.300-2.300C17.900 5.600 12 5.600 12 5.600s-5.900 0-7.700.3C3 6.100 2.200 6.900 2 8.200 1.700 10 1.700 12 1.700 12s0 2 .3 3.800c.2 1.300 1 2.100 2.300 2.300 1.800.3 7.700.3 7.700.3s5.900 0 7.700-.3c1.300-.2 2.100-1 2.300-2.300.3-1.800.3-3.800.3-3.800s0-2-.3-3.800Z"
+              />
+              <path fill="#FDF9F3" d="m10 15 5-3-5-3z" /></svg
+          ></a>
+          <a href="#" aria-label="Instagram"
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="5.500" />
+              <circle cx="12" cy="12" r="4.200" />
+              <circle cx="17.300" cy="6.700" r="1" fill="currentColor" stroke="none" /></svg
+          ></a>
+          <!-- ЗАМЕНИТЬ: ссылка на TikTok -->
+          <a href="#" aria-label="TikTok"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M16.600 2h-3.200v13.400a2.800 2.800 0 1 1-2.800-2.800c.3 0 .6 0 .8.100V9.400a6 6 0 0 0-.8-.1 6 6 0 1 0 6 6V8.800a7.600 7.600 0 0 0 4.400 1.400V7a4.400 4.400 0 0 1-4.400-5Z"
+              /></svg
+          ></a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Полный текст публикации «Доверь Богу свой путь» -->
+    <dialog class="modal" id="post-proverbs" aria-labelledby="post-proverbs-t">
+      <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
+      <img
+        class="modal__img"
+        src="img/post-proverbs-3-6.jpg"
+        alt="Открытка «Доверь Богу свой путь»: стих «Во всех путях твоих познавай Его, и Он направит стези твои» (Притчи 3:6), дорога к храму на закате и автор за рулём"
+      />
+      <div class="modal__body">
+        <time datetime="2026-10-31">31 октября 2026</time>
+        <h3 id="post-proverbs-t">Доверь Богу свой путь</h3>
+        <span class="post__verse"><span aria-hidden="true">📖</span> Притчи 3:6</span>
+        <p>
+          Господи, помоги мне искать Твою волю в каждом решении. Научи доверять Тебе и поступать по Твоему Слову.
+          Направляй мой путь и дай мудрость сделать следующий шаг. Во имя Иисуса Христа. Аминь.
+        </p>
+        <p class="post__contact">Для личной связи: <a href="https://t.me/daniilbielikov">@daniilbielikov</a></p>
+      </div>
+    </dialog>
+
+    <!-- Полный текст публикации «Мы — Его творение» -->
+    <dialog class="modal" id="post-ephesians" aria-labelledby="post-ephesians-t">
+      <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
+      <img
+        class="modal__img"
+        src="img/post-ephesians-2-10.jpg"
+        alt="Открытка «Мы — Его творение»: стих «Ибо мы — Его творение, созданы во Христе Иисусе на добрые дела» (Ефесянам 2:10), открытая Библия и портрет автора"
+      />
+      <div class="modal__body">
+        <time datetime="2026-10-31">31 октября 2026</time>
+        <h3 id="post-ephesians-t">Мы — Его творение</h3>
+        <span class="post__verse"><span aria-hidden="true">📖</span> Ефесянам 2:10</span>
+        <p>
+          Небесный Отец, благодарю Тебя за новую жизнь во Христе. Помоги мне жить из Твоей благодати и замечать, кому я
+          могу послужить. Научи делать добро с любовью, не ради похвалы. Во имя Иисуса Христа. Аминь.
+        </p>
+        <p class="post__contact">Для личной связи: <a href="https://t.me/daniilbielikov">@daniilbielikov</a></p>
+      </div>
+    </dialog>
+
+    <!-- Полный текст публикации «Работай для Господа» -->
+    <dialog class="modal" id="post-colossians" aria-labelledby="post-colossians-t">
+      <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
+      <img
+        class="modal__img"
+        src="img/post-colossians-3-23.jpg"
+        alt="Открытка «Работай для Господа»: стих «И всё, что делаете, делайте от души, как для Господа, а не для человеков» (Колоссянам 3:23), открытая Библия и портрет автора"
+      />
+      <div class="modal__body">
+        <time datetime="2026-10-31">31 октября 2026</time>
+        <h3 id="post-colossians-t">Работай для Господа</h3>
+        <span class="post__verse"><span aria-hidden="true">📖</span> Колоссянам 3:23</span>
+        <p>
+          Господи, помоги мне сегодня трудиться от сердца и во всём быть верным Тебе. Научи исполнять даже обычные дела
+          с любовью и благодарностью. Аминь.
+        </p>
+        <p class="post__contact">Для личной связи: <a href="https://t.me/daniilbielikov">@daniilbielikov</a></p>
+      </div>
+    </dialog>
+
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

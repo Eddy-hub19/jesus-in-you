@@ -1,0 +1,57 @@
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
+import { getCards } from "@/lib/cards"
+import { textToHtml } from "@/lib/posts"
+
+export const revalidate = 60
+
+const load = async (slug: string) => (await getCards()).find((c) => c.slug === slug && c.content?.length)
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const c = await load((await params).slug)
+  if (!c) return { title: "Страница не найдена" }
+  const text = c.content!.flatMap((b) => (b.t === "text" ? [b.v] : [])).join(" ").replace(/\s+/g, " ").trim()
+  const description = text.slice(0, 160) || c.text || undefined
+  const img = c.content!.find((b) => b.t === "img")
+  const image = img && img.t === "img" ? img.url : "/img/post-placeholder.png"
+  return {
+    title: `${c.title} — Христос в тебе`,
+    description,
+    openGraph: { type: "article", title: c.title, description, images: [image] },
+    twitter: { card: "summary_large_image", title: c.title, description, images: [image] },
+  }
+}
+
+export default async function BlockPage({ params }: { params: Promise<{ slug: string }> }) {
+  const c = await load((await params).slug)
+  if (!c) notFound()
+  return (
+    <>
+      <Sprite />
+      <Header base="/" />
+      <main>
+        <section className="blog">
+          <div className="container">
+            <article className="article">
+              <a className="textlink" href="/">← На главную</a>
+              <h1>{c.title}</h1>
+              {c.content!.map((b, i) =>
+                b.t === "img" ? (
+                  <img key={i} className="article__img" src={b.url} alt="" loading="lazy" />
+                ) : (
+                  <div key={i} className="post__text post__text--full" dangerouslySetInnerHTML={{ __html: textToHtml(b.v) }} />
+                ),
+              )}
+              <div className="post__links">
+                <a className="textlink" href="/">← На главную</a>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+      <Footer base="/" />
+      <MainScript />
+    </>
+  )
+}

@@ -1,0 +1,137 @@
+"use client"
+
+import { useEffect, useState, type ReactNode } from "react"
+import { useRouter } from "next/navigation"
+import { savePost, signUploads } from "@/app/admin/actions"
+
+/** Форма-кнопка с подтверждением (confirm) перед серверным действием. */
+export function ConfirmForm({ action, ids, extra, msg, className, children }: { action: (fd: FormData) => void | Promise<void>; ids: number[]; extra?: Record<string, string>; msg?: string; className?: string; children: ReactNode }) {
+  return (
+    <form action={action} onSubmit={(e) => { if (msg && !confirm(msg)) e.preventDefault() }}>
+      <input type="hidden" name="ids" value={ids.join(",")} />
+      {Object.entries(extra ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+      <button className={className}>{children}</button>
+    </form>
+  )
+}
+
+type B = { k: number } & ({ t: "text"; v: string } | { t: "img"; path?: string; url?: string; file?: File; preview?: string })
+export type Initial = { id: number; title: string; at: string; blocks: ({ t: "text"; v: string } | { t: "img"; url: string; path: string })[] }
+
+const TYPES = ["image/jpeg", "image/png", "image/webp"]
+const pad = (n: number) => String(n).padStart(2, "0")
+const local = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+let seq = 0
+
+export function PostEditor({ initial }: { initial?: Initial }) {
+  const router = useRouter()
+  const [title, setTitle] = useState(initial?.title ?? "")
+  const [date, setDate] = useState(initial ? local(new Date(initial.at)) : "")
+  const [blocks, setBlocks] = useState<B[]>(() => (initial?.blocks.length ? initial.blocks : [{ t: "text", v: "" }]).map((b) => ({ ...b, k: ++seq }) as B))
+  const [err, setErr] = useState("")
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (!initial) setDate(local(new Date())) }, [initial])
+
+  const imgCount = blocks.filter((b) => b.t === "img").length
+  const move = (i: number, d: number) => setBlocks((a) => { const n = [...a]; const j = i + d; if (j < 0 || j >= n.length) return a; [n[i], n[j]] = [n[j], n[i]]; return n })
+  const drop = (i: number) => setBlocks((a) => a.filter((_, x) => x !== i))
+  const setText = (i: number, v: string) => setBlocks((a) => a.map((b, x) => (x === i && b.t === "text" ? { ...b, v } : b)))
+
+  function addFiles(list: FileList | null) {
+    const files = [...(list ?? [])]
+    if (!files.length) return
+    if (imgCount + files.length > 10) return setErr("Не больше 10 изображений.")
+    for (const f of files) {
+      if (!TYPES.includes(f.type)) return setErr("Допустимы только jpeg, png и webp.")
+      if (f.size > 5 * 1024 * 1024) return setErr(`«${f.name}» больше 5 МБ.`)
+    }
+    setErr("")
+    setBlocks((a) => [...a, ...files.map((file) => ({ k: ++seq, t: "img" as const, file, preview: URL.createObjectURL(file) }))])
+  }
+
+  async function submit() {
+    setErr("")
+    if (!blocks.some((b) => (b.t === "text" ? b.v.trim() : true))) return setErr("Добавьте текст или фото.")
+    setBusy(true)
+    try {
+      const next = [...blocks]
+      const fresh = next.filter((b): b is Extract<B, { t: "img" }> => b.t === "img" && !!b.file)
+      if (fresh.length) {
+        const r = await signUploads(fresh.map((b) => ({ type: b.file!.type, size: b.file!.size })))
+        if (!r.items) return setErr(r.msg ?? "Ошибка загрузки.")
+        for (const [n, b] of fresh.entries()) {
+          const body = new FormData()
+          body.append("cacheControl", "3600")
+          body.append("", b.file!)
+          const res = await fetch(r.items[n].url, { method: "PUT", body })
+          if (!res.ok) return setErr("Не удалось загрузить изображение. Попробуйте ещё раз.")
+          b.path = r.items[n].path // повторная отправка не перезальёт уже загруженное
+          b.file = undefined
+        }
+        setBlocks(next)
+      }
+      const res = await savePost({
+        id: initial?.id,
+        title,
+        date: new Date(date).toISOString(),
+        blocks: next.map((b) => (b.t === "text" ? { t: "text", v: b.v } : { t: "img", path: b.path! })),
+      })
+      if (!res.ok) return setErr(res.msg ?? "Не удалось сохранить.")
+      router.push("/admin?s=posts")
+      router.refresh()
+    } catch {
+      setErr("Ошибка сети. Попробуйте ещё раз.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="adm-form" onSubmit={(e) => { e.preventDefault(); submit() }}>
+      <section className="adm-sec">
+        <h2>{initial ? "Редактирование поста" : "Новый пост"}</h2>
+        <label>
+          Заголовок <small>необязательно</small>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+        </label>
+        <label>
+          Дата публикации
+          <input type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} required />
+        </label>
+      </section>
+      <section className="adm-sec">
+        <h2>Содержимое</h2>
+        <p className="adm-hint">Добавляй, брат, текстовые и фото-блоки в любом порядке: на странице поста они пойдут сверху вниз так же. Пустая строка в тексте — новый абзац, а ссылки http/https станут кликабельными. Стих из Библии, например «Я есмь путь…» (Ин. 14:6), оформится как цитата сам.</p>
+        <div className="adm-blocks">
+          {blocks.map((b, i) => (
+            <div className="adm-block" key={b.k}>
+              <div className="adm-block__bar">
+                <span>{b.t === "text" ? "Текст" : "Фото"}</span>
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Выше">↑</button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === blocks.length - 1} aria-label="Ниже">↓</button>
+                <button type="button" onClick={() => drop(i)} aria-label="Удалить блок">✕</button>
+              </div>
+              {b.t === "text" ? (
+                <textarea value={b.v} onChange={(e) => setText(i, e.target.value)} rows={6} aria-label="Текст" />
+              ) : (
+                <img src={b.preview ?? b.url} alt="" />
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="adm-add">
+          <button type="button" className="btn btn--outline" onClick={() => setBlocks((a) => [...a, { k: ++seq, t: "text", v: "" }])}>+ Текст</button>
+          <label className="btn btn--outline" style={{ cursor: "pointer", flexDirection: "row" }}>
+            + Фото ({imgCount}/10)
+            <input type="file" accept={TYPES.join(",")} multiple hidden disabled={imgCount >= 10} onChange={(e) => { addFiles(e.target.files); e.target.value = "" }} />
+          </label>
+        </div>
+      </section>
+      <div className="adm__bar">
+        <button className="btn btn--accent" disabled={busy}>{busy ? "Сохраняю…" : "Сохранить"}</button>
+        <a className="textlink" href="/admin?s=posts">Отмена</a>
+        {err && <span className="adm__msg adm__msg--err" role="alert">{err}</span>}
+      </div>
+    </form>
+  )
+}
