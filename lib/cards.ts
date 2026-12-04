@@ -39,19 +39,20 @@ export async function getCards(): Promise<Card[]> {
 export type Photo = { path: string; url: string; c: number; r: number }
 const clampN = (v: unknown, d: number) => (Number.isInteger(v) && (v as number) >= 2 && (v as number) <= 6 ? (v as number) : d)
 
-/** Фото блока «Служение». Пусто = на сайте стоит картинка по умолчанию. */
-export async function getMinistryPhotos(): Promise<Photo[]> {
+/** Фото блока «Служение». null = админ ещё ничего не сохранял (на сайте картинка по умолчанию); [] = фото убрали, блок без картинки. */
+export async function getMinistryPhotos(): Promise<Photo[] | null> {
   try {
     const { data, error } = await db().from("site_texts").select("value").eq("key", "ministry_photos").maybeSingle()
     if (error) throw error
-    const arr = JSON.parse(data?.value || "[]")
-    if (!Array.isArray(arr)) return []
+    if (data?.value == null) return null
+    const arr = JSON.parse(data.value || "[]")
+    if (!Array.isArray(arr)) return null
     return arr
       .filter((p) => p && typeof p.url === "string" && typeof p.path === "string")
       .slice(0, 10)
       .map((p, i) => ({ path: p.path, url: p.url, c: clampN(p.c, i === 0 ? 6 : 3), r: clampN(p.r, i === 0 ? 6 : 3) }))
   } catch (e) {
     console.error("getMinistryPhotos failed:", e instanceof Error ? e.message : e)
-    return []
+    return null
   }
 }

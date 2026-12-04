@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react"
 import { saveMinistryPhotos, signUploads } from "@/app/admin/actions"
 import type { Photo } from "@/lib/cards"
 
@@ -11,15 +11,21 @@ const GAP = 4
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 let seq = 0
 
-export function MinistryPhotos({ initial }: { initial: Photo[] }) {
+export type PhotosApi = { save: () => Promise<{ ok: boolean; msg?: string }> }
+
+/** Коллаж фото блока «Служение». Встраивается в раздел «Служение» текстов; сохранение вызывает родитель через ref.save(). */
+export function MinistryPhotos({ initial, onDirty, ref }: { initial: Photo[]; onDirty?: (d: boolean) => void; ref?: Ref<PhotosApi> }) {
   const [items, setItems] = useState<It[]>(() => initial.map((p) => ({ k: ++seq, ...p })))
-  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [base, setBase] = useState(() => JSON.stringify(initial.map((p) => [p.path, p.c, p.r])))
   const [drag, setDrag] = useState<{ from: number; x: number; y: number; over: number } | null>(null)
   const dragRef = useRef<typeof drag>(null)
   const grid = useRef<HTMLDivElement>(null)
-  const fail = (t: string) => setMsg({ ok: false, t })
+  const fail = (t: string) => { setMsg(t); return { ok: false as const, msg: t } }
   const src = (it: It) => it.preview ?? it.url
+  const key = (a: It[]) => JSON.stringify(a.map((i) => [i.path ?? "new" + i.k, i.c, i.r]))
+  const dirty = items.some((i) => i.file) || key(items) !== base
+  useEffect(() => { onDirty?.(dirty) }, [dirty]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const step = () => ((grid.current!.clientWidth - 5 * GAP) / 6) + GAP // ширина (и высота) ячейки с зазором
 
@@ -81,15 +87,15 @@ export function MinistryPhotos({ initial }: { initial: Photo[] }) {
     setItems((a) => [...a, ...files.map((file, n) => ({ k: ++seq, file, preview: URL.createObjectURL(file), c: a.length + n === 0 ? 6 : 3, r: a.length + n === 0 ? 6 : 3 }))])
   }
 
-  async function save() {
-    setBusy(true)
+  async function save(): Promise<{ ok: boolean; msg?: string }> {
+    if (!dirty) return { ok: true }
     setMsg(null)
     try {
       const next = [...items]
       const fresh = next.filter((i) => i.file)
       if (fresh.length) {
         const r = await signUploads(fresh.map((i) => ({ type: i.file!.type, size: i.file!.size })), "ministry")
-        if (!r.items) return fail(r.msg ?? "Ошибка загрузки.")
+        if (!r.items) return fail(r.msg ?? "Ошибка загрузки фото.")
         for (const [n, it] of fresh.entries()) {
           const body = new FormData()
           body.append("cacheControl", "3600")
@@ -102,50 +108,46 @@ export function MinistryPhotos({ initial }: { initial: Photo[] }) {
         setItems(next)
       }
       const r = await saveMinistryPhotos(next.map((i) => ({ path: i.path!, c: i.c, r: i.r })))
-      setMsg({ ok: !!r.ok, t: r.msg ?? "" })
+      if (!r.ok) return fail(r.msg ?? "Не удалось сохранить фото.")
+      setBase(key(next))
+      return { ok: true }
     } catch {
-      fail("Ошибка сети. Попробуйте ещё раз.")
-    } finally {
-      setBusy(false)
+      return fail("Ошибка сети при сохранении фото. Попробуйте ещё раз.")
     }
   }
+  useImperativeHandle(ref, () => ({ save }))
 
   return (
-    <form className="adm-form" onSubmit={(e) => { e.preventDefault(); save() }}>
-      <section className="adm-sec">
-        <h2>Фото блока «Служение»</h2>
-        <p className="adm-hint">Добавляй, брат, фото (jpeg, png, webp, до 5 МБ, не больше 10). Это тот же коллаж, что на сайте: тяни <b>⠿</b>, чтобы переставить фото, и тяни <b>◢</b> в углу, чтобы сделать его меньше или больше (в пределах сетки). Если убрать все фото, на сайте останется картинка по умолчанию. Текст блока правится во вкладке «Тексты сайта».</p>
-        {items.length === 0 && <p className="adm-hint">Пока нет фото.</p>}
-        <div className="ministry__gal adm-gal">
-          <div className="ministry__gallery" ref={grid}>
-            {items.map((it, i) => (
-              <div
-                key={it.k}
-                data-idx={i}
-                className={`mtile${drag?.from === i ? " mtile--drag" : ""}${drag && drag.over === i && drag.from !== i ? " mtile--over" : ""}`}
-                style={{ gridColumn: `span ${it.c}`, gridRow: `span ${it.r}` }}
-              >
-                <img src={src(it)} alt="" draggable={false} />
-                <button type="button" className="mtile__b mtile__h" onPointerDown={(e) => startDrag(e, i)} aria-label="Перетащить фото">⠿</button>
-                <button type="button" className="mtile__b mtile__x" onClick={() => setItems((a) => a.filter((_, x) => x !== i))} aria-label="Убрать фото">✕</button>
-                <button type="button" className="mtile__b mtile__r" onPointerDown={(e) => startResize(e, i)} aria-label="Изменить размер">◢</button>
-                <span className="mtile__s">{it.c}×{it.r}</span>
-              </div>
-            ))}
-          </div>
+    <div className="adm-field">
+      <span className="adm-field__t">Фото блока</span>
+      <p className="adm-hint">Добавляй, брат, фото (jpeg, png, webp, до 5 МБ, до 10 штук). Тяни <b>⠿</b>, чтобы переставить, и <b>◢</b> в углу, чтобы изменить размер. Без фото блок остаётся без картинки.</p>
+      {items.length === 0 && <p className="adm-hint">Пока нет фото.</p>}
+      <div className="ministry__gal adm-gal">
+        <div className="ministry__gallery" ref={grid}>
+          {items.map((it, i) => (
+            <div
+              key={it.k}
+              data-idx={i}
+              className={`mtile${drag?.from === i ? " mtile--drag" : ""}${drag && drag.over === i && drag.from !== i ? " mtile--over" : ""}`}
+              style={{ gridColumn: `span ${it.c}`, gridRow: `span ${it.r}` }}
+            >
+              <img src={src(it)} alt="" draggable={false} />
+              <button type="button" className="mtile__b mtile__h" onPointerDown={(e) => startDrag(e, i)} aria-label="Перетащить фото">⠿</button>
+              <button type="button" className="mtile__b mtile__x" onClick={() => setItems((a) => a.filter((_, x) => x !== i))} aria-label="Убрать фото">✕</button>
+              <button type="button" className="mtile__b mtile__r" onPointerDown={(e) => startResize(e, i)} aria-label="Изменить размер">◢</button>
+              <span className="mtile__s">{it.c}×{it.r}</span>
+            </div>
+          ))}
         </div>
-        {drag && src(items[drag.from]) && <div className="mghost" style={{ left: drag.x, top: drag.y }}><img src={src(items[drag.from])} alt="" /></div>}
-        <div className="adm-add">
-          <label className="btn btn--outline" style={{ cursor: "pointer" }}>
-            + Фото ({items.length}/10)
-            <input type="file" accept={TYPES.join(",")} multiple hidden disabled={items.length >= 10} onChange={(e) => { add(e.target.files); e.target.value = "" }} />
-          </label>
-        </div>
-      </section>
-      <div className="adm__bar">
-        <button className="btn btn--accent" disabled={busy}>{busy ? "Сохраняю…" : "Сохранить"}</button>
-        {msg && <span className={msg.ok ? "adm__msg" : "adm__msg adm__msg--err"} role="status">{msg.t}</span>}
       </div>
-    </form>
+      {drag && src(items[drag.from]) && <div className="mghost" style={{ left: drag.x, top: drag.y }}><img src={src(items[drag.from])} alt="" /></div>}
+      <div className="adm-add">
+        <label className="btn btn--outline" style={{ cursor: "pointer" }}>
+          + Фото ({items.length}/10)
+          <input type="file" accept={TYPES.join(",")} multiple hidden disabled={items.length >= 10} onChange={(e) => { add(e.target.files); e.target.value = "" }} />
+        </label>
+      </div>
+      {msg && <span className="adm__msg adm__msg--err" role="alert">{msg}</span>}
+    </div>
   )
 }

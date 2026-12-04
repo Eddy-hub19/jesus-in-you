@@ -7,6 +7,12 @@ import { FIELDS } from "@/lib/texts"
 import { db } from "@/lib/supabase"
 import { ARTS } from "@/components/CardArt"
 import { getCards, getMinistryPhotos, validLink, type Card, type Photo } from "@/lib/cards"
+import type { Quiz } from "@/lib/quizzes"
+import { MAX_SECTIONS, MAX_STORIES, PLACES, POST_THEMES, SEC_THEMES, THEMES, type PostTheme, type Section, type Story } from "@/lib/story-types"
+import { getStories } from "@/lib/stories"
+import { getBooks } from "@/lib/books"
+import { MAX_BOOKS, MAX_BOOK_BYTES, MAX_BOOK_MB, type Book } from "@/lib/book-types"
+import { QCOLS, type Question } from "@/lib/questions"
 import { revalidateBlog, textToHtml, type Block } from "@/lib/posts"
 
 export type State = { ok?: boolean; msg?: string } | null
@@ -253,7 +259,7 @@ export async function saveMinistryPhotos(input: { path: string; c: number; r: nu
   for (const p of paths) {
     if (!(await s.storage.from(BUCKET).exists(p))) return { msg: "Изображение не загрузилось. Попробуйте ещё раз." }
   }
-  const old = await getMinistryPhotos()
+  const old = (await getMinistryPhotos()) ?? []
   const photos: Photo[] = input.map((p) => ({ path: p.path, c: p.c, r: p.r, url: s.storage.from(BUCKET).getPublicUrl(p.path).data.publicUrl }))
   const { error } = await s.from("site_texts").upsert({ key: "ministry_photos", value: JSON.stringify(photos), updated_at: new Date().toISOString() }, { onConflict: "key" })
   if (error) {
@@ -264,4 +270,248 @@ export async function saveMinistryPhotos(input: { path: string; c: number; r: nu
   if (gone.length) await s.storage.from(BUCKET).remove(gone)
   revalidatePath("/")
   return { ok: true, msg: "Сохранено. Сайт обновлён." }
+}
+
+// ---------- Викторины ----------
+const str = (v: unknown, max: number) => String(v ?? "").replace(/\r\n/g, "\n").trim().slice(0, max)
+
+export async function saveQuizzes(input: Quiz[]): Promise<{ ok?: boolean; msg?: string; quizzes?: Quiz[] }> {
+  if (!(await isAdmin())) return { msg: NO }
+  if (!Array.isArray(input) || input.length > 20) return { msg: "Не больше 20 викторин." }
+  const used = new Set<string>()
+  const quizzes: Quiz[] = []
+  for (const z of input) {
+    const title = str(z?.title, 80)
+    if (!title) return { msg: "У каждой викторины должно быть название." }
+    if (!Array.isArray(z.questions) || z.questions.length < 1) return { msg: `В викторине «${title}» нет вопросов.` }
+    if (z.questions.length > 60) return { msg: `В викторине «${title}» больше 60 вопросов.` }
+    const questions: Quiz["questions"] = []
+    for (const [n, q] of z.questions.entries()) {
+      const text = str(q?.q, 400)
+      const o = Array.isArray(q?.o) ? q.o.map((x) => str(x, 200)).filter(Boolean) : []
+      if (!text) return { msg: `«${title}», вопрос ${n + 1}: нет текста вопроса.` }
+      if (o.length < 2 || o.length > 6) return { msg: `«${title}», вопрос ${n + 1}: нужно от 2 до 6 ответов.` }
+      // номер верного пересчитываем с учётом выброшенных пустых вариантов
+      const raw = (q.o as string[]).map((x) => str(x, 200))
+      const right = raw[q.a] ? raw.slice(0, q.a).filter(Boolean).length : -1
+      if (right < 0) return { msg: `«${title}», вопрос ${n + 1}: отметьте верный ответ.` }
+      questions.push({ ...(str(q.kind, 40) ? { kind: str(q.kind, 40) } : {}), q: text, o, a: right, ...(str(q.why, 600) ? { why: str(q.why, 600) } : {}), ...(q.fixed ? { fixed: true } : {}) })
+    }
+    let id = SLUG_RE.test(String(z.id ?? "")) && !used.has(z.id) ? z.id : slugify(title)
+    const base = id
+    for (let k = 2; used.has(id); k++) id = `${base}-${k}`
+    used.add(id)
+    quizzes.push({ id, title, ...(str(z.intro, 300) ? { intro: str(z.intro, 300) } : {}), questions })
+  }
+  const { error } = await db().from("site_texts").upsert({ key: "quizzes", value: JSON.stringify(quizzes), updated_at: new Date().toISOString() }, { onConflict: "key" })
+  if (error) {
+    console.error("saveQuizzes failed:", error.message)
+    return { msg: "Не удалось сохранить." }
+  }
+  revalidatePath("/api/quiz")
+  return { ok: true, msg: "Сохранено. Викторины обновлены.", quizzes }
+}
+
+// ---------- Истории на главной ----------
+type InStory = Omit<Story, "artImg"> & { artPath?: string }
+const storyPaths = (list: Story[]) => list.flatMap((x) => (x.artImg ? [x.artImg.path] : []))
+
+export async function saveStories(input: InStory[]): Promise<{ ok?: boolean; msg?: string; stories?: Story[] }> {
+  if (!(await isAdmin())) return { msg: NO }
+  if (!Array.isArray(input) || input.length > MAX_STORIES) return { msg: `Не больше ${MAX_STORIES} историй.` }
+  const s = db()
+  const old = await getStories()
+  const stories: Story[] = []
+  for (const x of input) {
+    const title = str(x?.title, 120)
+    const body = str(x?.body, 60000)
+    if (!title) return { msg: "У каждой истории должно быть название." }
+    if (!body) return { msg: `У истории «${title}» нет текста.` }
+    const art = x.art === "hill" || x.art === "custom" || ARTS.some((a) => a.kind === x.art) ? x.art! : "hill"
+    const place = PLACES.some(([k]) => k === x.place) ? x.place! : "cards"
+    const theme = THEMES.some(([k]) => k === x.theme) ? x.theme! : "peach"
+    let artImg: Story["artImg"]
+    if (art === "custom") {
+      const ap = String(x.artPath ?? "")
+      if (!BLK_RE.test(ap)) return { msg: `У истории «${title}» выбрана своя картинка, но она не загружена.` }
+      if (!(await s.storage.from(BUCKET).exists(ap))) return { msg: "Изображение не загрузилось. Попробуйте ещё раз." }
+      artImg = { path: ap, url: s.storage.from(BUCKET).getPublicUrl(ap).data.publicUrl }
+    }
+    stories.push({ label: str(x.label, 60), title, preview: str(x.preview, 800), body, art, place, theme, ...(artImg ? { artImg } : {}) })
+  }
+  const { error } = await s.from("site_texts").upsert({ key: "stories", value: JSON.stringify(stories), updated_at: new Date().toISOString() }, { onConflict: "key" })
+  if (error) {
+    console.error("saveStories failed:", error.message)
+    return { msg: "Не удалось сохранить." }
+  }
+  // старые картинки, которые больше не нужны, удаляем из Storage
+  const keep = new Set(storyPaths(stories))
+  const gone = storyPaths(old).filter((p) => !keep.has(p))
+  if (gone.length) await s.storage.from(BUCKET).remove(gone)
+  revalidatePath("/")
+  return { ok: true, msg: "Сохранено. Сайт обновлён.", stories }
+}
+
+// ---------- Свои секции (как «Обо мне») ----------
+export async function saveSections(input: Section[]): Promise<{ ok?: boolean; msg?: string; sections?: Section[] }> {
+  if (!(await isAdmin())) return { msg: NO }
+  if (!Array.isArray(input) || input.length > MAX_SECTIONS) return { msg: `Не больше ${MAX_SECTIONS} секций.` }
+  const sections: Section[] = []
+  for (const x of input) {
+    const title = str(x?.title, 120)
+    const body = str(x?.body, 60000)
+    if (!title) return { msg: "У каждой секции должен быть заголовок." }
+    if (!body) return { msg: `У секции «${title}» нет текста.` }
+    sections.push({ title, body, place: PLACES.some(([k]) => k === x.place) ? x.place! : "about", theme: SEC_THEMES.some(([k]) => k === x.theme) ? x.theme! : "plain" })
+  }
+  const { error } = await db().from("site_texts").upsert({ key: "sections", value: JSON.stringify(sections), updated_at: new Date().toISOString() }, { onConflict: "key" })
+  if (error) {
+    console.error("saveSections failed:", error.message)
+    return { msg: "Не удалось сохранить." }
+  }
+  revalidatePath("/")
+  return { ok: true, msg: "Сохранено. Сайт обновлён.", sections }
+}
+
+export async function saveBlogTheme(theme: PostTheme): Promise<{ ok?: boolean; msg?: string }> {
+  if (!(await isAdmin())) return { msg: NO }
+  if (!POST_THEMES.some(([k]) => k === theme)) return { msg: "Неизвестный цвет." }
+  const { error } = await db().from("site_texts").upsert({ key: "blog_theme", value: theme, updated_at: new Date().toISOString() }, { onConflict: "key" })
+  if (error) {
+    console.error("saveBlogTheme failed:", error.message)
+    return { msg: "Не удалось сохранить." }
+  }
+  revalidatePath("/")
+  revalidatePath("/blog")
+  return { ok: true, msg: "Сохранено." }
+}
+
+// ---------- Вопросы посетителей ----------
+
+export async function answerQuestion(input: { id: number; question: string; answer: string; showName: boolean; publish: boolean }): Promise<{ ok?: boolean; msg?: string; q?: Question }> {
+  if (!(await isAdmin())) return { msg: NO }
+  if (!(Number.isSafeInteger(input?.id) && input.id > 0)) return { msg: "Некорректный вопрос." }
+  const question = str(input.question, 1000)
+  const answer = str(input.answer, 20000)
+  if (!question) return { msg: "Текст вопроса не может быть пустым." }
+  if (input.publish && !answer) return { msg: "Чтобы опубликовать, напишите ответ." }
+  const s = db()
+  const { data: cur, error: e1 } = await s.from("questions").select("answered_at").eq("id", input.id).maybeSingle()
+  if (e1 || !cur) return { msg: "Вопрос не найден." }
+  const row = {
+    question,
+    answer: answer || null,
+    show_name: !!input.showName,
+    is_published: input.publish && !!answer,
+    answered_at: answer ? cur.answered_at ?? new Date().toISOString() : null,
+  }
+  const { data, error } = await s.from("questions").update(row).eq("id", input.id).select(QCOLS).single()
+  if (error) {
+    console.error("answerQuestion failed:", error.message)
+    return { msg: "Не удалось сохранить." }
+  }
+  revalidatePath("/")
+  return { ok: true, msg: row.is_published ? "Опубликовано на сайте." : "Сохранено (на сайте не показывается).", q: data as Question }
+}
+
+export async function deleteQuestion(id: number): Promise<{ ok?: boolean; msg?: string }> {
+  if (!(await isAdmin())) return { msg: NO }
+  if (!(Number.isSafeInteger(id) && id > 0)) return { msg: "Некорректный вопрос." }
+  const { error } = await db().from("questions").delete().eq("id", id)
+  if (error) return { msg: "Не удалось удалить." }
+  revalidatePath("/")
+  return { ok: true }
+}
+
+// ---------- Книги (PDF / EPUB) ----------
+// Книги лежат в отдельном бакете: в общем разрешены только картинки и видео, лимит 20 МБ.
+const BOOKS = "books"
+let bookBucketOk = false
+async function ensureBookBucket(): Promise<boolean> {
+  if (bookBucketOk) return true
+  const s = db().storage
+  const { data } = await s.getBucket(BOOKS)
+  if (!data) {
+    const opts = { public: true, allowedMimeTypes: ["application/pdf", "application/epub+zip", "image/jpeg", "image/png", "image/webp"] }
+    let r = await s.createBucket(BOOKS, { ...opts, fileSizeLimit: MAX_BOOK_BYTES + 1024 * 1024 })
+    // если лимит проекта ниже, создаём без собственного лимита: тогда действует общий
+    if (r.error) r = await s.createBucket(BOOKS, opts)
+    if (r.error) { console.error("createBucket books failed:", r.error.message); return false }
+  }
+  return (bookBucketOk = true)
+}
+
+const BOOK_RE = /^books\/[0-9a-f-]{36}\.(pdf|epub|jpg|png|webp)$/
+const BOOK_EXT: Record<string, string> = { pdf: "pdf", epub: "epub" }
+
+/** Подписанные ссылки для файла книги и обложки: файл уходит из браузера прямо в Storage. */
+export async function signBookUploads(files: { kind: "file" | "cover"; name: string; type: string; size: number }[]): Promise<{ msg?: string; items?: { path: string; url: string }[] }> {
+  if (!(await isAdmin())) return { msg: NO }
+  if (!Array.isArray(files) || files.length < 1 || files.length > 3) return { msg: "Некорректный запрос." }
+  if (!(await ensureBookBucket())) return { msg: "Не удалось подготовить хранилище для книг." }
+  const items: { path: string; url: string }[] = []
+  for (const f of files) {
+    let ext: string | undefined
+    if (f?.kind === "cover") {
+      ext = EXT[f.type]
+      if (!ext) return { msg: "Обложка: допустимы только jpeg, png и webp." }
+      if (!(f.size > 0 && f.size <= MAX_IMG)) return { msg: "Обложка — не больше 5 МБ." }
+    } else {
+      ext = BOOK_EXT[String(f?.name ?? "").split(".").pop()?.toLowerCase() ?? ""]
+      if (!ext) return { msg: "Книга должна быть в формате PDF или EPUB." }
+      if (!(f.size > 0 && f.size <= MAX_BOOK_BYTES)) return { msg: `Файл больше ${MAX_BOOK_MB} МБ.` }
+    }
+    const path = `books/${randomUUID()}.${ext}`
+    const { data, error } = await db().storage.from(BOOKS).createSignedUploadUrl(path)
+    if (error || !data) return { msg: "Не удалось подготовить загрузку." }
+    items.push({ path, url: data.signedUrl })
+  }
+  return { items }
+}
+
+type InBook = { id?: string; title: string; author: string; description: string; files: { path: string; size: number }[]; coverPath?: string }
+const bookPaths = (list: Book[]) => list.flatMap((b) => [...b.files.map((f) => f.path), ...(b.cover ? [b.cover.path] : [])])
+
+export async function saveBooks(input: InBook[]): Promise<{ ok?: boolean; msg?: string; books?: Book[] }> {
+  if (!(await isAdmin())) return { msg: NO }
+  if (!Array.isArray(input) || input.length > MAX_BOOKS) return { msg: `Не больше ${MAX_BOOKS} книг.` }
+  const s = db()
+  const old = await getBooks()
+  const books: Book[] = []
+  for (const x of input) {
+    const title = str(x?.title, 160)
+    if (!title) return { msg: "У каждой книги должно быть название." }
+    const files: Book["files"] = []
+    for (const f of Array.isArray(x.files) ? x.files : []) {
+      const fp = String(f?.path ?? "")
+      const m = /^books\/[0-9a-f-]{36}\.(pdf|epub)$/.exec(fp)
+      if (!m) return { msg: `У книги «${title}» некорректный файл.` }
+      const format = m[1] as "pdf" | "epub"
+      if (files.some((z) => z.format === format)) return { msg: `У книги «${title}» два файла ${format.toUpperCase()}: нужен один.` }
+      if (!(await s.storage.from(BOOKS).exists(fp))) return { msg: `Файл книги «${title}» не загрузился. Попробуйте ещё раз.` }
+      files.push({ path: fp, url: s.storage.from(BOOKS).getPublicUrl(fp).data.publicUrl, size: Math.max(0, Math.min(Number(f.size) || 0, MAX_BOOK_BYTES)), format })
+    }
+    if (!files.length) return { msg: `У книги «${title}» не выбран файл.` }
+    files.sort((a, b) => (a.format === "pdf" ? -1 : 1) - (b.format === "pdf" ? -1 : 1))
+    const cp = x.coverPath ? String(x.coverPath) : ""
+    if (cp) {
+      if (!BOOK_RE.test(cp) || /\.(pdf|epub)$/.test(cp)) return { msg: "Некорректная обложка." }
+      if (!(await s.storage.from(BOOKS).exists(cp))) return { msg: "Обложка не загрузилась. Попробуйте ещё раз." }
+    }
+    const id = /^[0-9a-f-]{36}$/.test(String(x.id ?? "")) ? String(x.id) : randomUUID()
+    books.push({
+      id, title, author: str(x.author, 120), description: str(x.description, 8000), files,
+      ...(cp ? { cover: { path: cp, url: s.storage.from(BOOKS).getPublicUrl(cp).data.publicUrl } } : {}),
+    })
+  }
+  const { error } = await s.from("site_texts").upsert({ key: "books", value: JSON.stringify(books), updated_at: new Date().toISOString() }, { onConflict: "key" })
+  if (error) {
+    console.error("saveBooks failed:", error.message)
+    return { msg: "Не удалось сохранить." }
+  }
+  const keep = new Set(bookPaths(books))
+  const gone = bookPaths(old).filter((p) => !keep.has(p))
+  if (gone.length) await s.storage.from(BOOKS).remove(gone)
+  revalidatePath("/books")
+  return { ok: true, msg: "Сохранено. Страница «Книги» обновлена.", books }
 }

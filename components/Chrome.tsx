@@ -1,5 +1,7 @@
 import Script from "next/script"
 import Quiz from "./Quiz"
+import ToTop from "./ToTop"
+import Lightbox from "./Lightbox"
 
 // Общие части страниц. base="" на главной, base="/" на остальных (якоря меню ведут на главную).
 export function Sprite() {
@@ -63,6 +65,7 @@ export function Header({ base = "" }: { base?: string }) {
           <a href={`${base}#story`}>История покаяния</a>
           <a href={`${base}#ministry`}>Служение</a>
           <a href={`${base}#blog`}>Блог</a>
+          <a href="/books">Книги</a>
           <a href={`${base}#support`}>Поддержать</a>
         </nav>
         
@@ -87,6 +90,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <a href={`${base}#story`}>История покаяния</a>
           <a href={`${base}#ministry`}>Служение</a>
           <a href={`${base}#blog`}>Блог</a>
+          <a href="/books">Книги</a>
           <a href={`${base}#support`}>Поддержать</a
           >
         </nav>
@@ -121,5 +125,7 @@ export const MainScript = () => (
   <>
     <Script src="/main.js" strategy="afterInteractive" />
     <Quiz />
+    <ToTop />
+    <Lightbox />
   </>
 )

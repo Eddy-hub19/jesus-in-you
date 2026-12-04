@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache"
 import { db } from "./supabase"
-import { esc } from "./telegram"
+import { esc, parseVerse } from "./md"
+export { parseVerse }
 
 export type Media = { type: "photo" | "video"; url: string | null; width?: number; height?: number; path?: string }
 export type Block = { t: "text"; v: string } | { t: "img"; url: string; path: string }
@@ -10,30 +11,6 @@ export type Post = { id: number; ids: number[]; html: string; media: Media[]; ur
 const COLS = "id,media_group_id,text_html,media,telegram_url,posted_at,title,source,blocks,is_hidden"
 
 export const fmt = (iso: string) => new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Rome" })
-
-// ---------- Стихи из Библии ----------
-// Ссылка: «Ин. 14:6», «Ин 3:16», «Иоанна 3:16», «1 Кор. 13:4-7», «Деяния апостолов 2:1».
-const REF = String.raw`(?:[1-3]\s?)?[А-ЯЁ][а-яё]{1,14}\.?(?:\s[а-яё]{3,14})?\s?\d{1,3}\s?[:.,]\s?\d{1,3}(?:\s?[-–—]\s?\d{1,3})?(?:\s?,\s?\d{1,3})*`
-const OQ = '[«"„“]'
-const CQ = '[»"”“]'
-const V_QUOTE_REF = new RegExp(`^(${OQ}[\\s\\S]+?${CQ})\\s*[—–-]?\\s*\\(?(${REF})\\)?\\.?$`) // «текст» (Ин. 3:16) / — Ин 3:16
-const V_REF_QUOTE = new RegExp(`^\\(?(${REF})\\)?\\s*[:—–-]?\\s*(${OQ}[\\s\\S]+${CQ})$`) // Ин. 3:16: «текст»
-const V_REF_TEXT = new RegExp(`^(${REF})\\s*[:—–-]\\s*([\\s\\S]+)$`) // Ин. 3:16 — текст
-const V_TEXT_REF = new RegExp(`^([\\s\\S]+?[.!?…»"”])\\s*[—–]\\s*\\(?(${REF})\\)?$`) // текст. — Ин. 3:16
-
-/** Абзац — стих? Возвращает текст и ссылку в любом из распространённых форматов. */
-export function parseVerse(p: string): { quote: string; ref: string } | null {
-  const t = p.trim().replace(/\s*\n\s*/g, " ")
-  let m = t.match(V_QUOTE_REF)
-  if (m) return { quote: m[1], ref: m[2] }
-  m = t.match(V_REF_QUOTE)
-  if (m) return { quote: m[2], ref: m[1] }
-  m = t.match(V_TEXT_REF)
-  if (m) return { quote: m[1], ref: m[2] }
-  m = t.match(V_REF_TEXT)
-  if (m) return { quote: m[2], ref: m[1] }
-  return null
-}
 
 const quoteHtml = (q: string, ref?: string) => `<blockquote>${esc(q)}${ref ? ` <cite>(${esc(ref.replace(/^\(|\)$/g, ""))})</cite>` : ""}</blockquote>`
 

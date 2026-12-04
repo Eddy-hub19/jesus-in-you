@@ -7,28 +7,31 @@
     else{img.addEventListener('load',ok);img.addEventListener('error',bad)}
   });
 
-  // Раскрытие истории
-  var full=document.getElementById('full-story'),
-      prev=document.getElementById('preview-wrap'),
-      btnT=document.getElementById('story-btn-t'),
-      card=document.querySelector('.story__card'),
-      toggles=document.querySelectorAll('[data-toggle]');
-  function set(open){
-    full.classList.toggle('is-closed',!open);
-    prev.classList.toggle('is-closed',open);
-    btnT.textContent=open?'Свернуть историю':'Развернуть историю';
-    toggles.forEach(function(b){b.setAttribute('aria-expanded',open)});
-    document.querySelector('.more').setAttribute('aria-label',open?'Свернуть':'Читать дальше');
-  }
-  toggles.forEach(function(b){b.addEventListener('click',function(){
-    var open=full.classList.contains('is-closed');
-    set(open);
-    // при сворачивании возвращаем карточку в поле зрения, чтобы страница не «прыгала»
-    if(!open){
-      var top=card.getBoundingClientRect().top;
-      if(top<0){card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+  // Раскрытие историй (на странице их может быть до трёх)
+  document.querySelectorAll('.story__card').forEach(function(card){
+    var full=card.querySelector('[data-full]'),
+        prev=card.querySelector('[data-prev]'),
+        btnT=card.querySelector('[data-btn-t]'),
+        more=card.querySelector('.more'),
+        toggles=card.querySelectorAll('[data-toggle]');
+    if(!full||!prev)return;
+    function set(open){
+      full.classList.toggle('is-closed',!open);
+      prev.classList.toggle('is-closed',open);
+      if(btnT)btnT.textContent=open?'Свернуть историю':'Развернуть историю';
+      toggles.forEach(function(b){b.setAttribute('aria-expanded',open)});
+      if(more)more.setAttribute('aria-label',open?'Свернуть':'Читать дальше');
     }
-  })});
+    toggles.forEach(function(b){b.addEventListener('click',function(){
+      var open=full.classList.contains('is-closed');
+      set(open);
+      // при сворачивании возвращаем карточку в поле зрения, чтобы страница не «прыгала»
+      if(!open){
+        var top=card.getBoundingClientRect().top;
+        if(top<0){card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+      }
+    })});
+  });
 
   // Появление при прокрутке
   var els=document.querySelectorAll('.reveal');
@@ -107,5 +110,21 @@
       });
       hero.addEventListener('pointerleave',function(){tilt.style.transform=''});
     }
+  }
+
+  // Фото «Служения»: если файл не загрузился, плитка исчезает; не осталось фото, текст занимает всё место
+  var gal=document.querySelector('.ministry__gallery');
+  if(gal){
+    var drop=function(img){
+      var t=img.closest('.mtile');if(t)t.remove();
+      if(!gal.querySelector('.mtile')){
+        var box=gal.closest('.ministry__gal');if(box)box.remove();
+        var card=document.querySelector('.ministry__card');if(card)card.classList.add('ministry__card--solo');
+      }
+    };
+    gal.querySelectorAll('.mtile img').forEach(function(img){
+      if(img.complete&&!img.naturalWidth)drop(img);
+      else img.addEventListener('error',function(){drop(img)});
+    });
   }
 })();

@@ -2,15 +2,15 @@
 
 import { useEffect, useRef } from "react"
 
-const TABS = [["texts", "Тексты сайта", "/admin"], ["cards", "Блоки", "/admin?s=cards"], ["ministry", "Фото служения", "/admin?s=ministry"], ["posts", "Посты", "/admin?s=posts"]]
+const TABS = [["texts", "Тексты сайта", "/admin"], ["cards", "Блоки", "/admin?s=cards"], ["stories", "Истории", "/admin?s=stories"], ["sections", "Секции", "/admin?s=sections"], ["quizzes", "Викторины", "/admin?s=quizzes"], ["questions", "Вопросы", "/admin?s=questions"], ["books", "Книги", "/admin?s=books"], ["posts", "Посты", "/admin?s=posts"]]
 
-export function AdminTabs({ tab }: { tab: string }) {
+export function AdminTabs({ tab, badges = {} }: { tab: string; badges?: Record<string, number> }) {
   const ref = useRef<HTMLElement>(null)
   // активная вкладка всегда видна в прокручиваемой строке
   useEffect(() => { ref.current?.querySelector("[aria-current]")?.scrollIntoView({ inline: "center", block: "nearest" }) }, [tab])
   return (
     <nav className="adm-tabs" aria-label="Разделы админки" ref={ref}>
-      {TABS.map(([k, label, href]) => <a key={k} href={href} aria-current={tab === k ? "page" : undefined}>{label}</a>)}
+      {TABS.map(([k, label, href]) => <a key={k} href={href} aria-current={tab === k ? "page" : undefined}>{label}{badges[k] > 0 && <span className="adm-badge">{badges[k]}</span>}</a>)}
     </nav>
   )
 }

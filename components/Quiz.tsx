@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { QUIZ, type Q } from "@/lib/quiz"
+import type { Q, Quiz as QuizData } from "@/lib/quizzes"
 
 type Run = Q & { shown: string[]; right: number }
 const KEY = "qz-dismissed"
+const DONE = "qz-done"
 
 const shuffle = <T,>(a: T[]) => {
   const n = [...a]
@@ -14,17 +15,22 @@ const shuffle = <T,>(a: T[]) => {
   }
   return n
 }
-const prepare = (): Run[] =>
-  QUIZ.map((q) => {
+const prepare = (z: QuizData): Run[] =>
+  z.questions.map((q) => {
     const idx = q.fixed ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i))
     return { ...q, shown: idx.map((i) => q.o[i]), right: idx.indexOf(q.a) }
   })
 
-const verdict = (s: number) =>
-  s >= 18 ? ["Знаток любви!", "Ты отлично знаешь, что Библия говорит о любви. Теперь самое важное: жить этим каждый день."]
-  : s >= 12 ? ["Очень хороший результат!", "Ты многое знаешь о Божьей любви. Перечитай стихи, которые мы разобрали, и сыграй ещё раз."]
-  : s >= 6 ? ["Хорошее начало!", "Любовь Бога можно изучать всю жизнь. Перечитай 1 Коринфянам 13 и попробуй ещё раз."]
-  : ["Всё только начинается", "Не переживай: главное, что Бог любит тебя. Прочитай Ин. 3:16 и сыграй ещё раз."]
+const doneIds = (): string[] => { try { return JSON.parse(localStorage.getItem(DONE) || "[]") } catch { return [] } }
+const markDone = (id: string) => { try { const d = doneIds(); if (!d.includes(id)) localStorage.setItem(DONE, JSON.stringify([...d, id])) } catch {} }
+
+const verdict = (s: number, n: number) => {
+  const r = n ? s / n : 0
+  return r >= 0.9 ? ["Знаток!", "Ты отлично знаешь Писание. Теперь самое важное: жить этим каждый день."]
+    : r >= 0.6 ? ["Очень хороший результат!", "Ты многое знаешь. Перечитай стихи, которые мы разобрали, и сыграй ещё раз."]
+    : r >= 0.3 ? ["Хорошее начало!", "Слово Божье можно изучать всю жизнь. Попробуй другую викторину или сыграй эту ещё раз."]
+    : ["Всё только начинается", "Не переживай: главное, что Бог любит тебя. Прочитай Ин. 3:16 и попробуй снова."]
+}
 
 function Jesus() {
   return (
@@ -55,9 +61,12 @@ const Heart = () => (
 export default function Quiz() {
   const [peek, setPeek] = useState<"hidden" | "shown" | "fab">("hidden")
   const [open, setOpen] = useState(false)
+  const [all, setAll] = useState<QuizData[] | null>(null)
+  const [loadErr, setLoadErr] = useState(false)
+  const [qz, setQz] = useState<QuizData | null>(null)
   const [run, setRun] = useState<Run[]>([])
-  const [i, setI] = useState(-1) // -1 старт, 0..19 вопросы, 20 итог
-  const [pick, setPick] = useState<number | null>(null)
+  const [i, setI] = useState(-1) // -1 старт, 0..N-1 вопросы, N итог
+  const [pickN, setPickN] = useState<number | null>(null)
   const [score, setScore] = useState(0)
   const dlg = useRef<HTMLDialogElement>(null)
   const next = useRef<HTMLButtonElement>(null)
@@ -86,17 +95,30 @@ export default function Quiz() {
     if (!open && d.open) d.close()
   }, [open])
 
-  const start = () => { setRun(prepare()); setI(0); setPick(null); setScore(0) }
-  const play = () => { setPeek("fab"); try { sessionStorage.setItem(KEY, "1") } catch {} if (i === -1 || i === 20) { setI(-1) } setOpen(true) }
+  // Список викторин подгружается при первом открытии
+  useEffect(() => {
+    if (!open || all) return
+    setLoadErr(false)
+    fetch("/api/quiz")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: QuizData[]) => { if (!Array.isArray(d) || !d.length) throw 0; setAll(d); setQz(d.length === 1 ? d[0] : null); setI(-1) })
+      .catch(() => setLoadErr(true))
+  }, [open, all])
+
+  const begin = (z: QuizData) => { setQz(z); setRun(prepare(z)); setI(0); setPickN(null); setScore(0) }
+  const play = () => { setPeek("fab"); try { sessionStorage.setItem(KEY, "1") } catch {} setOpen(true) }
   const answer = (n: number) => {
-    if (pick !== null) return
-    setPick(n)
+    if (pickN !== null) return
+    setPickN(n)
     if (n === run[i].right) setScore((s) => s + 1)
     setTimeout(() => next.current?.focus(), 50)
   }
-  const go = () => { setPick(null); setI((x) => x + 1) }
+  const total = run.length
+  const finished = qz !== null && i === total && total > 0
+  useEffect(() => { if (finished && qz) markDone(qz.id) }, [finished, qz])
 
-  const q = i >= 0 && i < 20 ? run[i] : null
+  const q = i >= 0 && i < total ? run[i] : null
+  const left = all && qz ? all.filter((z) => z.id !== qz.id) : []
 
   return (
     <>
@@ -105,7 +127,7 @@ export default function Quiz() {
           <div className="qz-bubble">
             <button className="qz-x" onClick={dismiss} aria-label="Закрыть">✕</button>
             <b>Хочешь поиграть?</b>
-            <span>Викторина о любви: 20 вопросов о том, что говорит Библия.</span>
+            <span>Викторина по Библии: проверь, что ты знаешь о вере, надежде и любви.</span>
             <div className="qz-bubble__btns">
               <button className="btn btn--accent" onClick={play}>Играть</button>
               <button className="qz-later" onClick={dismiss}>Позже</button>
@@ -115,60 +137,93 @@ export default function Quiz() {
         </div>
       )}
       {peek === "fab" && !open && (
-        <button className="qz-fab" onClick={play} aria-label="Викторина о любви"><Heart /></button>
+        <button className="qz-fab" onClick={play} aria-label="Викторина"><Heart /></button>
       )}
 
-      <dialog ref={dlg} className="qz" onClose={() => setOpen(false)} onClick={(e) => { if (e.target === dlg.current) setOpen(false) }} aria-label="Викторина о любви">
+      <dialog ref={dlg} className="qz" onClose={() => setOpen(false)} onClick={(e) => { if (e.target === dlg.current) setOpen(false) }} aria-label="Викторина">
         <div className="qz__in">
           <div className="qz__top">
-            <span className="label">Викторина · Любовь</span>
+            <span className="label">Викторина{qz ? ` · ${qz.title}` : ""}</span>
             <button className="qz-x" onClick={() => setOpen(false)} aria-label="Закрыть">✕</button>
           </div>
 
-          {i === -1 && (
+          {!all && (
+            <div className="qz__start">
+              {loadErr ? (
+                <>
+                  <p>Не получилось загрузить викторину.</p>
+                  <button className="btn btn--accent" onClick={() => { setLoadErr(false); setAll(null); setOpen(false); setTimeout(() => setOpen(true), 0) }}>Попробовать ещё раз</button>
+                </>
+              ) : (
+                <p>Загружаю…</p>
+              )}
+            </div>
+          )}
+
+          {all && !qz && (
+            <div className="qz__pick">
+              <div className="qz__jesus"><Jesus /></div>
+              <h2>Какую викторину хотите пройти?</h2>
+              <ul className="qz__list">
+                {all.map((z) => (
+                  <li key={z.id}>
+                    <button type="button" className="qz__choice" onClick={() => begin(z)}>
+                      <span><b>{z.title}</b></span>
+                      {doneIds().includes(z.id) && <em>Пройдена</em>}
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {qz && i === -1 && (
             <div className="qz__start">
               <div className="qz__jesus"><Jesus /></div>
-              <h2>Что ты знаешь о любви?</h2>
-              <p>20 вопросов: закончи цитату, найди лишнее, угадай, где это написано. После каждого ответа я покажу стих.</p>
-              <button className="btn btn--lg btn--accent" onClick={start}>Начать <span className="circ"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span></button>
+              <h2>{qz.title}</h2>
+              <p>{qz.intro || `${qz.questions.length} вопросов. После каждого ответа я покажу пояснение.`}</p>
+              <button className="btn btn--lg btn--accent" onClick={() => begin(qz)}>Начать <span className="circ"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span></button>
             </div>
           )}
 
           {q && (
-            <div className="qz__q" key={i}>
-              <div className="qz__bar" role="progressbar" aria-valuemin={0} aria-valuemax={20} aria-valuenow={i + 1}><i style={{ width: `${((i + (pick !== null ? 1 : 0)) / 20) * 100}%` }} /></div>
-              <p className="qz__meta"><span>{q.kind}</span><span>{i + 1} / 20</span></p>
+            <div className="qz__q" key={`${qz?.id}-${i}`}>
+              <div className="qz__bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={i + 1}><i style={{ width: `${((i + (pickN !== null ? 1 : 0)) / total) * 100}%` }} /></div>
+              <p className="qz__meta"><span>{q.kind}</span><span>{i + 1} / {total}</span></p>
               <h3>{q.q}</h3>
               <div className="qz__opts">
                 {q.shown.map((t, n) => (
                   <button
                     key={n}
-                    className={`qz__opt${pick !== null && n === q.right ? " is-right" : ""}${pick === n && n !== q.right ? " is-wrong" : ""}`}
+                    className={`qz__opt${pickN !== null && n === q.right ? " is-right" : ""}${pickN === n && n !== q.right ? " is-wrong" : ""}`}
                     onClick={() => answer(n)}
-                    disabled={pick !== null}
+                    disabled={pickN !== null}
                   >
                     {t}
                   </button>
                 ))}
               </div>
-              {pick !== null && (
+              {pickN !== null && (
                 <div className="qz__why" role="status">
-                  <b>{pick === q.right ? "Верно!" : "Не совсем."}</b> {q.why}
+                  <b>{pickN === q.right ? "Верно!" : "Не совсем."}</b> {q.why}
                 </div>
               )}
-              {pick !== null && (
-                <button ref={next} className="btn btn--accent" onClick={go}>{i === 19 ? "Узнать результат" : "Дальше"}</button>
+              {pickN !== null && (
+                <button ref={next} className="btn btn--accent" onClick={() => { setPickN(null); setI((x) => x + 1) }}>{i === total - 1 ? "Узнать результат" : "Дальше"}</button>
               )}
             </div>
           )}
 
-          {i === 20 && (
+          {finished && qz && (
             <div className="qz__end">
-              <div className="qz__score"><Heart /><b>{score}</b><span>из 20</span></div>
-              <h2>{verdict(score)[0]}</h2>
-              <p>{verdict(score)[1]}</p>
+              <div className="qz__score"><Heart /><b>{score}</b><span>из {total}</span></div>
+              <h2>{verdict(score, total)[0]}</h2>
+              <p>{verdict(score, total)[1]}</p>
+              {left.length > 0 && <p className="qz__more">Есть ещё викторины: {left.map((z) => z.title).join(", ")}.</p>}
               <div className="qz__endbtns">
-                <button className="btn btn--accent" onClick={() => { setI(-1); start() }}>Сыграть ещё раз</button>
+                {all && all.length > 1 && <button className="btn btn--accent" onClick={() => { setQz(null); setI(-1) }}>Другая викторина</button>}
+                <button className="btn btn--outline" onClick={() => begin(qz)}>Сыграть ещё раз</button>
                 <button className="btn btn--outline" onClick={() => setOpen(false)}>Закрыть</button>
               </div>
             </div>

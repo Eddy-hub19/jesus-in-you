@@ -5,11 +5,20 @@ import { db } from "@/lib/supabase"
 import { loadPosts, type Block } from "@/lib/posts"
 import { LoginForm, TextsForm } from "@/components/AdminForms"
 import { PostEditor } from "@/components/AdminPostForm"
+import { QuizzesEditor } from "@/components/AdminQuizzes"
+import { StoriesEditor } from "@/components/AdminStories"
+import { getQuizzes } from "@/lib/quizzes"
+import { getStories } from "@/lib/stories"
+import { SectionsEditor } from "@/components/AdminSections"
+import { getBlogTheme, getSections } from "@/lib/sections"
 import { CardsEditor } from "@/components/AdminCards"
 import { getCards, getMinistryPhotos } from "@/lib/cards"
-import { MinistryPhotos } from "@/components/AdminMinistry"
 import { AdminTabs } from "@/components/AdminTabs"
 import { logout } from "@/app/admin/actions"
+import { QuestionsAdmin } from "@/components/AdminQuestions"
+import { getAllQuestions, QUESTIONS_SQL } from "@/lib/questions"
+import { BooksEditor } from "@/components/AdminBooks"
+import { getBooks } from "@/lib/books"
 import AdminPosts from "@/components/AdminPosts"
 
 export const metadata: Metadata = { title: "Админка", robots: { index: false, follow: false } }
@@ -20,16 +29,22 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     return <main className="container adm-wrap"><LoginForm /></main>
   }
   const { s = "texts", id } = await searchParams
+  // число вопросов без ответа для значка на вкладке
+  const waiting = (await getAllQuestions()).items.filter((q) => !q.answer).length
   let body
-  if (s === "posts") body = <AdminPosts posts={await loadPosts(true)} />
+  if (s === "posts") body = <AdminPosts posts={await loadPosts(true)} theme={await getBlogTheme()} />
   else if (s === "cards") body = <CardsEditor initial={await getCards()} />
-  else if (s === "ministry") body = <MinistryPhotos initial={await getMinistryPhotos()} />
+  else if (s === "questions") { const qs = await getAllQuestions(); body = <QuestionsAdmin initial={qs.items} available={qs.available} sql={QUESTIONS_SQL} /> }
+  else if (s === "quizzes") body = <QuizzesEditor initial={await getQuizzes()} />
+  else if (s === "stories") body = <StoriesEditor initial={await getStories()} />
+  else if (s === "books") body = <BooksEditor initial={await getBooks()} />
+  else if (s === "sections") body = <SectionsEditor initial={await getSections()} />
   else if (s === "new") body = <PostEditor />
   else if (s === "edit") {
     const { data } = /^\d{1,15}$/.test(id ?? "") ? await db().from("posts").select("id,title,posted_at,blocks").eq("id", Number(id)).eq("source", "manual").maybeSingle() : { data: null }
     body = data ? <PostEditor initial={{ id: data.id, title: data.title ?? "", at: data.posted_at, blocks: (data.blocks ?? []) as Block[] }} /> : <p>Пост не найден.</p>
-  } else body = <TextsForm fields={FIELDS} values={await getTexts()} />
-  const tab = s === "cards" || s === "ministry" ? s : ["posts", "new", "edit"].includes(s) ? "posts" : "texts"
+  } else body = <TextsForm fields={FIELDS} values={await getTexts()} photos={(await getMinistryPhotos()) ?? []} />
+  const tab = ["cards", "quizzes", "stories", "sections", "questions", "books"].includes(s) ? s : ["posts", "new", "edit"].includes(s) ? "posts" : "texts"
   return (
     <main className="container adm-wrap">
       <header className="adm-bar">
@@ -40,7 +55,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <form action={logout}><button className="textlink">Выйти</button></form>
           </div>
         </div>
-        <AdminTabs tab={tab} />
+        <AdminTabs tab={tab} badges={{ questions: waiting }} />
       </header>
       {body}
     </main>

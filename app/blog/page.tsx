@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { PostCard } from "@/components/Posts"
 import { loadPosts } from "@/lib/posts"
+import { getBlogTheme } from "@/lib/sections"
 
 export const revalidate = 60
 export const metadata: Metadata = { title: "Блог — Христос в тебе", description: "Статьи и заметки о жизни с Богом" }
@@ -10,6 +11,7 @@ const PER = 12
 
 export default async function Blog({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const all = await loadPosts()
+  const theme = await getBlogTheme()
   const pages = Math.max(1, Math.ceil(all.length / PER))
   const page = Math.min(pages, Math.max(1, parseInt((await searchParams).page ?? "1", 10) || 1))
   const list = all.slice((page - 1) * PER, page * PER)
@@ -29,7 +31,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ p
             {list.length ? (
               <div className="posts">
                 {list.map((p) => (
-                  <PostCard p={p} key={p.id} />
+                  <PostCard p={p} theme={theme} key={p.id} />
                 ))}
               </div>
             ) : (

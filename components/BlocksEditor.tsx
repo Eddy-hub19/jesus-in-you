@@ -1,6 +1,7 @@
 "use client"
 
 import { signUploads } from "@/app/admin/actions"
+import { RichEditor } from "@/components/RichEditor"
 
 // Редактор блоков «текст / фото» (для страниц блоков). Состояние держит родитель.
 export type EB = { k: number } & ({ t: "text"; v: string } | { t: "img"; path?: string; url?: string; file?: File; preview?: string })
@@ -52,13 +53,13 @@ export function BlocksEditor({ blocks, onChange, onError }: { blocks: EB[]; onCh
         {blocks.map((b, i) => (
           <div className="adm-block" key={b.k}>
             <div className="adm-block__bar">
-              <span>{b.t === "text" ? "Текст" : "Фото"}</span>
+              <span>{b.t === "text" ? "Текст" : "Фото"} · блок {i + 1}</span>
               <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Выше">↑</button>
               <button type="button" onClick={() => move(i, 1)} disabled={i === blocks.length - 1} aria-label="Ниже">↓</button>
               <button type="button" onClick={() => onChange(blocks.filter((_, x) => x !== i))} aria-label="Удалить">✕</button>
             </div>
             {b.t === "text" ? (
-              <textarea value={b.v} rows={6} aria-label="Текст" onChange={(e) => onChange(blocks.map((x, y) => (y === i && x.t === "text" ? { ...x, v: e.target.value } : x)))} />
+              <RichEditor value={b.v} rows={8} preview="toggle" onChange={(v) => onChange(blocks.map((x, y) => (y === i && x.t === "text" ? { ...x, v } : x)))} />
             ) : (
               <img src={b.preview ?? b.url} alt="" />
             )}

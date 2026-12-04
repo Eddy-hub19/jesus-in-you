@@ -1,7 +1,13 @@
 import Posts from "@/components/Posts"
 import Story from "@/components/Story"
+import StorySection from "@/components/StorySection"
+import { getStories } from "@/lib/stories"
+import { getSections } from "@/lib/sections"
+import type { Place } from "@/lib/story-types"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import CardArt from "@/components/CardArt"
+import Slider from "@/components/Slider"
+import QaSection from "@/components/QaSection"
 import { getCards, getMinistryPhotos } from "@/lib/cards"
 import { getTexts } from "@/lib/texts"
 
@@ -11,6 +17,36 @@ export default async function Home() {
   const t = await getTexts()
   const cards = await getCards()
   const photos = await getMinistryPhotos()
+  const stories = await getStories()
+  const sections = await getSections()
+  // История ставится в место, выбранное в админке; номер (для якорей и id) сквозной
+  const slot = (p: Place) =>
+    [
+      ...stories.flatMap((st, i) => ((st.place ?? "cards") === p ? [<StorySection story={st} index={i} key={i} />] : [])),
+      ...sections.flatMap((sc, i) =>
+        (sc.place ?? "about") === p
+          ? [
+              sc.theme && sc.theme !== "plain" ? (
+                <section className="story" id={`section-${i + 1}`} aria-label={sc.title} key={`sec${i}`}>
+                  <div className="container">
+                    <div className={`story__card sec-card reveal${sc.theme !== "peach" ? ` story__card--${sc.theme}` : ""}`}>
+                      <h2>{sc.title}</h2>
+                      <Story text={sc.body} />
+                    </div>
+                  </div>
+                </section>
+              ) : (
+                <section className="about" id={`section-${i + 1}`} aria-label={sc.title} key={`sec${i}`}>
+                  <div className="container">
+                    <div className="sec-head reveal"><h2>{sc.title}<span className="dot">.</span></h2></div>
+                    <Story text={sc.body} />
+                  </div>
+                </section>
+              ),
+            ]
+          : [],
+      ),
+    ]
   const about = t.about
   return (
     <>
@@ -43,9 +79,7 @@ export default async function Home() {
                 loading="eager"
               />
             </div>
-            <div className="float float--tl">
-              <b>{t.float_tl_title}</b><span>{t.float_tl_sub}</span>
-            </div>
+            <div className="float float--tl"><b>{t.float_tl_title}</b><span>{t.float_tl_sub}</span></div>
             <div className="float float--br"><b>{t.float_br_title}</b><span>{t.float_br_sub}</span></div>
             </div>
           </div>
@@ -76,13 +110,15 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      {slot("hero")}
 
       
       {cards.length > 0 && (
       <section className="cards" aria-label="Разделы проекта">
-        <div className="container cards__grid">
+        <div className="container">
+          <Slider label="Разделы проекта" trackClass="cards__track">
           {cards.map((c, i) => (
-            <article className="card reveal" key={i}>
+            <article className="card" key={i}>
               <CardArt kind={c.art} img={c.artImg?.url} />
               <h3>{c.title}</h3>
               <p>{c.text}</p>
@@ -91,78 +127,13 @@ export default async function Home() {
               ></a>
             </article>
           ))}
+          </Slider>
         </div>
       </section>
       )}
 
       
-      <section className="story" id="story" aria-labelledby="story-title">
-        <div className="container">
-          <div className="story__card reveal">
-            <div className="story__head">
-              <div className="story__art">
-                
-                <svg viewBox="0 0 190 120" aria-hidden="true">
-                  <g stroke="#F0B25E" strokeWidth="3" strokeLinecap="round">
-                    <path d="M95 6v12M62 16l6 10M128 16l-6 10M38 36l9 6M152 36l-9 6" />
-                  </g>
-                  <path d="M8 116c18-34 46-52 87-52s70 18 87 52Z" fill="#B7A48C" />
-                  <path
-                    d="M88 116c-24-10 18-18-6-30s34-12 22-26"
-                    fill="none"
-                    stroke="#FFF1E4"
-                    strokeWidth="9"
-                    strokeLinecap="round"
-                  />
-                  <path d="M95 30v36M84 42h22" stroke="#7B5E45" strokeWidth="4.500" strokeLinecap="round" />
-                </svg>
-                <img
-                  src="img/story-wide.png"
-                  alt="Холм с крестом, дорога и лучи света" data-art
-                  loading="lazy"
-                />
-              </div>
-              <div className="story__main">
-                <p className="label">История покаяния</p>
-                <h2 id="story-title">Как я встретил Иисуса</h2>
-                <div className="collapse" id="preview-wrap">
-                  <div>
-                    <p className="preview">{t.story_preview}<button
-                        className="more"
-                        type="button" data-toggle
-                        aria-label="Читать дальше"
-                        aria-controls="full-story"
-                        aria-expanded="false"
-                      >
-                        …
-                      </button>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="story__side">
-              <button
-                className="btn btn--outline"
-                type="button"
-                id="story-btn" data-toggle
-                aria-controls="full-story"
-                aria-expanded="false"
-              >
-                <span id="story-btn-t">Развернуть историю</span>
-                <svg className="arr" width="18" height="18" aria-hidden="true"><use href="#i-up" /></svg>
-              </button>
-              <span className="note"
-                ><svg aria-hidden="true"><use href="#i-doc" /></svg>Длинный рассказ внутри</span
-              >
-            </div>
-
-            <div className="collapse is-closed full" id="full-story" role="region" aria-label="Полный текст истории">
-              <div>
-                <Story text={t.story_full} /></div></div>
-          </div>
-        </div>
-      </section>
+      {slot("cards")}
 
       
       {about && (
@@ -173,10 +144,13 @@ export default async function Home() {
           </div>
         </section>
       )}
+      {slot("about")}
       <section className="ministry" id="ministry" aria-labelledby="ministry-title">
         <div className="container">
-          <div className="ministry__card reveal">
-            {photos.length ? (
+          <div className={`ministry__card reveal${photos !== null && !photos.length ? " ministry__card--solo" : ""}`}>
+            {photos === null ? (
+              <img className="ministry__img" src="/img/ministry.jpg" alt="Разговор об Иисусе с молодыми людьми на городской площади в Италии" loading="lazy" />
+            ) : photos.length ? (
               <div className="ministry__gal">
                 <div className="ministry__gallery">
                   {photos.map((p) => (
@@ -186,9 +160,7 @@ export default async function Home() {
                   ))}
                 </div>
               </div>
-            ) : (
-              <img className="ministry__img" src="/img/ministry.jpg" alt="Разговор об Иисусе с молодыми людьми на городской площади в Италии" loading="lazy" />
-            )}
+            ) : null}
             <div className="ministry__body">
               <p className="label">Служение</p>
               <h2 id="ministry-title">{t.ministry_title}</h2>
@@ -197,6 +169,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      {slot("ministry")}
       <section className="blog" id="blog" aria-labelledby="blog-title">
         <div className="container">
           <div className="sec-head reveal" id="lessons">
@@ -209,17 +182,21 @@ export default async function Home() {
           </div>
 
           <Posts /></div></section>
+      {slot("blog")}
+      <QaSection />
+      {slot("questions")}
 
       
       <section className="chat" aria-label="Чаты">
         <div className="container">
-          <a className="chatbar reveal" href="https://t.me/cuoredidio">
+          <a className="chatbar reveal" href="https://t.me/vstuplenie777_bot">
             <svg className="chatbar__ico" aria-hidden="true"><use href="#i-chat" /></svg>
             <span className="chatbar__t"><b>{t.chat_title}</b><span>{t.chat_text}</span></span>
             <span className="go" aria-hidden="true"><svg><use href="#i-arrow" /></svg></span>
           </a>
         </div>
       </section>
+      {slot("support")}
 
     
     <section className="support" id="support" aria-labelledby="support-title">
@@ -238,6 +215,22 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      {slot("donate")}
+      <section className="chatcta" aria-label="Чат">
+        <div className="container">
+          <div className="reveal">
+            <a className="chatcta__card" href="https://t.me/vstuplenie777_bot" target="_blank" rel="noopener noreferrer">
+              <span className="chatcta__ico" aria-hidden="true"><svg><use href="#i-chat" /></svg></span>
+              <span className="chatcta__t">
+                <h2>{t.chat_title}</h2>
+                <p>{t.chat_text}</p>
+              </span>
+              <span className="chatcta__btn"><span className="chatcta__lbl">Войти в чат</span><svg aria-hidden="true"><use href="#i-arrow" /></svg></span>
+            </a>
+          </div>
+        </div>
+      </section>
+      {slot("end")}
 
     </main>
 

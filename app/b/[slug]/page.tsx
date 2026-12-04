@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { getCards } from "@/lib/cards"
-import { textToHtml } from "@/lib/posts"
+import { mdToHtml } from "@/lib/md"
+import { plain } from "@/lib/posts"
 
 export const revalidate = 60
 
@@ -11,7 +12,7 @@ const load = async (slug: string) => (await getCards()).find((c) => c.slug === s
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = await load((await params).slug)
   if (!c) return { title: "Страница не найдена" }
-  const text = c.content!.flatMap((b) => (b.t === "text" ? [b.v] : [])).join(" ").replace(/\s+/g, " ").trim()
+  const text = plain(c.content!.flatMap((b) => (b.t === "text" ? [mdToHtml(b.v)] : [])).join(" "))
   const description = text.slice(0, 160) || c.text || undefined
   const img = c.content!.find((b) => b.t === "img")
   const image = img && img.t === "img" ? img.url : "/img/post-placeholder.png"
@@ -40,7 +41,7 @@ export default async function BlockPage({ params }: { params: Promise<{ slug: st
                 b.t === "img" ? (
                   <img key={i} className="article__img" src={b.url} alt="" loading="lazy" />
                 ) : (
-                  <div key={i} className="post__text post__text--full" dangerouslySetInnerHTML={{ __html: textToHtml(b.v) }} />
+                  <div key={i} className="prose article__prose" dangerouslySetInnerHTML={{ __html: mdToHtml(b.v) }} />
                 ),
               )}
               <div className="post__links">
