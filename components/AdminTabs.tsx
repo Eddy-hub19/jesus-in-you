@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 
-const TABS = [["texts", "Тексты сайта", "/admin"], ["cards", "Блоки", "/admin?s=cards"], ["stories", "Истории", "/admin?s=stories"], ["sections", "Секции", "/admin?s=sections"], ["quizzes", "Викторины", "/admin?s=quizzes"], ["questions", "Вопросы", "/admin?s=questions"], ["books", "Книги", "/admin?s=books"], ["posts", "Посты", "/admin?s=posts"]]
+const TABS = [["texts", "Тексты сайта", "/admin"], ["cards", "Блоки", "/admin?s=cards"], ["stories", "Истории", "/admin?s=stories"], ["sections", "Секции", "/admin?s=sections"], ["quizzes", "Викторины", "/admin?s=quizzes"], ["questions", "Вопросы", "/admin?s=questions"], ["books", "Книги", "/admin?s=books"], ["greeting", "Приветствие", "/admin?s=greeting"], ["posts", "Посты", "/admin?s=posts"]]
 
 export function AdminTabs({ tab, badges = {} }: { tab: string; badges?: Record<string, number> }) {
   const ref = useRef<HTMLElement>(null)

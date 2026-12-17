@@ -11,6 +11,7 @@ import type { Quiz } from "@/lib/quizzes"
 import { MAX_SECTIONS, MAX_STORIES, PLACES, POST_THEMES, SEC_THEMES, THEMES, type PostTheme, type Section, type Story } from "@/lib/story-types"
 import { getStories } from "@/lib/stories"
 import { getBooks } from "@/lib/books"
+import { MAX_AUDIO_BYTES, MAX_AUDIO_MB, getGreeting, type Greeting } from "@/lib/greeting"
 import { MAX_BOOKS, MAX_BOOK_BYTES, MAX_BOOK_MB, type Book } from "@/lib/book-types"
 import { QCOLS, type Question } from "@/lib/questions"
 import { revalidateBlog, textToHtml, type Block } from "@/lib/posts"
@@ -514,4 +515,56 @@ export async function saveBooks(input: InBook[]): Promise<{ ok?: boolean; msg?: 
   if (gone.length) await s.storage.from(BOOKS).remove(gone)
   revalidatePath("/books")
   return { ok: true, msg: "Сохранено. Страница «Книги» обновлена.", books }
+}
+
+// ---------- Голосовое приветствие (mp3 / ogg / m4a / wav) ----------
+const AUDIO = "audio"
+let audioBucketOk = false
+async function ensureAudioBucket(): Promise<boolean> {
+  if (audioBucketOk) return true
+  const s = db().storage
+  const { data } = await s.getBucket(AUDIO)
+  if (!data) {
+    let r = await s.createBucket(AUDIO, { public: true, fileSizeLimit: MAX_AUDIO_BYTES + 1024 * 1024 })
+    if (r.error) r = await s.createBucket(AUDIO, { public: true })
+    if (r.error) { console.error("createBucket audio failed:", r.error.message); return false }
+  }
+  return (audioBucketOk = true)
+}
+const AUDIO_RE = /^audio\/[0-9a-f-]{36}\.(mp3|ogg|oga|m4a|aac|wav|webm|opus)$/
+
+export async function signGreetingUpload(name: string, size: number): Promise<{ msg?: string; path?: string; url?: string }> {
+  if (!(await isAdmin())) return { msg: NO }
+  const ext = String(name ?? "").split(".").pop()?.toLowerCase() ?? ""
+  if (!/^(mp3|ogg|oga|m4a|aac|wav|webm|opus)$/.test(ext)) return { msg: "Нужен аудиофайл: mp3, ogg, m4a или wav." }
+  if (!(size > 0 && size <= MAX_AUDIO_BYTES)) return { msg: `Файл больше ${MAX_AUDIO_MB} МБ.` }
+  if (!(await ensureAudioBucket())) return { msg: "Не удалось подготовить хранилище для аудио." }
+  const path = `audio/${randomUUID()}.${ext}`
+  const { data, error } = await db().storage.from(AUDIO).createSignedUploadUrl(path)
+  if (error || !data) return { msg: "Не удалось подготовить загрузку." }
+  return { path, url: data.signedUrl }
+}
+
+export async function saveGreeting(input: { path?: string; size?: number; title: string; caption: string; peaks: number[] } | null): Promise<{ ok?: boolean; msg?: string; greeting?: Greeting | null }> {
+  if (!(await isAdmin())) return { msg: NO }
+  const s = db()
+  const old = await getGreeting()
+  let g: Greeting | null = null
+  if (input) {
+    const path = String(input.path ?? "")
+    if (!AUDIO_RE.test(path)) return { msg: "Сначала выберите аудиофайл." }
+    if (!(await s.storage.from(AUDIO).exists(path))) return { msg: "Файл не загрузился. Попробуйте ещё раз." }
+    const peaks = (Array.isArray(input.peaks) ? input.peaks : []).slice(0, 120).map((n) => Math.max(0, Math.min(1, Math.round(Number(n) * 100) / 100 || 0)))
+    g = { path, url: s.storage.from(AUDIO).getPublicUrl(path).data.publicUrl, size: Math.max(0, Math.min(Number(input.size) || 0, MAX_AUDIO_BYTES)), title: str(input.title, 120), caption: str(input.caption, 200), peaks }
+  }
+  const { error } = g
+    ? await s.from("site_texts").upsert({ key: "greeting", value: JSON.stringify(g), updated_at: new Date().toISOString() }, { onConflict: "key" })
+    : await s.from("site_texts").delete().eq("key", "greeting")
+  if (error) {
+    console.error("saveGreeting failed:", error.message)
+    return { msg: "Не удалось сохранить." }
+  }
+  if (old?.path && old.path !== g?.path) await s.storage.from(AUDIO).remove([old.path])
+  revalidatePath("/")
+  return { ok: true, msg: g ? "Сохранено. Приветствие появилось на главной." : "Приветствие убрано с сайта.", greeting: g }
 }

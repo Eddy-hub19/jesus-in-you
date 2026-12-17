@@ -10,6 +10,8 @@ import Slider from "@/components/Slider"
 import QaSection from "@/components/QaSection"
 import { getCards, getMinistryPhotos } from "@/lib/cards"
 import { getTexts } from "@/lib/texts"
+import { getGreeting } from "@/lib/greeting"
+import GreetingPlayer from "@/components/GreetingPlayer"
 
 export const revalidate = 60 // короткий ISR; плюс revalidatePath из админки и webhook
 
@@ -19,6 +21,7 @@ export default async function Home() {
   const photos = await getMinistryPhotos()
   const stories = await getStories()
   const sections = await getSections()
+  const greeting = await getGreeting()
   // История ставится в место, выбранное в админке; номер (для якорей и id) сквозной
   const slot = (p: Place) =>
     [
@@ -102,14 +105,18 @@ export default async function Home() {
               ></a>
             </div>
             <nav className="chips" aria-label="Быстрые ссылки">
-              <a className="chip" href="#story">История покаяния</a>
-              <a className="chip" href="#ministry">Моё служение</a>
-              <a className="chip" href="#blog">Блог</a>
-              <a className="chip" href="#support">Поддержать</a>
+              <a className="chip chip--coral" href="#story">История покаяния</a>
+              <a className="chip chip--sage" href="#ministry">Моё служение</a>
+              <a className="chip chip--sky" href="#blog">Блог</a>
+              <a className="chip chip--plum" href="#questions">Вопросы</a>
+              <a className="chip chip--gold" href="/books">Книги</a>
+              <a className="chip chip--sky" href="https://t.me/cuoredidio">Чат</a>
+              <a className="chip chip--cocoa" href="#support">Поддержать</a>
             </nav>
           </div>
         </div>
       </section>
+      {greeting && <GreetingPlayer url={greeting.url} title={greeting.title} caption={greeting.caption} peaks={greeting.peaks} />}
       {slot("hero")}
 
       

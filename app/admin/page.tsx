@@ -19,6 +19,8 @@ import { QuestionsAdmin } from "@/components/AdminQuestions"
 import { getAllQuestions, QUESTIONS_SQL } from "@/lib/questions"
 import { BooksEditor } from "@/components/AdminBooks"
 import { getBooks } from "@/lib/books"
+import { GreetingEditor } from "@/components/AdminGreeting"
+import { getGreeting } from "@/lib/greeting"
 import AdminPosts from "@/components/AdminPosts"
 
 export const metadata: Metadata = { title: "Админка", robots: { index: false, follow: false } }
@@ -38,13 +40,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   else if (s === "quizzes") body = <QuizzesEditor initial={await getQuizzes()} />
   else if (s === "stories") body = <StoriesEditor initial={await getStories()} />
   else if (s === "books") body = <BooksEditor initial={await getBooks()} />
+  else if (s === "greeting") body = <GreetingEditor initial={await getGreeting()} />
   else if (s === "sections") body = <SectionsEditor initial={await getSections()} />
   else if (s === "new") body = <PostEditor />
   else if (s === "edit") {
     const { data } = /^\d{1,15}$/.test(id ?? "") ? await db().from("posts").select("id,title,posted_at,blocks").eq("id", Number(id)).eq("source", "manual").maybeSingle() : { data: null }
     body = data ? <PostEditor initial={{ id: data.id, title: data.title ?? "", at: data.posted_at, blocks: (data.blocks ?? []) as Block[] }} /> : <p>Пост не найден.</p>
   } else body = <TextsForm fields={FIELDS} values={await getTexts()} photos={(await getMinistryPhotos()) ?? []} />
-  const tab = ["cards", "quizzes", "stories", "sections", "questions", "books"].includes(s) ? s : ["posts", "new", "edit"].includes(s) ? "posts" : "texts"
+  const tab = ["cards", "quizzes", "stories", "sections", "questions", "books", "greeting"].includes(s) ? s : ["posts", "new", "edit"].includes(s) ? "posts" : "texts"
   return (
     <main className="container adm-wrap">
       <header className="adm-bar">

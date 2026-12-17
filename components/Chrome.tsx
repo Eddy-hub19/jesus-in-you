@@ -1,6 +1,7 @@
 import Script from "next/script"
 import Quiz from "./Quiz"
 import ToTop from "./ToTop"
+import BurgerMenu from "./BurgerMenu"
 import Lightbox from "./Lightbox"
 
 // Общие части страниц. base="" на главной, base="/" на остальных (якоря меню ведут на главную).
@@ -68,10 +69,10 @@ export function Header({ base = "" }: { base?: string }) {
           <a href="/books">Книги</a>
           <a href={`${base}#support`}>Поддержать</a>
         </nav>
-        
-        <a className="btn btn--dark" href="https://t.me/daniilbielikov" aria-label="Написать мне в Telegram"
+        <a className="btn btn--dark header__write" href="https://t.me/daniilbielikov" aria-label="Написать мне в Telegram"
           >Написать мне <svg className="arr" aria-hidden="true"><use href="#i-up" /></svg
         ></a>
+        <BurgerMenu base={base} />
       </div>
     </header>
   )

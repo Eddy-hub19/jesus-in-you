@@ -28,6 +28,7 @@ export default function PostCardView({ p, date, theme = "plain" }: { p: Post; da
     if (!open && d.open) d.close()
   }, [open])
 
+  const photoOnly = shown.length > 0 && !p.html.replace(/<[^>]+>/g, "").trim() && !p.title // без текста — фото на весь блок
   const modal = !!(p.html || p.title) // любая карточка открывает окно с текстом
   const onClick = (e: React.MouseEvent) => {
     if (modal && !(e.target as HTMLElement).closest("a,button,video")) setOpen(true)
@@ -35,7 +36,7 @@ export default function PostCardView({ p, date, theme = "plain" }: { p: Post; da
 
   return (
     <article
-      className={`post reveal${modal ? " post--open" : ""}${theme !== "plain" ? ` post--t-${theme}${theme !== "peach" ? " post--dark" : ""}` : ""}`}
+      className={`post reveal${photoOnly ? " post--photo" : ""}${modal ? " post--open" : ""}${theme !== "plain" ? ` post--t-${theme}${theme !== "peach" ? " post--dark" : ""}` : ""}`}
       onClick={onClick}
       onKeyDown={(e) => { if (modal && e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOpen(true) } }}
       {...(modal ? { role: "button", tabIndex: 0, "aria-label": "Открыть пост" } : {})}
