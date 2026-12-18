@@ -58,7 +58,7 @@ export default async function Home() {
 
     <main>
       
-      <section className="hero" id="about" aria-labelledby="h1">
+      <section className="hero" id={about ? "hero" : "about"} aria-labelledby="h1">
         <div className="container hero__grid">
           <div className="hero__art reveal">
             <div className="hero__tilt">
@@ -144,7 +144,7 @@ export default async function Home() {
 
       
       {about && (
-        <section className="about" aria-label="Обо мне">
+        <section className="about" id="about" aria-label="Обо мне">
           <div className="container">
             <div className="sec-head reveal"><h2>Обо мне<span className="dot">.</span></h2></div>
             <Story text={about} />
