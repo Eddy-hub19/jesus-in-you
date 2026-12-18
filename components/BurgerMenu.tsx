@@ -12,7 +12,8 @@ export default function BurgerMenu({ base = "" }: { base?: string }) {
     document.documentElement.style.overflow = "hidden"
     return () => { removeEventListener("keydown", k); document.documentElement.style.overflow = "" }
   }, [open])
-  const close = () => setOpen(false)
+  // снимаем блокировку прокрутки сразу, до перехода по якорю: иначе браузер не прокрутит страницу
+  const close = () => { document.documentElement.style.overflow = ""; setOpen(false) }
   const P = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
   const items: [string, string, string, string][] = [
     [`${base}#about`, "Обо мне", "coral", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-7 8-7s8 3 8 7"],
