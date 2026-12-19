@@ -29,7 +29,6 @@ function inline(s: string): string {
     .join("")
 }
 
-/** Безопасный HTML из обычного текста: всё экранируется, ссылки http/https кликабельны, стихи из Библии — цитаты. */
 export function textToHtml(s: string): string {
   return s
     .split(/\n{2,}/)
@@ -49,7 +48,6 @@ export function textToHtml(s: string): string {
 const ENT: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"' }
 export const plain = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&(amp|lt|gt|quot);/g, (m) => ENT[m]).replace(/\s+/g, " ").trim()
 
-/** Строки (от новых к старым) -> посты. Альбом = общий media_group_id: один пост, подпись из сообщения, где она есть. */
 export function merge(rows: Row[]): Post[] {
   const out: Post[] = []
   const groups = new Map<string, Post>()
@@ -71,7 +69,6 @@ export function merge(rows: Row[]): Post[] {
   return out
 }
 
-/** all=true — вместе со скрытыми (только для админки). */
 export async function loadPosts(all = false): Promise<Post[]> {
   let q = db().from("posts").select(COLS).order("posted_at", { ascending: false }).limit(1000)
   if (!all) q = q.eq("is_hidden", false)
@@ -83,7 +80,6 @@ export async function loadPosts(all = false): Promise<Post[]> {
   return merge((data ?? []) as Row[])
 }
 
-/** Один видимый пост (с остальными частями альбома) или null. Ошибку БД не маскируем под 404. */
 export async function getPost(id: number): Promise<Post | null> {
   const s = db()
   const { data, error } = await s.from("posts").select(COLS).eq("id", id).eq("is_hidden", false).maybeSingle()

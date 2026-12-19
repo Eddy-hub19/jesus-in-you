@@ -2,20 +2,15 @@ import { createHmac, timingSafeEqual, createHash } from "crypto"
 import { cookies, headers } from "next/headers"
 import { db } from "./supabase"
 
-// В продакшене префикс __Host-: кука только по https, без Domain, на весь сайт
 const COOKIE = process.env.NODE_ENV === "production" ? "__Host-admin_session" : "admin_session"
-const TTL = 60 * 60 * 24 * 7 // 7 дней
+const TTL = 60 * 60 * 24 * 7
 
 const sha = (v: string) => createHash("sha256").update(v).digest()
-// Ключ подписи зависит и от пароля: смена ADMIN_USERNAME, ADMIN_PASSWORD или SESSION_SECRET мгновенно разлогинивает все сессии.
 const sign = (v: string) =>
   createHmac("sha256", `${process.env.SESSION_SECRET}:${sha(`${process.env.ADMIN_USERNAME ?? ""}\n${process.env.ADMIN_PASSWORD ?? ""}`).toString("hex")}`).update(v).digest("hex")
 
-// Значения из окружения часто содержат лишнее при вставке в панель хостинга: пробелы, перенос строки, кавычки.
 const clean = (v?: string) => (v ?? "").trim().replace(/^(["'])(.*)\1$/s, "$2").trim()
 
-// Логин + пароль. Оба сравниваются за постоянное время и оба проверяются всегда (нельзя понять, что именно неверно).
-// Если ADMIN_USERNAME не задан, вход остаётся только по паролю (обратная совместимость), задай его в окружении.
 export function checkCredentials(user: string, pw: string) {
   const passOk = timingSafeEqual(sha(pw.trim()), sha(clean(process.env.ADMIN_PASSWORD)))
   const expected = clean(process.env.ADMIN_USERNAME).toLowerCase()
@@ -51,8 +46,6 @@ export async function isAdmin() {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-// Защита от перебора: 5 неудач за 15 минут с одного IP и 30 по всему сайту (против распределённого перебора).
-// Счётчики в таблице admin_throttle (общие для всех серверных инстансов). Если таблицы нет, работаем в памяти процесса.
 const WINDOW = 15 * 60_000
 const LIMITS = { ip: 5, global: 30 }
 type Rec = { n: number; t: number }
@@ -80,7 +73,6 @@ async function clear(k: string) {
 
 export async function throttle(): Promise<{ blocked: boolean; fail: () => Promise<void>; reset: () => Promise<void> }> {
   const h = await headers()
-  // Платформа подставляет настоящий IP клиента; доверяем ей, а не произвольному заголовку.
   const ip = (h.get("x-vercel-forwarded-for") || h.get("x-real-ip") || h.get("x-forwarded-for") || "local").split(",")[0].trim()
   const keys = { ip: `ip:${ip}`, global: "global" }
   const now = Date.now()

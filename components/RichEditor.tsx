@@ -5,10 +5,9 @@ import { mdToHtml } from "@/lib/md"
 
 type Edit = (v: string, s: number, e: number) => { v: string; s: number; e: number }
 
-// Редактор большого текста: панель форматирования над текстовым полем и живой предпросмотр (тот же рендер, что на сайте).
 export function RichEditor({ value, onChange, rows = 16, preview = "side" }: { value: string; onChange: (v: string) => void; rows?: number; preview?: "side" | "toggle" }) {
   const ta = useRef<HTMLTextAreaElement>(null)
-  const [show, setShow] = useState(false) // для режима toggle
+  const [show, setShow] = useState(false)
 
   const edit = (fn: Edit) => {
     const el = ta.current
@@ -19,7 +18,6 @@ export function RichEditor({ value, onChange, rows = 16, preview = "side" }: { v
   }
   const wrap = (pre: string, post: string, ph: string) =>
     edit((v, s, e) => { const t = v.slice(s, e) || ph; return { v: v.slice(0, s) + pre + t + post + v.slice(e), s: s + pre.length, e: s + pre.length + t.length } })
-  // строки: добавляет префикс всем выделенным строкам, а если он уже есть у всех, снимает
   const lines = (mk: (i: number) => string, strip: RegExp) =>
     edit((v, s, e) => {
       const ls = v.lastIndexOf("\n", s - 1) + 1

@@ -1,4 +1,3 @@
-// Использование: npm run webhook -- https://ваш-домен.com
 const base = process.argv[2]
 const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_WEBHOOK_SECRET: secret } = process.env
 if (!base || !token || !secret) {

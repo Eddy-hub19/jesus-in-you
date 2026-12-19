@@ -1,6 +1,3 @@
-// Сжатие книги прямо в браузере перед загрузкой. Работает только если файл тяжёлый, чтобы не портить лёгкие книги.
-// EPUB: пережимаются картинки внутри, текст не трогаем.
-// PDF: сначала без потерь (перепаковка), и только если файл всё равно не влезает в лимит, страницы пережимаются в картинки.
 export const SOFT_BYTES = 10 * 1024 * 1024
 
 type Progress = (text: string) => void
@@ -32,13 +29,12 @@ async function compressEpub(file: File, progress: Progress): Promise<File> {
       c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height)
       const png = /\.png$/i.test(f.name)
       const b = await toBlob(c, png ? "image/png" : "image/jpeg", 0.82)
-      // имя и тип остаются прежними, чтобы не ломать ссылки внутри книги
       if (b && b.size < src.size) zip.file(f.name, b, { compression: "STORE" })
-    } catch { /* оставляем картинку как есть */ }
+    } catch { }
   }
   progress("Упаковываю книгу…")
   const mt = zip.file("mimetype")
-  if (mt) zip.file("mimetype", await mt.async("string"), { compression: "STORE" }) // по стандарту EPUB без сжатия
+  if (mt) zip.file("mimetype", await mt.async("string"), { compression: "STORE" })
   const blob = await zip.generateAsync({ type: "blob", mimeType: "application/epub+zip", compression: "DEFLATE", compressionOptions: { level: 9 } })
   return new File([blob], file.name, { type: "application/epub+zip" })
 }
@@ -47,16 +43,14 @@ async function compressPdf(file: File, limit: number, progress: Progress): Promi
   const { PDFDocument } = await import("pdf-lib")
   const bytes = new Uint8Array(await file.arrayBuffer())
   let best: File = file
-  // 1) без потерь
   try {
     progress("Оптимизирую PDF…")
     const doc = await PDFDocument.load(bytes, { updateMetadata: false })
     const saved = await doc.save({ useObjectStreams: true })
     if (saved.byteLength < file.size) best = new File([saved as BlobPart], file.name, { type: "application/pdf" })
-  } catch { /* зашифрованный или нестандартный PDF: идём дальше */ }
+  } catch { }
   if (best.size <= limit) return best
 
-  // 2) файл всё ещё не влезает: пережимаем страницы в картинки, от мягкого качества к сильному
   const pdf = await import("pdfjs-dist")
   pdf.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs"
   const task = pdf.getDocument({ data: bytes.slice() })

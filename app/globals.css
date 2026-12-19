@@ -16,7 +16,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 
-/* ---------- Header ---------- */
 .header{background:rgba(253,249,243,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:50}
 .header__in{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
 .logo{display:inline-flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:-.03em;white-space:nowrap}
@@ -28,7 +27,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .nav a::after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}
 .nav a:hover::after{transform:scaleX(1)}
 
-/* ---------- Buttons ---------- */
 .btn{display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;font-weight:600;transition:transform .2s,box-shadow .2s,background .2s}
 .btn:hover{transform:translateY(-2px)}
 .btn--dark{background:var(--ink);color:#fff;padding:14px 22px;font-size:15px}
@@ -42,7 +40,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .btn--lg:hover .circ svg{transform:translateX(3px)}
 .btn--lg .ico{width:30px;height:30px;flex:none}
 
-/* ---------- Hero ---------- */
 .hero{padding:28px 0 8px}
 .hero__grid{display:grid;gap:24px;align-items:center}
 .hero__art{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:1/1}
@@ -73,7 +70,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:12px 20px;font-size:15px;transition:background .2s,transform .2s,border-color .2s}
 .chip:hover{background:var(--peach);border-color:#EBCDB8;transform:translateY(-2px)}
 
-/* ---------- Four cards ---------- */
 .cards{padding:28px 0 12px}
 .cards__grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .card{position:relative;display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px 14px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
@@ -90,7 +86,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .card:hover .go{background:var(--ink);color:#fff;transform:translateX(3px)}
 .card__link::after{content:"";position:absolute;inset:0;border-radius:var(--r-card)}
 
-/* ---------- Story ---------- */
 .story{padding:20px 0}
 .story__card{position:relative;background:linear-gradient(110deg,#FDEEE3 0%,#FBE3D2 60%,#FCE9DC 100%);border:1px solid #F3D5C0;border-radius:24px;padding:22px 18px;overflow:hidden}
 .story__head{display:grid;gap:14px}
@@ -118,7 +113,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .prose blockquote p{margin:0}
 .prose cite{font-style:normal;color:var(--accent-ink);font-weight:600}
 
-/* ---------- Blog ---------- */
 .blog{padding:48px 0 20px}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
 .sec-head h2{font-size:clamp(40px,10vw,60px);letter-spacing:-.04em}
@@ -139,7 +133,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .post p{margin:0;color:var(--muted-strong);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .post .textlink{margin-top:auto;padding-top:10px}
 
-/* ---------- Chat bar ---------- */
 .chat{padding:36px 0 40px}
 .chatbar{display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:24px;padding:22px 20px;transition:transform .2s,box-shadow .2s}
 .chatbar:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(31,27,24,.28)}
@@ -151,7 +144,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .chatbar .go svg{transition:transform .2s}
 .chatbar:hover .go svg{transform:translateX(5px)}
 
-/* ---------- Footer ---------- */
 .footer{border-top:1px solid var(--line);padding:22px 0 26px}
 .footer__in{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .footer .logo{font-size:19px;gap:10px}
@@ -164,13 +156,10 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .social a:hover{color:var(--accent);transform:translateY(-2px)}
 .social svg{width:24px;height:24px}
 
-
-/* ---------- Reveal ---------- */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
 .no-js .reveal{opacity:1;transform:none}
 
-/* ---------- ≥640 ---------- */
 @media (min-width:640px){
   :root{--gutter:28px}
   .card{padding:20px 18px;gap:6px 14px}
@@ -183,7 +172,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
   .story__art{width:190px;height:120px}
 }
 
-/* ---------- ≥1024 ---------- */
 @media (min-width:1024px){
   :root{--gutter:40px}
   .header{position:sticky;top:0}
@@ -218,7 +206,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
   .social{justify-content:flex-end}
 }
 @media (min-width:1024px){
-  /* hero card art on desktop: text left, CTAs under subtitle */
   .hero__text{display:grid;grid-template-columns:1fr;justify-items:start}
 }
 @media (prefers-reduced-motion:reduce){
@@ -227,7 +214,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
   .reveal{opacity:1;transform:none}
 }
 
-/* ---------- Post with photo cover + modal ---------- */
 .post__cover--img{width:100%;height:150px;object-fit:cover;object-position:center top;display:block}
 .post .textlink{background:none;border:0;font-family:inherit;cursor:pointer;align-self:flex-start}
 .post__verse{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;border:1px solid #E6C9B4;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:600;color:var(--accent-ink)}
@@ -254,7 +240,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 @media (min-width:1024px){
 }
 
-/* ---------- Admin ---------- */
 .adm-wrap{max-width:1080px;padding:32px 16px 80px}
 .adm{display:flex;flex-direction:column;gap:18px}
 .adm h1{font-size:clamp(30px,7vw,44px);letter-spacing:-.03em;margin:0 0 6px}
@@ -268,7 +253,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .adm--out{margin-top:24px}
 .adm .btn,.adm .textlink{cursor:pointer;align-self:flex-start;border:0;font-family:inherit}
 
-/* ---------- Telegram posts ---------- */
 .post__media{display:grid;gap:2px;background:var(--line)}
 .post__media--2{grid-template-columns:1fr 1fr}
 .post__media img,.post__media video{width:100%;height:210px;object-fit:cover;display:block}
@@ -285,7 +269,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .about{padding:48px 0 0}
 .about .prose p{color:var(--ink)}
 
-/* ---------- Support ---------- */
 .support{padding:32px 0 56px}
 .support__card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:28px 22px}
 .support__card h2{font-size:clamp(30px,7vw,44px);letter-spacing:-.03em;margin:0 0 10px}
@@ -296,7 +279,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 @media(min-width:1024px){.chat{display:none}}
 @media(max-width:1023px){.cards__grid .card:last-child:nth-child(odd){grid-column:1/-1}}
 
-/* ---------- Admin layout ---------- */
 .adm-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .adm-top h1{font-size:clamp(28px,6vw,40px);letter-spacing:-.03em;margin:0}
 .adm-top__r{display:flex;align-items:center;gap:20px}
@@ -320,7 +302,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 @media(min-width:720px){.adm-subs--2{grid-template-columns:1fr 1fr}.adm-subs--3{grid-template-columns:repeat(3,1fr)}.adm-sec{padding:26px 28px}}
 @media(min-width:1024px){.adm-layout{grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}.adm-nav{position:sticky;top:20px;flex-direction:column;overflow:visible}.adm-nav a{border-radius:14px}}
 
-/* ---------- Ministry ---------- */
 .ministry{padding:40px 0 8px}
 .ministry__card{display:grid;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
 .ministry__img{width:100%;height:320px;object-fit:cover;object-position:center 60%;display:block}
@@ -329,7 +310,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .ministry__body .prose{font-size:16.5px}
 @media(min-width:900px){.ministry__card{grid-template-columns:5fr 6fr}.ministry__img{height:100%;min-height:480px;object-position:center}.ministry__body{padding:40px 40px 36px;align-self:center}}
 
-/* ---------- Blog pages / admin posts ---------- */
 .sec-title{font-size:clamp(40px,10vw,60px);letter-spacing:-.04em;margin:0}
 .textlink--sm{font-size:13px;color:var(--muted-strong)}
 .post__links{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
@@ -364,13 +344,11 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .adm-block img{max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;align-self:flex-start}
 .adm-add{display:flex;gap:10px;flex-wrap:wrap}
 
-/* Поддержать: реквизиты слева, QR справа */
 .support__card{display:grid;gap:24px;align-items:center}
 .support__main{min-width:0}
 .support__qr{width:min(220px,60%);height:auto;justify-self:center;border-radius:22px;border:1px solid var(--line)}
 @media(min-width:760px){.support__card{grid-template-columns:minmax(0,1fr) 240px;gap:40px}.support__list{grid-template-columns:1fr}.support__qr{width:240px}}
 
-/* Кнопки админки: нормальные отступы, текст не обрезается */
 .btn--accent:not(.btn--lg){padding:14px 26px;font-size:15px;line-height:1.2;white-space:nowrap;justify-content:center}
 .btn--outline,.btn--dark{white-space:nowrap;justify-content:center;line-height:1.2}
 .adm-wrap h2{margin:24px 0 12px}
@@ -387,7 +365,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .adm-block label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted-strong)}
 .adm-block input,.adm-block textarea{font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:100%}
 
-/* ---------- Адаптив: шапка и блоки ---------- */
 html,body{overflow-x:clip}
 .header__in{gap:10px}
 .logo{min-width:0}
@@ -416,13 +393,12 @@ html,body{overflow-x:clip}
   .card .go{grid-column:auto;margin-top:10px}
 }
 
-/* Блок-карточка кликабельна целиком; ховер: оранжевая рамка, всё плавно */
 .card{cursor:pointer;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,border-color .35s ease}
 .card:hover{border-color:var(--accent);box-shadow:0 16px 36px rgba(217,113,78,.2)}
 .card h3,.card p{transition:color .35s ease}
 .card:hover h3{color:var(--accent-ink)}
 .card .go{transition:background .35s ease,color .35s ease,border-color .35s ease}
-.card:hover .go{background:var(--card);color:inherit;border-color:var(--line);transform:none} /* стрелка не реагирует на ховер; без transform ссылка на весь блок не сжимается */
+.card:hover .go{background:var(--card);color:inherit;border-color:var(--line);transform:none}
 .card__art svg{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .card:hover .card__art svg{transform:scale(1.05)}
 .card__link::after{z-index:1}
@@ -435,12 +411,10 @@ html,body{overflow-x:clip}
 .logo__mark img{transform:none;object-fit:contain;padding:8px}
 .post__media--ph img{height:210px;object-fit:cover;object-position:center 22%}
 
-/* Служение: коллаж на сетке 6 колонок; размер плитки задаёт админ. Ячейки квадратные при любой ширине (cqw) */
 .ministry__gal{container-type:inline-size;padding:12px;align-self:center;width:100%}
 .ministry__gallery{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:calc((100cqw - 20px)/6);grid-auto-flow:dense;gap:4px}
 .mtile{position:relative;min-width:0;min-height:0;border-radius:14px;overflow:hidden;background:var(--line)}
 .mtile img{width:100%;height:100%;object-fit:cover;display:block}
-/* редактор в админке */
 .adm-gal{max-width:560px;padding:0;touch-action:pan-y}
 .adm-gal .mtile{outline:2px solid transparent;transition:outline-color .15s,opacity .15s}
 .adm-gal .mtile img{pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -454,27 +428,22 @@ html,body{overflow-x:clip}
 .mghost{position:fixed;z-index:200;width:96px;height:96px;transform:translate(-50%,-50%);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:none;opacity:.92}
 .mghost img{width:100%;height:100%;object-fit:cover}
 
-/* Страница поста/блока: медиа вдвое компактнее; на телефоне по ширине экрана */
 .article img,.article video{width:min(100%,380px);max-width:100%;max-height:75vh;object-fit:contain;background:var(--line)}
 .article__gallery{display:flex;flex-wrap:wrap;gap:12px}
 
-/* ---------- Текст «как книга» ---------- */
 .para{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .para--q{transform:translateX(-24px)}
 .para.in{opacity:1;transform:none}
 .no-js .para{opacity:1;transform:none}
 .article .post__text .para{margin-bottom:1em}
 .article .post__text .para:last-child{margin-bottom:0}
-/* линия цитаты прорисовывается сверху вниз (только когда абзац управляется анимацией) */
 .para blockquote,.prose blockquote.para{border-left:0;position:relative}
 .para blockquote::before,.prose blockquote.para::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px;background:var(--accent);transform:scaleY(0);transform-origin:top;transition:transform .9s cubic-bezier(.2,.7,.2,1) .25s}
 .para.in blockquote::before,.prose blockquote.para.in::before{transform:scaleY(1)}
-/* пока JS не разбил текст поста на абзацы, он скрыт (запасной показ через 1.2 с) */
 body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animation:unhide 0s 1.2s forwards}
 @keyframes unhide{to{visibility:visible}}
 @media (prefers-reduced-motion:reduce){.para{opacity:1;transform:none;transition:none}.para blockquote::before,.prose blockquote.para::before{transform:none;transition:none}}
 
-/* ---------- Живые мелочи ---------- */
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.16)}30%{transform:scale(1)}45%{transform:scale(1.1)}60%{transform:scale(1)}}
 .logo:hover .logo__mark img{animation:beat 1.1s ease-in-out infinite}
 
@@ -495,7 +464,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
   .logo:hover .logo__mark img,.hero__cta .btn--accent,.header .btn--dark,.hero__tilt{animation:none}
 }
 
-/* ---------- Админка: общая верхняя панель и мобильный UX ---------- */
 .adm-wrap:has(.adm-bar){padding-top:0}
 .adm-bar{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -16px 14px;padding:10px 16px 6px;border-bottom:1px solid var(--line)}
 .adm-bar__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
@@ -521,7 +489,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .adm-art .card__art{width:84px;height:96px;grid-row:auto;flex:none}
 .adm-art{flex:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
 
-/* Админка «Блоки»: сетка как на сайте, клик открывает редактор */
 .adm-cards{margin-top:6px}
 .adm-cards .card{position:relative}
 .cards__grid .card--add{grid-template-columns:1fr;place-items:center;min-height:200px;border:2px dashed var(--line);background:transparent;box-shadow:none;font:inherit;font-weight:700;font-size:17px;color:var(--accent-ink);cursor:pointer;text-align:center}
@@ -535,7 +502,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .adm-edit-head .adm-danger{color:#B3402A}
 .adm-sec>label,.adm-sec>.adm-art-row,.adm-sec>fieldset{width:100%}
 
-/* ---------- Викторина о любви ---------- */
 .qz-peek{position:fixed;right:0;bottom:0;z-index:90;display:flex;align-items:flex-end;max-width:100vw;pointer-events:none}
 .qz-peek>*{pointer-events:auto}
 .qz-jesus{width:112px;flex:none;margin:0 -4px -4px 0;animation:qzSlide .9s cubic-bezier(.2,.9,.25,1.08) both}
@@ -591,7 +557,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .qz__endbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 @media(prefers-reduced-motion:reduce){.qz-jesus,.qz-bubble,.qz-fab,.qz[open],.qz__q,.qz__why{animation:none}.qz-wave{animation:none}}
 
-/* Админка: визуальный выбор вместо выпадающих списков */
 .adm-field{display:flex;flex-direction:column;gap:10px}
 .adm-field__t{font-size:14px;font-weight:600;color:var(--muted-strong)}
 .adm-art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
@@ -607,7 +572,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .adm-chip[aria-pressed=true]{border-color:var(--accent);background:var(--peach);color:var(--accent-ink)}
 .qz__more{font-size:15px!important;color:var(--accent-ink)!important;font-weight:600}
 
-/* Форматированный текст историй: заголовки, списки, ссылки, линия */
 .prose h3{font-size:clamp(22px,4.5vw,28px);letter-spacing:-.025em;margin:1.6em 0 .6em}
 .prose h4{font-size:19px;letter-spacing:-.02em;margin:1.3em 0 .5em}
 .prose ul,.prose ol{margin:0 0 1.15em;padding-left:1.4em}
@@ -617,7 +581,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .prose hr{border:0;height:1px;background:var(--line);margin:1.8em 0}
 .prose strong{font-weight:700}
 
-/* Редактор текста */
 .rich{display:flex;flex-direction:column;gap:10px}
 .rich__bar{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:96px;z-index:5;background:var(--card);padding:6px 0}
 .rich__b{min-width:42px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:border-color .2s,background .2s}
@@ -631,7 +594,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .rich__hint{color:var(--muted);font-size:13px;line-height:1.5}
 @media(min-width:1000px){.rich__grid{grid-template-columns:1fr 1fr;align-items:start}}
 
-/* Редактор викторин */
 .adm-qs{display:flex;flex-direction:column;gap:10px}
 .adm-q{border:1px solid var(--line);border-radius:18px;background:var(--bg);overflow:hidden}
 .adm-q.is-open{border-color:var(--accent);background:#fff}
@@ -651,27 +613,21 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .adm-q__act button:disabled{opacity:.4;cursor:default}
 .adm-q__act .danger{color:#B3402A}
 
-/* Мобильная версия: плашка «Заходите в чат» перед «Поддержать» скрыта */
 @media(max-width:639px){.chat{display:none}}
 .story__art .card__art{position:absolute;inset:0;width:100%;height:100%;grid-row:auto}
-/* «Служение» без фото: текст на всю ширину */
 .ministry__card.ministry__card--solo{grid-template-columns:1fr}
-/* без фото текст идёт колонками на всю ширину карточки (строки остаются читаемыми) */
 .ministry__card--solo .ministry__body{padding:36px 28px}
 .ministry__card--solo .prose{max-width:none;column-width:420px;column-gap:56px}
 .ministry__card--solo .prose p,.ministry__card--solo .prose blockquote,.ministry__card--solo .prose li{break-inside:avoid}
 @media(min-width:900px){.ministry__card--solo .ministry__body{padding:44px 48px 40px}}
 
-/* Отступ перед первой историей: на первом экране её начало не видно */
 .cards + .story{margin-top:clamp(24px,4vh,48px)}
 
-/* Тексты сайта */
 .adm-dirty{color:var(--accent);font-size:14px}
 .adm-row__ex{display:block;margin-top:2px;color:var(--muted-strong)!important;overflow-wrap:anywhere}
 .adm__msg--warn{color:#9A6B1F}
 .adm-sec[hidden]{display:none}
 
-/* Посты по дням: раскрывающиеся группы */
 .adm-day{border:1px solid var(--line);border-radius:18px;background:var(--bg);margin-bottom:10px;overflow:hidden;transition:border-color .25s,background .25s}
 .adm-day[open]{border-color:var(--accent);background:#fff}
 .adm-day summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 18px;min-height:56px;font-weight:700}
@@ -681,7 +637,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .adm-day__n{font-size:13px;font-weight:700;color:var(--accent-ink);background:var(--peach);border-radius:999px;padding:4px 12px}
 .adm-day .adm-list{margin:0;padding:0 14px 14px}
 
-/* ---------- Вопросы и ответы ---------- */
 .qa{padding:48px 0 20px}
 .qa__slider{margin-bottom:26px}
 .qa__track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 14px;outline-offset:2px}
@@ -724,7 +679,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .qa__ask--done p{margin:0;color:var(--muted-strong);font-size:17px;line-height:1.5}
 .qa__ask--done .btn{margin-top:4px}
 
-/* админка: вопросы */
 .adm-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:8px;padding:0 6px;border-radius:99px;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
 .adm-qa__cnt{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-left:8px;padding:0 8px;border-radius:99px;background:var(--accent);color:#fff;font-size:14px;vertical-align:middle}
 .adm-qa summary{gap:10px}
@@ -744,7 +698,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .adm-sql{background:#1F1B18;color:#F5E9DC;padding:16px;border-radius:14px;overflow:auto;font-size:13px;line-height:1.55;white-space:pre}
 @media(max-width:639px){.adm-qa__d{display:none}}
 
-/* Форма вопроса слева, небольшая плашка с приглашением справа */
 .qa__row{display:grid;gap:18px;align-items:start}
 .qa__row .qa__ask{max-width:none}
 .qa__aside{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:22px 22px 24px}
@@ -759,7 +712,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
   .qa__aside{position:sticky;top:104px}
 }
 
-/* Блоки под главным экраном: крупные карточки в слайдере */
 .sl__track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 18px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;cursor:grab;outline-offset:2px}
 .sl__track::-webkit-scrollbar{display:none}
 .sl__track.is-drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;user-select:none;-webkit-user-select:none}
@@ -774,7 +726,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 @media(min-width:640px){.cards__track .card{flex-basis:calc((100% - 16px)/2)}}
 @media(min-width:1024px){.cards__track .card{flex-basis:calc((100% - 32px)/3)}}
 
-/* Полный ответ в большом окне */
 .qa__open{align-self:flex-start;margin-top:auto}
 .qa-dlg{border:1px solid var(--line);border-radius:var(--r-card);padding:0;margin:auto;background:var(--card);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 30px 80px rgba(60,40,20,.3)}
 .qa-dlg::backdrop{background:rgba(31,27,24,.5);backdrop-filter:blur(4px)}
@@ -787,21 +738,17 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .qa-dlg__in>.btn{align-self:flex-start}
 @media(prefers-reduced-motion:reduce){.qa-dlg[open]{animation:none}}
 
-/* Подпись «Ответ:» отделяет ответ от вопроса */
 .qa__ans{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .qa__label{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)}
 .qa__ans--big{padding-top:16px;gap:8px}
 
-/* Страница блока: текст с заголовками, списками и цитатами */
 .article__prose{max-width:none;font-size:17px}
 .article__prose h3:first-child{margin-top:0}
-/* Редактор внутри блоков страницы */
 .rich__grid--one{grid-template-columns:1fr!important}
 .rich__b--prev{margin-left:auto;font-size:14px;font-weight:600;color:var(--accent-ink)}
 .rich__b--prev[aria-pressed=true]{background:var(--peach);border-color:var(--accent)}
 .adm-block .rich__bar{top:auto;position:static;background:transparent}
 
-/* Телефон: карточки блоков обычным списком (без слайдера), на компьютере и планшете остаётся слайдер */
 @media(max-width:639px){
   .cards__track{flex-direction:column;overflow:visible;scroll-snap-type:none;padding:0;gap:12px;cursor:auto}
   .cards .sl .qa__nav{display:none}
@@ -813,7 +760,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
   .cards__track .card .go{grid-column:2;margin-top:8px;width:40px;height:40px;justify-self:start;align-self:start}
 }
 
-/* Ссылка на блок «Вопросы» в плашке */
 .qa{scroll-margin-top:84px}
 .qa__share{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
 .qa__share-t{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
@@ -821,7 +767,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .qa__share-url:hover{text-decoration-color:var(--accent)}
 .qa__share .btn{padding:10px 18px;font-size:14.5px;min-height:44px}
 
-/* «Заходите в чат» после блока поддержки: спокойный оранжевый блок без лишних деталей */
 .chatcta{padding:4px 0 48px}
 .chatcta__card{display:grid;gap:16px;align-items:center;padding:22px 20px;border-radius:var(--r-card);color:#fff;background:linear-gradient(135deg,#6F9FCB 0%,#3F6E9E 100%);box-shadow:0 16px 40px rgba(63,110,158,.3);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
 .chatcta__card:hover{transform:translateY(-3px);box-shadow:0 22px 50px rgba(63,110,158,.42)}
@@ -835,7 +780,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 @media(max-width:639px){.chatcta__btn{justify-self:stretch}}
 @media(min-width:800px){.chatcta__card{grid-template-columns:auto 1fr auto;gap:22px;padding:22px 30px;max-width:860px;margin:0 auto}}
 
-/* Плашка чата ещё компактнее */
 .chatcta{padding:0 0 40px}
 .chatcta__card{padding:16px 18px;gap:12px;border-radius:22px}
 .chatcta__ico{width:42px;height:42px;border-radius:13px}
@@ -846,7 +790,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .chatcta__btn svg{width:16px;height:16px}
 @media(min-width:800px){.chatcta__card{padding:14px 22px;gap:16px;max-width:640px}}
 
-/* Цвета секции истории: Персик (по умолчанию), Коралл, Какао */
 .adm-sw{display:inline-block;width:16px;height:16px;margin-right:9px;border-radius:50%;vertical-align:-3px;border:1px solid rgba(0,0,0,.14)}
 
 .story__card--coral{background:linear-gradient(135deg,#E8906A 0%,#D3694A 100%);border-color:transparent;color:#fff;box-shadow:0 18px 44px rgba(217,113,78,.28)}
@@ -920,7 +863,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .story__card--cocoa .prose li::marker{color:#F0B25E}
 .story__card--cocoa .prose hr{background:rgba(255,255,255,.16)}
 
-/* Телефон: плашка чата в одну компактную строку (иконка, текст, круглая кнопка со стрелкой) */
 @media(max-width:639px){
   .chatcta{padding:0 0 32px}
   .chatcta__card{grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:12px 14px;border-radius:20px}
@@ -932,16 +874,13 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
   .chatcta__btn{justify-self:end;width:40px;height:40px;padding:0;gap:0}
   .chatcta__card:hover .chatcta__btn{gap:0}
 }
-/* Компьютер: плашка чата на всю ширину контейнера */
 @media(min-width:800px){.chatcta__card{max-width:none;margin:0}}
 
-/* Страница «Все вопросы» */
 .qa__list{display:grid;gap:32px;grid-template-columns:1fr}
 @media(min-width:760px){.qa__list{grid-template-columns:repeat(2,1fr)}}
 .qa__list .qa__slide{flex:none}
 .qa__list .qa__a--full{max-height:none;overflow:visible}
 
-/* Картинки на весь экран */
 .post__media img,.article img{cursor:zoom-in}
 .post__media img:not([src]),.article a img{cursor:inherit}
 .lb{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(15,12,10,.94);display:none;place-items:center;overflow:hidden}
@@ -956,7 +895,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .lb__c{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#fff;font-size:14px;background:rgba(0,0,0,.4);padding:4px 12px;border-radius:99px}
 @media(prefers-reduced-motion:reduce){.lb[open]{animation:none}}
 
-/* Блог на главной: слайдер */
 .posts__track .post{flex:0 0 86%;width:86%;max-width:86%;scroll-snap-align:start;min-width:0;box-sizing:border-box}
 @media(min-width:640px){.posts__track .post{flex-basis:calc((100% - 16px)/2);width:calc((100% - 16px)/2);max-width:calc((100% - 16px)/2)}}
 @media(min-width:1024px){.posts__track .post{flex-basis:calc((100% - 32px)/3);width:calc((100% - 32px)/3);max-width:calc((100% - 32px)/3)}}
@@ -970,10 +908,8 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .qa-dlg .post__links .btn,.qa-dlg .post__links .textlink{align-self:center;margin:0}
 .qa-dlg .post__links .textlink{padding:0}
 
-/* Чат-плашка в голубом цвете */
 .chatcta__btn{color:#3F6E9E}
 
-/* Цвета карточек блога и секций */
 .sec-card h2{margin:0 0 14px}
 .sec-card .prose{max-width:none}
 .post--t-peach{background:linear-gradient(135deg,#FDEEE3,#FBE3D2);border-color:#F3D5C0}
@@ -989,7 +925,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .post--t-cocoa>.post__body .textlink{color:#F0B25E}
 .post--dark .post__media{background:rgba(255,255,255,.2)}
 
-/* Выбор викторины */
 .qz__pick{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .qz__pick h2{font-size:clamp(22px,5vw,28px);letter-spacing:-.03em;line-height:1.2}
 .qz__list{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:10px;text-align:left}
@@ -1001,7 +936,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .qz__choice em{font-style:normal;font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--peach);border-radius:99px;padding:3px 10px}
 .qz__choice svg{flex:none;width:20px;height:20px;color:var(--accent-ink)}
 
-/* «Наверх»: кольцо прогресса вокруг стрелки */
 .totop{width:54px;height:54px;border:0;background:var(--card);color:#D9714E;box-shadow:0 0 0 1px var(--line);transition:opacity .3s,transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s,background .2s,color .2s}
 .totop__ring{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
 .totop .totop__arr{position:relative;width:22px;height:22px;transition:transform .25s}
@@ -1012,19 +946,16 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .totop.is-on:hover{transform:translateY(-3px)}
 @media(max-width:639px){.totop{width:48px;height:48px;left:12px;bottom:12px}}
 
-/* Свои секции: обычная карточка (заголовок сверху, текст под ним) и поверх декора главного экрана */
 .story{position:relative;z-index:2}
 .story__card.sec-card{display:block}
 .sec-card h2{margin:0 0 16px}
 
-/* (восстановлено) Пост: клик открывает окно */
 .post--open{cursor:pointer}
 .post--open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .post__text.is-fade{-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 .post__text--full.is-fade{-webkit-mask-image:none;mask-image:none}
 .qa-dlg time.qa__who{font-size:14px}
 
-/* (восстановлено) «Наверх»: базовые стили кнопки */
 .totop{position:fixed;left:16px;bottom:16px;z-index:80;border-radius:50%;display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);padding:0;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.totop{transition:none}}
 .qa-dlg .post__links{margin-top:4px;padding-top:0}
@@ -1032,7 +963,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .totop.is-on:hover{transform:translateY(-3px)}
 @media(max-width:639px){.totop{width:48px;height:48px;left:12px;bottom:12px}}
 
-/* ---------- Книги и читалка ---------- */
 .books{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:1fr}
 @media(min-width:760px){.books{grid-template-columns:1fr 1fr;gap:20px}}
 .book{display:grid;grid-template-columns:112px 1fr;gap:18px;width:100%;height:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:16px;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s}
@@ -1094,7 +1024,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .adm-btn-danger{color:#B3402A;border-color:#D9A396}
 .adm-btn-danger:hover{background:#FBEAE5}
 
-/* читалка на весь экран, оглавление и номер страницы в стиле сайта */
 .rd__bar,.rd__nav{padding-left:max(14px,calc((100% - 1200px)/2));padding-right:max(14px,calc((100% - 1200px)/2))}
 .rd__pick{position:relative;flex:1 1 160px;min-width:0;max-width:420px}
 .rd__pick-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:0 16px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;cursor:pointer;text-align:left;transition:border-color .2s,background .2s}
@@ -1114,7 +1043,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .rd__pg input:hover{border-color:var(--peach-2)}
 .rd__pg input:focus{outline:0;border-color:var(--accent);background:var(--peach)}
 
-/* выбор формата: переключатель в читалке и меню «Скачать» */
 .rd__seg{display:inline-flex;padding:3px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;flex:none}
 .rd__seg button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--muted-strong);cursor:pointer;transition:background .2s,color .2s}
 .rd__seg button[aria-pressed=true]{background:var(--accent);color:#fff}
@@ -1140,7 +1068,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .rd__text--pdf p{margin:0 0 1em;text-align:left}
 .rd__btn[aria-pressed=true]{background:var(--peach);border-color:var(--accent)}
 
-/* ---------- Бургер (мобильное меню) ---------- */
 .burger{display:none}
 .header{position:sticky;top:0}
 @media(max-width:1023px){
@@ -1180,7 +1107,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 @keyframes bgItem{from{opacity:0;transform:translateX(-12px)}}
 @media(prefers-reduced-motion:reduce){.burger__panel,.burger__i{animation:none}}
 
-/* ---------- Цветные чипы в hero ---------- */
 .chip{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#fff;border:0;padding:12px 18px 12px 20px;box-shadow:0 6px 16px var(--cs,rgba(217,113,78,.3))}
 .chip::after{content:"→";font-weight:700;transition:transform .2s}
 .chip:hover{transform:translateY(-2px);filter:brightness(1.06)}
@@ -1194,19 +1120,16 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .chip--cocoa{--bg:linear-gradient(135deg,#6A5040,#35271E);background:var(--bg);--cs:rgba(53,39,30,.3)}
 .chip:hover{background:var(--bg);border-color:transparent}
 
-/* Телефон: вопрос-ответ — одна карточка по центру, соседняя не выглядывает (листают стрелки/точки/свайп) */
 @media(max-width:759px){
   .qa__track{padding-left:0;padding-right:0}
   .qa__slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
 }
 
-/* Телефон: блог — одна карточка по центру */
 @media(max-width:639px){
   .posts__track{padding-left:0;padding-right:0}
   .posts__track .post{flex:0 0 100%;width:100%;max-width:100%;scroll-snap-align:center;scroll-snap-stop:always}
 }
 
-/* Пост без текста: фото на весь блок, дата и ссылка — поверх снизу */
 .post--photo{position:relative;min-height:340px;background:#000}
 .post--photo .post__media{position:absolute;inset:0;background:#000}
 .post--photo .post__media img,.post--photo .post__media video{height:100%;max-height:none;width:100%;object-fit:cover}
@@ -1220,7 +1143,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .post.post--photo>.post__body .post__links{margin:0;position:absolute;left:12px;bottom:12px}
 .post.post--photo>.post__body .post__links .textlink{font-size:13px;line-height:1;padding:9px 14px;gap:6px;color:#fff;background:rgba(20,14,10,.6)}
 
-/* Компактные карточки блога: текст не длиннее 6 строк, фото-карточка пониже */
 .posts__track .post__text:not(.post__text--full){-webkit-line-clamp:6}
 .posts__track .post__body{padding:16px 18px 18px;gap:6px}
 .post--photo{min-height:260px}
@@ -1229,7 +1151,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .post--photo{min-height:230px}
 .post--photo .post__media img,.post--photo .post__media video,.posts__track .post--photo .post__media img{height:100%;max-height:none}
 
-/* Страница /blog: такие же компактные карточки */
 .posts .post__text:not(.post__text--full){-webkit-line-clamp:4}
 .posts .post__body{padding:16px 18px 18px;gap:6px}
 .posts .post__media img,.posts .post__media video{height:150px;max-height:150px;object-fit:cover}
@@ -1237,14 +1158,12 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .posts .post{align-self:start}
 .posts .post--photo{min-height:230px}
 
-/* Одинаковый размер всех карточек: лишнее обрезается */
 .posts .post,.posts__track .post{height:300px;align-self:stretch}
 .posts .post--photo,.posts__track .post--photo{min-height:0}
 .posts .post__body,.posts__track .post__body{min-height:0;overflow:hidden}
 .posts .post__media:not(:where(.post--photo *)) img,.posts .post__media:not(:where(.post--photo *)) video{height:130px;max-height:130px}
 .posts .post__media+.post__body .post__text:not(.post__text--full),.posts__track .post__media+.post__body .post__text:not(.post__text--full){-webkit-line-clamp:2}
 
-/* Меню в шапке: оранжевый градиентный «язычок» и мягкая подсветка */
 .nav a{padding:9px 12px;border-radius:999px;font-weight:500;transition:color .25s,background .25s}
 .nav a::before{content:"";position:absolute;inset:0;border-radius:999px;background:linear-gradient(135deg,rgba(232,144,106,.16),rgba(211,105,74,.1));opacity:0;transform:scale(.88);transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.25,1.2);z-index:-1}
 .nav a{z-index:0;isolation:isolate}
@@ -1259,7 +1178,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .nav a::after{display:none}
 .nav a:hover::before{background:linear-gradient(135deg,rgba(232,144,106,.22),rgba(211,105,74,.14))}
 
-/* ---------- Голосовое приветствие ---------- */
 .greet{padding:8px 0 0}
 .greet__card{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:14px 18px 14px 14px;transition:border-color .3s,background .3s}
 .greet__card.is-play{border-color:var(--peach-2);background:linear-gradient(135deg,#FFF9F3,#FDEEE3)}
@@ -1278,7 +1196,6 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .greet__time{margin:0;display:flex;justify-content:space-between;font-size:12px;color:var(--muted-strong);font-variant-numeric:tabular-nums}
 @media(min-width:640px){.greet__card{padding:18px 26px 18px 18px;gap:22px}.greet__btn{width:68px;height:68px}.greet__wave{height:48px}}
 
-/* Бургер и на компьютере: выпадающая карточка справа под шапкой */
 @media(min-width:1024px){
   .burger{display:block;margin-left:-4px}
   .burger__btn{position:relative;z-index:62;width:48px;height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);display:grid;place-content:center;gap:5px;cursor:pointer;padding:0;transition:border-color .2s,background .2s}

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 
-// Иллюстрации карточек: kind выбирается в админке. Файл public/img/<img> заменяет рисунок, если он есть.
 export const ARTS = [
   { kind: "story", label: "Крест и дорога" }, { kind: "book", label: "Книга" }, { kind: "hands", label: "Руки" }, { kind: "spark", label: "Искра" },
   { kind: "heart", label: "Сердце" }, { kind: "cross", label: "Крест" }, { kind: "dove", label: "Голубь" }, { kind: "people", label: "Люди" },

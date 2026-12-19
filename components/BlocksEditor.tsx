@@ -3,14 +3,12 @@
 import { signUploads } from "@/app/admin/actions"
 import { RichEditor } from "@/components/RichEditor"
 
-// Редактор блоков «текст / фото» (для страниц блоков). Состояние держит родитель.
 export type EB = { k: number } & ({ t: "text"; v: string } | { t: "img"; path?: string; url?: string; file?: File; preview?: string })
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
 let seq = 0
 export const nk = () => ++seq
 
-/** Загружает новые файлы в Storage по подписанным ссылкам. Возвращает текст ошибки или null. */
 export async function uploadFresh(all: EB[]): Promise<string | null> {
   const fresh = all.filter((b): b is Extract<EB, { t: "img" }> => b.t === "img" && !!b.file)
   if (!fresh.length) return null

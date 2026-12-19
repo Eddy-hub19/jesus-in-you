@@ -3,9 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { Post } from "@/lib/posts"
 
-const LONG = 1500 // длиннее этого (в символах) — «Читать полностью» ведёт на страницу поста
+const LONG = 1500
 
-// Карточка поста: клик открывает окно с текстом. Очень длинный пост дополнительно получает «Читать полностью» на страницу поста.
 export default function PostCardView({ p, date, theme = "plain" }: { p: Post; date: string; theme?: string }) {
   const ready = p.media.filter((m) => m.url)
   const missing = p.media.length > ready.length
@@ -15,7 +14,7 @@ export default function PostCardView({ p, date, theme = "plain" }: { p: Post; da
 
   const text = useRef<HTMLDivElement>(null)
   const dlg = useRef<HTMLDialogElement>(null)
-  const [cut, setCut] = useState(false) // текст не поместился в карточку
+  const [cut, setCut] = useState(false)
   const [open, setOpen] = useState(false)
   useLayoutEffect(() => {
     const el = text.current
@@ -28,8 +27,8 @@ export default function PostCardView({ p, date, theme = "plain" }: { p: Post; da
     if (!open && d.open) d.close()
   }, [open])
 
-  const photoOnly = shown.length > 0 && !p.html.replace(/<[^>]+>/g, "").trim() && !p.title // без текста — фото на весь блок
-  const modal = !!(p.html || p.title) // любая карточка открывает окно с текстом
+  const photoOnly = shown.length > 0 && !p.html.replace(/<[^>]+>/g, "").trim() && !p.title
+  const modal = !!(p.html || p.title)
   const onClick = (e: React.MouseEvent) => {
     if (modal && !(e.target as HTMLElement).closest("a,button,video")) setOpen(true)
   }

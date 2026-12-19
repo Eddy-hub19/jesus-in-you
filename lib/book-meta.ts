@@ -1,4 +1,3 @@
-// Достаёт из файла книги название, автора, описание и обложку (всё делается в браузере, файл никуда не отправляется).
 export type BookMeta = { title?: string; author?: string; description?: string; cover?: File }
 
 const clean = (s?: string | null) => (s ?? "").replace(/\s+/g, " ").trim()
@@ -34,7 +33,6 @@ async function epubMeta(file: File): Promise<BookMeta> {
   const first = (name: string) => clean(opf.getElementsByTagNameNS("*", name)[0]?.textContent)
   const meta: BookMeta = { title: first("title"), author: first("creator"), description: plain(opf.getElementsByTagNameNS("*", "description")[0]?.textContent ?? "") }
 
-  // обложка: item со свойством cover-image (EPUB3) или <meta name="cover"> (EPUB2), иначе картинка с «cover» в имени
   const items = [...opf.querySelectorAll("manifest > item")].map((i) => ({ id: i.getAttribute("id") ?? "", href: i.getAttribute("href") ?? "", type: i.getAttribute("media-type") ?? "", props: i.getAttribute("properties") ?? "" }))
   const coverId = [...opf.querySelectorAll("metadata > meta")].find((m) => m.getAttribute("name") === "cover")?.getAttribute("content")
   const img = items.find((i) => i.props.split(" ").includes("cover-image"))
@@ -57,12 +55,10 @@ async function pdfMeta(file: File): Promise<BookMeta> {
     const info = ((await doc.getMetadata()).info ?? {}) as Record<string, unknown>
     const title = clean(String(info.Title ?? ""))
     const meta: BookMeta = {
-      // служебные названия вроде «Microsoft Word - Документ1.docx» пропускаем
       title: title && !/\.(docx?|pdf|indd|tex)$|^(microsoft word|untitled|безымянный)/i.test(title) ? title : undefined,
       author: clean(String(info.Author ?? "")) || undefined,
       description: clean(String(info.Subject ?? "")) || undefined,
     }
-    // обложка: первая страница
     const pg = await doc.getPage(1)
     const base = pg.getViewport({ scale: 1 })
     const vp = pg.getViewport({ scale: 900 / base.width })

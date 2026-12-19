@@ -6,11 +6,9 @@ import { MAX_BOOKS, MAX_BOOK_BYTES, MAX_BOOK_MB, type Book } from "@/lib/book-ty
 import { compressBook } from "@/lib/compress-book"
 import { readBookMeta } from "@/lib/book-meta"
 
-// Файл в слоте формата: уже сохранённый (path) или выбранный, но ещё не загруженный (file).
 type Slot = { file?: File; path?: string; name: string; size: number }
 type Fmt = "pdf" | "epub"
 const FMTS: Fmt[] = ["pdf", "epub"]
-// Книга в редакторе: до двух файлов (PDF и EPUB) и обложка.
 type B = {
   k: number; id?: string; title: string; author: string; description: string
   slots: Partial<Record<Fmt, Slot>>
@@ -26,7 +24,6 @@ const toB = (b: Book): B => ({
 const hasFile = (b: B) => FMTS.some((f) => b.slots[f])
 const IMG = ["image/jpeg", "image/png", "image/webp"]
 
-/** PUT в подписанную ссылку Storage с прогрессом (fetch не умеет показывать ход загрузки больших файлов). */
 function put(url: string, file: File, onProgress: (p: number) => void): Promise<boolean> {
   return new Promise((ok) => {
     const x = new XMLHttpRequest()
@@ -41,7 +38,6 @@ function put(url: string, file: File, onProgress: (p: number) => void): Promise<
   })
 }
 
-/** Обложку уменьшаем до 900×1350 и пережимаем в webp: быстро грузится и на сайте, и в админке. */
 async function shrinkCover(f: File): Promise<File> {
   try {
     const bmp = await createImageBitmap(f)
@@ -165,8 +161,6 @@ export function BooksEditor({ initial }: { initial: Book[] }) {
                         setMsg(null)
                         setBusy(true)
                         try {
-                          // тяжёлые книги сжимаются сами, лёгкие остаются как есть
-                          // название, автор, описание и обложка подтягиваются из самого файла (только в пустые поля)
                           setProg("Читаю данные книги…")
                           const meta = await readBookMeta(raw)
                           const cover = meta.cover && !b.coverUrl && !b.coverPreview ? await shrinkCover(meta.cover) : undefined

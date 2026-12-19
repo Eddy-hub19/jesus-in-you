@@ -1,10 +1,7 @@
 import type { NextConfig } from "next"
 
-// Источник файлов и API Supabase (фото постов, загрузка из админки). Берём из переменной окружения.
 const supa = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : "https://*.supabase.co"
 
-// CSP только в продакшене (в dev Next нужен eval для HMR). Inline-скрипты Next и layout требуют 'unsafe-inline',
-// но внешние скрипты, чужие фреймы, формы на сторону и <object> заблокированы.
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",

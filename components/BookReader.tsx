@@ -4,13 +4,11 @@ import { useCallback, useEffect, useId, useRef, useState } from "react"
 import type { Book } from "@/lib/book-types"
 import DownloadMenu from "./DownloadMenu"
 
-// Небольшая читалка в стиле сайта: PDF (pdf.js) и EPUB (разбираем сами через jszip, без iframe, поэтому работает при строгом CSP).
 const saved = (id: string) => { try { return JSON.parse(localStorage.getItem(`book:${id}`) ?? "{}") as { p?: number; z?: number; t?: number; ts?: number } } catch { return {} } }
 const keep = (id: string, patch: object) => { try { localStorage.setItem(`book:${id}`, JSON.stringify({ ...saved(id), ...patch })) } catch {} }
 
 export default function BookReader({ book, onClose }: { book: Book; onClose: () => void }) {
   const dlg = useRef<HTMLDialogElement>(null)
-  // если есть оба формата, по умолчанию открываем EPUB (текст подстраивается под экран), переключатель в шапке
   const [fmt, setFmt] = useState<"pdf" | "epub">(() => (book.files.some((f) => f.format === "epub") ? "epub" : "pdf"))
   const file = book.files.find((f) => f.format === fmt) ?? book.files[0]
   useEffect(() => {
@@ -37,8 +35,6 @@ export default function BookReader({ book, onClose }: { book: Book; onClose: () 
   )
 }
 
-/* ---------------- PDF ---------------- */
-/** Собирает текст страницы PDF в абзацы: строки по координате Y, новый абзац по красной строке или увеличенному интервалу. */
 async function pageParagraphs(pg: import("pdfjs-dist").PDFPageProxy): Promise<string[]> {
   const tc = await pg.getTextContent()
   type Ln = { y: number; x: number; h: number; s: string }
@@ -60,7 +56,7 @@ async function pageParagraphs(pg: import("pdfjs-dist").PDFPageProxy): Promise<st
   rows.forEach((l, i) => {
     const newPara = i === 0 || Math.abs(rows[i - 1].y - l.y) > med * 1.35 || l.x > left + l.h * 1.2
     if (newPara) { if (cur) out.push(cur); cur = l.s }
-    else if (/[-\u00AD]$/.test(cur) && /^[a-zа-яё]/i.test(l.s)) cur = cur.replace(/[-\u00AD]$/, "") + l.s // перенос слова
+    else if (/[-\u00AD]$/.test(cur) && /^[a-zа-яё]/i.test(l.s)) cur = cur.replace(/[-\u00AD]$/, "") + l.s
     else cur += " " + l.s
   })
   if (cur) out.push(cur)
@@ -115,7 +111,6 @@ function PdfView({ id, url }: { id: string; url: string }) {
         if (dead || !canvas.current) return
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
         const base = pg.getViewport({ scale: 1 })
-        // «по размеру»: страница целиком помещается и по ширине, и по высоте окна
         const fit = Math.min((box.w - 24) / base.width, (box.h - 24) / base.height)
         const scale = fit * tsize
         const vp = pg.getViewport({ scale: scale * dpr })
@@ -125,7 +120,7 @@ function PdfView({ id, url }: { id: string; url: string }) {
         c.style.width = `${vp.width / dpr}px`
         task = pg.render({ canvas: c, viewport: vp })
         await task.promise
-      } catch { /* отменённый рендер при листании: это нормально */ }
+      } catch { }
     })()
     return () => { dead = true; task?.cancel() }
   }, [doc, page, box, tsize, paras])
@@ -175,7 +170,6 @@ function PdfView({ id, url }: { id: string; url: string }) {
   )
 }
 
-/* ---------------- EPUB ---------------- */
 type Ch = { href: string; title: string }
 type Epub = { chapters: Ch[]; html: (i: number) => Promise<string>; revoke: () => void; resolve: (from: string, to: string) => number }
 
@@ -204,7 +198,6 @@ async function openEpub(url: string): Promise<Epub> {
   const spine = [...opf.querySelectorAll("spine > itemref")].map((r) => manifest.get(r.getAttribute("idref") ?? "")).filter((m): m is NonNullable<typeof m> => !!m && /html|xml/.test(m.type))
   if (!spine.length) throw new Error("spine")
 
-  // оглавление: nav.xhtml (EPUB3) или toc.ncx (EPUB2)
   const titles = new Map<string, string>()
   const navItem = [...manifest.values()].find((m) => m.props.split(" ").includes("nav"))
   const ncxItem = [...manifest.values()].find((m) => m.type === "application/x-dtbncx+xml")
@@ -216,7 +209,7 @@ async function openEpub(url: string): Promise<Epub> {
       const d = xml(await text(ncxItem.href))
       d.querySelectorAll("navPoint").forEach((n) => { const h = join(dir(ncxItem.href), (n.querySelector("content")?.getAttribute("src") ?? "").split("#")[0]); if (!titles.has(h)) titles.set(h, (n.querySelector("navLabel > text")?.textContent ?? "").trim()) })
     }
-  } catch { /* без оглавления обойдёмся */ }
+  } catch { }
   const chapters = spine.map((m, i) => ({ href: m.href, title: titles.get(m.href) || `Часть ${i + 1}` }))
 
   const urls: string[] = []
@@ -237,7 +230,6 @@ async function openEpub(url: string): Promise<Epub> {
     async html(i) {
       const ch = chapters[i]
       const d = new DOMParser().parseFromString(await text(ch.href), "text/html")
-      // безопасность: книга приходит извне, убираем всё исполняемое и внешнее
       d.querySelectorAll("script,style,link,meta,base,iframe,object,embed,form,audio,video,noscript").forEach((n) => n.remove())
       d.querySelectorAll("*").forEach((n) => {
         for (const a of [...n.attributes]) {
@@ -253,7 +245,6 @@ async function openEpub(url: string): Promise<Epub> {
         const u = await blob(join(dir(ch.href), v.split("#")[0]))
         if (!u) { img.remove(); continue }
         if (img.tagName.toLowerCase() === "image") {
-          // обложки в SVG-обёртке превращаем в обычную картинку
           const el = d.createElement("img")
           el.src = u
           el.alt = ""
@@ -334,7 +325,6 @@ function EpubView({ id, url }: { id: string; url: string }) {
   )
 }
 
-/** Свой выпадающий список для оглавления: стандартный select выглядит чужеродно. */
 function Picker({ items, value, onPick }: { items: string[]; value: number; onPick: (i: number) => void }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)

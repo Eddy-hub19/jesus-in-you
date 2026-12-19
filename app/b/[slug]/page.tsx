@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const img = c.content!.find((b) => b.t === "img")
   const image = img && img.t === "img" ? img.url : "/img/post-placeholder.png"
   return {
-    title: `${c.title} — Христос в тебе`,
+    title: c.title,
+    alternates: { canonical: `/b/${c.slug}` },
     description,
     openGraph: { type: "article", title: c.title, description, images: [image] },
     twitter: { card: "summary_large_image", title: c.title, description, images: [image] },

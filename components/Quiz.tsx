@@ -65,7 +65,7 @@ export default function Quiz() {
   const [loadErr, setLoadErr] = useState(false)
   const [qz, setQz] = useState<QuizData | null>(null)
   const [run, setRun] = useState<Run[]>([])
-  const [i, setI] = useState(-1) // -1 старт, 0..N-1 вопросы, N итог
+  const [i, setI] = useState(-1)
   const [pickN, setPickN] = useState<number | null>(null)
   const [score, setScore] = useState(0)
   const dlg = useRef<HTMLDialogElement>(null)
@@ -74,7 +74,6 @@ export default function Quiz() {
   const dismissed = () => { try { return sessionStorage.getItem(KEY) === "1" } catch { return false } }
   const dismiss = () => { try { sessionStorage.setItem(KEY, "1") } catch {} setPeek("fab") }
 
-  // Иисус выезжает справа, когда посетитель пролистал немного страницы
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("quiz")
     if (q === "open") { setOpen(true); return }
@@ -95,7 +94,6 @@ export default function Quiz() {
     if (!open && d.open) d.close()
   }, [open])
 
-  // Список викторин подгружается при первом открытии
   useEffect(() => {
     if (!open || all) return
     setLoadErr(false)

@@ -8,13 +8,11 @@ export default function AskForm() {
   return <AskUI s={s} action={action} pending={pending} />
 }
 
-// Вид формы отделён от отправки. Без класса reveal: блоки, появляющиеся после загрузки страницы, иначе остаются невидимыми.
 export function AskUI({ s, action, pending }: { s: AskState; action: (fd: FormData) => void; pending: boolean }) {
   const [name, setName] = useState("")
   const [sent, setSent] = useState(false)
-  const [n, setN] = useState(0) // меняется, чтобы очистить форму после «Задать ещё вопрос»
+  const [n, setN] = useState(0)
 
-  // каждый новый успешный ответ сервера = «вопрос отправлен»
   useEffect(() => { if (s?.ok) setSent(true) }, [s])
 
   if (sent) {

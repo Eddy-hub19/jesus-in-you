@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 
-// Если волна не сохранена (браузер не смог разобрать файл), рисуем «голосовой» узор.
 const fake = (n: number) => Array.from({ length: n }, (_, i) => 0.25 + 0.6 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.31 + 1)))
-// Растягиваем сохранённую волну на нужное число столбиков.
 const fit = (src: number[], n: number) => Array.from({ length: n }, (_, i) => {
   const x = (i / Math.max(1, n - 1)) * (src.length - 1)
   const a = Math.floor(x)
@@ -12,7 +10,6 @@ const fit = (src: number[], n: number) => Array.from({ length: n }, (_, i) => {
 })
 const fmt = (s: number) => (isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00")
 
-/** Голосовое сообщение: кнопка play, волна с прогрессом (по ней можно перематывать), время. */
 export default function GreetingPlayer({ url, title, caption, peaks }: { url: string; title: string; caption: string; peaks: number[] }) {
   const a = useRef<HTMLAudioElement>(null)
   const [play, setPlay] = useState(false)
@@ -23,7 +20,6 @@ export default function GreetingPlayer({ url, title, caption, peaks }: { url: st
   const bars = peaks.length >= 8 ? fit(peaks, n) : fake(n)
   const p = d > 0 ? t / d : 0
 
-  // столько столбиков, сколько влезает в ширину: волна всегда на весь блок
   useEffect(() => {
     const el = wave.current
     if (!el) return
@@ -42,7 +38,6 @@ export default function GreetingPlayer({ url, title, caption, peaks }: { url: st
     let tried = false
     const meta = () => {
       if (isFinite(el.duration) && el.duration > 0) return setD(el.duration)
-      // у некоторых ogg/webm в заголовке нет длины: узнаём её, разобрав файл целиком
       if (tried) return
       tried = true
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext

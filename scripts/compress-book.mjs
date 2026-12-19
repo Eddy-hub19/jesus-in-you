@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-// Сжимает PDF или EPUB, чтобы файл влез в лимит Supabase (50 МБ на файл, бесплатный тариф).
-//
-//   npm run compress-book -- книга.pdf            → книга.min.pdf
-//   npm run compress-book -- книга.epub           → книга.min.epub
-//   npm run compress-book -- книга.pdf --target 40   (целевой размер в МБ, по умолчанию 45)
-//   npm run compress-book -- книга.pdf --out готово.pdf
-//
-// PDF: нужен Ghostscript (macOS: brew install ghostscript). Пробует всё более сильное сжатие картинок,
-//      пока файл не уложится в целевой размер. Текст остаётся текстом (выделяется и ищется).
-// EPUB: нужны zip/unzip (есть в macOS и Linux). Картинки пережимаются через sharp (если установлен) или sips (macOS).
 import { execFileSync, spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, copyFileSync, writeFileSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -48,7 +38,6 @@ process.on("exit", cleanup)
 
 if (ext === ".pdf") {
   if (!has("gs")) die("Нужен Ghostscript: macOS `brew install ghostscript`, Linux `apt install ghostscript`")
-  // от мягкого сжатия к сильному: стоп, когда уложились в цель
   const levels = [
     ["/printer", 200, "качество для печати"],
     ["/ebook", 150, "для экрана (рекомендуется)"],
@@ -72,12 +61,10 @@ if (ext === ".pdf") {
     if (size <= limit) break
   }
   if (!best) die("Ghostscript не смог обработать файл (возможно, он повреждён или защищён паролем).")
-  // если сжатие не помогло, оставляем исходник
   if (best.size >= before) { console.log("Файл уже оптимален, сжатие не уменьшило размер."); finish(src) }
   finish(best.path)
 }
 
-// ---------- EPUB ----------
 if (!has("unzip") || !has("zip")) die("Нужны утилиты zip и unzip")
 const dirx = join(work, "x")
 execFileSync("unzip", ["-q", "-o", src, "-d", dirx])
@@ -91,7 +78,7 @@ console.log(`Картинок в книге: ${images.length}`)
 
 async function pack(maxSide, quality) {
   for (const f of images) {
-    const orig = join(work, "orig", f.slice(dirx.length)) // сжимаем всегда от оригинала
+    const orig = join(work, "orig", f.slice(dirx.length))
     if (!existsSync(orig)) { execFileSync("mkdir", ["-p", dirname(orig)]); copyFileSync(f, orig) }
     const isPng = /\.png$/i.test(f)
     const tmp = f + ".tmp"
@@ -107,11 +94,10 @@ async function pack(maxSide, quality) {
       } else continue
       if (statSync(tmp).size < statSync(orig).size) copyFileSync(tmp, f)
       else copyFileSync(orig, f)
-    } catch { /* оставляем как есть */ } finally { rmSync(tmp, { force: true }) }
+    } catch { } finally { rmSync(tmp, { force: true }) }
   }
   const z = join(work, "out.epub")
   rmSync(z, { force: true })
-  // mimetype должен идти первым и без сжатия (требование EPUB), остальное с максимальным сжатием
   writeFileSync(join(dirx, "mimetype"), readFileSync(join(dirx, "mimetype")))
   execFileSync("zip", ["-X0q", z, "mimetype"], { cwd: dirx })
   execFileSync("zip", ["-Xr9q", z, ".", "-x", "mimetype"], { cwd: dirx })

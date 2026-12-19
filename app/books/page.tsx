@@ -4,7 +4,7 @@ import BooksShelf from "@/components/BooksShelf"
 import { getBooks } from "@/lib/books"
 
 export const revalidate = 60
-export const metadata: Metadata = { title: "Книги — Христос в тебе", description: "Книги для чтения: открывайте прямо на сайте или скачивайте" }
+export const metadata: Metadata = { title: "Книги", description: "Книги для чтения: открывайте прямо на сайте или скачивайте", alternates: { canonical: "/books" } }
 
 export default async function Books() {
   const books = await getBooks()

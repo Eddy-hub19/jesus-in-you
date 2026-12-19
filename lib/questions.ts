@@ -12,7 +12,6 @@ export type Question = {
 }
 export const QCOLS = "id,created_at,name,show_name,question,answer,answered_at,is_published"
 
-/** Опубликованные ответы для сайта. available=false, если таблицы ещё нет (блок тогда скрыт). */
 export async function getPublishedQA(): Promise<{ available: boolean; items: Question[] }> {
   try {
     const { data, error } = await db().from("questions").select(QCOLS).eq("is_published", true).not("answer", "is", null).order("answered_at", { ascending: false }).limit(30)
@@ -23,7 +22,6 @@ export async function getPublishedQA(): Promise<{ available: boolean; items: Que
   }
 }
 
-/** Все вопросы для админки. */
 export async function getAllQuestions(): Promise<{ available: boolean; items: Question[] }> {
   try {
     const { data, error } = await db().from("questions").select(QCOLS).order("created_at", { ascending: false }).limit(300)
@@ -36,7 +34,6 @@ export async function getAllQuestions(): Promise<{ available: boolean; items: Qu
 
 export const authorOf = (q: Pick<Question, "name" | "show_name">) => (q.show_name && q.name ? q.name : "Аноним")
 
-// SQL для создания таблицы (показывается в админке, пока таблицы нет)
 export const QUESTIONS_SQL = `-- Выполнить в Supabase: SQL Editor -> New query -> Run. Можно запускать повторно.
 -- Вопросы посетителей. Публично читать и писать в таблицу нельзя: доступ только у сервера (service_role).
 create table if not exists public.questions (

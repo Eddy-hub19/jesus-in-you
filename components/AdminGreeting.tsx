@@ -6,7 +6,6 @@ import { MAX_AUDIO_BYTES, MAX_AUDIO_MB, type Greeting } from "@/lib/greeting"
 
 const mb = (n: number) => (n / 1024 / 1024).toFixed(1).replace(".", ",") + " МБ"
 
-/** Волна из файла: берём ~56 столбиков громкости. Если браузер не умеет декодировать формат, вернём пусто (на сайте будет узор). */
 async function peaksOf(f: File, n = 56): Promise<number[]> {
   try {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext

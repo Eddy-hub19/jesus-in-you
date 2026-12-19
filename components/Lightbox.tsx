@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react"
 
-// Картинки постов и статей открываются на весь экран (телефон и ПК).
-// Один обработчик на документе: подходят <img> внутри .post__media и .article, кроме тех, что внутри ссылки.
 const SEL = ".post__media img, .article img"
 
 export default function Lightbox() {
@@ -18,7 +16,7 @@ export default function Lightbox() {
       const all = [...box.querySelectorAll<HTMLImageElement>("img")].filter((x) => x.currentSrc || x.src)
       const srcs = all.map((x) => x.currentSrc || x.src)
       e.preventDefault()
-      e.stopPropagation() // не открываем окно поста под картинкой
+      e.stopPropagation()
       setSet({ srcs, i: Math.max(0, all.indexOf(img)) })
     }
     document.addEventListener("click", onClick, true)

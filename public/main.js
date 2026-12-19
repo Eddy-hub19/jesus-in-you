@@ -1,5 +1,4 @@
 (function(){
-  // Иллюстрации-заглушки: если файла нет, убираем <img>, если есть, показываем
   document.querySelectorAll('img[data-art]').forEach(function(img){
     function ok(){img.classList.add('ok')}
     function bad(){img.remove()}
@@ -7,7 +6,6 @@
     else{img.addEventListener('load',ok);img.addEventListener('error',bad)}
   });
 
-  // Раскрытие историй (на странице их может быть до трёх)
   document.querySelectorAll('.story__card').forEach(function(card){
     var full=card.querySelector('[data-full]'),
         prev=card.querySelector('[data-prev]'),
@@ -25,7 +23,6 @@
     toggles.forEach(function(b){b.addEventListener('click',function(){
       var open=full.classList.contains('is-closed');
       set(open);
-      // при сворачивании возвращаем карточку в поле зрения, чтобы страница не «прыгала»
       if(!open){
         var top=card.getBoundingClientRect().top;
         if(top<0){card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
@@ -33,14 +30,12 @@
     })});
   });
 
-  // Появление при прокрутке
   var els=document.querySelectorAll('.reveal');
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
     els.forEach(function(el,i){el.style.transitionDelay=(i%4)*60+'ms';io.observe(el)});
   } else { els.forEach(function(el){el.classList.add('in')}) }
 
-  // Диалог с полным текстом публикации
   document.querySelectorAll('[data-open]').forEach(function(b){
     b.addEventListener('click',function(){
       var d=document.getElementById(b.getAttribute('data-open'));
@@ -51,8 +46,6 @@
     d.addEventListener('click',function(e){if(e.target===d||e.target.hasAttribute('data-close'))d.close()});
   });
 
-
-  // Текст «как книга»: абзацы проявляются по мере чтения, цитаты выезжают сбоку, линия цитаты прорисовывается
   var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function balanced(h){var st=[],re=/<(\/?)([a-z0-9]+)[^>]*>/gi,m;while((m=re.exec(h))){var n=m[2].toLowerCase();if(m[1]){if(st.pop()!==n)return false}else if(!/^(br|img|hr)$/.test(n))st.push(n)}return !st.length}
   var paras=[];
@@ -82,9 +75,7 @@
     }else{paras.forEach(function(e){e.classList.add('in')})}
   }
 
-  // Живые мелочи: только мышь/трекпад и без «уменьшить движение»
   if(matchMedia('(hover: hover) and (pointer: fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    // кнопки слегка тянутся к курсору
     document.querySelectorAll('.hero__cta .btn--accent,.header .btn--dark').forEach(function(b){
       b.addEventListener('pointermove',function(e){
         var r=b.getBoundingClientRect(),cl=function(v,m){return Math.max(-m,Math.min(m,v))};
@@ -92,7 +83,6 @@
       });
       b.addEventListener('pointerleave',function(){b.style.translate=''});
     });
-    // 3D-наклон карточек
     document.querySelectorAll('.card').forEach(function(c){
       c.addEventListener('pointerenter',function(){c.style.transitionDelay='0ms'});
       c.addEventListener('pointermove',function(e){
@@ -101,7 +91,6 @@
       });
       c.addEventListener('pointerleave',function(){c.style.rotate=''});
     });
-    // иллюстрация на первом экране наклоняется за курсором
     var hero=document.querySelector('.hero'),tilt=document.querySelector('.hero__tilt');
     if(hero&&tilt){
       hero.addEventListener('pointermove',function(e){
@@ -112,7 +101,6 @@
     }
   }
 
-  // Фото «Служения»: если файл не загрузился, плитка исчезает; не осталось фото, текст занимает всё место
   var gal=document.querySelector('.ministry__gallery');
   if(gal){
     var drop=function(img){

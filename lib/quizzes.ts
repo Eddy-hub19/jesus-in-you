@@ -1,10 +1,8 @@
 import { db } from "./supabase"
 
-// Викторина: вопросы с вариантами; a — номер верного варианта; fixed — не перемешивать варианты (например, «Верно / Неверно»).
 export type Q = { kind?: string; q: string; o: string[]; a: number; why?: string; fixed?: boolean }
 export type Quiz = { id: string; title: string; intro?: string; questions: Q[] }
 
-// Цитаты по Синодальному переводу.
 const LOVE: Q[] = [
   { kind: "Где написано?", q: "Какую главу Библии называют «гимном любви»?", o: ["1 Коринфянам 13", "Иоанна 3", "Римлянам 8", "Псалом 22"], a: 0, why: "1 Кор. 13 — вся глава о любви: «Любовь долготерпит, милосердствует…»." },
   { kind: "Закончи цитату", q: "«Ибо так возлюбил Бог мир, что отдал Сына Своего …, дабы всякий верующий в Него не погиб, но имел жизнь вечную».", o: ["Единородного", "Возлюбленного", "Праведного", "Святого"], a: 0, why: "Ин. 3:16 — самый известный стих о Божьей любви." },
@@ -62,7 +60,6 @@ export const DEFAULT_QUIZZES: Quiz[] = [
 
 const ok = (q: Q) => !!q && typeof q.q === "string" && Array.isArray(q.o) && q.o.length >= 2 && Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length
 
-/** Викторины из базы; пока админ ничего не сохранял, берутся три встроенные. */
 export async function getQuizzes(): Promise<Quiz[]> {
   try {
     const { data, error } = await db().from("site_texts").select("value").eq("key", "quizzes").maybeSingle()

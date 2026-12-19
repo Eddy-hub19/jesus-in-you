@@ -1,6 +1,5 @@
 import { db } from "./supabase"
 
-/** Голосовое приветствие на главной. Хранится в site_texts под ключом "greeting". */
 export type Greeting = { path: string; url: string; size: number; title: string; caption: string; peaks: number[] }
 export const MAX_AUDIO_MB = 25
 export const MAX_AUDIO_BYTES = MAX_AUDIO_MB * 1024 * 1024

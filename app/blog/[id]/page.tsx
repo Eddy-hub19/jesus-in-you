@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
+import { SITE_URL } from "@/lib/site"
 import { fmt, getPost, plain, textToHtml, type Media, type Post } from "@/lib/posts"
 
 export const revalidate = 60
@@ -15,7 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const description = text.slice(0, 160) || undefined
   const img = p.media.find((m) => m.type === "photo" && m.url)?.url ?? "/img/post-placeholder.png"
   return {
-    title: `${title} — Христос в тебе`,
+    title,
+    alternates: { canonical: `/blog/${p.id}` },
     description,
     openGraph: { type: "article", title, description, ...(img ? { images: [img] } : {}) },
     twitter: { card: "summary_large_image", title, description, ...(img ? { images: [img] } : {}) },
@@ -26,7 +28,6 @@ const Item = ({ m }: { m: Media }) =>
   m.type === "video" ? <video src={m.url!} controls preload="metadata" playsInline /> : <img src={m.url!} alt="" loading="lazy" width={m.width} height={m.height} />
 
 function Body({ p }: { p: Post }) {
-  // Ручной пост: блоки в заданном порядке. Telegram: галерея, затем текст.
   if (p.blocks)
     return (
       <>
@@ -60,8 +61,20 @@ function Body({ p }: { p: Post }) {
 export default async function BlogPost({ params }: { params: Promise<{ id: string }> }) {
   const p = await load((await params).id)
   if (!p) notFound()
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: p.title || plain(p.html).slice(0, 110),
+    datePublished: p.at,
+    inLanguage: "ru-RU",
+    mainEntityOfPage: `${SITE_URL}/blog/${p.id}`,
+    author: { "@type": "Organization", name: "Христос в тебе" },
+    publisher: { "@type": "Organization", name: "Христос в тебе", logo: { "@type": "ImageObject", url: `${SITE_URL}/img/logo-heart.png` } },
+    ...(p.media.find((m) => m.type === "photo" && m.url) ? { image: p.media.find((m) => m.type === "photo" && m.url)!.url } : {}),
+  }
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <Sprite />
       <Header base="/" />
       <main>

@@ -9,9 +9,8 @@ export type AskState = { ok?: boolean; msg?: string } | null
 const clean = (v: FormDataEntryValue | null, max: number) =>
   String(v ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/\r\n/g, "\n").trim().slice(0, max)
 
-/** Публичная форма «Задать вопрос». Без входа, поэтому: проверка длины, «приманка» для ботов и лимит отправок. */
 export async function askQuestion(_: AskState, fd: FormData): Promise<AskState> {
-  if (clean(fd.get("website"), 100)) return { ok: true } // поле-приманка заполнено: это бот, молча «принимаем»
+  if (clean(fd.get("website"), 100)) return { ok: true }
   const question = clean(fd.get("question"), 1000)
   const name = clean(fd.get("name"), 60)
   if (question.length < 10) return { msg: "Напишите вопрос подробнее: хотя бы 10 символов." }

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 
-// Кнопка «Наверх» слева внизу: появляется при прокрутке, кольцо вокруг стрелки показывает, сколько страницы пройдено.
 export default function ToTop() {
   const [on, setOn] = useState(false)
   const [p, setP] = useState(0)

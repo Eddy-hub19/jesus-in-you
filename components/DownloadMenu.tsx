@@ -5,7 +5,6 @@ import { downloadUrl, type Book } from "@/lib/book-types"
 
 const mb = (n: number) => (n ? `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0).replace(".", ",")} МБ` : "")
 
-/** «Скачать»: если у книги один файл, обычная ссылка; если PDF и EPUB, маленькое меню выбора формата. */
 export default function DownloadMenu({ book, className = "", up = true }: { book: Book; className?: string; up?: boolean }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLSpanElement>(null)
