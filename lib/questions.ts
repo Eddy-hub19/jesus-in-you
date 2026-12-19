@@ -12,14 +12,24 @@ export type Question = {
 }
 export const QCOLS = "id,created_at,name,show_name,question,answer,answered_at,is_published"
 
+export const TESTIMONY_PREFIX = "[СВИДЕТЕЛЬСТВО] "
+
 export async function getPublishedQA(): Promise<{ available: boolean; items: Question[] }> {
   try {
-    const { data, error } = await db().from("questions").select(QCOLS).eq("is_published", true).not("answer", "is", null).order("answered_at", { ascending: false }).limit(30)
+    const { data, error } = await db().from("questions").select(QCOLS).eq("is_published", true).not("question", "like", TESTIMONY_PREFIX + "%").not("answer", "is", null).order("answered_at", { ascending: false }).limit(30)
     if (error) throw error
     return { available: true, items: (data ?? []) as Question[] }
   } catch {
     return { available: false, items: [] }
   }
+}
+
+export async function getPublishedTestimonies(): Promise<Question[]> {
+  try {
+    const { data, error } = await db().from("questions").select(QCOLS).eq("is_published", true).like("question", TESTIMONY_PREFIX + "%").order("answered_at", { ascending: false }).limit(30)
+    if (error) return []
+    return (data ?? []) as Question[]
+  } catch { return [] }
 }
 
 export async function getAllQuestions(): Promise<{ available: boolean; items: Question[] }> {
