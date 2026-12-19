@@ -1,4 +1,5 @@
 import FaithTools from "./FaithTools"
+import { getPublishedTestimonies, TESTIMONY_PREFIX, authorOf } from "@/lib/questions"
 import Posts from "@/components/Posts"
 import Story from "@/components/Story"
 import StorySection from "@/components/StorySection"
@@ -23,6 +24,7 @@ export default async function Home() {
   const stories = await getStories()
   const sections = await getSections()
   const greeting = await getGreeting()
+  const testimonies = (await getPublishedTestimonies()).map(q => ({id:q.id, text:q.question.slice(TESTIMONY_PREFIX.length), name:authorOf(q), note:q.answer}))
   const slot = (p: Place) =>
     [
       ...stories.flatMap((st, i) => ((st.place ?? "cards") === p ? [<StorySection story={st} index={i} key={i} />] : [])),
@@ -109,6 +111,8 @@ export default async function Home() {
               <a className="chip chip--sage" href="#ministry">Моё служение</a>
               <a className="chip chip--sky" href="#blog">Блог</a>
               <a className="chip chip--plum" href="#questions">Вопросы</a>
+              <a className="chip chip--sage" href="#bible-tools">Изучать Библию</a>
+              <a className="chip chip--coral" href="#testimonies">Свидетельства</a>
               <a className="chip chip--gold" href="/books">Книги</a>
               <a className="chip chip--sky" href="https://t.me/cuoredidio">Чат</a>
               <a className="chip chip--cocoa" href="#support">Поддержать</a>
@@ -118,7 +122,7 @@ export default async function Home() {
       </section>
       {greeting && <GreetingPlayer url={greeting.url} title={greeting.title} caption={greeting.caption} peaks={greeting.peaks} />}
       {slot("hero")}
-        <FaithTools />
+        <FaithTools testimonies={testimonies} />
 
       
       {cards.length > 0 && (
