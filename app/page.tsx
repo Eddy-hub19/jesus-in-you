@@ -1,3 +1,4 @@
+import FaithTools from "./FaithTools"
 import Posts from "@/components/Posts"
 import Story from "@/components/Story"
 import StorySection from "@/components/StorySection"
@@ -117,6 +118,7 @@ export default async function Home() {
       </section>
       {greeting && <GreetingPlayer url={greeting.url} title={greeting.title} caption={greeting.caption} peaks={greeting.peaks} />}
       {slot("hero")}
+        <FaithTools />
 
       
       {cards.length > 0 && (
