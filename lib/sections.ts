@@ -1,7 +1,6 @@
 import { db } from "./supabase"
 import { MAX_SECTIONS, PLACES, POST_THEMES, SEC_THEMES, type PostTheme, type Section } from "./story-types"
 
-/** Свои текстовые секции из базы (до MAX_SECTIONS). */
 export async function getSections(): Promise<Section[]> {
   try {
     const { data, error } = await db().from("site_texts").select("value").eq("key", "sections").maybeSingle()
@@ -18,7 +17,6 @@ export async function getSections(): Promise<Section[]> {
   }
 }
 
-/** Цвет карточек блога (ключ blog_theme). */
 export async function getBlogTheme(): Promise<PostTheme> {
   try {
     const { data } = await db().from("site_texts").select("value").eq("key", "blog_theme").maybeSingle()

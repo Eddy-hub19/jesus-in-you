@@ -3,8 +3,6 @@
 import { useState } from "react"
 import { SITE_URL } from "@/lib/site"
 
-// Кнопка копирует ссылку на блок «Вопросы». Адрес подставляется сам: текущий домен сайта,
-// а при локальной разработке (localhost, адреса сети) всегда боевой, чтобы в буфер не попал локальный адрес.
 function link() {
   const local = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname) || location.hostname.endsWith(".local")
   return `${local ? SITE_URL : location.origin}/#questions`
@@ -18,7 +16,6 @@ export default function QaShare() {
     try {
       await navigator.clipboard.writeText(url)
     } catch {
-      // запасной способ для браузеров без доступа к буферу
       const t = document.createElement("textarea")
       t.value = url
       t.style.position = "fixed"

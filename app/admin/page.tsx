@@ -31,7 +31,6 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     return <main className="container adm-wrap"><LoginForm /></main>
   }
   const { s = "texts", id } = await searchParams
-  // число вопросов без ответа для значка на вкладке
   const waiting = (await getAllQuestions()).items.filter((q) => !q.answer).length
   let body
   if (s === "posts") body = <AdminPosts posts={await loadPosts(true)} theme={await getBlogTheme()} />

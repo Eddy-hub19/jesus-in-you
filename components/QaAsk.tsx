@@ -2,7 +2,6 @@ import AskForm from "@/components/AskForm"
 import CardArt from "@/components/CardArt"
 import QaShare from "@/components/QaShare"
 
-// Форма вопроса и справа небольшая плашка с приглашением.
 export default function QaAsk() {
   return (
     <div className="qa__row">

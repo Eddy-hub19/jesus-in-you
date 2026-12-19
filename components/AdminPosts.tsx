@@ -29,7 +29,6 @@ const dayKey = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { time
 
 export default function AdminPosts({ posts, theme = "plain" }: { posts: Post[]; theme?: PostTheme }) {
   const shown = posts.filter((p) => !p.hidden)
-  // группы по дням (посты уже идут от новых к старым); самый свежий день раскрыт
   const days: { key: string; at: string; list: Post[] }[] = []
   for (const p of shown) {
     const k = dayKey(p.at)

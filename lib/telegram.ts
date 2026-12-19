@@ -1,4 +1,3 @@
-// Telegram entities -> безопасный HTML. Смещения в Telegram считаются в UTF-16, как и в JS-строках.
 export type Entity = { type: string; offset: number; length: number; url?: string; user?: { username?: string } }
 
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
@@ -21,13 +20,13 @@ function tagFor(e: Entity, text: string): [string, string] | null {
 export function toHtml(text = "", entities: Entity[] = []): string {
   const opens: string[][] = Array.from({ length: text.length + 1 }, () => [])
   const closes: string[][] = Array.from({ length: text.length + 1 }, () => [])
-  const sorted = [...entities].sort((x, y) => x.offset - y.offset || y.length - x.length) // внешние раньше внутренних
+  const sorted = [...entities].sort((x, y) => x.offset - y.offset || y.length - x.length)
   for (const e of sorted) {
     const t = tagFor(e, text)
     if (!t || e.length <= 0) continue
     const end = Math.min(e.offset + e.length, text.length)
     opens[e.offset]?.push(t[0])
-    closes[end].unshift(t[1]) // внутренние закрываются раньше
+    closes[end].unshift(t[1])
   }
   let out = ""
   for (let i = 0; i <= text.length; i++) {
@@ -41,7 +40,6 @@ const API = () => `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}
 export const scrub = (e: unknown) =>
   String(e instanceof Error ? e.message : e).replaceAll(process.env.TELEGRAM_BOT_TOKEN ?? "\0", "***")
 
-/** Скачивает файл по file_id. Возвращает null, если файл недоступен (например, >20 МБ). */
 export async function download(fileId: string): Promise<{ buf: Buffer; ext: string } | null> {
   const r = await fetch(`${API()}/getFile?file_id=${encodeURIComponent(fileId)}`).then((x) => x.json())
   if (!r.ok || !r.result?.file_path) return null

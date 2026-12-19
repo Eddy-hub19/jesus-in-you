@@ -4,7 +4,6 @@ import { useState } from "react"
 import { saveBlogTheme } from "@/app/admin/actions"
 import { POST_THEMES, type PostTheme } from "@/lib/story-types"
 
-// Один цвет для карточек всех постов блога.
 export function BlogTheme({ initial }: { initial: PostTheme }) {
   const [v, setV] = useState<PostTheme>(initial)
   const [msg, setMsg] = useState("")

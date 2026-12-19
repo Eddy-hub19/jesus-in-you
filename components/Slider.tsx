@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
-// Универсальный слайдер без библиотек: горизонтальная прокрутка со «залипанием», перетаскивание мышью,
-// свайп пальцем (штатная прокрутка), стрелки и точки. Показывает навигацию, только если карточки не помещаются.
 export default function Slider({ children, label, trackClass = "" }: { children: ReactNode; label: string; trackClass?: string }) {
   const track = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ start: true, end: true, i: 0, pages: 1 })
@@ -23,15 +21,14 @@ export default function Slider({ children, label, trackClass = "" }: { children:
   useEffect(() => {
     update()
     addEventListener("resize", update)
-    const t = setTimeout(update, 400) // после подгрузки шрифтов размеры могут чуть измениться
+    const t = setTimeout(update, 400)
     return () => { removeEventListener("resize", update); clearTimeout(t) }
-  }, [children]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [children])
 
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches
   const go = (i: number) => track.current?.scrollTo({ left: i * step(), behavior: calm() ? "auto" : "smooth" })
   const by = (d: number) => track.current?.scrollBy({ left: d * step(), behavior: calm() ? "auto" : "smooth" })
 
-  // перетаскивание мышью; после отпускания доезжаем до ближайшей карточки, а случайный клик гасим
   const drag = useRef<{ x: number; left: number; i0: number; moved: boolean } | null>(null)
   const swallow = useRef(false)
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {

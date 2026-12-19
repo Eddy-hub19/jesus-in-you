@@ -4,7 +4,6 @@ import { useEffect, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { savePost, signUploads } from "@/app/admin/actions"
 
-/** Форма-кнопка с подтверждением (confirm) перед серверным действием. */
 export function ConfirmForm({ action, ids, extra, msg, className, children }: { action: (fd: FormData) => void | Promise<void>; ids: number[]; extra?: Record<string, string>; msg?: string; className?: string; children: ReactNode }) {
   return (
     <form action={action} onSubmit={(e) => { if (msg && !confirm(msg)) e.preventDefault() }}>
@@ -65,7 +64,7 @@ export function PostEditor({ initial }: { initial?: Initial }) {
           body.append("", b.file!)
           const res = await fetch(r.items[n].url, { method: "PUT", body })
           if (!res.ok) return setErr("Не удалось загрузить изображение. Попробуйте ещё раз.")
-          b.path = r.items[n].path // повторная отправка не перезальёт уже загруженное
+          b.path = r.items[n].path
           b.file = undefined
         }
         setBlocks(next)

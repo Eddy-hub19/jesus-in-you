@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 
-// Мобильное меню-«бургер»: все разделы сайта + чат и Telegram. На десктопе скрыто (там обычная навигация).
 export default function BurgerMenu({ base = "" }: { base?: string }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -12,7 +11,6 @@ export default function BurgerMenu({ base = "" }: { base?: string }) {
     document.documentElement.style.overflow = "hidden"
     return () => { removeEventListener("keydown", k); document.documentElement.style.overflow = "" }
   }, [open])
-  // снимаем блокировку прокрутки сразу, до перехода по якорю: иначе браузер не прокрутит страницу
   const close = () => { document.documentElement.style.overflow = ""; setOpen(false) }
   const P = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
   const items: [string, string, string, string][] = [

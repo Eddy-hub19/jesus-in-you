@@ -25,7 +25,6 @@ export async function login(_: State, fd: FormData): Promise<State> {
   const pw = String(fd.get("password") ?? "").slice(0, 500)
   const c = process.env.ADMIN_PASSWORD ? checkCredentials(user, pw) : null
   if (!c?.ok) {
-    // в журнал (не пользователю): что именно не совпало, без самих значений
     console.warn("admin login failed:", c ? { loginOk: c.userOk, passwordOk: c.passOk, loginConfigured: c.userConfigured } : "ADMIN_PASSWORD не задан")
     await t.fail()
     return { msg: "Неверный логин или пароль." }
@@ -58,7 +57,6 @@ export async function save(_: State, fd: FormData): Promise<State> {
   return { ok: true, msg: "Сохранено. Сайт обновлён." }
 }
 
-// ---------- Посты ----------
 const BUCKET = "telegram-media"
 const MAX_IMG = 5 * 1024 * 1024
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }
@@ -70,7 +68,6 @@ function done() {
   revalidatePath("/admin")
 }
 
-/** Шаг 1 загрузки: выдаёт подписанные ссылки, фото уходят в Storage напрямую из браузера (лимит тела запроса на хостинге ~4.5 МБ). */
 export async function signUploads(files: { type: string; size: number }[], folder: "manual" | "ministry" | "blocks" = "manual"): Promise<{ msg?: string; items?: { path: string; url: string }[] }> {
   if (!(await isAdmin())) return { msg: NO }
   if (!Array.isArray(files) || files.length < 1 || files.length > 40) return { msg: "Слишком много изображений за раз." }
@@ -88,7 +85,6 @@ export async function signUploads(files: { type: string; size: number }[], folde
 
 type InBlock = { t: "text"; v: string } | { t: "img"; path: string }
 
-/** Шаг 2: создаёт (без id) или обновляет ручной пост. Всё проверяется заново на сервере. */
 export async function savePost(input: { id?: number; title: string; date: string; blocks: InBlock[] }): Promise<{ ok?: boolean; msg?: string }> {
   if (!(await isAdmin())) return { msg: NO }
   if (input.id != null && !(Number.isSafeInteger(input.id) && input.id > 0)) return { msg: "Некорректный пост." }
@@ -114,7 +110,6 @@ export async function savePost(input: { id?: number; title: string; date: string
   if (imgs.length > 10) return { msg: "Не больше 10 изображений." }
   if (chars > 50000) return { msg: "Слишком длинный текст." }
 
-  // Файлы должны реально лежать в Storage (а не быть выдуманным путём).
   for (const b of imgs) {
     if (!(await s.storage.from(BUCKET).exists(b.path))) return { msg: "Изображение не загрузилось. Попробуйте ещё раз." }
   }
@@ -144,7 +139,6 @@ export async function savePost(input: { id?: number; title: string; date: string
     console.error("savePost failed:", error.message)
     return { msg: "Не удалось сохранить пост." }
   }
-  // Удалённые при правке фото чистим из Storage.
   const keep = new Set(imgs.map((b) => b.path))
   const gone = old.flatMap((b) => (b.t === "img" && !keep.has(b.path) ? [b.path] : []))
   if (gone.length) await s.storage.from(BUCKET).remove(gone)
@@ -154,7 +148,6 @@ export async function savePost(input: { id?: number; title: string; date: string
 
 const ids = (fd: FormData) => String(fd.get("ids") ?? "").split(",").map(Number).filter((n) => Number.isSafeInteger(n) && n > 0)
 
-/** «Удалить с сайта» / «Вернуть на сайт»: только is_hidden, строка остаётся. */
 export async function setHidden(fd: FormData) {
   if (!(await isAdmin())) return
   const list = ids(fd)
@@ -164,7 +157,6 @@ export async function setHidden(fd: FormData) {
   done()
 }
 
-/** Только ручные посты: удаляет строку и файлы из Storage. */
 export async function deletePost(fd: FormData) {
   if (!(await isAdmin())) return
   const [id] = ids(fd)
@@ -179,7 +171,6 @@ export async function deletePost(fd: FormData) {
   done()
 }
 
-// ---------- Блоки под главным экраном (+ их страницы /b/<slug>) ----------
 const BLK_RE = /^blocks\/[0-9a-f-]{36}\.(jpg|png|webp)$/
 const SLUG_RE = /^[a-z0-9-]{1,60}$/
 const RU: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "c", ч: "ch", ш: "sh", щ: "sch", ы: "y", э: "e", ю: "yu", я: "ya" }
@@ -201,7 +192,6 @@ export async function saveCards(input: InCard[]): Promise<{ ok?: boolean; msg?: 
     const link = String(c?.link ?? "").trim()
     let art = ARTS.some((a) => a.kind === c?.art) || c?.art === "custom" ? c.art : "spark"
     if (!title) return { msg: "У каждого блока должно быть название." }
-    // своя иллюстрация
     let artImg: Card["artImg"]
     if (art === "custom") {
       const ap = String(c.artPath ?? "")
@@ -248,7 +238,6 @@ export async function saveCards(input: InCard[]): Promise<{ ok?: boolean; msg?: 
   return { ok: true, msg: "Сохранено. Сайт обновлён.", cards }
 }
 
-// ---------- Фото блока «Служение» ----------
 const MIN_RE = /^ministry\/[0-9a-f-]{36}\.(jpg|png|webp)$/
 
 export async function saveMinistryPhotos(input: { path: string; c: number; r: number }[]): Promise<{ ok?: boolean; msg?: string }> {
@@ -273,7 +262,6 @@ export async function saveMinistryPhotos(input: { path: string; c: number; r: nu
   return { ok: true, msg: "Сохранено. Сайт обновлён." }
 }
 
-// ---------- Викторины ----------
 const str = (v: unknown, max: number) => String(v ?? "").replace(/\r\n/g, "\n").trim().slice(0, max)
 
 export async function saveQuizzes(input: Quiz[]): Promise<{ ok?: boolean; msg?: string; quizzes?: Quiz[] }> {
@@ -292,7 +280,6 @@ export async function saveQuizzes(input: Quiz[]): Promise<{ ok?: boolean; msg?: 
       const o = Array.isArray(q?.o) ? q.o.map((x) => str(x, 200)).filter(Boolean) : []
       if (!text) return { msg: `«${title}», вопрос ${n + 1}: нет текста вопроса.` }
       if (o.length < 2 || o.length > 6) return { msg: `«${title}», вопрос ${n + 1}: нужно от 2 до 6 ответов.` }
-      // номер верного пересчитываем с учётом выброшенных пустых вариантов
       const raw = (q.o as string[]).map((x) => str(x, 200))
       const right = raw[q.a] ? raw.slice(0, q.a).filter(Boolean).length : -1
       if (right < 0) return { msg: `«${title}», вопрос ${n + 1}: отметьте верный ответ.` }
@@ -313,7 +300,6 @@ export async function saveQuizzes(input: Quiz[]): Promise<{ ok?: boolean; msg?: 
   return { ok: true, msg: "Сохранено. Викторины обновлены.", quizzes }
 }
 
-// ---------- Истории на главной ----------
 type InStory = Omit<Story, "artImg"> & { artPath?: string }
 const storyPaths = (list: Story[]) => list.flatMap((x) => (x.artImg ? [x.artImg.path] : []))
 
@@ -345,7 +331,6 @@ export async function saveStories(input: InStory[]): Promise<{ ok?: boolean; msg
     console.error("saveStories failed:", error.message)
     return { msg: "Не удалось сохранить." }
   }
-  // старые картинки, которые больше не нужны, удаляем из Storage
   const keep = new Set(storyPaths(stories))
   const gone = storyPaths(old).filter((p) => !keep.has(p))
   if (gone.length) await s.storage.from(BUCKET).remove(gone)
@@ -353,7 +338,6 @@ export async function saveStories(input: InStory[]): Promise<{ ok?: boolean; msg
   return { ok: true, msg: "Сохранено. Сайт обновлён.", stories }
 }
 
-// ---------- Свои секции (как «Обо мне») ----------
 export async function saveSections(input: Section[]): Promise<{ ok?: boolean; msg?: string; sections?: Section[] }> {
   if (!(await isAdmin())) return { msg: NO }
   if (!Array.isArray(input) || input.length > MAX_SECTIONS) return { msg: `Не больше ${MAX_SECTIONS} секций.` }
@@ -386,8 +370,6 @@ export async function saveBlogTheme(theme: PostTheme): Promise<{ ok?: boolean; m
   revalidatePath("/blog")
   return { ok: true, msg: "Сохранено." }
 }
-
-// ---------- Вопросы посетителей ----------
 
 export async function answerQuestion(input: { id: number; question: string; answer: string; showName: boolean; publish: boolean }): Promise<{ ok?: boolean; msg?: string; q?: Question }> {
   if (!(await isAdmin())) return { msg: NO }
@@ -424,8 +406,6 @@ export async function deleteQuestion(id: number): Promise<{ ok?: boolean; msg?: 
   return { ok: true }
 }
 
-// ---------- Книги (PDF / EPUB) ----------
-// Книги лежат в отдельном бакете: в общем разрешены только картинки и видео, лимит 20 МБ.
 const BOOKS = "books"
 let bookBucketOk = false
 async function ensureBookBucket(): Promise<boolean> {
@@ -435,7 +415,6 @@ async function ensureBookBucket(): Promise<boolean> {
   if (!data) {
     const opts = { public: true, allowedMimeTypes: ["application/pdf", "application/epub+zip", "image/jpeg", "image/png", "image/webp"] }
     let r = await s.createBucket(BOOKS, { ...opts, fileSizeLimit: MAX_BOOK_BYTES + 1024 * 1024 })
-    // если лимит проекта ниже, создаём без собственного лимита: тогда действует общий
     if (r.error) r = await s.createBucket(BOOKS, opts)
     if (r.error) { console.error("createBucket books failed:", r.error.message); return false }
   }
@@ -445,7 +424,6 @@ async function ensureBookBucket(): Promise<boolean> {
 const BOOK_RE = /^books\/[0-9a-f-]{36}\.(pdf|epub|jpg|png|webp)$/
 const BOOK_EXT: Record<string, string> = { pdf: "pdf", epub: "epub" }
 
-/** Подписанные ссылки для файла книги и обложки: файл уходит из браузера прямо в Storage. */
 export async function signBookUploads(files: { kind: "file" | "cover"; name: string; type: string; size: number }[]): Promise<{ msg?: string; items?: { path: string; url: string }[] }> {
   if (!(await isAdmin())) return { msg: NO }
   if (!Array.isArray(files) || files.length < 1 || files.length > 3) return { msg: "Некорректный запрос." }
@@ -517,7 +495,6 @@ export async function saveBooks(input: InBook[]): Promise<{ ok?: boolean; msg?: 
   return { ok: true, msg: "Сохранено. Страница «Книги» обновлена.", books }
 }
 
-// ---------- Голосовое приветствие (mp3 / ogg / m4a / wav) ----------
 const AUDIO = "audio"
 let audioBucketOk = false
 async function ensureAudioBucket(): Promise<boolean> {

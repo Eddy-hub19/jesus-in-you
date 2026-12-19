@@ -38,7 +38,6 @@ const excerpt = (v: string) => { const t = v.replace(/\s+/g, " ").trim(); return
 export function TextsForm({ fields, values, photos }: { fields: Field[]; values: Record<string, string>; photos: Photo[] }) {
   const photosApi = useRef<PhotosApi>(null)
   const [photosDirty, setPhotosDirty] = useState(false)
-  // сначала сохраняем фото «Служения» (если менялись), затем тексты
   const [s, action, pending] = useActionState<State, FormData>(async (prev, fd) => {
     const r = await photosApi.current?.save()
     if (r && !r.ok) return { msg: r.msg ?? "Не удалось сохранить фото." }
@@ -46,15 +45,13 @@ export function TextsForm({ fields, values, photos }: { fields: Field[]; values:
   }, null)
   const groups = [...new Set(fields.map((f) => f.group))]
   const [vals, setVals] = useState<Record<string, string>>(values)
-  const [base, setBase] = useState<Record<string, string>>(values) // последнее сохранённое
+  const [base, setBase] = useState<Record<string, string>>(values)
   const [open, setOpen] = useState<string | null>(null)
   const set = (k: string, v: string) => setVals((a) => ({ ...a, [k]: v }))
 
   const dirty = (keys: string[]) => keys.filter((k) => vals[k] !== base[k]).length
   const total = dirty(fields.map((f) => f.key)) + (photosDirty ? 1 : 0)
-  // после успешного сохранения текущее состояние становится «сохранённым»
-  useEffect(() => { if (s?.ok) setBase(vals) }, [s]) // eslint-disable-line react-hooks/exhaustive-deps
-  // предупреждение при уходе со страницы с несохранёнными правками
+  useEffect(() => { if (s?.ok) setBase(vals) }, [s])
   useEffect(() => {
     if (!total) return
     const h = (e: BeforeUnloadEvent) => { e.preventDefault() }
@@ -86,7 +83,6 @@ export function TextsForm({ fields, values, photos }: { fields: Field[]; values:
 
   return (
     <form action={action} className="adm-form">
-      {/* значения всех полей уходят на сервер, даже если раздел закрыт */}
       {fields.map((f) => <input key={f.key} type="hidden" name={f.key} value={vals[f.key] ?? ""} />)}
 
       {open === null ? (

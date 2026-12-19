@@ -1,18 +1,13 @@
-// Безопасный рендер текста админа в HTML. Работает и на сервере, и в браузере (предпросмотр в редакторе).
-// Всё экранируется; из разметки допускаются только наши теги. Ссылки только http/https.
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
-// ---------- Стихи из Библии ----------
-// Ссылка: «Ин. 14:6», «Ин 3:16», «Иоанна 3:16», «1 Кор. 13:4-7», «Деяния апостолов 2:1».
 const REF = String.raw`(?:[1-3]\s?)?[А-ЯЁ][а-яё]{1,14}\.?(?:\s[а-яё]{3,14})?\s?\d{1,3}\s?[:.,]\s?\d{1,3}(?:\s?[-–—]\s?\d{1,3})?(?:\s?,\s?\d{1,3})*`
 const OQ = '[«"„“]'
 const CQ = '[»"”“]'
-const V_QUOTE_REF = new RegExp(`^(${OQ}[\\s\\S]+?${CQ})\\s*[—–-]?\\s*\\(?(${REF})\\)?\\.?$`) // «текст» (Ин. 3:16) / — Ин 3:16
-const V_REF_QUOTE = new RegExp(`^\\(?(${REF})\\)?\\s*[:—–-]?\\s*(${OQ}[\\s\\S]+${CQ})$`) // Ин. 3:16: «текст»
-const V_REF_TEXT = new RegExp(`^(${REF})\\s*[:—–-]\\s*([\\s\\S]+)$`) // Ин. 3:16 — текст
-const V_TEXT_REF = new RegExp(`^([\\s\\S]+?[.!?…»"”])\\s*[—–]\\s*\\(?(${REF})\\)?$`) // текст. — Ин. 3:16
+const V_QUOTE_REF = new RegExp(`^(${OQ}[\\s\\S]+?${CQ})\\s*[—–-]?\\s*\\(?(${REF})\\)?\\.?$`)
+const V_REF_QUOTE = new RegExp(`^\\(?(${REF})\\)?\\s*[:—–-]?\\s*(${OQ}[\\s\\S]+${CQ})$`)
+const V_REF_TEXT = new RegExp(`^(${REF})\\s*[:—–-]\\s*([\\s\\S]+)$`)
+const V_TEXT_REF = new RegExp(`^([\\s\\S]+?[.!?…»"”])\\s*[—–]\\s*\\(?(${REF})\\)?$`)
 
-/** Абзац — стих? Возвращает текст и ссылку в любом из распространённых форматов. */
 export function parseVerse(p: string): { quote: string; ref: string } | null {
   const t = p.trim().replace(/\s*\n\s*/g, " ")
   let m = t.match(V_QUOTE_REF)
@@ -26,7 +21,6 @@ export function parseVerse(p: string): { quote: string; ref: string } | null {
   return null
 }
 
-
 const fmt = (s: string) =>
   esc(s)
     .replace(/\*\*([^\s*][^*]*?)\*\*/g, "<strong>$1</strong>")
@@ -35,13 +29,11 @@ const fmt = (s: string) =>
 
 const a = (href: string, inner: string) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer nofollow">${inner}</a>`
 
-// Итальянский адрес: «Via Miranese 217, Venezia Mestre» → ссылка на карту.
 const ADDR = /\b((?:Via|Viale|Piazza|Piazzale|Corso|Calle|Strada|Vicolo|Largo|Riva|Fondamenta|Campo)\s+(?:[\p{L}'’.-]+\s+){0,4}?\d{1,4}[A-Za-z]?(?:\s*,\s*\p{Lu}[\p{L}'’-]*(?:\s\p{Lu}[\p{L}'’-]*){0,2})?)/u
 const mapUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
 
 function withAddr(s: string): string {
   return fmt(s)
-    // сначала разметка, потом адреса: так адрес внутри **жирного** тоже работает
     .split(new RegExp(ADDR.source, "gu"))
     .map((part, i) => (i % 2 === 0 ? part : a(mapUrl(part), part)))
     .join("")
@@ -60,7 +52,6 @@ function bare(s: string): string {
     .join("")
 }
 
-/** Строчная разметка: **жирный**, *курсив*, [текст](https://…), голые ссылки. */
 export function inlineMd(raw: string): string {
   return raw
     .split(/(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/)
@@ -79,10 +70,6 @@ export const quoteBlock = (q: string, ref?: string, rich = true) => `<blockquote
 
 const SPECIAL = /^(#{1,3}\s|>|[-*]\s|\d+[.)]\s|-{3,}\s*$|\*{3,}\s*$)/
 
-/**
- * Блоки: абзацы (пустая строка), «## заголовок», «> цитата (Ин. 3:16)», «- пункт», «1. пункт», «---».
- * Стих из Библии в любом из форматов (см. parseVerse) оформляется цитатой сам.
- */
 export function mdToHtml(src: string): string {
   const lines = src.replace(/\r\n?/g, "\n").split("\n")
   const out: string[] = []

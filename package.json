@@ -2,6 +2,8 @@
   "name": "jesus-in-you",
   "version": "1.0.0",
   "private": true,
+  "description": "Личный христианский сайт: блог, книги, вопросы и ответы",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

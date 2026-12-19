@@ -5,7 +5,7 @@ import { mdToHtml } from "@/lib/md"
 import { authorOf, getPublishedQA } from "@/lib/questions"
 
 export const revalidate = 60
-export const metadata: Metadata = { title: "Вопросы — Христос в тебе", description: "Вопросы и ответы о вере" }
+export const metadata: Metadata = { title: "Вопросы", description: "Вопросы и ответы о вере", alternates: { canonical: "/questions" } }
 
 export default async function Questions() {
   const { items } = await getPublishedQA()

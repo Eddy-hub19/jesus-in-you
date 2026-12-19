@@ -5,7 +5,7 @@ import { revalidateBlog } from "@/lib/posts"
 import { download, scrub, toHtml, type Entity } from "@/lib/telegram"
 
 const BUCKET = "telegram-media"
-const LIMIT = 20 * 1024 * 1024 // лимит скачивания ботом
+const LIMIT = 20 * 1024 * 1024
 const MIME: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm" }
 
 type Media = { type: "photo" | "video"; url: string | null; width?: number; height?: number }
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
 
   const edited = !!update.edited_channel_post
   const msg = update.channel_post ?? update.edited_channel_post
-  if (!msg) return NextResponse.json({ ok: true }) // всё остальное игнорируем
+  if (!msg) return NextResponse.json({ ok: true })
   if (String(msg.chat?.id) !== process.env.TELEGRAM_CHANNEL_ID) return new NextResponse(null, { status: 403 })
 
   try {
@@ -37,14 +37,14 @@ export async function POST(req: Request) {
     let media: Media | null = null
     let file: PendingFile | null = null
     if (msg.photo?.length) {
-      const p = msg.photo[msg.photo.length - 1] // наибольший размер
+      const p = msg.photo[msg.photo.length - 1]
       media = { type: "photo", url: null, width: p.width, height: p.height }
       file = { fileId: p.file_id, size: p.file_size }
     } else if (msg.video) {
       media = { type: "video", url: null, width: msg.video.width, height: msg.video.height }
       file = { fileId: msg.video.file_id, size: msg.video.file_size }
     }
-    if (!text && !media) return NextResponse.json({ ok: true }) // служебные сообщения
+    if (!text && !media) return NextResponse.json({ ok: true })
 
     const chatId = msg.chat.id as number
     const messageId = msg.message_id as number
@@ -52,7 +52,6 @@ export async function POST(req: Request) {
     const textHtml = toHtml(text, entities)
     const key = { chat_id: chatId, message_id: messageId }
 
-    // Правка: обновляем только текст, уже загруженное медиа не трогаем.
     let isNew = true
     if (edited) {
       const { data } = await supabase.from("posts").select("id").match(key).maybeSingle()
@@ -82,13 +81,12 @@ export async function POST(req: Request) {
     }
     revalidateBlog()
 
-    // Медиа догружаем уже после ответа 200.
     if (isNew && media && file) {
       const m = media
       const f = file
       after(async () => {
         try {
-          if (f.size && f.size > LIMIT) return // слишком большое: пост остаётся, на сайте кнопка «Смотреть в Telegram»
+          if (f.size && f.size > LIMIT) return
           const d = await download(f.fileId)
           if (!d) return
           const path = `${chatId}/${messageId}.${d.ext}`

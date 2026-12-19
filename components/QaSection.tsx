@@ -4,8 +4,6 @@ import { fmt } from "@/lib/posts"
 import { mdToHtml } from "@/lib/md"
 import { authorOf, getPublishedQA } from "@/lib/questions"
 
-// Блок «Вопросы и ответы» после блога: слайдер опубликованных ответов и форма для новых вопросов.
-// Пока таблицы в базе нет (SQL не выполнен), блок не показывается.
 export default async function QaSection() {
   const { available, items } = await getPublishedQA()
   if (!available) return null

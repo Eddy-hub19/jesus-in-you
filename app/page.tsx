@@ -13,7 +13,7 @@ import { getTexts } from "@/lib/texts"
 import { getGreeting } from "@/lib/greeting"
 import GreetingPlayer from "@/components/GreetingPlayer"
 
-export const revalidate = 60 // короткий ISR; плюс revalidatePath из админки и webhook
+export const revalidate = 60
 
 export default async function Home() {
   const t = await getTexts()
@@ -22,7 +22,6 @@ export default async function Home() {
   const stories = await getStories()
   const sections = await getSections()
   const greeting = await getGreeting()
-  // История ставится в место, выбранное в админке; номер (для якорей и id) сквозной
   const slot = (p: Place) =>
     [
       ...stories.flatMap((st, i) => ((st.place ?? "cards") === p ? [<StorySection story={st} index={i} key={i} />] : [])),

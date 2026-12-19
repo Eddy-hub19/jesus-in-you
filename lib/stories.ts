@@ -6,7 +6,6 @@ export { MAX_STORIES, type Story }
 
 const DEF: Story = { art: "hill", place: "cards", theme: "peach", label: "История покаяния", title: "Как я встретил Иисуса", preview: STORY_PREVIEW, body: STORY_FULL }
 
-/** Истории из базы. Пока админ ничего не сохранял, первая берётся из прежних текстов (story_preview / story_full). */
 export async function getStories(): Promise<Story[]> {
   try {
     const { data, error } = await db().from("site_texts").select("key,value").in("key", ["stories", "story_preview", "story_full"])

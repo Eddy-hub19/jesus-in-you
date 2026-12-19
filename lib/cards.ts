@@ -2,10 +2,8 @@ import { db } from "./supabase"
 
 import type { Block } from "./posts"
 
-// content + slug: у блока есть своя страница /b/<slug>; тогда link игнорируется.
 export type Card = { title: string; text: string; link: string; art: string; artImg?: { path: string; url: string }; slug?: string; content?: Block[] }
 
-// Значения по умолчанию = прежние три блока. Если админ раньше правил card1_*…card3_*, берём его тексты.
 const DEF: Card[] = [
   { title: "История покаяния", text: "Как Бог изменил мою жизнь.", link: "#story", art: "story" },
   { title: "Откровения", text: "Библия на каждый день. Просто и применимо.", link: "#lessons", art: "book" },
@@ -35,11 +33,9 @@ export async function getCards(): Promise<Card[]> {
   }
 }
 
-// c × r — размер плитки в ячейках сетки 6 колонок (c: 2–6 по ширине, r: 2–6 по высоте)
 export type Photo = { path: string; url: string; c: number; r: number }
 const clampN = (v: unknown, d: number) => (Number.isInteger(v) && (v as number) >= 2 && (v as number) <= 6 ? (v as number) : d)
 
-/** Фото блока «Служение». null = админ ещё ничего не сохранял (на сайте картинка по умолчанию); [] = фото убрали, блок без картинки. */
 export async function getMinistryPhotos(): Promise<Photo[] | null> {
   try {
     const { data, error } = await db().from("site_texts").select("value").eq("key", "ministry_photos").maybeSingle()

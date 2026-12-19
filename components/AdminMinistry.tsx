@@ -4,7 +4,6 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { saveMinistryPhotos, signUploads } from "@/app/admin/actions"
 import type { Photo } from "@/lib/cards"
 
-// Коллаж: сетка 6 колонок, как на сайте. c × r — размер плитки в ячейках. Порядок = порядок в массиве.
 type It = { k: number; path?: string; url?: string; file?: File; preview?: string; c: number; r: number }
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
 const GAP = 4
@@ -13,7 +12,6 @@ let seq = 0
 
 export type PhotosApi = { save: () => Promise<{ ok: boolean; msg?: string }> }
 
-/** Коллаж фото блока «Служение». Встраивается в раздел «Служение» текстов; сохранение вызывает родитель через ref.save(). */
 export function MinistryPhotos({ initial, onDirty, ref }: { initial: Photo[]; onDirty?: (d: boolean) => void; ref?: Ref<PhotosApi> }) {
   const [items, setItems] = useState<It[]>(() => initial.map((p) => ({ k: ++seq, ...p })))
   const [msg, setMsg] = useState<string | null>(null)
@@ -25,11 +23,10 @@ export function MinistryPhotos({ initial, onDirty, ref }: { initial: Photo[]; on
   const src = (it: It) => it.preview ?? it.url
   const key = (a: It[]) => JSON.stringify(a.map((i) => [i.path ?? "new" + i.k, i.c, i.r]))
   const dirty = items.some((i) => i.file) || key(items) !== base
-  useEffect(() => { onDirty?.(dirty) }, [dirty]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onDirty?.(dirty) }, [dirty])
 
-  const step = () => ((grid.current!.clientWidth - 5 * GAP) / 6) + GAP // ширина (и высота) ячейки с зазором
+  const step = () => ((grid.current!.clientWidth - 5 * GAP) / 6) + GAP
 
-  /** Перетаскивание за ⠿: плитка встаёт на место той, над которой отпустили. */
   function startDrag(e: React.PointerEvent, i: number) {
     e.preventDefault()
     const set = (d: typeof drag) => { dragRef.current = d; setDrag(d) }
@@ -51,7 +48,6 @@ export function MinistryPhotos({ initial, onDirty, ref }: { initial: Photo[]; on
     window.addEventListener("pointercancel", up)
   }
 
-  /** Размер за уголок ◢: шаг в ячейку, не меньше 2×2 и не за правый край сетки. */
   function startResize(e: React.PointerEvent, i: number) {
     e.preventDefault()
     const tile = (e.currentTarget as HTMLElement).closest(".mtile") as HTMLElement

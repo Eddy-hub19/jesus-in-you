@@ -7,7 +7,6 @@ type Slide = { id: number; who: string; date: string; q: string; aHtml: string }
 function Card({ s, onOpen }: { s: Slide; onOpen: (s: Slide) => void }) {
   const a = useRef<HTMLDivElement>(null)
   const [long, setLong] = useState(false)
-  // «Открыть ответ» только если ответ не поместился в карточку
   useLayoutEffect(() => {
     const el = a.current
     if (el) setLong(el.scrollHeight > el.clientHeight + 2)
@@ -25,7 +24,6 @@ function Card({ s, onOpen }: { s: Slide; onOpen: (s: Slide) => void }) {
   )
 }
 
-// Слайдер без библиотек: горизонтальная прокрутка со «залипанием», стрелки и точки.
 export default function QaSlider({ items }: { items: Slide[] }) {
   const track = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ start: true, end: false, i: 0 })
@@ -53,17 +51,16 @@ export default function QaSlider({ items }: { items: Slide[] }) {
     update()
     addEventListener("resize", update)
     return () => removeEventListener("resize", update)
-  }, [items]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [items])
 
-  // Перетаскивание мышью (палец на телефоне листает штатной прокруткой). После отпускания слайдер доезжает до ближайшего ответа.
   const drag = useRef<{ x: number; left: number; i0: number; moved: boolean } | null>(null)
-  const swallow = useRef(false) // после перетаскивания гасим случайный клик
+  const swallow = useRef(false)
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || e.button !== 0 || (e.target as HTMLElement).closest("button,a")) return
     const el = track.current!
     drag.current = { x: e.clientX, left: el.scrollLeft, i0: Math.round(el.scrollLeft / step()), moved: false }
     el.classList.add("is-drag")
-    e.preventDefault() // не начинаем выделение текста
+    e.preventDefault()
   }
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current

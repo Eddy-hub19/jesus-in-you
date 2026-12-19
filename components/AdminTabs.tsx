@@ -6,7 +6,6 @@ const TABS = [["texts", "Тексты сайта", "/admin"], ["cards", "Бло�
 
 export function AdminTabs({ tab, badges = {} }: { tab: string; badges?: Record<string, number> }) {
   const ref = useRef<HTMLElement>(null)
-  // активная вкладка всегда видна в прокручиваемой строке
   useEffect(() => { ref.current?.querySelector("[aria-current]")?.scrollIntoView({ inline: "center", block: "nearest" }) }, [tab])
   return (
     <nav className="adm-tabs" aria-label="Разделы админки" ref={ref}>

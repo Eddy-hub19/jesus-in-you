@@ -13,7 +13,7 @@ const blankQ = (): QQ => ({ k: ++seq, q: "", o: ["", ""], a: 0 })
 export function QuizzesEditor({ initial }: { initial: Quiz[] }) {
   const [list, setList] = useState<Z[]>(() => initial.map(toZ))
   const [sel, setSel] = useState<number | null>(null)
-  const [open, setOpen] = useState<number>(0) // раскрытый вопрос
+  const [open, setOpen] = useState<number>(0)
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const [busy, setBusy] = useState(false)
 

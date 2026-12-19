@@ -2,7 +2,6 @@ import CardArt from "@/components/CardArt"
 import Story from "@/components/Story"
 import type { Story as StoryData } from "@/lib/story-types"
 
-// Большой рассказ на главной: короткое превью и раскрывающийся полный текст (раскрытие: public/main.js).
 export default function StorySection({ story, index }: { story: StoryData; index: number }) {
   return (
       <section className="story" id={index === 0 ? "story" : `story-${index + 1}`} aria-labelledby={`story-title-${index}`}>

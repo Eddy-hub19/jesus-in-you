@@ -5,7 +5,7 @@ import { loadPosts } from "@/lib/posts"
 import { getBlogTheme } from "@/lib/sections"
 
 export const revalidate = 60
-export const metadata: Metadata = { title: "Блог — Христос в тебе", description: "Статьи и заметки о жизни с Богом" }
+export const metadata: Metadata = { title: "Блог", description: "Статьи и заметки о жизни с Богом", alternates: { canonical: "/blog" } }
 
 const PER = 12
 
