@@ -1,7 +1,19 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
 import type { CSSProperties } from "react"
+import { askTestimony, type AskState } from "./ask/actions"
+
+const welcomes = {
+  ru: { label: "Русский", title: "Христос в тебе", body: "Добро пожаловать! Этот проект Даниила Беликова помогает познавать Иисуса Христа, открывать свою идентичность в Нём, изучать Писание и возрастать в вере. Спасение — дар Божьей благодати, а не награда за заслуги.", note: "Материалы сайта на русском языке." },
+  uk: { label: "Українська", title: "Христос у тобі", body: "Ласкаво просимо! Цей проєкт Даніїла Бєлікова допомагає пізнавати Ісуса Христа, відкривати свою ідентичність у Ньому, вивчати Святе Письмо та зростати у вірі. Спасіння — дар Божої благодаті, а не нагорода за заслуги.", note: "Наразі основні матеріали сайту російською мовою." },
+  it: { label: "Italiano", title: "Cristo in te", body: "Benvenuto! Il progetto di Daniil Belikov ti invita a conoscere Gesù Cristo, scoprire la tua identità in Lui, studiare le Scritture e crescere nella fede. La salvezza è un dono della grazia di Dio, non una ricompensa per i meriti personali.", note: "Per ora, i contenuti principali del sito sono in russo." },
+  en: { label: "English", title: "Christ in You", body: "Welcome! Daniil Belikov’s ministry invites you to know Jesus Christ, discover your identity in Him, study Scripture, and grow in faith. Salvation is a gift of God’s grace, not a reward for personal merit.", note: "The main site content is currently in Russian." }
+} as const
+
+type Language = keyof typeof welcomes
+type PublicTestimony = { id: number; text: string; name: string; note: string | null }
+
 
 // Синодальный перевод. Сокращённые цитаты отмечены многоточием.
 const verses = [
@@ -66,7 +78,9 @@ function dayIndex() {
   return Math.floor(Date.UTC(part("year"), part("month") - 1, part("day")) / 86400000) % verses.length
 }
 
-export default function FaithTools() {
+export default function FaithTools({testimonies=[]}: {testimonies?: PublicTestimony[]}) {
+  const [lang,setLang] = useState<Language>("ru")
+  const [testimonyState,sendTestimony,pending] = useActionState<AskState,FormData>(askTestimony,null)
   const [day, setDay] = useState<number | null>(null)
   const [query, setQuery] = useState("")
   const [topic, setTopic] = useState("")
@@ -93,6 +107,10 @@ export default function FaithTools() {
   return <section id="bible-tools" aria-labelledby="bible-tools-title" style={{padding: "26px 0 42px"}}>
     <div className="container">
       <div className="sec-head"><h2 id="bible-tools-title">Изучай Слово Божье<span className="dot">.</span></h2></div>
+      <article style={{...panel,marginBottom:16}}>
+        <nav aria-label="Language / Язык" style={{display:"flex",flexWrap:"wrap",gap:8}}>{(Object.keys(welcomes) as Language[]).map(l => <button key={l} type="button" lang={l} aria-pressed={lang===l} style={{...button,background:lang===l?"#f3d9c1":"#fff"}} onClick={()=>setLang(l)}>{welcomes[l].label}</button>)}</nav>
+        <div lang={lang}><h3>{welcomes[lang].title}</h3><p>{welcomes[lang].body}</p><p style={{fontSize:13}}>{welcomes[lang].note}</p></div>
+      </article>
       <article style={{...panel, background: "#f9e7d8", marginBottom: 16}}>
         <p style={{fontWeight: 700, margin: "0 0 10px", color: "#88513a"}}>Стих дня</p>
         {today ? <><blockquote style={{margin: "0 0 16px", fontSize: "clamp(20px, 3vw, 30px)", lineHeight: 1.4}}>«{today[2]}»</blockquote><strong>{today[1]}</strong></> : <p>Загружаем стих…</p>}
@@ -121,6 +139,23 @@ export default function FaithTools() {
         <progress aria-label="Прогресс чтения" value={done} max={plan} style={{width:"100%",height:12,accentColor:"#ae694b"}} />
         <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}><button type="button" style={button} disabled={!loaded || done===plan} onClick={() => update(done+1)}>Отметить день</button><button type="button" style={button} disabled={!loaded || done===0} onClick={() => update(done-1)}>Отменить отметку</button></div>
         <p style={{fontSize:13}}>Прогресс хранится на этом устройстве.</p>
+      </article>
+      <article id="testimonies" style={{...panel,marginTop:16}}>
+        <h3>Свидетельства о Божьей благости</h3>
+        <p>Поделись тем, как Господь действовал в твоей жизни: ответом на молитву, исцелением, переменой сердца, освобождением или другим свидетельством.</p>
+        <div style={{maxHeight:480,overflowY:"auto"}}>{testimonies.map(t => <div key={t.id} style={{borderTop:"1px solid #e8dfd3",padding:"12px 0"}}><strong>{t.name}</strong><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{t.text}</p>{t.note && <p style={{fontSize:14}}>Комментарий администратора: {t.note}</p>}</div>)}</div>
+        {!testimonies.length && <p>Пока нет опубликованных свидетельств. Ты можешь поделиться первым.</p>}
+        <form action={sendTestimony} style={{display:"grid",gap:12,marginTop:16}}>
+          <label>Твоё свидетельство<textarea style={{...field,minHeight:140,resize:"vertical"}} name="question" minLength={10} maxLength={970} required /></label>
+          <label>Имя (необязательно)<input style={field} name="name" maxLength={60} /></label>
+          <label><input type="checkbox" name="show_name" /> Разрешаю показать моё имя рядом со свидетельством</label>
+          <p style={{fontSize:13,margin:0}}>Не указывай контакты, диагнозы или чужую личную информацию. Свидетельство будет опубликовано только после проверки администратором.</p>
+          <label><input type="checkbox" name="publish_consent" required /> Согласен на публичное размещение моего свидетельства после проверки</label>
+          <div style={{display:"none"}} aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+          <button type="submit" style={{...button,background:"#f3d9c1"}} disabled={pending}>{pending ? "Отправляем…" : "Отправить свидетельство"}</button>
+          {testimonyState?.ok && <p role="status">Спасибо! Свидетельство отправлено на проверку.</p>}
+          {testimonyState?.msg && <p role="alert">{testimonyState.msg}</p>}
+        </form>
       </article>
     </div>
   </section>
