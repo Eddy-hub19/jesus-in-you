@@ -2,10 +2,6 @@ node_modules
 .next
 .vercel
 .env*
-<<<<<<< HEAD
-=======
-!.env.example
->>>>>>> 398767c6f2316b0e5da25ce3fa31be064c2d15b2
 next-env.d.ts
 *.tsbuildinfo
 .DS_Store
