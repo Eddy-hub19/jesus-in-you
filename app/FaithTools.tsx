@@ -135,7 +135,7 @@ export default function FaithTools({testimonies=[]}: {testimonies?: PublicTestim
       <article style={{...panel,marginTop:16}}>
         <h3>План чтения Библии</h3><p>Выбери длительность и отмечай день после чтения.</p>
         <div style={{display:"flex",flexWrap:"wrap",gap:8,margin:"12px 0"}}>{durations.map(n => <button key={n} type="button" aria-pressed={plan===n} style={{...button,background:plan===n?"#f3d9c1":"#fff"}} onClick={() => setPlan(n)}>{n} дней</button>)}</div>
-        <a className="textlink" href="/b/plany-chteniya-biblii">Открыть программу чтения →</a>
+        <a className="textlink" href={"/reading-plans?days="+plan}>Открыть интерактивный план →</a>
         <p aria-live="polite">Прочитано {done} из {plan} дней{done === plan ? " — план завершён!" : ""}</p>
         <progress aria-label="Прогресс чтения" value={done} max={plan} style={{width:"100%",height:12,accentColor:"#ae694b"}} />
         <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}><button type="button" style={button} disabled={!loaded || done===plan} onClick={() => update(done+1)}>Отметить день</button><button type="button" style={button} disabled={!loaded || done===0} onClick={() => update(done-1)}>Отменить отметку</button></div>
