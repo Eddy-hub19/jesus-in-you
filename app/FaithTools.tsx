@@ -125,7 +125,7 @@ export default function FaithTools({testimonies=[]}: {testimonies?: PublicTestim
         <div style={{maxHeight:340,overflowY:"auto"}}>{shown.map(v => <div key={v[1]} style={{borderTop:"1px solid #e8dfd3",padding:"12px 0"}}><strong>{v[1]} · {v[0]}</strong><p style={{margin:"6px 0"}}>{v[2]}</p></div>)}{!shown.length && <p>Ничего не найдено. Попробуйте другую тему или слово.</p>}</div>
       </article>
       <article style={panel}>
-        <h3>Библейский словарь</h3><p>Греческие и еврейские слова в контексте Писания.</p>
+        <h3>Библейский словарь</h3><p>Греческие и еврейские слова в контексте Писания.</p><a href="/bible-lexicon" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none",marginBottom:14}}>Открыть расширенный словарь →</a><p style={{fontSize:13}}>Быстрая подборка терминов:</p>
         <input style={field} type="search" aria-label="Поиск словаря" placeholder="Например: любовь, charis…" value={word} onChange={e => setWord(e.target.value)} />
         <p aria-live="polite" style={{fontSize:13}}>Найдено: {dictionary.length}</p>
         <div style={{maxHeight:400,overflowY:"auto"}}>{dictionary.map(t => <div key={t[0]} style={{borderTop:"1px solid #e8dfd3",padding:"12px 0"}}><strong>{t[0]} · {t[3]}</strong><p style={{fontSize:13,margin:"4px 0"}}>{t[1]} · {t[2]} · {t[5]}</p><p style={{margin:"6px 0"}}>{t[4]}</p></div>)}{!dictionary.length && <p>Слово не найдено в текущей подборке.</p>}</div>
