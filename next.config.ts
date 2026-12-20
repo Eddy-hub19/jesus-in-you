@@ -27,11 +27,29 @@ const secure = [
   ...(process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: csp }] : []),
 ]
 
+const tiktokFrameCsp = [
+  "default-src 'none'",
+  "script-src https://www.tiktok.com/embed.js",
+  "style-src 'unsafe-inline'",
+  "frame-src https://www.tiktok.com",
+  "connect-src https://www.tiktok.com",
+  "img-src data: https://www.tiktok.com",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+  "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox",
+].join("; ")
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
       { source: "/:path*", headers: secure },
+      { source: "/tiktok-feed.html", headers: [
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Content-Security-Policy", value: tiktokFrameCsp },
+        { key: "Referrer-Policy", value: "no-referrer" },
+      ] },
       { source: "/admin", headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ]
   },
