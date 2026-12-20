@@ -181,7 +181,7 @@ type InCard = Omit<Card, "content" | "artImg"> & { content?: InBlock[]; artPath?
 
 export async function saveCards(input: InCard[]): Promise<{ ok?: boolean; msg?: string; cards?: Card[] }> {
   if (!(await isAdmin())) return { msg: NO }
-  if (!Array.isArray(input) || input.length > 12) return { msg: "Не больше 12 блоков." }
+  if (!Array.isArray(input) || input.length > 50) return { msg: "Не больше 50 блоков." }
   const s = db()
   const old = await getCards()
   const used = new Set<string>()
