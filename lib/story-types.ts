@@ -19,7 +19,7 @@ export const THEMES: [Theme, string, string][] = [
   ["sky", "Небо", "linear-gradient(135deg,#6F9FCB,#3F6E9E)"],
 ]
 export type Story = { label: string; title: string; preview: string; body: string; art?: string; artImg?: { path: string; url: string }; place?: Place; theme?: Theme }
-export const MAX_STORIES = 7
+export const MAX_STORIES = 30
 
 export type SecTheme = Theme | "plain"
 export const SEC_THEMES: [SecTheme, string, string][] = [["plain", "Без фона", "#FFFDF9"], ...THEMES]
@@ -27,4 +27,4 @@ export type Section = { title: string; body: string; place?: Place; theme?: SecT
 
 export type PostTheme = "plain" | Theme
 export const POST_THEMES: [PostTheme, string, string][] = SEC_THEMES
-export const MAX_SECTIONS = 3
+export const MAX_SECTIONS = 30
