@@ -109,7 +109,7 @@ export default function FaithTools({testimonies=[]}: {testimonies?: PublicTestim
       <div className="sec-head"><h2 id="bible-tools-title">Изучай Слово Божье<span className="dot">.</span></h2></div>
       <article style={{...panel,marginBottom:16}}>
         <nav aria-label="Language / Язык" style={{display:"flex",flexWrap:"wrap",gap:8}}>{(Object.keys(welcomes) as Language[]).map(l => <button key={l} type="button" lang={l} aria-pressed={lang===l} style={{...button,background:lang===l?"#f3d9c1":"#fff"}} onClick={()=>setLang(l)}>{welcomes[l].label}</button>)}</nav>
-        <div lang={lang}><h3>{welcomes[lang].title}</h3><p>{welcomes[lang].body}</p><p style={{fontSize:13}}>{welcomes[lang].note}</p></div>
+        <div lang={lang}><h3>{welcomes[lang].title}</h3><p>{welcomes[lang].body}</p><p style={{fontSize:13}}>{welcomes[lang].note}</p>{lang !== "ru" && <a href={"/language/" + lang} style={{...button,display:"inline-block",textDecoration:"none"}}>{{uk:"Відкрити українську сторінку →",it:"Apri la pagina in italiano →",en:"Open the English page →"}[lang]}</a>}</div>
       </article>
       <article style={{...panel, background: "#f9e7d8", marginBottom: 16}}>
         <p style={{fontWeight: 700, margin: "0 0 10px", color: "#88513a"}}>Стих дня</p>
