@@ -44,6 +44,17 @@ function matches(v:Verse,q:string) {
 }
 export async function GET(request:NextRequest) {
   const p=request.nextUrl.searchParams, q=(p.get("q")||"").trim().slice(0,100), t=norm(p.get("topic")||""), testament=p.get("testament"), b=Number(p.get("book")), offset=Math.min(100000,Math.max(0,Math.floor(Number(p.get("offset"))||0)));
+  if(p.get("mode")==="chapter") {
+    const chapter=Number(p.get("chapter"));
+    if(!Number.isInteger(b)||b<1||b>BOOKS.length||!Number.isInteger(chapter)||chapter<1||chapter>200) return NextResponse.json({error:"Некорректная книга или глава."},{status:400});
+    try {
+      const verses=(await load()).filter(v=>v.book===b);
+      const chapters=Array.from(new Set(verses.map(v=>v.chapter))).sort((a,b)=>a-b);
+      const rows=verses.filter(v=>v.chapter===chapter).sort((a,b)=>a.verse-b.verse);
+      if(!rows.length) return NextResponse.json({error:"Глава не найдена."},{status:404});
+      return NextResponse.json({book:b,chapter,chapters,results:rows});
+    } catch { return NextResponse.json({error:"Не удалось загрузить текст главы. Попробуйте чуть позже."},{status:503}); }
+  }
   if(!q && !Object.hasOwn(TOPICS,t)) return NextResponse.json({results:[],total:0});
   try { const verses=await load(); const words=Object.hasOwn(TOPICS,t)?TOPICS[t]:[];
     const found=verses.filter(v=>(!b||v.book===b) && (testament!=="old"||v.book<=39) && (testament!=="new"||v.book>=40) && (!q||matches(v,q)) && (!words.length||words.some(w=>norm(v.text).includes(w))));
