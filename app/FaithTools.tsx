@@ -119,7 +119,7 @@ export default function FaithTools({testimonies=[]}: {testimonies?: PublicTestim
       </article>
       <div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 16}}>
       <article style={panel}>
-        <h3>Библейский поиск</h3><p>Поиск по Синодальному переводу Библии: 66 книг, темы, ссылки и фильтры.</p><a href="/bible-search" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none",marginBottom:14}}>Открыть полный библейский поиск →</a><p style={{fontSize:13}}>Быстрая подборка избранных стихов:</p>
+        <h3>Библейский поиск</h3><p>Поиск по Синодальному переводу Библии: 66 книг, темы, ссылки и фильтры.</p><a href="/bible-search" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none",marginBottom:14}}>Открыть полный библейский поиск →</a><a href="/audio-bible" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none",marginBottom:14,marginLeft:8}}>Слушать Аудиобиблию →</a><p style={{fontSize:13}}>Быстрая подборка избранных стихов:</p>
         <input style={field} type="search" aria-label="Поиск стихов" placeholder="Например: благодать, любовь…" value={query} onChange={e => setQuery(e.target.value)} />
         <div style={{display:"flex",flexWrap:"wrap",gap:6,margin:"12px 0"}}>{["", ...topics].map(t => <button key={t} type="button" aria-pressed={topic === t} style={{...button, background: topic === t ? "#f3d9c1" : "#fff"}} onClick={() => setTopic(t)}>{t || "Все"}</button>)}</div>
         <p aria-live="polite" style={{fontSize:13}}>Найдено: {shown.length}</p>
