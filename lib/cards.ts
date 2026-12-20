@@ -23,7 +23,7 @@ export async function getCards(): Promise<Card[]> {
       if (Array.isArray(arr))
         return (arr as Card[])
           .filter((c) => c && c.title && ((c.slug && c.content?.length) || validLink(c.link)))
-          .slice(0, 12)
+          .slice(0, 50)
           .map((c) => (c.slug && c.content?.length ? { ...c, link: `/b/${c.slug}` } : c))
     }
     return DEF.map((c, i) => ({ ...c, title: m[`card${i + 1}_title`]?.trim() || c.title, text: m[`card${i + 1}_text`]?.trim() || c.text }))

@@ -86,7 +86,7 @@ export function CardsEditor({ initial }: { initial: Card[] }) {
               ))}
               </Fragment>
             ))}
-            {cards.length < 12 && (
+            {cards.length < 50 && (
               <button type="button" className="card card--add" onClick={() => { setCards((a) => [...a, { title: "", text: "", link: "", art: "spark", content: [] }]); setSel(cards.length) }}>
                 + Добавить блок
               </button>
