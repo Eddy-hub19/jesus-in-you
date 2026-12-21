@@ -1247,3 +1247,28 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .homepage #reading-plan,.homepage #testimonies,.homepage #verse-of-day,.homepage #bible-search-preview,.homepage #bible-dictionary-preview,.homepage #project-sections,.homepage #community-chat{scroll-margin-top:12px}
 @media (min-width:1024px){.homepage .home-chips{display:flex;gap:8px}.homepage .home-chips .chip{padding:9px 14px;font-size:14px}.homepage .hero__text .home-ornament{order:4}}
 @media (prefers-reduced-motion:reduce){.homepage .home-chips .chip,.homepage .home-chips .chip::after{transition:none}}
+
+/* Botanical accents: scoped to the public home and themed articles. */
+.homepage :is(.cards__track .card,.story__card,#reading-plan,#testimonies),.topic-page .topic-banner{position:relative}
+.homepage :is(.cards__track .card,.story__card,#reading-plan,#testimonies)::after,.topic-page .topic-banner::after{content:"";position:absolute;top:8px;right:9px;width:62px;height:62px;pointer-events:none;opacity:.72;background-image:radial-gradient(ellipse 4px 11px at 20px 11px,rgba(112,137,101,.26) 96%,transparent),radial-gradient(ellipse 11px 4px at 35px 21px,rgba(112,137,101,.24) 96%,transparent),radial-gradient(ellipse 4px 10px at 12px 28px,rgba(112,137,101,.20) 96%,transparent),radial-gradient(ellipse 11px 4px at 22px 40px,rgba(112,137,101,.21) 96%,transparent),linear-gradient(132deg,transparent 48%,rgba(177,145,86,.32) 49%,rgba(177,145,86,.32) 51%,transparent 52%);background-repeat:no-repeat;background-size:100% 100%;transform:rotate(12deg)}
+.homepage .story__card:is(.story__card--coral,.story__card--sage,.story__card--sky,.story__card--cocoa,.story__card--plum)::after{opacity:.42;filter:brightness(1.7)}
+.homepage :is(.sec-head h2,#reading-plan h3,#testimonies h3)::before{content:"";display:inline-block;width:.58em;height:.72em;vertical-align:-.02em;margin-right:.23em;background:linear-gradient(#b28a58,#b28a58) center/2px 95% no-repeat,linear-gradient(#b28a58,#b28a58) center 30%/72% 2px no-repeat;opacity:.9}
+.homepage .sec-head{padding-bottom:12px;background:linear-gradient(90deg,rgba(183,153,100,.46),rgba(127,162,134,.20) 38%,transparent 85%) left bottom/100% 1px no-repeat}
+.topic-page .topic-banner{display:flex;align-items:center;gap:clamp(12px,4vw,25px);padding:clamp(17px,4vw,30px);border:1px solid #e6d9c2;border-radius:24px;background:linear-gradient(120deg,#f9ede0,#fffcf6 60%,#edf1e8);box-shadow:0 6px 24px rgba(80,57,38,.06);overflow:hidden}
+.topic-page .topic-banner__art{display:flex;align-items:center;justify-content:center;flex:0 0 clamp(58px,19vw,108px);height:clamp(72px,23vw,128px);background:rgba(255,255,255,.55);border:1px solid rgba(183,153,100,.25);border-radius:18px}
+.topic-page .topic-banner__art .card__art{width:90%;height:90%;margin:0;align-self:center;grid-row:auto}
+.topic-page .topic-banner__art .card__art :is(img,svg){object-fit:contain;object-position:center}
+.topic-page .topic-banner__text{min-width:0;flex:1;position:relative;z-index:1}
+.topic-page .topic-banner h1{font-size:clamp(24px,5.6vw,43px);overflow-wrap:anywhere;line-height:1.12}
+.topic-page .topic-ornament{display:flex;align-items:center;justify-content:center;gap:15px;width:100%;max-width:390px;margin:3px auto 6px;height:24px;color:#b99355;pointer-events:none}
+.topic-page .topic-ornament::before,.topic-page .topic-ornament::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#d4ad72)}
+.topic-page .topic-ornament::after{transform:rotate(180deg)}
+.topic-page .topic-ornament span{position:relative;width:8px;height:8px;border:1px solid currentColor;transform:rotate(45deg);border-radius:1px}
+.topic-page .topic-ornament span::before,.topic-page .topic-ornament span::after{content:"";position:absolute;width:18px;height:8px;border:1px solid #97a88a;border-radius:100% 0 100% 0;transform:rotate(-25deg);top:9px;left:-18px}
+.topic-page .topic-ornament span::after{transform:rotate(155deg);top:-11px;left:6px}
+.topic-page .article__img{max-width:100%;height:auto;border-radius:18px;box-shadow:0 5px 20px rgba(80,57,38,.09)}
+.topic-page .article__prose hr{height:1px;background:linear-gradient(90deg,transparent,#cbb175,rgba(127,162,134,.5),transparent)}
+@media (max-width:480px){.homepage :is(.cards__track .card,.story__card,#reading-plan,#testimonies)::after,.topic-page .topic-banner::after{transform:scale(.75) rotate(12deg);transform-origin:top right;opacity:.55}.topic-page .topic-banner{gap:12px}.topic-page .topic-banner h1{font-size:clamp(22px,6.1vw,30px)}}
+@keyframes botanical-rise{from{opacity:.72;translate:0 10px}to{opacity:1;translate:0 0}}
+/* Existing reveal observer remains intact. New sections animate only with supported scroll timelines. */
+@media(prefers-reduced-motion:no-preference){@supports (animation-timeline:view()) and (animation-range:entry 0% entry 90%){.homepage :is(#verse-of-day,#bible-search-preview,#bible-dictionary-preview,#reading-plan,#testimonies){animation:botanical-rise linear both;animation-timeline:view();animation-range:entry 0% entry 85%}}}
