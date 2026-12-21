@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react"
 import type { CSSProperties } from "react"
+import { dailyReading } from "@/lib/daily-verse"
 import { askTestimony, type AskState } from "./ask/actions"
 
 const welcomes = {
@@ -72,26 +73,20 @@ const panel: CSSProperties = {background: "#fff", border: "1px solid #e8dfd3", b
 const button: CSSProperties = {font: "inherit", border: "1px solid #d9cbb9", borderRadius: 20, padding: "7px 13px", cursor: "pointer", background: "#fff", color: "#332b27"}
 const field: CSSProperties = {font: "inherit", width: "100%", padding: 12, border: "1px solid #d9cbb9", borderRadius: 12, background: "#fff", color: "#332b27", boxSizing: "border-box"}
 const durations = [7, 30, 90, 365] as const
-function dayIndex() {
-  const parts = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Rome", year: "numeric", month: "numeric", day: "numeric"}).formatToParts(new Date())
-  const part = (name: string) => Number(parts.find(p => p.type === name)?.value)
-  return Math.floor(Date.UTC(part("year"), part("month") - 1, part("day")) / 86400000) % verses.length
-}
-
 export default function FaithTools() {
   const [lang,setLang] = useState<Language>("ru")
-  const [day, setDay] = useState<number | null>(null)
+  const [day, setDay] = useState<ReturnType<typeof dailyReading> | null>(null)
   const [query, setQuery] = useState("")
   const [topic, setTopic] = useState("")
   const [word, setWord] = useState("")
   useEffect(() => {
-    setDay(dayIndex())
-    const timer = window.setInterval(() => setDay(dayIndex()), 30000)
+    setDay(dailyReading())
+    const timer = window.setInterval(() => setDay(dailyReading()), 30000)
     return () => window.clearInterval(timer)
   }, [])
   const shown = verses.filter(v => (!topic || topic === v[0]) && v.some(x => normalize(x).includes(normalize(query))))
   const dictionary = terms.filter(t => t.some(x => normalize(x).includes(normalize(word))))
-  const today = day === null ? null : verses[day]
+  const today = day
   return <section id="bible-tools" aria-labelledby="bible-tools-title" style={{padding: "26px 0 42px"}}>
     <div className="container">
       <div className="sec-head"><h2 id="bible-tools-title">Изучай Слово Божье<span className="dot">.</span></h2></div>
@@ -102,7 +97,7 @@ export default function FaithTools() {
       </article>
       <article id="verse-of-day" style={{...panel, background: "#f9e7d8", marginBottom: 16}}>
         <p style={{fontWeight: 700, margin: "0 0 10px", color: "#88513a"}}>Стих дня</p>
-        {today ? <><blockquote style={{margin: "0 0 16px", fontSize: "clamp(20px, 3vw, 30px)", lineHeight: 1.4}}>«{today[2]}»</blockquote><strong>{today[1]}</strong></> : <p>Загружаем стих…</p>}
+        {today ? <><blockquote style={{margin: "0 0 16px", fontSize: "clamp(20px, 3vw, 30px)", lineHeight: 1.4}}>«{today.verse}»</blockquote><strong>{today.reference}</strong><div style={{marginTop:16,paddingTop:14,borderTop:"1px solid #d9cbb9"}}><strong>Молитва дня</strong><p style={{margin:"8px 0 0",lineHeight:1.55}}>{today.prayer} Аминь.</p></div></> : <p>Загружаем стих…</p>}
         <p style={{fontSize: 13, margin: "12px 0 0"}}>Новый стих каждый день · Синодальный перевод</p>
       </article>
       <div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 16}}>
