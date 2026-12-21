@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import "./globals.css"
+import ThemeControls from "./ThemeControls"
 import { SITE_URL } from "@/lib/site"
 
 const TITLE = "Христос в тебе — вера, жизнь, служение"
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="no-js" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: 'document.body.classList.remove("no-js")' }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <ThemeControls />
         {children}
       </body>
     </html>
