@@ -1,0 +1,123 @@
+import { randomUUID } from "crypto"
+import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
+import { isAdmin } from "@/lib/auth"
+import { db } from "@/lib/supabase"
+import { MediaForm, type MediaInput } from "@/components/MediaForm"
+
+export const dynamic = "force-dynamic"
+export const metadata = { title: "Медиатека — Христос в тебе", description: "Христианские фотографии, видео и аудиозаписи" }
+const PREFIX = "media_item_"
+const labels = { photo: "Фотографии", video: "Видео", audio: "Аудио" }
+type Item = MediaInput & { id: string; url: string; hidden: boolean; created: string }
+const panel = { background: "#fffaf2", border: "1px solid #e8dccb", borderRadius: 22, padding: 18 }
+const inputStyle = { width: "100%", padding: 10, border: "1px solid #d9cdbd", borderRadius: 10, background: "#fffdf9", color: "#2e2925" }
+const idRe = /^[0-9a-f-]{36}$/
+const clean = (x: unknown, n: number) => String(x ?? "").trim().slice(0, n)
+
+function videoLink(value: string): string | null {
+  try {
+    const u = new URL(value)
+    if (u.protocol !== "https:" || u.username || u.password || u.port) return null
+    const host = u.hostname.toLowerCase()
+    if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(host)) {
+      const id = host === "youtu.be" ? u.pathname.split("/")[1] : u.pathname === "/watch" ? u.searchParams.get("v") : /^\/(shorts|live|embed)\//.test(u.pathname) ? u.pathname.split("/")[2] : null
+      return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? "https://www.youtube.com/watch?v=" + id : null
+    }
+    if (["tiktok.com", "www.tiktok.com"].includes(host) && /^\/@[^/]+\/video\/\d+\/?$/.test(u.pathname)) return "https://www.tiktok.com" + u.pathname
+    if (["vm.tiktok.com", "vt.tiktok.com"].includes(host) && /^\/[A-Za-z0-9]+\/?$/.test(u.pathname)) return "https://" + host + u.pathname
+    return null
+  } catch { return null }
+}
+
+async function getItems(): Promise<{ items: Item[]; failed: boolean }> {
+  try {
+    const { data, error } = await db().from("site_texts").select("key,value").like("key", PREFIX + "%").limit(500)
+    if (error) throw error
+    const items: Item[] = []
+    for (const row of data ?? []) {
+      if (!String(row.key).startsWith(PREFIX)) continue
+      try {
+        const v = JSON.parse(String(row.value)) as Item
+        if (idRe.test(v.id) && row.key === PREFIX + v.id && Object.hasOwn(labels, v.kind) && typeof v.url === "string" && typeof v.title === "string") items.push(v)
+      } catch { /* ignore malformed record */ }
+    }
+    return { items: items.sort((a,b) => String(b.created).localeCompare(String(a.created))), failed: false }
+  } catch { return { items: [], failed: true } }
+}
+
+async function save(input: MediaInput): Promise<{ ok?: boolean; msg: string }> {
+  "use server"
+  if (!(await isAdmin())) return { msg: "Войдите в админку заново." }
+  const kind = input.kind, title = clean(input.title, 120)
+  if (!title || !Object.hasOwn(labels, kind)) return { msg: "Укажите название и тип материала." }
+  try {
+    const client = db()
+    let url = "", path = ""
+    if (kind === "video") {
+      url = videoLink(input.link) ?? ""
+      if (!url) return { msg: "Нужна ссылка на конкретное видео YouTube или TikTok." }
+    } else {
+      path = clean(input.path, 160)
+      const photo = kind === "photo"
+      if (!(photo ? /^manual\/[0-9a-f-]{36}\.(jpg|png|webp)$/ : /^audio\/[0-9a-f-]{36}\.(mp3|ogg|oga|m4a|aac|wav|webm|opus)$/).test(path)) return { msg: "Некорректный файл." }
+      const bucket = client.storage.from(photo ? "telegram-media" : "audio")
+      const { data: exists, error } = await bucket.exists(path)
+      if (error || !exists) return { msg: "Файл не найден в хранилище." }
+      url = bucket.getPublicUrl(path).data.publicUrl
+    }
+    const id = randomUUID()
+    const record: Item = { id, kind, title, path, url, link: kind === "video" ? url : "", category: clean(input.category, 60), description: clean(input.description, 1000), hidden: false, created: new Date().toISOString() }
+    const { error } = await client.from("site_texts").insert({ key: PREFIX + id, value: JSON.stringify(record), updated_at: record.created })
+    if (error) return { msg: "Не удалось сохранить материал." }
+    revalidatePath("/media")
+    return { ok: true, msg: "Материал опубликован." }
+  } catch { return { msg: "Не удалось сохранить материал." } }
+}
+
+async function edit(form: FormData) {
+  "use server"
+  if (!(await isAdmin())) redirect("/admin")
+  const id = clean(form.get("id"), 36)
+  if (!idRe.test(id)) return
+  const client = db()
+  const { data, error } = await client.from("site_texts").select("value").eq("key", PREFIX + id).maybeSingle()
+  if (error || !data?.value) throw new Error("Материал не найден")
+  const item = JSON.parse(String(data.value)) as Item
+  const title = clean(form.get("title"), 120)
+  if (!title) return
+  item.title = title
+  item.category = clean(form.get("category"), 60)
+  item.description = clean(form.get("description"), 1000)
+  item.hidden = form.get("hidden") === "on"
+  const result = await client.from("site_texts").update({ value: JSON.stringify(item), updated_at: new Date().toISOString() }).eq("key", PREFIX + id)
+  if (result.error) throw new Error("Не удалось сохранить изменения")
+  revalidatePath("/media")
+}
+
+export default async function MediaPage({ searchParams }: { searchParams: Promise<{ manage?: string; type?: string; q?: string; category?: string }> }) {
+  const p = await searchParams
+  const manage = p.manage === "1"
+  if (manage && !(await isAdmin())) redirect("/admin")
+  const { items, failed } = await getItems()
+  const publicItems = items.filter(i => !i.hidden)
+  const categories = [...new Set(publicItems.map(i => i.category).filter(Boolean))].sort((a,b) => a.localeCompare(b,"ru"))
+  const type = clean(p.type, 20), q = clean(p.q, 120), category = clean(p.category, 60)
+  const visible = publicItems.filter(i => (!type || type === i.kind) && (!category || category === i.category) && (!q || [i.title,i.category,i.description].join(" ").toLocaleLowerCase("ru").includes(q.toLocaleLowerCase("ru"))))
+  return <main style={{ maxWidth: 1050, margin: "0 auto", padding: "32px 18px 70px", color: "#29241f" }}>
+    <nav className="chips" aria-label="Навигация"><a className="chip chip--sky" href={manage ? "/admin" : "/"}>{manage ? "← Админка" : "← Главная"}</a>{manage && <a className="chip" href="/media">Открыть медиатеку</a>}</nav>
+    <header style={{ ...panel, margin: "24px 0", background: "linear-gradient(135deg,#fff5e3,#e7eddf)", padding: "32px 24px" }}><h1 style={{ fontSize: "clamp(2rem,6vw,3.8rem)", margin: "0 0 12px" }}>{manage ? "Управление медиатекой" : "Христианская медиатека"}</h1><p style={{ maxWidth: 680, lineHeight: 1.6 }}>{manage ? "Загружайте фотографии и записи, добавляйте видео по ссылке. Скрытые материалы не отображаются в каталоге; загруженные файлы в публичном хранилище остаются доступны по прямой ссылке." : "Фотографии, проповеди, молитвы, свидетельства и видео о жизни с Богом. Смотрите, слушайте и вдохновляйтесь Словом Божьим."}</p></header>
+    {failed && <p role="alert">Медиатека временно недоступна. Попробуйте позже.</p>}
+    {manage ? <><MediaForm save={save} /><h2 style={{ marginTop: 32 }}>Материалы ({items.length})</h2>{items.map(i => <form key={i.id} action={edit} style={{ ...panel, margin: "12px 0", display: "grid", gap: 8 }}><input type="hidden" name="id" value={i.id} /><strong>{labels[i.kind]} · {i.hidden ? "Скрыто" : "Опубликовано"}</strong><label>Название<input style={inputStyle} name="title" defaultValue={i.title} required maxLength={120} /></label><label>Категория<input style={inputStyle} name="category" defaultValue={i.category} maxLength={60} /></label><label>Описание<textarea style={inputStyle} name="description" defaultValue={i.description} maxLength={1000} rows={2} /></label><label><input type="checkbox" name="hidden" defaultChecked={i.hidden} /> Скрыть материал</label><a href={i.url} target="_blank" rel="noreferrer">Открыть файл или видео</a><button type="submit" className="chip chip--sky">Сохранить изменения</button></form>)}</> : <>
+      <nav className="chips" aria-label="Тип медиа" style={{ marginBottom: 18 }}><a className={"chip " + (!type ? "chip--sage" : "")} href="/media">Все</a>{Object.entries(labels).map(([k,v]) => <a key={k} className={"chip " + (type === k ? "chip--sage" : "")} href={"/media?type="+k}>{v}</a>)}</nav>
+      <form method="get" style={{ ...panel, display: "grid", gap: 10, marginBottom: 24 }}><input type="hidden" name="type" value={type} /><label>Поиск<input style={inputStyle} name="q" defaultValue={q} placeholder="Например: молитва" /></label><label>Категория<select style={inputStyle} name="category" defaultValue={category}><option value="">Все категории</option>{categories.map(c => <option key={c}>{c}</option>)}</select></label><button className="chip chip--sky">Найти материалы</button></form>
+      {!visible.length && !failed && <div style={panel}><h2>{publicItems.length ? "Ничего не найдено" : "Скоро здесь появятся материалы"}</h2><p>{publicItems.length ? "Попробуйте другую тему или категорию." : "А пока можно послушать аудиобиблию и посмотреть материалы служения."}</p><a className="chip chip--sage" href="/audio-bible">Аудиобиблия</a><a className="chip chip--sky" href="/#tiktok">Видео TikTok</a></div>}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,290px),1fr))", gap: 16 }}>{visible.map(i => <article key={i.id} style={{ ...panel, overflow: "hidden" }}>
+        {i.kind === "photo" && <a href={i.url} target="_blank" rel="noreferrer"><img src={i.url} alt={i.title} loading="lazy" style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: 14 }} /></a>}
+        {i.kind === "audio" && <audio src={i.url} controls preload="none" style={{ width: "100%" }} />}
+        {i.kind === "video" && (i.url.startsWith("https://www.youtube.com/watch?v=") ? <iframe title={i.title} src={"https://www.youtube-nocookie.com/embed/" + i.url.split("v=")[1]} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 14 }} /> : <a className="chip chip--plum" href={i.url} target="_blank" rel="noreferrer">Смотреть в TikTok ↗</a>)}
+        <p style={{ color: "#78654c", fontSize: 13 }}>{labels[i.kind]}{i.category ? " · " + i.category : ""}</p><h2 style={{ fontSize: "1.25rem", margin: "4px 0" }}>{i.title}</h2>{i.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{i.description}</p>}
+      </article>)}</div>
+    </>}
+  </main>
+}
