@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { FavoriteVerseButton } from "@/components/VerseFavorites";
 import type { CSSProperties, FormEvent } from "react";
 
 type Verse = { book:number; chapter:number; verse:number; reference:string; text:string };
@@ -24,7 +25,7 @@ export default function BibleSearchPage(){
   async function copy(v:Verse){try{await navigator.clipboard.writeText(v.text+" — "+v.reference+" (Синодальный перевод)");setCopied(v.reference);}catch{setCopied("Не удалось скопировать. Выделите текст вручную.");}}
   return <main style={{maxWidth:1000,margin:"0 auto",padding:"clamp(16px,4vw,44px)",color:"#332b27",lineHeight:1.55}}>
     <a href="/#bible-tools" style={{color:"#855139"}}>← Христос в тебе</a>
-    <header style={{margin:"24px 0"}}><p style={{color:"#855139",fontWeight:700,margin:0}}>Изучение Писания</p><h1 style={{fontSize:"clamp(30px,5vw,48px)",margin:"6px 0"}}>Библейский поиск</h1><p>Найди стих по слову, теме или ссылке. Синодальный перевод · 66 книг Ветхого и Нового Заветов.</p></header>
+    <header style={{margin:"24px 0"}}><p style={{color:"#855139",fontWeight:700,margin:0}}>Изучение Писания</p><h1 style={{fontSize:"clamp(30px,5vw,48px)",margin:"6px 0"}}>Библейский поиск</h1><p>Найди стих по слову, теме или ссылке. Синодальный перевод · 66 книг Ветхого и Нового Заветов.</p><a href="/favorite-verses" style={{...secondary,display:"inline-block",textDecoration:"none"}}>♡ Избранные стихи</a></header>
     <section style={panel} aria-label="Поиск по Писанию">
       <form onSubmit={submit} style={{display:"grid",gap:14}}>
         <label style={{fontWeight:600}}>Слово или библейская ссылка<input type="search" value={query} onChange={e=>{setQuery(e.target.value);setTopic("");}} placeholder="Например: благодать или Ин. 3:16" maxLength={100} style={{...base,width:"100%",boxSizing:"border-box",display:"block",marginTop:6}} /></label>
@@ -39,7 +40,7 @@ export default function BibleSearchPage(){
       {error&&<div role="alert" style={panel}><p>{error}</p>{last&&<button style={secondary} disabled={busy} onClick={()=>search(last,offset)}>Повторить поиск</button>}</div>}
       {!busy&&!error&&last&&<><h2 style={{fontSize:22}}>Результаты: {total}</h2><p>{last.topic||last.q}{total>0&&" · "+(offset+1)+"–"+Math.min(offset+30,total)+" из "+total}</p>{total===0&&<p>Совпадений нет. Попробуйте другое слово, уберите фильтр или проверьте ссылку.</p>}</>}
       <p role="status" style={{minHeight:20,fontSize:14,color:"#855139"}}>{copied&&(copied.startsWith("Не удалось")?copied:"Скопировано: "+copied)}</p>
-      {results.map(v=><article key={v.book+":"+v.chapter+":"+v.verse} style={panel}><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><h3 style={{fontSize:17,margin:0,color:"#855139"}}>{v.reference}</h3><button type="button" style={secondary} onClick={()=>copy(v)}>{copied===v.reference?"Скопировано ✓":"Копировать стих"}</button></div><p style={{fontSize:18,margin:"12px 0 0"}}>{v.text}</p></article>)}
+      {results.map(v=><article key={v.book+":"+v.chapter+":"+v.verse} style={panel}><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><h3 style={{fontSize:17,margin:0,color:"#855139"}}>{v.reference}</h3><button type="button" style={secondary} onClick={()=>copy(v)}>{copied===v.reference?"Скопировано ✓":"Копировать стих"}</button><FavoriteVerseButton reference={v.reference} text={v.text} /></div><p style={{fontSize:18,margin:"12px 0 0"}}>{v.text}</p></article>)}
       {!busy&&!error&&last&&total>30&&<nav aria-label="Страницы результатов" style={{display:"flex",justifyContent:"space-between",gap:12,margin:"18px 0"}}><button style={secondary} disabled={offset===0} onClick={()=>search(last,Math.max(0,offset-30))}>← Назад</button><button style={secondary} disabled={offset+30>=total} onClick={()=>search(last,offset+30)}>Далее →</button></nav>}
     </section>
     <footer style={{fontSize:13,color:"#75665c"}}>Источник: <a href="https://github.com/seven1m/open-bibles/blob/master/README.md" target="_blank" rel="noreferrer" style={{color:"#855139"}}>Open Bibles — Синодальный перевод, общественное достояние</a>. Читайте стихи в контексте главы. <a href="/#bible-tools" style={{color:"#855139"}}>Другие библейские инструменты</a>.</footer>
