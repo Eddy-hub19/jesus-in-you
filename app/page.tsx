@@ -126,6 +126,7 @@ export default async function Home() {
               <a className="chip chip--coral" href="#testimonies">Свидетельства</a>
               <a className="chip chip--gold" href="/books">Книги</a>
               <a className="chip chip--plum" href="#tiktok">Видео TikTok</a>
+              <a className="chip chip--sage" href="/media">Медиатека</a>
               <a className="chip chip--sky" href="#community-chat">Чат</a>
               <a className="chip chip--cocoa" href="#support">Поддержать</a>
             </nav>
