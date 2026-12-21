@@ -216,7 +216,7 @@ export default async function Home() {
             <article className="story__card story__card--sage" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
               <h3>Не пропускай новые материалы</h3>
               <p>Следи за публикациями, видео и новостями служения в социальных сетях. Подпишись там, где тебе удобнее.</p>
-              <div className="chips" style={{marginTop:"auto"}}><a className="chip chip--sky" href="https://t.me/cuoredidio">Telegram</a><a className="chip chip--plum" href="https://www.instagram.com/daniil.bielikov56">Instagram</a><a className="chip chip--cocoa" href="https://www.tiktok.com/@godsgracewithme">TikTok</a></div>
+              <div className="chips" style={{marginTop:"auto",display:"flex",flexWrap:"wrap",gap:8}}><a className="btn btn--dark" href="https://t.me/cuoredidio">Telegram</a><a className="btn btn--dark" href="https://www.instagram.com/daniil.bielikov56">Instagram</a><a className="btn btn--dark" href="https://www.tiktok.com/@godsgracewithme">TikTok</a></div>
               <a className="textlink" href="/blog">Читать последние публикации →</a>
             </article>
             <article className="story__card" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
@@ -226,7 +226,7 @@ export default async function Home() {
               <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href="/install">Установить сайт как приложение →</a>
             </article>
           </div>
-          <div style={{marginTop:24}}><h3>Материалы служения</h3><div className="chips" style={{marginTop:12}}><a className="chip chip--sky" href="/media?type=video">Смотреть видео</a><a className="chip chip--sage" href="/media?type=audio">Слушать аудио</a><a className="chip chip--coral" href="/media">Медиатека</a><a className="chip chip--gold" href="/books">Читать книги</a><a className="chip chip--plum" href="/blog">Размышления и статьи</a></div></div>
+          <div style={{marginTop:24}}><h3>Материалы служения</h3><div className="chips" style={{marginTop:12,display:"flex",flexWrap:"wrap",gap:8}}><a className="btn btn--dark" href="/media?type=video">Смотреть видео</a><a className="btn btn--dark" href="/media?type=audio">Слушать аудио</a><a className="btn btn--dark" href="/media">Медиатека</a><a className="btn btn--dark" href="/books">Читать книги</a><a className="btn btn--dark" href="/blog">Размышления и статьи</a></div></div>
         </div>
       </section>
 
