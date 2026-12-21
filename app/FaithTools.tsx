@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react"
 import type { CSSProperties } from "react"
 import { dailyReading } from "@/lib/daily-verse"
+import { FavoriteVerseButton } from "@/components/VerseFavorites"
 import { askTestimony, type AskState } from "./ask/actions"
 
 const welcomes = {
@@ -90,14 +91,14 @@ export default function FaithTools() {
   return <section id="bible-tools" aria-labelledby="bible-tools-title" style={{padding: "26px 0 42px"}}>
     <div className="container">
       <div className="sec-head"><h2 id="bible-tools-title">Изучай Слово Божье<span className="dot">.</span></h2></div>
-      <nav aria-label="Учебные разделы" style={{display:"flex",flexWrap:"wrap",gap:8,margin:"0 0 16px"}}><a href="/church-history" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>История христианства · 9 уроков →</a><a href="/bible-people" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Библейские личности →</a><a href="/christ-types" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Прообразы Христа →</a><a href="/faith-foundations" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Библейская школа · Основы веры →</a><a href="/sermon-outlines" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Конспекты проповедей →</a><a href="/bible-atlas" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Библейский атлас →</a></nav>
+      <nav aria-label="Учебные разделы" style={{display:"flex",flexWrap:"wrap",gap:8,margin:"0 0 16px"}}><a href="/church-history" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>История христианства · 9 уроков →</a><a href="/bible-people" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Библейские личности →</a><a href="/christ-types" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Прообразы Христа →</a><a href="/faith-foundations" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Библейская школа · Основы веры →</a><a href="/sermon-outlines" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Конспекты проповедей →</a><a href="/bible-atlas" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>Библейский атлас →</a><a href="/favorite-verses" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none"}}>♡ Избранные стихи →</a></nav>
       <article style={{...panel,marginBottom:16}}>
         <nav aria-label="Language / Язык" style={{display:"flex",flexWrap:"wrap",gap:8}}>{(Object.keys(welcomes) as Language[]).map(l => <button key={l} type="button" lang={l} aria-pressed={lang===l} style={{...button,background:lang===l?"#f3d9c1":"#fff"}} onClick={()=>setLang(l)}>{welcomes[l].label}</button>)}</nav>
         <div lang={lang}><h3>{welcomes[lang].title}</h3><p>{welcomes[lang].body}</p><p style={{fontSize:13}}>{welcomes[lang].note}</p>{lang !== "ru" && <a href={"/language/" + lang} style={{...button,display:"inline-block",textDecoration:"none"}}>{{uk:"Відкрити українську сторінку →",it:"Apri la pagina in italiano →",en:"Open the English page →"}[lang]}</a>}</div>
       </article>
       <article id="verse-of-day" style={{...panel, background: "#f9e7d8", marginBottom: 16}}>
         <p style={{fontWeight: 700, margin: "0 0 10px", color: "#88513a"}}>Стих дня</p>
-        {today ? <><blockquote style={{margin: "0 0 16px", fontSize: "clamp(20px, 3vw, 30px)", lineHeight: 1.4}}>«{today.verse}»</blockquote><strong>{today.reference}</strong><div style={{marginTop:16,paddingTop:14,borderTop:"1px solid #d9cbb9"}}><strong>Молитва дня</strong><p style={{margin:"8px 0 0",lineHeight:1.55}}>{today.prayer} Аминь.</p></div></> : <p>Загружаем стих…</p>}
+        {today ? <><blockquote style={{margin: "0 0 16px", fontSize: "clamp(20px, 3vw, 30px)", lineHeight: 1.4}}>«{today.verse}»</blockquote><strong>{today.reference}</strong><div style={{marginTop:12}}><FavoriteVerseButton reference={today.reference} text={today.verse} /></div><div style={{marginTop:16,paddingTop:14,borderTop:"1px solid #d9cbb9"}}><strong>Молитва дня</strong><p style={{margin:"8px 0 0",lineHeight:1.55}}>{today.prayer} Аминь.</p></div></> : <p>Загружаем стих…</p>}
         <p style={{fontSize: 13, margin: "12px 0 0"}}>Новый стих каждый день · Синодальный перевод</p>
       </article>
       <div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 16}}>
@@ -106,7 +107,7 @@ export default function FaithTools() {
         <input style={field} type="search" aria-label="Поиск стихов" placeholder="Например: благодать, любовь…" value={query} onChange={e => setQuery(e.target.value)} />
         <div style={{display:"flex",flexWrap:"wrap",gap:6,margin:"12px 0"}}>{["", ...topics].map(t => <button key={t} type="button" aria-pressed={topic === t} style={{...button, background: topic === t ? "#f3d9c1" : "#fff"}} onClick={() => setTopic(t)}>{t || "Все"}</button>)}</div>
         <p aria-live="polite" style={{fontSize:13}}>Найдено: {shown.length}</p>
-        <div style={{maxHeight:340,overflowY:"auto"}}>{shown.map(v => <div key={v[1]} style={{borderTop:"1px solid #e8dfd3",padding:"12px 0"}}><strong>{v[1]} · {v[0]}</strong><p style={{margin:"6px 0"}}>{v[2]}</p></div>)}{!shown.length && <p>Ничего не найдено. Попробуйте другую тему или слово.</p>}</div>
+        <div style={{maxHeight:340,overflowY:"auto"}}>{shown.map(v => <div key={v[1]} style={{borderTop:"1px solid #e8dfd3",padding:"12px 0"}}><strong>{v[1]} · {v[0]}</strong><p style={{margin:"6px 0"}}>{v[2]}</p><FavoriteVerseButton reference={v[1]} text={v[2]} /></div>)}{!shown.length && <p>Ничего не найдено. Попробуйте другую тему или слово.</p>}</div>
       </article>
       <article id="bible-dictionary-preview" style={panel}>
         <h3>Библейский словарь</h3><p>Греческие и еврейские слова в контексте Писания.</p><a href="/bible-lexicon" style={{...button,display:"inline-block",background:"#f3d9c1",fontWeight:700,textDecoration:"none",marginBottom:14}}>Открыть расширенный словарь →</a><p style={{fontSize:13}}>Быстрая подборка терминов:</p>
