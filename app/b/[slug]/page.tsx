@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
+import CardArt from "@/components/CardArt"
 import { getCards } from "@/lib/cards"
 import { mdToHtml } from "@/lib/md"
 import { plain } from "@/lib/posts"
@@ -32,12 +33,16 @@ export default async function BlockPage({ params }: { params: Promise<{ slug: st
     <>
       <Sprite />
       <Header base="/" />
-      <main>
+      <main className="topic-page">
         <section className="blog">
           <div className="container">
             <article className="article">
               <a className="textlink" href="/">← На главную</a>
-              <h1>{c.title}</h1>
+              <header className="topic-banner">
+                <div className="topic-banner__art" aria-hidden="true"><CardArt kind={c.art} img={c.artImg?.url} /></div>
+                <div className="topic-banner__text"><h1>{c.title}</h1></div>
+              </header>
+              <div className="home-ornament topic-ornament" aria-hidden="true"><span /></div>
               {c.content!.map((b, i) =>
                 b.t === "img" ? (
                   <img key={i} className="article__img" src={b.url} alt="" loading="lazy" />
