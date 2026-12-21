@@ -1230,3 +1230,20 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
   .burger__cta .btn .arr{width:16px;height:16px;fill:none}
   .burger__foot{margin:14px 0 0;text-align:center;font-weight:700;letter-spacing:-.03em;color:var(--muted-strong)}
 }
+
+/* Home: keep the original palette, improve jump navigation and add quiet botanical details. */
+.homepage .hero{background-image:radial-gradient(ellipse at 100% 2%,rgba(201,138,30,.09),transparent 42%),radial-gradient(ellipse at 0% 85%,rgba(127,162,134,.08),transparent 40%)}
+.homepage .home-chips{display:flex;flex-wrap:wrap;gap:9px;max-width:100%;margin-top:4px}
+.homepage .home-chips .chip{min-height:44px;max-width:100%;padding:10px 15px;font-size:clamp(13px,3.55vw,15px);line-height:1.35;white-space:normal;text-decoration:none}
+.homepage .home-chips .chip:focus-visible{outline:2px solid #6A5040;outline-offset:3px}
+.homepage .home-ornament{display:flex;align-items:center;justify-content:center;gap:15px;width:100%;max-width:360px;margin:6px 0 0;height:24px;pointer-events:none;color:#b99355}
+.homepage .home-ornament::before,.homepage .home-ornament::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#d4ad72)}
+.homepage .home-ornament::after{transform:rotate(180deg)}
+.homepage .home-ornament span{position:relative;display:block;width:8px;height:8px;border:1px solid currentColor;transform:rotate(45deg);border-radius:1px}
+.homepage .home-ornament span::before,.homepage .home-ornament span::after{content:"";position:absolute;width:18px;height:8px;border:1px solid #97a88a;border-radius:100% 0 100% 0;transform:rotate(-25deg);top:9px;left:-18px}
+.homepage .home-ornament span::after{transform:rotate(155deg);top:-11px;left:6px}
+.homepage .home-ornament--end{max-width:620px;margin:16px auto 0}
+.homepage .faith-extras{background:radial-gradient(ellipse at 95% 0%,rgba(230,180,80,.08),transparent 48%),radial-gradient(ellipse at 0% 100%,rgba(127,162,134,.10),transparent 40%)}
+.homepage #reading-plan,.homepage #testimonies,.homepage #verse-of-day,.homepage #bible-search-preview,.homepage #bible-dictionary-preview,.homepage #project-sections,.homepage #community-chat{scroll-margin-top:12px}
+@media (min-width:1024px){.homepage .home-chips{display:flex;gap:8px}.homepage .home-chips .chip{padding:9px 14px;font-size:14px}.homepage .hero__text .home-ornament{order:4}}
+@media (prefers-reduced-motion:reduce){.homepage .home-chips .chip,.homepage .home-chips .chip::after{transition:none}}

@@ -1,4 +1,4 @@
-import FaithTools from "./FaithTools"
+import FaithTools, { FaithExtras } from "./FaithTools"
 import TikTokFeed from "@/components/TikTokFeed"
 import { getPublishedTestimonies, TESTIMONY_PREFIX, authorOf } from "@/lib/questions"
 import Posts from "@/components/Posts"
@@ -54,12 +54,14 @@ export default async function Home() {
       ),
     ]
   const about = t.about
+  const purposeIndex = sections.findIndex(sc => sc.title.startsWith("Для чего создан"))
+  const schoolIndex = sections.findIndex(sc => sc.title === "Школа ученичества")
   return (
     <>
       <Sprite />
       <Header />
 
-    <main>
+    <main className="homepage">
       
       <section className="hero" id={about ? "hero" : "about"} aria-labelledby="h1">
         <div className="container hero__grid">
@@ -107,27 +109,37 @@ export default async function Home() {
                   ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
               ></a>
             </div>
-            <nav className="chips" aria-label="Быстрые ссылки">
+            <nav className="chips home-chips" aria-label="Быстрые переходы по сайту">
+              {purposeIndex >= 0 && <a className="chip chip--gold" href={`#section-${purposeIndex + 1}`}>О проекте</a>}
+              <a className="chip chip--cocoa" href="#about">Обо мне</a>
+              {cards.length > 0 && <a className="chip chip--gold" href="#project-sections">Все разделы</a>}
               <a className="chip chip--coral" href="#story">История покаяния</a>
               <a className="chip chip--sage" href="#ministry">Моё служение</a>
               <a className="chip chip--sky" href="#blog">Блог</a>
-              <a className="chip chip--plum" href="#questions">Вопросы</a>
+              <a className="chip chip--plum" href="#questions">Анонимные вопросы</a>
               <a className="chip chip--sage" href="#bible-tools">Изучать Библию</a>
+              <a className="chip chip--gold" href="#verse-of-day">Стих дня</a>
+              <a className="chip chip--sky" href="#bible-search-preview">Поиск по Библии</a>
+              <a className="chip chip--sage" href="#bible-dictionary-preview">Библейский словарь</a>
+              {schoolIndex >= 0 && <a className="chip chip--plum" href={`#section-${schoolIndex + 1}`}>Школа ученичества</a>}
+              <a className="chip chip--sage" href="#reading-plan">Планы чтения</a>
               <a className="chip chip--coral" href="#testimonies">Свидетельства</a>
               <a className="chip chip--gold" href="/books">Книги</a>
-              <a className="chip chip--sky" href="https://t.me/cuoredidio">Чат</a>
+              <a className="chip chip--plum" href="#tiktok">Видео TikTok</a>
+              <a className="chip chip--sky" href="#community-chat">Чат</a>
               <a className="chip chip--cocoa" href="#support">Поддержать</a>
             </nav>
+            <div className="home-ornament" aria-hidden="true"><span /></div>
           </div>
         </div>
       </section>
       {greeting && <GreetingPlayer url={greeting.url} title={greeting.title} caption={greeting.caption} peaks={greeting.peaks} />}
       {slot("hero")}
-        <FaithTools testimonies={testimonies} />
+        <FaithTools />
 
       
       {cards.length > 0 && (
-      <section className="cards" aria-label="Разделы проекта">
+      <section className="cards" id="project-sections" aria-label="Разделы проекта">
         <div className="container">
           <Slider label="Разделы проекта" trackClass="cards__track">
           {cards.map((c, i) => (
@@ -201,7 +213,7 @@ export default async function Home() {
       {slot("questions")}
 
       
-      <section className="chat" aria-label="Чаты">
+      <section className="chat" id="community-chat" aria-label="Чаты">
         <div className="container">
           <a className="chatbar reveal" href="https://t.me/vstuplenie777_bot">
             <svg className="chatbar__ico" aria-hidden="true"><use href="#i-chat" /></svg>
@@ -245,6 +257,8 @@ export default async function Home() {
         </div>
       </section>
       {slot("end")}
+      <div className="container"><div className="home-ornament home-ornament--end" aria-hidden="true"><span /></div></div>
+      <FaithExtras testimonies={testimonies} />
 
     </main>
 
