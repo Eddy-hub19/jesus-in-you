@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import type { Q, Quiz as QuizData } from "@/lib/quizzes"
 import { dailyReading } from "@/lib/daily-verse"
+import { FavoriteVerseButton } from "@/components/VerseFavorites"
 
 type Run = Q & { shown: string[]; right: number }
 const KEY = "qz-dismissed"
@@ -156,6 +157,7 @@ export default function Quiz() {
             <b>Стих дня</b>
             <span style={{ fontSize: "0.95em", lineHeight: 1.45 }}>«{daily.verse}»</span>
             <strong style={{ color: "#88513a", fontSize: "0.9em" }}>{daily.reference}</strong>
+            <FavoriteVerseButton reference={daily.reference} text={daily.verse} />
             <div style={{ borderTop: "1px solid #e8dfd3", marginTop: 10, paddingTop: 10 }}>
               <strong>Молитва дня</strong>
               <p style={{ margin: "6px 0", fontSize: "0.92em", lineHeight: 1.45 }}>{daily.prayer} Аминь.</p>
