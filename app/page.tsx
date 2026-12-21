@@ -137,6 +137,7 @@ export default async function Home() {
       {greeting && <GreetingPlayer url={greeting.url} title={greeting.title} caption={greeting.caption} peaks={greeting.peaks} />}
       {slot("hero")}
         <FaithTools />
+        <div className="container" style={{paddingBottom:24}}><a href="/bible-journey" className="chip chip--sage">Библейское путешествие · игры, события и марафоны →</a></div>
 
       
       {cards.length > 0 && (
