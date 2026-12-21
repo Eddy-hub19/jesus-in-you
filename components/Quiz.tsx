@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react"
 import type { Q, Quiz as QuizData } from "@/lib/quizzes"
+import { dailyReading } from "@/lib/daily-verse"
 
 type Run = Q & { shown: string[]; right: number }
 const KEY = "qz-dismissed"
 const DONE = "qz-done"
+const DAILY_KEY = "christinyou-daily-reading-dismissed"
 
 const shuffle = <T,>(a: T[]) => {
   const n = [...a]
@@ -59,6 +61,9 @@ const Heart = () => (
 )
 
 export default function Quiz() {
+  const [daily, setDaily] = useState<ReturnType<typeof dailyReading> | null>(null)
+  const [dailyOpen, setDailyOpen] = useState(false)
+  const seenDay = useRef("")
   const [peek, setPeek] = useState<"hidden" | "shown" | "fab">("hidden")
   const [open, setOpen] = useState(false)
   const [all, setAll] = useState<QuizData[] | null>(null)
@@ -73,6 +78,30 @@ export default function Quiz() {
 
   const dismissed = () => { try { return sessionStorage.getItem(KEY) === "1" } catch { return false } }
   const dismiss = () => { try { sessionStorage.setItem(KEY, "1") } catch {} setPeek("fab") }
+
+  useEffect(() => {
+    if (location.pathname !== "/" || new URLSearchParams(location.search).has("quiz")) return
+    let last = ""
+    const refresh = () => {
+      const reading = dailyReading()
+      if (reading.date === last) return
+      last = reading.date
+      setDaily(reading)
+      try { seenDay.current = localStorage.getItem(DAILY_KEY) || seenDay.current } catch {}
+      setDailyOpen(seenDay.current !== reading.date)
+    }
+    refresh()
+    const timer = window.setInterval(refresh, 30000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const closeDaily = () => {
+    if (daily) {
+      seenDay.current = daily.date
+      try { localStorage.setItem(DAILY_KEY, daily.date) } catch {}
+    }
+    setDailyOpen(false)
+  }
 
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("quiz")
@@ -120,12 +149,28 @@ export default function Quiz() {
 
   return (
     <>
-      {peek === "shown" && (
+      {dailyOpen && daily && !open && (
+        <div className="qz-peek" role="dialog" aria-label="Стих и молитва дня">
+          <div className="qz-bubble" style={{ maxHeight: "min(65vh, 430px)", overflowY: "auto", overscrollBehavior: "contain" }}>
+            <button className="qz-x" onClick={closeDaily} aria-label="Закрыть стих дня">✕</button>
+            <b>Стих дня</b>
+            <span style={{ fontSize: "0.95em", lineHeight: 1.45 }}>«{daily.verse}»</span>
+            <strong style={{ color: "#88513a", fontSize: "0.9em" }}>{daily.reference}</strong>
+            <div style={{ borderTop: "1px solid #e8dfd3", marginTop: 10, paddingTop: 10 }}>
+              <strong>Молитва дня</strong>
+              <p style={{ margin: "6px 0", fontSize: "0.92em", lineHeight: 1.45 }}>{daily.prayer} Аминь.</p>
+            </div>
+            <div className="qz-bubble__btns"><button className="btn btn--accent" onClick={closeDaily}>Аминь</button><button className="qz-later" onClick={closeDaily}>Позже</button></div>
+          </div>
+          <div className="qz-jesus"><Jesus /></div>
+        </div>
+      )}
+      {peek === "shown" && !dailyOpen && !open && (
         <div className="qz-peek" role="dialog" aria-label="Предложение сыграть в викторину">
           <div className="qz-bubble">
             <button className="qz-x" onClick={dismiss} aria-label="Закрыть">✕</button>
             <b>Хочешь поиграть?</b>
-            <span>Викторина по Библии: проверь, что ты знаешь о вере, надежде и любви.</span>
+            <span>Проверь свои знания Библии и богословия: выбери тему и узнай ответы с пояснениями.</span>
             <div className="qz-bubble__btns">
               <button className="btn btn--accent" onClick={play}>Играть</button>
               <button className="qz-later" onClick={dismiss}>Позже</button>
@@ -134,7 +179,7 @@ export default function Quiz() {
           <div className="qz-jesus"><Jesus /></div>
         </div>
       )}
-      {peek === "fab" && !open && (
+      {peek === "fab" && !open && !dailyOpen && (
         <button className="qz-fab" onClick={play} aria-label="Викторина"><Heart /></button>
       )}
 
@@ -166,7 +211,7 @@ export default function Quiz() {
                 {all.map((z) => (
                   <li key={z.id}>
                     <button type="button" className="qz__choice" onClick={() => begin(z)}>
-                      <span><b>{z.title}</b></span>
+                      <span><b>{z.title}</b><small style={{display:"block",fontWeight:400,marginTop:4}}>{z.questions.length} вопросов</small></span>
                       {doneIds().includes(z.id) && <em>Пройдена</em>}
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
