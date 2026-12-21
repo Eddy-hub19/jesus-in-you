@@ -291,7 +291,11 @@ export async function saveQuizzes(input: Quiz[]): Promise<{ ok?: boolean; msg?: 
     used.add(id)
     quizzes.push({ id, title, ...(str(z.intro, 300) ? { intro: str(z.intro, 300) } : {}), questions })
   }
-  const { error } = await db().from("site_texts").upsert({ key: "quizzes", value: JSON.stringify(quizzes), updated_at: new Date().toISOString() }, { onConflict: "key" })
+  const stamp = new Date().toISOString()
+  const { error } = await db().from("site_texts").upsert([
+    { key: "quizzes", value: JSON.stringify(quizzes), updated_at: stamp },
+    { key: "quiz_expansion_seeded", value: "1", updated_at: stamp },
+  ], { onConflict: "key" })
   if (error) {
     console.error("saveQuizzes failed:", error.message)
     return { msg: "Не удалось сохранить." }
