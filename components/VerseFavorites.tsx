@@ -6,7 +6,15 @@ type SavedVerse = { reference: string; text: string };
 const KEY = "christinyou-favorite-verses-v1";
 const EVENT = "christinyou-favorites-change";
 const norm = (value: string) => value.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^а-яa-z0-9]/g,"");
-const sameVerse = (a: SavedVerse, b: SavedVerse) => norm(a.reference) === norm(b.reference) || norm(a.text) === norm(b.text);
+const bookAliases = [["быт","бытие"],["исх","исход"],["лев","левит"],["чис","числа"],["втор","второзаконие"],["пс","псалтирь","псалом"],["притч","притчи"],["ис","исаия"],["иер","иеремия"],["плач","плач иеремии"],["иез","иезекииль"],["дан","даниил"],["мих","михей"],["авв","аввакум"],["мф","матфея","от матфея"],["мк","марка","от марка"],["лк","луки","от луки"],["ин","иоанна","от иоанна"],["деян","деяния"],["рим","римлянам"],["1кор","1 коринфянам"],["2кор","2 коринфянам"],["гал","галатам"],["еф","ефесянам"],["флп","филиппийцам"],["кол","колоссянам"],["1фес","1 фессалоникийцам"],["2фес","2 фессалоникийцам"],["1тим","1 тимофею"],["2тим","2 тимофею"],["тит","титу"],["флм","филимону"],["евр","евреям"],["иак","иакова"],["1пет","1 петра"],["2пет","2 петра"],["1ин","1 иоанна"],["2ин","2 иоанна"],["3ин","3 иоанна"],["иуд","иуды"],["откр","откровение"]];
+function verseKey(reference: string) {
+  const match = reference.trim().match(/^(.*?)\s*(\d+)\s*:\s*(\d+)(.*)$/);
+  if (!match) return norm(reference);
+  const book = norm(match[1]);
+  const group = bookAliases.find(names => names.some(name => norm(name) === book));
+  return (group ? norm(group[0]) : book) + ":" + Number(match[2]) + ":" + Number(match[3]) + norm(match[4]);
+}
+const sameVerse = (a: SavedVerse, b: SavedVerse) => verseKey(a.reference) === verseKey(b.reference);
 const button: CSSProperties = {font:"inherit", border:"1px solid #d9cbb9", borderRadius:14, padding:"8px 13px", background:"#fffdf9", color:"#855139", cursor:"pointer", fontWeight:600};
 const panel: CSSProperties = {background:"#fffdf9", border:"1px solid #e8dfd3", borderRadius:20, padding:"clamp(16px,4vw,30px)", marginBottom:14};
 function read(): SavedVerse[] {
