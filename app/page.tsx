@@ -115,6 +115,7 @@ export default async function Home() {
               {cards.length > 0 && <a className="chip chip--gold" href="#project-sections">Все разделы</a>}
               <a className="chip chip--coral" href="#story">История покаяния</a>
               <a className="chip chip--sage" href="#ministry">Моё служение</a>
+              <a className="chip chip--plum" href="#connect-ministry">Молитва и связь</a>
               <a className="chip chip--sky" href="#blog">Блог</a>
               <a className="chip chip--plum" href="#questions">Анонимные вопросы</a>
               <a className="chip chip--sage" href="#bible-tools">Изучать Библию</a>
@@ -197,6 +198,38 @@ export default async function Home() {
         </div>
       </section>
       {slot("ministry")}
+      <section id="connect-ministry" className="about" aria-labelledby="connect-title" style={{scrollMarginTop:100}}>
+        <div className="container">
+          <div className="sec-head"><div><h2 id="connect-title">Остаёмся на связи<span className="dot">.</span></h2><p>Молитва, встречи, новые материалы и духовный рост — выбери, что тебе сейчас нужно.</p></div></div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 260px), 1fr))",gap:16}}>
+            <article className="story__card story__card--sage" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
+              <h3>Молитвенная поддержка</h3>
+              <p>Если тебе нужна молитва, напиши Даниилу лично. Расскажи только то, чем готов поделиться. Не обязательно описывать всё подробно.</p>
+              <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href={"https://t.me/daniilbielikov?text="+encodeURIComponent("Здравствуйте! Хотел(а) бы попросить о молитвенной поддержке.")}>Попросить о молитве ↗</a>
+              <a className="textlink" href="/journal">Личный молитвенный дневник →</a>
+            </article>
+            <article className="story__card" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
+              <h3>Пригласить на служение</h3>
+              <p>Молодёжная встреча, проповедь, совместное изучение Писания или евангелизация. Напиши о вашей общине, городе, формате и возможной дате — обсудим возможность встречи.</p>
+              <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href={"https://t.me/daniilbielikov?text="+encodeURIComponent("Здравствуйте, Даниил! Хотим обсудить приглашение на служение.\nГород и община: \nФормат: \nПредполагаемая дата: ")}>Обсудить приглашение ↗</a>
+            </article>
+            <article className="story__card story__card--sage" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
+              <h3>Не пропускай новые материалы</h3>
+              <p>Следи за публикациями, видео и новостями служения в социальных сетях. Подпишись там, где тебе удобнее.</p>
+              <div className="chips" style={{marginTop:"auto"}}><a className="chip chip--sky" href="https://t.me/cuoredidio">Telegram</a><a className="chip chip--plum" href="https://www.instagram.com/daniil.bielikov56">Instagram</a><a className="chip chip--cocoa" href="https://www.tiktok.com/@godsgracewithme">TikTok</a></div>
+              <a className="textlink" href="/blog">Читать последние публикации →</a>
+            </article>
+            <article className="story__card" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
+              <img src="/img/logo-heart.png" width={64} height={64} alt="" style={{borderRadius:18}} />
+              <h3>Христос в тебе на телефоне</h3>
+              <p>Библия, планы чтения, избранные стихи и обучение рядом с тобой. Уже можно добавить сайт на главный экран. Отдельное мобильное приложение ещё готовится.</p>
+              <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href="/install">Установить сайт как приложение →</a>
+            </article>
+          </div>
+          <div style={{marginTop:24}}><h3>Материалы служения</h3><div className="chips" style={{marginTop:12}}><a className="chip chip--sky" href="/media?type=video">Смотреть видео</a><a className="chip chip--sage" href="/media?type=audio">Слушать аудио</a><a className="chip chip--coral" href="/media">Медиатека</a><a className="chip chip--gold" href="/books">Читать книги</a><a className="chip chip--plum" href="/blog">Размышления и статьи</a></div></div>
+        </div>
+      </section>
+
       <section className="blog" id="blog" aria-labelledby="blog-title">
         <div className="container">
           <div className="sec-head reveal" id="lessons">
