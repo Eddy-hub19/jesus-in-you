@@ -1,0 +1,48 @@
+"use client";
+import {useEffect,useState} from "react";
+import {usePathname} from "next/navigation";
+const KEY="christinyou-theme-v1";
+const rules = `
+.ci-theme-bar{display:flex;justify-content:flex-end;align-items:center;padding:6px 16px;min-height:44px;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);font-size:14px}
+.ci-theme-toggle{font:inherit;font-weight:600;min-height:34px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+html[data-ci-theme=night]{color-scheme:dark;--bg:#181714;--card:#25231f;--line:#494239;--peach:#392e27;--peach-2:#513b30;--accent:#efa883;--accent-ink:#f2bc9c;--ink:#f4e9dc;--muted:#c0b3a5;--muted-strong:#d6c9bb;--shadow:0 8px 28px rgba(0,0,0,.24)}
+html[data-ci-theme=night] body{background:var(--bg);color:var(--ink)}
+html[data-ci-theme=night] .header{background:rgba(24,23,20,.96);border-color:var(--line)}
+html[data-ci-theme=night] :is(.float,.qz__opt,.modal__close,.qa__ask textarea,.qa__ask input,.qa-dlg input,.qa-dlg textarea){background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-ci-theme=night] :is(.btn--dark,.chatbar,.card:hover .go){background:#42362d;color:#fff4e8}
+html[data-ci-theme=night] :is(.story__card:not([class*="story__card--"]),.story__card--peach,.post--t-peach){background:#322923;color:var(--ink);border-color:#574437}
+html[data-ci-theme=night] :is(.story__card--sage,.post--t-sage){background:linear-gradient(135deg,#405a46,#293d30)}
+html[data-ci-theme=night] :is(.story__card--sky,.post--t-sky,.chatcta__card){background:linear-gradient(135deg,#36536e,#23384a)}
+html[data-ci-theme=night] :is(.story__card--coral,.post--t-coral){background:linear-gradient(135deg,#815041,#503329)}
+html[data-ci-theme=night] :is(.prose,.post__text) blockquote{color:inherit}
+html[data-ci-theme=night] .qz__opt.is-right{background:#304c37;color:#f1f8e9}
+html[data-ci-theme=night] .qz__opt.is-wrong{background:#5b302c;color:#ffe9e2}
+html[data-ci-theme=night] .more{background:#3a3028;border-color:#644b3c;color:var(--accent-ink)}
+html[data-ci-theme=night] .more:hover{background:#49392e}
+html[data-ci-theme=night] :is(main,header,article,section,div,p,span,small,h1,h2,h3,a,label,li,button)[style*="color: rgb(51, 43, 39)"],
+html[data-ci-theme=night] :is(main,header,article,section,div,p,span,small,h1,h2,h3,a,label,li,button)[style*="color: rgb(41, 36, 31)"],
+html[data-ci-theme=night] :is(main,header,article,section,div,p,span,small,h1,h2,h3,a,label,li,button)[style*="color: rgb(46, 41, 37)"]{color:var(--ink)!important}
+html[data-ci-theme=night] :is(a,button,h1,h2,h3,p,strong,span)[style*="color: rgb(133, 81, 57)"]{color:var(--accent-ink)!important}
+html[data-ci-theme=night] :is(p,small,span,div)[style*="color: rgb(120, 101, 76)"],html[data-ci-theme=night] :is(p,small,span,div)[style*="color: rgb(117, 102, 92)"]{color:var(--muted-strong)!important}
+html[data-ci-theme=night] :is(main,article,header,section,aside,div,button,a,input,select,textarea)[style*="background: rgb(255, 253, 249)"],
+html[data-ci-theme=night] :is(main,article,header,section,aside,div,button,a,input,select,textarea)[style*="background: rgb(255, 250, 242)"],
+html[data-ci-theme=night] :is(main,article,header,section,aside,div,button,a,input,select,textarea)[style*="background: rgb(246, 239, 227)"]{background:var(--card)!important;border-color:var(--line)!important;color:var(--ink)!important}
+html[data-ci-theme=night] :is(article,header,section,aside,div,button,a)[style*="background: rgb(249, 231, 216)"],
+html[data-ci-theme=night] :is(article,header,section,aside,div,button,a)[style*="background: rgb(241, 219, 200)"],
+html[data-ci-theme=night] :is(article,header,section,aside,div,button,a)[style*="background: rgb(243, 217, 193)"]{background:#382c24!important;border-color:#594637!important;color:var(--ink)!important}
+html[data-ci-theme=night] :is(article,header,section,aside,div,button,a)[style*="background: rgb(225, 234, 220)"],
+html[data-ci-theme=night] :is(article,header,section,aside,div,button,a)[style*="background: rgb(226, 236, 223)"],
+html[data-ci-theme=night] :is(article,header,section,aside,div,button,a)[style*="background: rgb(219, 234, 216)"]{background:#293d2d!important;color:var(--ink)!important;border-color:#4c6a51!important}
+html[data-ci-theme=night] :is(article,header,section,aside,div,button,a)[style*="background: rgb(249, 223, 217)"]{background:#51322e!important;color:var(--ink)!important}
+html[data-ci-theme=night] :is(header,article)[style*="background: linear-gradient(135deg, rgb(249, 231, 216)"],
+html[data-ci-theme=night] :is(header,article)[style*="background: linear-gradient(135deg, rgb(255, 245, 227)"]{background:linear-gradient(135deg,#3b2e26,#2c3b2e)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-ci-theme=night] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-ci-theme=night] :is(input,textarea)::placeholder{color:var(--muted)}
+html[data-ci-theme=night] :focus-visible{outline-color:#f2bc9c}
+`;
+export default function ThemeControls(){
+ const pathname=usePathname();const [night,setNight]=useState(false);const [admin,setAdmin]=useState(false);const [ready,setReady]=useState(false);
+ useEffect(()=>{const management=pathname.startsWith("/admin")||(pathname==="/media"&&new URLSearchParams(location.search).get("manage")==="1");setAdmin(management);let value=false;try{value=localStorage.getItem(KEY)==="night";}catch{}setNight(value);setReady(true);document.documentElement.dataset.ciTheme=!management&&value?"night":"light";},[pathname]);
+ function toggle(){const next=!night;setNight(next);document.documentElement.dataset.ciTheme=next?"night":"light";try{localStorage.setItem(KEY,next?"night":"light");}catch{}}
+ return <><style>{rules}</style>{ready&&!admin&&<div className="ci-theme-bar"><button type="button" className="ci-theme-toggle" aria-pressed={night} onClick={toggle}>{night?"☀ Светлый режим":"☾ Ночной режим"}</button></div>}</>;
+}
