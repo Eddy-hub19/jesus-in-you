@@ -86,6 +86,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <span>Христос в тебе<span className="dot">.</span></span>
         </a>
         <nav className="fnav" aria-label="Меню в подвале">
+          <a href="/install">Установить приложение</a>
           <a href={`${base}#about`}>Обо мне</a>
           <a href={`${base}#story`}>История покаяния</a>
           <a href={`${base}#ministry`}>Служение</a>
