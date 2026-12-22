@@ -43,6 +43,7 @@ export default function HomeNavigation() {
             style={{flex:"1 1 220px",minWidth:0,padding:"14px 18px",border:"1px solid #bcae99",borderRadius:14,background:"#fffdf8",color:"#29241f",fontSize:16}} />
           <a className="btn btn--dark" href={destination}>Найти →</a>
         </form>
+        <p style={{marginTop:8}}><a className="textlink" href="/?verse=1">Открыть стих и молитву дня →</a></p>
         {query.trim().length >= 2 && <div aria-live="polite" style={{marginTop:10}}>
           {matches.length > 0 ? <ul style={{listStyle:"none",padding:0,display:"grid",gap:6}}>
             {matches.map(item=><li key={item.href}><a className="textlink" href={item.href}>{item.title} →</a></li>)}
