@@ -16,11 +16,49 @@ import { getTexts } from "@/lib/texts"
 import { getGreeting } from "@/lib/greeting"
 import GreetingPlayer from "@/components/GreetingPlayer"
 
+const personalTestimonies = [
+  {
+    title: "Небесный Отец радуется моему служению",
+    paragraphs: [
+      "Ещё до того, как я начал проповедовать и служить в церкви, когда у меня ещё не было церкви, одному брату во Христе приснился сон. Он увидел меня с Библией в руках. Я проповедовал, а ещё он увидел Отца, Который смотрел на меня и радовался. Брат понимал, что это мой Небесный Отец.",
+      "Для меня этот сон стал пророческим. Он напомнил мне, что, когда я проповедую, передо мной Господь. Я отвечаю перед Ним за то, что проповедую. Моим Судьёй будет Он. Мне не нужно бояться ошибок или того, что люди не одобрят меня. Мой Бог смотрит на меня и радуется.",
+      "Сегодня я служу в церкви учителем Божьего Слова, развиваюсь в пастырском служении и служу как евангелист."
+    ]
+  },
+  {
+    title: "Ты моя радость",
+    paragraphs: [
+      "Однажды я сильно переживал отверженность и душевную боль. Я никому об этом не говорил, вышел из христианского чата и отдалился от людей. Сейчас я вижу, что тогда мне хотелось, чтобы меня заметили и пожалели. Я вырос без отца и долго нёс в себе эту боль.",
+      "На следующее утро мне написала сестра во Христе. Ей приснилось, что огромный радужный ангел радовался, улыбался, показывал на меня в чате и громко восклицал «Ты моя радость! Ты моя радость!»",
+      "Когда я услышал об этом сне, я понял, что не один. Небесный Отец заботится обо мне и любит меня, даже когда другие не знают о моей боли. Я верю, что Господь был со мной всё это время и исцеляет мои душевные раны Своим присутствием.",
+      "Мне больше не нужно смотреть на жизнь через боль прошлого. Господь пришёл в мою жизнь, родил меня заново, и началась новая жизнь. Я — новое творение во Христе. Аминь, аллилуйя!"
+    ]
+  }
+]
+
+function PersonalTestimonies() {
+  return (
+    <section className="about" id="daniels-testimonies" aria-labelledby="daniels-testimonies-title">
+      <div className="container">
+        <div className="sec-head"><h2 id="daniels-testimonies-title">Мои свидетельства<span className="dot">.</span></h2></div>
+        <div style={{display:"grid",gap:20}}>
+          {personalTestimonies.map(({title, paragraphs}) => (
+            <article className="story__card story__card--sage" key={title} style={{padding:24}}>
+              <h3>{title}</h3>
+              {paragraphs.map(p => <p key={p}>{p}</p>)}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export const revalidate = 60
 
 export default async function Home() {
   const t = await getTexts()
-  const cards = await getCards()
+  const cards = (await getCards()).filter(c => !/\/(academy|discipleship|faith-foundations|bible-study|school)(?:[\/?#]|$)|урок|школ|академ|изучение божьего слова/i.test(`${c.link} ${c.title}`))
   const photos = await getMinistryPhotos()
   const stories = await getStories()
   const sections = await getSections()
@@ -214,7 +252,7 @@ export default async function Home() {
             <article className="story__card" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
               <img src="/img/logo-heart.png" width={64} height={64} alt="" style={{borderRadius:18}} />
               <h3>Христос в тебе на телефоне</h3>
-              <p>Библия, планы чтения, избранные стихи и обучение рядом с тобой. Уже можно добавить сайт на главный экран. Отдельное мобильное приложение ещё готовится.</p>
+              <p>Библия, планы чтения и избранные стихи рядом с тобой. Уже можно добавить сайт на главный экран. Отдельное мобильное приложение ещё готовится.</p>
               <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href="/install">Установить сайт как приложение →</a>
             </article>
           </div>
@@ -224,7 +262,7 @@ export default async function Home() {
 
       <section className="blog" id="blog" aria-labelledby="blog-title">
         <div className="container">
-          <div className="sec-head reveal" id="lessons">
+          <div className="sec-head reveal">
             <div>
               <h2 id="blog-title">Блог<span className="dot">.</span></h2>
               <p>Статьи и заметки о жизни с Богом</p>
@@ -238,6 +276,7 @@ export default async function Home() {
       {slot("blog")}
       <QaSection />
       <Testimonies testimonies={testimonies} />
+      <PersonalTestimonies />
       {slot("questions")}
 
       
