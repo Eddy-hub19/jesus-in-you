@@ -1,4 +1,7 @@
 import type { MetadataRoute } from "next"
+import { publishedCount, publishedWords } from "@/lib/daily-word"
+import { mediaRows } from "@/lib/media-catalog"
+import { MEDIA_PREFIX, validMediaId } from "@/lib/media-item"
 import { getCards } from "@/lib/cards"
 import { loadPosts } from "@/lib/posts"
 import { SITE_URL } from "@/lib/site"
@@ -7,7 +10,18 @@ export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, cards] = await Promise.all([loadPosts().catch(() => []), getCards().catch(() => [])])
+  const media = await mediaRows().catch(() => [])
+  const publicMedia = media.flatMap(row => {
+    try {
+      const item = JSON.parse(row.value)
+      return validMediaId(item.id) && row.key === MEDIA_PREFIX + item.id && !item.hidden && ["photo", "audio", "video"].includes(item.kind) ? [item.id as string] : []
+    } catch { return [] }
+  })
+  const words = publishedWords(publishedCount())
   return [
+    { url: SITE_URL + "/word", changeFrequency: "daily", priority: 0.8 },
+    ...words.map(w => ({ url: SITE_URL + "/word/" + w.date, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...publicMedia.map(id => ({ url: SITE_URL + "/media/item/" + id, changeFrequency: "monthly" as const, priority: 0.5 })),
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/ministry`, changeFrequency: "monthly", priority: 0.7 },

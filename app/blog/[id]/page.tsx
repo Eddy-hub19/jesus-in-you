@@ -1,10 +1,11 @@
+import PostMediaText from "@/components/PostMediaText"
 import MentorNote from "@/components/MentorNote"
 import ArticleDownload from "@/components/ArticleDownload"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { SITE_URL } from "@/lib/site"
-import { fmt, getPost, plain, textToHtml, type Media, type Post } from "@/lib/posts"
+import { fmt, getPost, plain, type Media, type Post } from "@/lib/posts"
 
 export const revalidate = 60
 
@@ -37,7 +38,7 @@ function Body({ p }: { p: Post }) {
           b.t === "img" ? (
             <img key={i} className="article__img" src={b.url} alt="" loading="lazy" />
           ) : (
-            <div key={i} className="post__text post__text--full" dangerouslySetInnerHTML={{ __html: textToHtml(b.v) }} />
+            <PostMediaText key={i} text={b.v} />
           ),
         )}
       </>
