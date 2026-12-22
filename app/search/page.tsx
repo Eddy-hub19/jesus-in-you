@@ -1,6 +1,7 @@
 import type {Metadata} from "next"
 import {Footer,Header,Sprite} from "@/components/Chrome"
 import {loadPosts,plain} from "@/lib/posts"
+import {getBooks} from "@/lib/books"
 import {sitePages,searchSite,searchExcerpt,type SearchEntry} from "@/lib/site-search.mjs"
 import MentorNote from "@/components/MentorNote"
 import styles from "./search.module.css"
@@ -15,6 +16,9 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<{q
   const kind=kinds.includes(params.kind||"")?params.kind!:"Все"
   const entries:SearchEntry[]=sitePages.filter(entry => !["/academy", "/discipleship", "/faith-foundations"].includes(entry.href))
   if(q.length>=2) {
+    for (const book of await getBooks()) {
+      if (/^[A-Za-z0-9_-]{1,120}$/.test(book.id)) entries.push({title:book.title,href:"/books/"+encodeURIComponent(book.id),description:[book.author,book.description].filter(Boolean).join(" · "),kind:"Раздел"})
+    }
     try {
       const posts=await loadPosts()
       for(const post of posts) {
@@ -27,7 +31,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<{q
   const found=q.length>=2?searchSite(entries,q,kind):{total:0,results:[]}
   return <><Sprite/><Header base="/"/><main className={styles.main}>
     <h1>Поиск по сайту</h1>
-    <p>Найди раздел или статью.</p>
+    <p>Найди раздел, книгу или статью.</p>
     {!q && <MentorNote pose="encouragement">Введи тему или слово из Писания, чтобы найти материалы.</MentorNote>}
     <form method="get" action="/search" className={styles.form}>
       <label>Что ищем<input type="search" name="q" defaultValue={q} maxLength={100} minLength={2} placeholder="Например, усыновление" required/></label>
