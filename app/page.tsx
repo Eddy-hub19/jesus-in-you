@@ -1,3 +1,4 @@
+import HomeNavigation from "@/components/HomeNavigation"
 import FeaturedAudio from "@/components/FeaturedAudio"
 import DailyWordHome from "@/components/DailyWord"
 import Testimonies from "@/components/Testimonies"
@@ -100,7 +101,7 @@ export default async function Home() {
           <div className="hero__text reveal">
             <span className="tag">Вера · Жизнь · Служение</span>
             <h1 id="h1">Христос<br />в тебе<span className="dot">.</span></h1>
-            <p className="hero__sub">{t.hero_sub}</p>
+            <p className="hero__sub">Меня зовут Даниил. Здесь я делюсь своей историей, служением, книгами и размышлениями о жизни со Христом.</p>
             <div className="hero__cta">
               <a className="btn btn--lg btn--accent" href="#story"
                 >Моя история
@@ -114,53 +115,17 @@ export default async function Home() {
                   ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
               ></a>
             </div>
-            <nav className="chips home-chips" aria-label="Быстрые переходы по сайту">
-              {purposeIndex >= 0 && <a className="chip chip--gold" href={`#section-${purposeIndex + 1}`}>О проекте</a>}
-              <a className="chip chip--cocoa" href="#about">Обо мне</a>
-              {cards.length > 0 && <a className="chip chip--gold" href="#project-sections">Все разделы</a>}
-              <a className="chip chip--coral" href="#story">История покаяния</a>
-              <a className="chip chip--sage" href="#ministry">Моё служение</a>
-              <a className="chip chip--plum" href="#connect-ministry">Молитва и связь</a>
-              <a className="chip chip--gold" href="#daily-word">Слово на сегодня</a>
-              <a className="chip chip--sky" href="#blog">Блог</a>
-              <a className="chip chip--plum" href="#questions">Анонимные вопросы</a>
-              <a className="chip chip--coral" href="#testimonies">Свидетельства читателей</a>
-              <a className="chip chip--sage" href="/my-testimonies">Мои свидетельства</a>
-              <a className="chip chip--gold" href="/books">Книги</a>
-              <a className="chip chip--plum" href="#tiktok">Видео TikTok</a>
-              <a className="chip chip--sage" href="/media">Медиатека</a>
-              <a className="chip chip--sky" href="#community-chat">Чат</a>
-              <a className="chip chip--cocoa" href="#support">Поддержать</a>
-            </nav>
+
             <div className="home-ornament" aria-hidden="true"><span /></div>
           </div>
         </div>
       </section>
+      <HomeNavigation />
       {greeting && <GreetingPlayer url={greeting.url} title={greeting.title} caption={greeting.caption} peaks={greeting.peaks} />}
       {slot("hero")}
 
       
-      {cards.length > 0 && (
-      <section className="cards" id="project-sections" aria-label="Разделы проекта">
-        <div className="container">
-          <Slider label="Разделы проекта" trackClass="cards__track">
-          {cards.map((c, i) => (
-            <article className="card" key={i}>
-              <CardArt kind={c.art} img={c.artImg?.url} />
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-              <a className="go card__link" href={c.link} aria-label={`Перейти: ${c.title}`}
-                ><svg aria-hidden="true"><use href="#i-arrow" /></svg
-              ></a>
-            </article>
-          ))}
-          </Slider>
-        </div>
-      </section>
-      )}
 
-      
-      {slot("cards")}
 
       
       {about && (
@@ -198,6 +163,27 @@ export default async function Home() {
         </div>
       </section>
       {slot("ministry")}
+      <section className="about" id="home-books"><div className="container"><div className="story__card story__card--sage" style={{padding:24}}><h2>Книги<span className="dot">.</span></h2><p>Книги и материалы для чтения.</p><a className="btn btn--dark" href="/books">Открыть книги →</a></div></div></section>
+      <section className="blog" id="blog" aria-labelledby="blog-title">
+        <div className="container">
+          <div className="sec-head reveal">
+            <div>
+              <h2 id="blog-title">Блог<span className="dot">.</span></h2>
+              <p>Статьи и заметки о жизни с Богом</p>
+            </div>
+            
+            <a className="textlink" href="/blog">Все статьи <span aria-hidden="true">→</span></a>
+          </div>
+
+          <Posts /></div></section>
+      <TikTokFeed />
+      {slot("blog")}
+      <QaSection />
+      <Testimonies testimonies={testimonies} />
+      <section className="about" id="daniels-testimonies" aria-labelledby="daniels-testimonies-title"><div className="container"><div className="story__card story__card--sage" style={{padding:24}}><h2 id="daniels-testimonies-title">Мои свидетельства<span className="dot">.</span></h2><p>Истории о том, как Господь вёл меня и исцелял моё сердце.</p><a className="btn btn--dark" href="/my-testimonies">Перейти подробнее →</a></div></div></section>
+      {slot("questions")}
+      <DailyWordHome />
+      <FeaturedAudio />
       <section id="connect-ministry" className="about" aria-labelledby="connect-title" style={{scrollMarginTop:100}}>
         <div className="container">
           <div className="sec-head"><div><h2 id="connect-title">Остаёмся на связи<span className="dot">.</span></h2><p>Молитва, встречи, новые материалы и духовный рост — выбери, что тебе сейчас нужно.</p></div></div>
@@ -230,26 +216,30 @@ export default async function Home() {
         </div>
       </section>
 
-      <DailyWordHome />
-      <FeaturedAudio />
-      <section className="blog" id="blog" aria-labelledby="blog-title">
-        <div className="container">
-          <div className="sec-head reveal">
-            <div>
-              <h2 id="blog-title">Блог<span className="dot">.</span></h2>
-              <p>Статьи и заметки о жизни с Богом</p>
-            </div>
-            
-            <a className="textlink" href="/blog">Все статьи <span aria-hidden="true">→</span></a>
-          </div>
 
-          <Posts /></div></section>
-      <TikTokFeed />
-      {slot("blog")}
-      <QaSection />
-      <Testimonies testimonies={testimonies} />
-      <section className="about" id="daniels-testimonies" aria-labelledby="daniels-testimonies-title"><div className="container"><div className="story__card story__card--sage" style={{padding:24}}><h2 id="daniels-testimonies-title">Мои свидетельства<span className="dot">.</span></h2><p>Истории о том, как Господь вёл меня и исцелял моё сердце.</p><a className="btn btn--dark" href="/my-testimonies">Перейти подробнее →</a></div></div></section>
-      {slot("questions")}
+      <details className="about"><summary className="container" style={{cursor:"pointer",fontWeight:700}}>Дополнительные разделы и материалы</summary>
+      {cards.length > 0 && (
+      <section className="cards" id="project-sections" aria-label="Разделы проекта">
+        <div className="container">
+          <Slider label="Разделы проекта" trackClass="cards__track">
+          {cards.map((c, i) => (
+            <article className="card" key={i}>
+              <CardArt kind={c.art} img={c.artImg?.url} />
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+              <a className="go card__link" href={c.link} aria-label={`Перейти: ${c.title}`}
+                ><svg aria-hidden="true"><use href="#i-arrow" /></svg
+              ></a>
+            </article>
+          ))}
+          </Slider>
+        </div>
+      </section>
+      )}
+
+      
+      {slot("cards")}
+      </details>
 
       
       <section className="chat" id="community-chat" aria-label="Чаты">
