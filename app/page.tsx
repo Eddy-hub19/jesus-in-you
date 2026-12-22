@@ -33,9 +33,10 @@ export default async function Home() {
   const sections = await getSections()
   const greeting = await getGreeting()
   const testimonies = (await getPublishedTestimonies()).map(q => ({id:q.id, text:q.question.slice(TESTIMONY_PREFIX.length), name:authorOf(q), note:q.answer}))
+  const primaryStoryIndex = stories.findIndex(st => /как я встретил иисуса/i.test(st.title) && !isLessonBlock(st.title, st.body))
   const slot = (p: Place) =>
     [
-      ...stories.flatMap((st, i) => ((st.place ?? "cards") === p && !isLessonBlock(st.title, st.body) ? [<StorySection story={st} index={i} key={i} />] : [])),
+      ...stories.flatMap((st, i) => (i !== primaryStoryIndex && (st.place ?? "cards") === p && !isLessonBlock(st.title, st.body) ? [<StorySection story={st} index={i} key={i} />] : [])),
       ...sections.flatMap((sc, i) =>
         (sc.place ?? "about") === p && !isLessonBlock(sc.title, sc.body)
           ? [
@@ -136,6 +137,7 @@ export default async function Home() {
           </div>
         </section>
       )}
+      {primaryStoryIndex >= 0 && <StorySection story={stories[primaryStoryIndex]} index={primaryStoryIndex} primary />}
       {slot("about")}
       <section className="ministry" id="ministry" aria-labelledby="ministry-title">
         <div className="container">
@@ -199,11 +201,11 @@ export default async function Home() {
               <p>Молодёжная встреча, проповедь, совместное изучение Писания или евангелизация. Напиши о вашей общине, городе, формате и возможной дате — обсудим возможность встречи.</p>
               <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href={"https://t.me/daniilbielikov?text="+encodeURIComponent("Здравствуйте, Даниил! Хотим обсудить приглашение на служение.\nГород и община: \nФормат: \nПредполагаемая дата: ")}>Обсудить приглашение ↗</a>
             </article>
-            <article className="story__card story__card--sage" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
+            <article id="community-chat" className="story__card story__card--sage" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
               <h3>Не пропускай новые материалы</h3>
               <p>Следи за публикациями, видео и новостями служения в социальных сетях. Подпишись там, где тебе удобнее.</p>
               <div className="chips" style={{marginTop:"auto",display:"flex",flexWrap:"wrap",gap:8}}><a className="btn btn--dark" href="https://t.me/cuoredidio">Telegram</a><a className="btn btn--dark" href="https://www.instagram.com/daniil.bielikov56">Instagram</a><a className="btn btn--dark" href="https://www.tiktok.com/@godsgracewithme">TikTok</a></div>
-              <a className="textlink" href="/blog">Читать последние публикации →</a>
+              <a className="textlink" href="https://t.me/vstuplenie777_bot" target="_blank" rel="noopener noreferrer">Войти в чат ↗</a>
             </article>
             <article className="story__card" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
               <img src="/img/logo-heart.png" width={64} height={64} alt="" style={{borderRadius:18}} />
@@ -271,20 +273,6 @@ export default async function Home() {
         </div>
       </section>
       {slot("donate")}
-      <section className="chatcta" aria-label="Чат">
-        <div className="container">
-          <div className="reveal">
-            <a className="chatcta__card" href="https://t.me/vstuplenie777_bot" target="_blank" rel="noopener noreferrer">
-              <span className="chatcta__ico" aria-hidden="true"><svg><use href="#i-chat" /></svg></span>
-              <span className="chatcta__t">
-                <h2>{t.chat_title}</h2>
-                <p>{t.chat_text}</p>
-              </span>
-              <span className="chatcta__btn"><span className="chatcta__lbl">Войти в чат</span><svg aria-hidden="true"><use href="#i-arrow" /></svg></span>
-            </a>
-          </div>
-        </div>
-      </section>
       {slot("end")}
       <div className="container"><div className="home-ornament home-ornament--end" aria-hidden="true"><span /></div></div>
 
