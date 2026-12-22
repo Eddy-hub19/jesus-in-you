@@ -19,7 +19,7 @@ export default async function QaSection() {
       <div className="container">
         <div className="sec-head reveal">
           <div>
-            <h2 id="qa-title">Вопросы<span className="dot">.</span></h2>
+            <h2 id="qa-title">Анонимные вопросы от зрителей<span className="dot">.</span></h2>
             <p>Задай свой вопрос, и я отвечу на него здесь</p>
           </div>
           <a className="textlink" href="/questions">Все вопросы <span aria-hidden="true">→</span></a>
