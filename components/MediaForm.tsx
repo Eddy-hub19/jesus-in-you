@@ -1,13 +1,16 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
+import type { SermonDetails } from "@/lib/media-metadata"
 import { signUploads, signGreetingUpload } from "@/app/admin/actions"
 
-export type MediaInput = { kind: "photo" | "video" | "audio"; title: string; category: string; description: string; path: string; link: string }
+export type MediaInput = { kind: "photo" | "video" | "audio"; title: string; category: string; description: string; path: string; link: string; hidden?: boolean; sermon?: SermonDetails }
 const field = { display: "block", width: "100%", padding: 10, border: "1px solid #d9cdbd", borderRadius: 10, background: "#fffdf9", color: "#2e2925" }
 
-export function MediaForm({ save }: { save: (input: MediaInput) => Promise<{ ok?: boolean; msg: string }> }) {
-  const [kind, setKind] = useState<MediaInput["kind"]>("photo")
+export function MediaForm({ save, sermonMode = false }: { save: (input: MediaInput) => Promise<{ ok?: boolean; msg: string }>; sermonMode?: boolean }) {
+  const [kind, setKind] = useState<MediaInput["kind"]>(sermonMode ? "video" : "photo")
+  const [sermon, setSermon] = useState(sermonMode)
+  const [draft, setDraft] = useState(sermonMode)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -15,7 +18,8 @@ export function MediaForm({ save }: { save: (input: MediaInput) => Promise<{ ok?
     const form = event.currentTarget
     const data = new FormData(form)
     const file = data.get("file")
-    const input: MediaInput = { kind, title: String(data.get("title") ?? ""), category: String(data.get("category") ?? ""), description: String(data.get("description") ?? ""), path: "", link: String(data.get("link") ?? "") }
+    const input: MediaInput = { kind, title: String(data.get("title") ?? ""), category: String(data.get("category") ?? ""), description: String(data.get("description") ?? ""), path: "", link: String(data.get("link") ?? ""), hidden: draft }
+    if (sermon) input.sermon = { scripture: String(data.get("scripture") ?? ""), speaker: String(data.get("speaker") ?? ""), minutes: data.get("minutes") ? Number(data.get("minutes")) : null }
     if (!input.title.trim()) { setMessage("Введите название."); return }
     setBusy(true); setMessage("")
     try {
@@ -45,13 +49,22 @@ export function MediaForm({ save }: { save: (input: MediaInput) => Promise<{ ok?
     finally { setBusy(false) }
   }
   return <form onSubmit={submit} style={{ display: "grid", gap: 12, padding: 20, border: "1px solid #e6d9c8", borderRadius: 20, background: "#fffaf2" }}>
-    <h2>Добавить материал</h2>
-    <label>Тип <select style={field} value={kind} onChange={e => setKind(e.target.value as MediaInput["kind"])} disabled={busy}><option value="photo">Фотография</option><option value="video">Видео</option><option value="audio">Аудиозапись</option></select></label>
+    <h2>{sermon ? "Добавить проповедь" : "Добавить материал"}</h2>
+    <label><input type="checkbox" checked={sermon} onChange={e => { setSermon(e.target.checked); if (e.target.checked && kind === "photo") setKind("video") }} disabled={busy} /> Это проповедь</label>
+    <label>Тип <select style={field} value={kind} onChange={e => { const next = e.target.value as MediaInput["kind"]; setKind(next); if (next === "photo") setSermon(false) }} disabled={busy}><option value="photo">Фотография</option><option value="video">Видео</option><option value="audio">Аудиозапись</option></select></label>
     <label>Название <input style={field} name="title" maxLength={120} required /></label>
-    <label>Категория <input style={field} name="category" maxLength={60} placeholder="Например: проповеди, молитвы, служение" /></label>
+    <label>Категория <input key={sermon ? "sermon" : "general"} style={field} name="category" defaultValue={sermon ? "Проповеди" : ""} maxLength={60} placeholder="Например: молитвы, служение" /></label>
     <label>Описание <textarea style={field} name="description" maxLength={1000} rows={3} /></label>
     {kind === "video" ? <label>Ссылка на видео YouTube или TikTok <input style={field} type="url" name="link" required placeholder="https://…" /></label> : <label key={kind}>{kind === "photo" ? "Фото (JPEG, PNG, WebP, до 5 МБ)" : "Аудио (MP3, OGG, M4A, WAV, до 25 МБ)"}<input style={field} type="file" name="file" required accept={kind === "photo" ? "image/jpeg,image/png,image/webp" : ".mp3,.ogg,.oga,.m4a,.aac,.wav,.webm,.opus"} /></label>}
-    <button className="chip chip--sage" disabled={busy} type="submit">{busy ? "Загружаем…" : "Опубликовать материал"}</button>
+    {sermon && <fieldset style={{ display: "grid", gap: 10, border: "1px solid #d9cdbd", borderRadius: 12 }}>
+      <legend>Данные проповеди</legend>
+      <label>Место Писания <input style={field} name="scripture" maxLength={120} placeholder="Например: Рим. 8:12–17" /></label>
+      <label>Проповедник <input style={field} name="speaker" maxLength={100} /></label>
+      <label>Длительность в минутах <input style={field} name="minutes" type="number" min={1} max={600} step={1} /></label>
+    </fieldset>}
+    <label><input type="checkbox" checked={draft} onChange={e => setDraft(e.target.checked)} disabled={busy} /> Сохранить как черновик</label>
+    {draft && <p>Черновик скрыт из каталога. Загруженный файл остаётся доступен по прямой ссылке.</p>}
+    <button className="chip chip--sage" disabled={busy} type="submit">{busy ? "Загружаем…" : draft ? "Сохранить черновик" : "Опубликовать материал"}</button>
     <p role="status">{message}</p>
   </form>
 }
