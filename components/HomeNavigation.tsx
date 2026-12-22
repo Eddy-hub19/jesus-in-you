@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 
 const main = [
   { title: "Обо мне", href: "/#about", text: "Кто я и чем живу", terms: "даниил биография знакомство обо мне" },
@@ -23,28 +24,24 @@ const extra = [
 const normalize = (s: string) => s.toLocaleLowerCase("ru").replace(/ё/g, "е").trim()
 
 export default function HomeNavigation() {
+  const router = useRouter()
   const [query, setQuery] = useState("")
   const words = normalize(query).split(/\s+/).filter(Boolean)
   const matches = words.length ? [...main, ...extra].filter(item => {
     const haystack = normalize(item.title + " " + item.text + " " + item.terms)
     return words.every(w => haystack.includes(w))
   }).slice(0, 6) : []
-  function submit(e: FormEvent<HTMLFormElement>) {
-    if (matches.length === 1) {
-      e.preventDefault()
-      window.location.assign(matches[0].href)
-    }
-  }
+  const destination = query.trim().length < 2 ? "/search" : matches.length === 1 ? matches[0].href : "/search?q=" + encodeURIComponent(query.trim())
   return <section className="about" aria-labelledby="home-navigation-title" style={{paddingTop: 16}}>
     <div className="container">
       <div style={{maxWidth: 760, margin: "0 auto 28px"}}>
         <h2 id="home-navigation-title" style={{textAlign:"center", marginBottom:12}}>Поиск по сайту</h2>
-        <form action="/search" method="get" role="search" onSubmit={submit} style={{display:"flex",flexWrap:"wrap",gap:10}}>
+        <form action="/search" method="get" role="search" style={{display:"flex",flexWrap:"wrap",gap:10}}>
           <label htmlFor="home-search" style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>Что вы ищете?</label>
-          <input id="home-search" type="search" name="q" value={query} onChange={e=>setQuery(e.target.value)}
+          <input id="home-search" type="search" name="q" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key === "Enter" && query.trim().length >= 2){e.preventDefault(); router.push(destination)}}}
             placeholder="Например, книги, служение, моя история" maxLength={100} minLength={2} required
             style={{flex:"1 1 220px",minWidth:0,padding:"14px 18px",border:"1px solid #bcae99",borderRadius:14,background:"#fffdf8",color:"#29241f",fontSize:16}} />
-          <button type="submit" className="btn btn--dark">Найти →</button>
+          <a className="btn btn--dark" href={destination}>Найти →</a>
         </form>
         {query.trim().length >= 2 && <div aria-live="polite" style={{marginTop:10}}>
           {matches.length > 0 ? <ul style={{listStyle:"none",padding:0,display:"grid",gap:6}}>
