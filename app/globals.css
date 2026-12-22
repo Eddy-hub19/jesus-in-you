@@ -1283,3 +1283,84 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 .ministry-page__gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
 .ministry-page__contacts article { background: #fffaf2; border: 1px solid #e8dccb; border-radius: 20px; padding: 22px; color: #29241f; }
 .ministry-page__contacts h3 { margin-top: 0; }
+
+/* Public site colors */
+.homepage nav[aria-label="Основные разделы"] > a {
+  --tile-start:#285b86; --tile-end:#36709c; --tile-shadow:rgba(40,91,134,.22);
+  background:linear-gradient(135deg,var(--tile-start),var(--tile-end));
+  border:1px solid transparent; color:#fff !important;
+  box-shadow:0 8px 20px var(--tile-shadow);
+}
+.homepage nav[aria-label="Основные разделы"] > a:is([href="/#story"],[href="/books"]) {
+  --tile-start:#316348; --tile-end:#416f51; --tile-shadow:rgba(49,99,72,.22);
+}
+.homepage nav[aria-label="Основные разделы"] > a:is([href="/ministry"],[href="/my-testimonies"]) {
+  --tile-start:#634383; --tile-end:#754d91; --tile-shadow:rgba(99,67,131,.22);
+}
+.homepage nav[aria-label="Основные разделы"] > a:hover { filter:brightness(1.08); }
+.homepage nav[aria-label="Основные разделы"] > a:focus-visible { outline:3px solid #477fbb; outline-offset:3px; }
+.homepage .hero {
+  background:radial-gradient(ellipse at 10% 12%,rgba(94,149,199,.12),transparent 42%),
+    radial-gradient(ellipse at 92% 20%,rgba(150,111,190,.12),transparent 39%);
+  border-radius:0 0 32px 32px;
+}
+.homepage #home-books .story__card {
+  background:linear-gradient(135deg,#e3f0fa,#c7e0f3); border-color:#a9c8e1; color:#173951;
+}
+.homepage #daniels-testimonies .story__card {
+  background:linear-gradient(135deg,#f1e7fa,#e2d0f0); border-color:#cab3e0; color:#432b5b;
+}
+.homepage :is(#home-books,#daniels-testimonies) .story__card h2 { color:inherit; }
+.homepage #connect-ministry article {
+  --panel-start:#e5f1fc; --panel-end:#d2e6f8; --panel-line:#a8c8e1; --panel-ink:#183951;
+  --action-start:#285b86; --action-end:#36709c;
+  background:linear-gradient(135deg,var(--panel-start),var(--panel-end));
+  border:1px solid var(--panel-line); color:var(--panel-ink);
+}
+.homepage #connect-ministry article:nth-of-type(2) {
+  --panel-start:#f2e8fb; --panel-end:#e4d3f3; --panel-line:#cbb5df; --panel-ink:#432b5b;
+  --action-start:#634383; --action-end:#754d91;
+}
+.homepage #connect-ministry article:nth-of-type(3) {
+  --panel-start:#e1f1e5; --panel-end:#c9e5d1; --panel-line:#a1c9ad; --panel-ink:#214832;
+  --action-start:#316348; --action-end:#416f51;
+}
+.homepage #connect-ministry article h3 { color:inherit; }
+.homepage #connect-ministry article .btn--dark {
+  background:linear-gradient(135deg,var(--action-start),var(--action-end)); color:#fff;
+}
+.homepage #blog .sec-head h2, .homepage #daily-word h2 { color:#285b86; }
+.homepage #testimonies h2 { color:#634383; }
+.ministry-page__intro {
+  background:linear-gradient(135deg,#e0effb 0%,#e8def5 55%,#dcefe1 100%); color:#26384b;
+}
+.ministry-page__contacts article {
+  background:linear-gradient(135deg,#e5f1fc,#d2e6f8); border-color:#a8c8e1; color:#183951;
+}
+.ministry-page__contacts article:nth-child(2n) {
+  background:linear-gradient(135deg,#f2e8fb,#e4d3f3); border-color:#cbb5df; color:#432b5b;
+}
+html[data-ci-theme=night] .homepage nav[aria-label="Основные разделы"] > a {
+  --tile-start:#244d70; --tile-end:#305d82;
+}
+html[data-ci-theme=night] .homepage nav[aria-label="Основные разделы"] > a:is([href="/#story"],[href="/books"]) {
+  --tile-start:#284b37; --tile-end:#365c43;
+}
+html[data-ci-theme=night] .homepage nav[aria-label="Основные разделы"] > a:is([href="/ministry"],[href="/my-testimonies"]) {
+  --tile-start:#49325f; --tile-end:#5b4073;
+}
+html[data-ci-theme=night] .homepage #connect-ministry article {
+  --panel-start:#243b50; --panel-end:#2c475e; --panel-line:#42637e; --panel-ink:#eef6ff;
+}
+html[data-ci-theme=night] .homepage #connect-ministry article:nth-of-type(2) {
+  --panel-start:#3e2d50; --panel-end:#503961; --panel-line:#705681; --panel-ink:#f7ecff;
+}
+html[data-ci-theme=night] .homepage #connect-ministry article:nth-of-type(3) {
+  --panel-start:#263e30; --panel-end:#314d3a; --panel-line:#4c7057; --panel-ink:#e7f7e9;
+}
+html[data-ci-theme=night] .homepage :is(#home-books,#daniels-testimonies) .story__card,
+html[data-ci-theme=night] .ministry-page__intro,
+html[data-ci-theme=night] .ministry-page__contacts article {
+  background:linear-gradient(135deg,#293b50,#40324f); border-color:#4b5270; color:#f1eafa;
+}
+html[data-ci-theme=night] .homepage :is(#blog .sec-head h2,#daily-word h2,#testimonies h2) { color:var(--ink); }
