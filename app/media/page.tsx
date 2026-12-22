@@ -1,3 +1,5 @@
+import { mediaRows, mediaPageNumber } from "@/lib/media-catalog"
+import { LIBRARY_PATH, MEDIA_BUCKET, mediaExtension } from "@/lib/media-upload"
 import MentorNote from "@/components/MentorNote"
 import { randomUUID } from "crypto"
 import { revalidatePath } from "next/cache"
@@ -37,8 +39,7 @@ function videoLink(value: string): string | null {
 
 async function getItems(): Promise<{ items: Item[]; failed: boolean }> {
   try {
-    const { data, error } = await db().from("site_texts").select("key,value").like("key", PREFIX + "%").limit(500)
-    if (error) throw error
+    const data = await mediaRows()
     const items: Item[] = []
     for (const row of data ?? []) {
       if (!String(row.key).startsWith(PREFIX)) continue
@@ -59,23 +60,26 @@ async function save(input: MediaInput): Promise<{ ok?: boolean; msg: string }> {
   try {
     const client = db()
     let url = "", path = ""
-    if (kind === "video") {
+    if (kind === "video" && !input.path) {
       url = videoLink(input.link) ?? ""
       if (!url) return { msg: "Нужна ссылка на конкретное видео YouTube или TikTok." }
     } else {
       path = clean(input.path, 160)
       const photo = kind === "photo"
-      if (!(photo ? /^manual\/[0-9a-f-]{36}\.(jpg|png|webp)$/ : /^audio\/[0-9a-f-]{36}\.(mp3|ogg|oga|m4a|aac|wav|webm|opus)$/).test(path)) return { msg: "Некорректный файл." }
-      const bucket = client.storage.from(photo ? "telegram-media" : "audio")
+      const library = LIBRARY_PATH.test(path) && !!mediaExtension(kind, path)
+      if (!library && !(photo ? /^manual\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path) : kind === "audio" && /^audio\/[0-9a-f-]{36}\.(mp3|ogg|oga|m4a|aac|wav|webm|opus)$/.test(path))) return { msg: "Некорректный файл." }
+      const bucket = client.storage.from(library ? MEDIA_BUCKET : photo ? "telegram-media" : "audio")
       const { data: exists, error } = await bucket.exists(path)
       if (error || !exists) return { msg: "Файл не найден в хранилище." }
       url = bucket.getPublicUrl(path).data.publicUrl
     }
     const id = randomUUID()
     const sermon = kind !== "photo" && input.sermon ? sermonDetails(input.sermon.scripture, input.sermon.speaker, input.sermon.minutes) ?? { scripture: "", speaker: "", minutes: null } : undefined
-    const record: Item = { id, kind, title, path, url, link: kind === "video" ? url : "", category: clean(input.category, 60) || (input.sermon && kind !== "photo" ? "Проповеди" : ""), description: clean(input.description, 1000), ...(sermon ? { sermon, notes: sermonNotes(input.notes) } : {}), hidden: input.hidden === true, created: new Date().toISOString() }
+    const record: Item = { id, kind, title, path, url, link: kind === "video" ? url : "", category: clean(input.category, 60) || (input.sermon && kind !== "photo" ? "Проповеди" : ""), description: clean(input.description, 1000), ...(sermon ? { sermon, notes: sermonNotes(input.notes) } : {}), hidden: input.hidden === true, featured: kind === "audio" && input.featured === true, created: new Date().toISOString() }
     const { error } = await client.from("site_texts").insert({ key: PREFIX + id, value: JSON.stringify(record), updated_at: record.created })
     if (error) return { msg: "Не удалось сохранить материал." }
+    revalidatePath("/")
+    revalidatePath("/sitemap.xml")
     revalidatePath("/media")
     revalidatePath("/ministry")
     return { ok: true, msg: record.hidden ? "Черновик сохранён." : "Материал опубликован." }
@@ -97,6 +101,7 @@ async function edit(form: FormData) {
   item.category = clean(form.get("category"), 60)
   item.description = clean(form.get("description"), 1000)
   item.hidden = form.get("hidden") === "on"
+  item.featured = item.kind === "audio" && form.get("featured") === "on"
   if (item.kind !== "photo" && form.get("sermon") === "on") {
     item.notes = sermonNotes(form.get("notes"))
     item.sermon = sermonDetails(form.get("scripture"), form.get("speaker"), form.get("minutes")) ?? { scripture: "", speaker: "", minutes: null }
@@ -104,13 +109,15 @@ async function edit(form: FormData) {
   } else { delete item.sermon; delete item.notes }
   const result = await client.from("site_texts").update({ value: JSON.stringify(item), updated_at: new Date().toISOString() }).eq("key", PREFIX + id)
   if (result.error) throw new Error("Не удалось сохранить изменения")
+  revalidatePath("/")
+  revalidatePath("/sitemap.xml")
   revalidatePath("/media")
   revalidatePath("/ministry")
   revalidatePath("/media/item/" + id)
   redirect("/media?manage=1&saved=1#materials-admin")
 }
 
-export default async function MediaPage({ searchParams }: { searchParams: Promise<{ manage?: string; type?: string; q?: string; category?: string; mode?: string; status?: string; saved?: string }> }) {
+export default async function MediaPage({ searchParams }: { searchParams: Promise<{ manage?: string; type?: string; q?: string; category?: string; mode?: string; status?: string; saved?: string; page?: string }> }) {
   const p = await searchParams
   const manage = p.manage === "1"
   if (manage && !(await isAdmin())) redirect("/admin")
@@ -121,7 +128,19 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   const categories = [...new Set(publicItems.filter(i => !type || i.kind === type).map(i => i.category).filter(Boolean))].sort((a,b) => a.localeCompare(b,"ru"))
   const collections = [{kind:"",title:"Все материалы",description:"Вся коллекция"},{kind:"photo",title:"Фототека",description:"Иллюстрации и фотографии"},{kind:"video",title:"Видеотека",description:"Проповеди и видеосвидетельства"},{kind:"audio",title:"Аудиотека",description:"Молитвы, проповеди и записи"}]
   const currentCollection = collections.find(c => c.kind === type) ?? collections[0]
-  const visible = publicItems.filter(i => (!type || type === i.kind) && (!category || category === i.category) && matchesMediaQuery(i, q))
+  const matches = publicItems.filter(i => (!type || type === i.kind) && (!category || category === i.category) && matchesMediaQuery(i, q))
+  const pageSize = 24
+  const pages = Math.max(1, Math.ceil(matches.length / pageSize))
+  const page = Math.min(mediaPageNumber(p.page), pages)
+  const visible = matches.slice((page - 1) * pageSize, page * pageSize)
+  const pageLink = (n: number) => {
+    const params = new URLSearchParams()
+    if (type) params.set("type", type)
+    if (q) params.set("q", q)
+    if (category) params.set("category", category)
+    if (n > 1) params.set("page", String(n))
+    return "/media" + (params.size ? "?" + params.toString() : "")
+  }
   return <main style={{ maxWidth: 1050, margin: "0 auto", padding: "32px 18px 70px", color: "#29241f" }}>
     <nav className="chips" aria-label="Навигация"><a className="chip chip--sky" href={manage ? "/admin" : "/"}>{manage ? "← Админка" : "← Главная"}</a>{manage ? <a className="chip" href="/media">Открыть медиатеку</a> : <a className="chip" href="/ministry">Моё служение</a>}</nav>
     <header style={{ ...panel, margin: "24px 0", background: "linear-gradient(135deg,#fff5e3,#e7eddf)", padding: "32px 24px" }}><h1 style={{ fontSize: "clamp(2rem,6vw,3.8rem)", margin: "0 0 12px" }}>{manage ? "Управление медиатекой" : "Христианская медиатека"}</h1><p style={{ maxWidth: 680, lineHeight: 1.6 }}>{manage ? "Загружайте фотографии и записи, добавляйте видео по ссылке. Скрытые материалы не отображаются в каталоге; загруженные файлы в публичном хранилище остаются доступны по прямой ссылке." : "Фотографии, проповеди, молитвы, свидетельства и видео о жизни с Богом. Смотрите, слушайте и вдохновляйтесь Словом Божьим."}</p></header>
@@ -141,19 +160,25 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
       <h2 style={{fontSize:"clamp(22px,4vw,30px)",margin:"0 0 16px"}}>{currentCollection.title}</h2>
       <a className="chip chip--sage" href="/media?category=Проповеди">Проповеди</a>
       <form method="get" style={{ ...panel, display: "grid", gap: 10, marginBottom: 24 }}><input type="hidden" name="type" value={type} /><label>Поиск<input style={inputStyle} name="q" defaultValue={q} placeholder="Например: молитва" /></label><label>Категория<select style={inputStyle} name="category" defaultValue={category}><option value="">Все категории</option>{categories.map(c => <option key={c}>{c}</option>)}</select></label><div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}><button className="chip chip--sky" type="submit">Найти материалы</button>{(q || category) && <a className="chip" href={type ? "/media?type=" + type : "/media"}>Сбросить фильтры</a>}</div></form>
-      <p role="status" style={{ color: "#78654c" }}>Найдено материалов · {visible.length}</p>
+      <p role="status" style={{ color: "#78654c" }}>Найдено материалов · {matches.length}</p>
       {!visible.length && !failed && <div style={panel}><h2>{publicItems.some(i=>!type||i.kind===type) ? "Ничего не найдено" : "Скоро здесь появятся материалы"}</h2><p>{publicItems.some(i=>!type||i.kind===type) ? "Попробуйте другую тему или сбросьте фильтры поиска." : "А пока можно послушать аудиобиблию и посмотреть материалы служения."}</p><a className="chip chip--sage" href="/audio-bible">Аудиобиблия</a><a className="chip chip--sky" href="/#tiktok">Видео TikTok</a></div>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,290px),1fr))", gap: 16 }}>{visible.map(i => <article key={i.id} id={"media-" + i.id} style={{ ...panel, overflow: "hidden", scrollMarginTop: 100 }}>
         {i.kind === "photo" && <a href={i.url} target="_blank" rel="noreferrer"><img src={i.url} alt={i.title} loading="lazy" style={{ width: "100%", aspectRatio: "4/3", objectFit: "contain", background:"#f4ede3", borderRadius: 14 }} /></a>}
         {i.kind === "audio" && <><audio src={i.url} controls preload="none" style={{ width: "100%" }} /><a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть аудиозапись ↗</a></>}
-        {i.kind === "video" && (i.url.startsWith("https://www.youtube.com/watch?v=") ? <iframe title={i.title} src={"https://www.youtube-nocookie.com/embed/" + i.url.split("v=")[1]} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 14 }} /> : <a className="chip chip--plum" href={i.url} target="_blank" rel="noreferrer">Смотреть в TikTok ↗</a>)}
-        {i.kind === "video" && i.url.startsWith("https://www.youtube.com/watch?v=") && <a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть на YouTube ↗</a>}
+        {i.kind === "video" && i.path && <video src={i.url} controls preload="none" playsInline style={{ width: "100%", borderRadius: 14 }} />}
+        {i.kind === "video" && !i.path && (i.url.startsWith("https://www.youtube.com/watch?v=") ? <iframe title={i.title} src={"https://www.youtube-nocookie.com/embed/" + i.url.split("v=")[1]} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 14 }} /> : <a className="chip chip--plum" href={i.url} target="_blank" rel="noreferrer">Смотреть в TikTok ↗</a>)}
+        {i.kind === "video" && !i.path && i.url.startsWith("https://www.youtube.com/watch?v=") && <a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть на YouTube ↗</a>}
         <p style={{ color: "#78654c", fontSize: 13 }}>{labels[i.kind]}{i.category ? " · " + i.category : ""}</p><h2 style={{ fontSize: "1.25rem", margin: "4px 0" }}>{i.title}</h2>{i.sermon && <p style={{ fontSize: 14 }}>{[i.sermon.scripture, i.sermon.speaker, i.sermon.minutes ? i.sermon.minutes + " мин" : ""].filter(Boolean).join(" · ")}</p>}
         {i.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{i.description}</p>}
         <a className="textlink" href={"/media/item/" + i.id}>Открыть материал →</a>
-        {i.kind !== "video" && <a className="textlink" href={i.url} download target="_blank" rel="noopener noreferrer">Открыть файл для скачивания →</a>}
+        {(i.kind !== "video" || i.path) && <a className="textlink" href={i.url} download target="_blank" rel="noopener noreferrer">Открыть файл для скачивания →</a>}
         <MediaShare id={i.id} title={i.title} />
       </article>)}</div>
+      {pages > 1 && <nav aria-label="Страницы медиатеки" className="chips" style={{ marginTop: 20 }}>
+        {page > 1 && <a className="chip" href={pageLink(page - 1)}>← Назад</a>}
+        <span>Страница {page} из {pages}</span>
+        {page < pages && <a className="chip" href={pageLink(page + 1)}>Далее →</a>}
+      </nav>}
     </>}
   </main>
 }
