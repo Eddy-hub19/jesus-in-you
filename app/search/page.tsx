@@ -2,7 +2,7 @@ import type {Metadata} from "next"
 import {Footer,Header,Sprite} from "@/components/Chrome"
 import catalog from "@/data/academy-catalog.json"
 import {loadPosts,plain} from "@/lib/posts"
-import {sitePages,searchSite,type SearchEntry} from "@/lib/site-search.mjs"
+import {sitePages,searchSite,searchExcerpt,type SearchEntry} from "@/lib/site-search.mjs"
 import styles from "./search.module.css"
 
 export const metadata:Metadata={title:"Поиск по сайту",description:"Поиск разделов, статей и уроков академии.",robots:{index:false,follow:true}}
@@ -43,7 +43,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<{q
       {!found.total&&<p>Ничего не найдено. Попробуй другое слово или категорию.</p>}
       <ol className={styles.results}>{found.results.map((r,i)=><li key={r.href+":"+i}>
         <small>{r.kind}</small><h3><a href={r.href}>{r.title}</a></h3>
-        <p>{r.description.slice(0,200)}{r.description.length>200?"…":""}</p>
+        <p>{searchExcerpt(r.description,q)}</p>
       </li>)}</ol>
       {found.total>found.results.length&&<p>Показаны первые {found.results.length}. Уточни запрос, чтобы сузить список.</p>}
     </section>}
