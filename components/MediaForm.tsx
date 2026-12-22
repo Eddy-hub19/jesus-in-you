@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react"
 import type { SermonDetails } from "@/lib/media-metadata"
 import { signUploads, signGreetingUpload } from "@/app/admin/actions"
 
-export type MediaInput = { kind: "photo" | "video" | "audio"; title: string; category: string; description: string; path: string; link: string; hidden?: boolean; sermon?: SermonDetails }
+export type MediaInput = { kind: "photo" | "video" | "audio"; title: string; category: string; description: string; path: string; link: string; hidden?: boolean; sermon?: SermonDetails; notes?: string }
 const field = { display: "block", width: "100%", padding: 10, border: "1px solid #d9cdbd", borderRadius: 10, background: "#fffdf9", color: "#2e2925" }
 
 export function MediaForm({ save, sermonMode = false }: { save: (input: MediaInput) => Promise<{ ok?: boolean; msg: string }>; sermonMode?: boolean }) {
@@ -19,6 +19,7 @@ export function MediaForm({ save, sermonMode = false }: { save: (input: MediaInp
     const data = new FormData(form)
     const file = data.get("file")
     const input: MediaInput = { kind, title: String(data.get("title") ?? ""), category: String(data.get("category") ?? ""), description: String(data.get("description") ?? ""), path: "", link: String(data.get("link") ?? ""), hidden: draft }
+    if (sermon) input.notes = String(data.get("notes") ?? "")
     if (sermon) input.sermon = { scripture: String(data.get("scripture") ?? ""), speaker: String(data.get("speaker") ?? ""), minutes: data.get("minutes") ? Number(data.get("minutes")) : null }
     if (!input.title.trim()) { setMessage("Введите название."); return }
     setBusy(true); setMessage("")
@@ -60,6 +61,7 @@ export function MediaForm({ save, sermonMode = false }: { save: (input: MediaInp
       <legend>Данные проповеди</legend>
       <label>Место Писания <input style={field} name="scripture" maxLength={120} placeholder="Например: Рим. 8:12–17" /></label>
       <label>Проповедник <input style={field} name="speaker" maxLength={100} /></label>
+      <label>Конспект проповеди <textarea style={field} name="notes" maxLength={20000} rows={8} placeholder="Основные мысли, пункты и применение" /></label>
       <label>Длительность в минутах <input style={field} name="minutes" type="number" min={1} max={600} step={1} /></label>
     </fieldset>}
     <label><input type="checkbox" checked={draft} onChange={e => setDraft(e.target.checked)} disabled={busy} /> Сохранить как черновик</label>
