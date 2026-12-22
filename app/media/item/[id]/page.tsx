@@ -45,7 +45,7 @@ export default async function MediaItemPage({ params, searchParams }: Props) {
       </dl>}
       {item.kind === "photo" && <a href={item.url} target="_blank" rel="noreferrer"><img src={item.url} alt={item.title} style={{ width: "100%", borderRadius: 18 }} /></a>}
       {item.kind === "audio" && <audio src={item.url} controls preload="none" style={{ width: "100%" }} />}
-      {youtubeId ? <iframe title={item.title} src={"https://www.youtube-nocookie.com/embed/" + youtubeId} allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 16 }} /> :
+      {item.kind === "video" && item.path ? <video src={item.url} controls preload="none" playsInline style={{ width: "100%", borderRadius: 16 }} /> : youtubeId ? <iframe title={item.title} src={"https://www.youtube-nocookie.com/embed/" + youtubeId} allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 16 }} /> :
         item.kind === "video" && <a className="btn btn--dark" href={item.url} target="_blank" rel="noreferrer">Открыть видео ↗</a>}
       {item.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}>{item.description}</p>}
       {item.notes && <section style={{ marginTop: 28, padding: "20px clamp(16px, 4vw, 30px)", background: "#fffaf2", border: "1px solid #e8dccb", borderRadius: 18 }}>
