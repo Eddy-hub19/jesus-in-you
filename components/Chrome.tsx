@@ -69,6 +69,7 @@ export function Header({ base = "" }: { base?: string }) {
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
           <a href="/media">Медиатека</a>
+          <a href="/worship">Прославление</a>
           <a href={`${base}#support`}>Поддержать</a>
         </nav>
         <a className="btn btn--dark header__write" href="https://t.me/daniilbielikov" aria-label="Написать мне в Telegram"
@@ -98,6 +99,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
           <a href="/media">Медиатека</a>
+          <a href="/worship">Прославление</a>
           <a href={`${base}#support`}>Поддержать</a
           >
         </nav>
