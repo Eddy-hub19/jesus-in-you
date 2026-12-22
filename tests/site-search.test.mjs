@@ -15,3 +15,11 @@ test("all section links are internal and unique",()=>{
  assert.ok(sitePages.every(p=>p.href.startsWith("/")&&!p.href.startsWith("//")))
  assert.equal(new Set(sitePages.map(p=>p.href)).size,sitePages.length)
 })
+
+test("excerpts show matches deep in a lesson and handle ё",async()=>{
+ const {searchExcerpt}=await import("../lib/site-search.mjs")
+ const excerpt=searchExcerpt("Начало ".repeat(60)+"Пётр размышляет о вере. ".repeat(10),"Петр",80)
+ assert.ok(excerpt.includes("Пётр"))
+ assert.ok(excerpt.startsWith("…"))
+ assert.equal(searchExcerpt("Короткий текст","текст"),"Короткий текст")
+})
