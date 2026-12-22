@@ -3,6 +3,7 @@ import {Footer,Header,Sprite} from "@/components/Chrome"
 import catalog from "@/data/academy-catalog.json"
 import {loadPosts,plain} from "@/lib/posts"
 import {sitePages,searchSite,searchExcerpt,type SearchEntry} from "@/lib/site-search.mjs"
+import MentorNote from "@/components/MentorNote"
 import styles from "./search.module.css"
 
 export const metadata:Metadata={title:"Поиск по сайту",description:"Поиск разделов, статей и уроков академии.",robots:{index:false,follow:true}}
@@ -32,6 +33,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<{q
   return <><Sprite/><Header base="/"/><main className={styles.main}>
     <h1>Поиск по сайту</h1>
     <p>Найди раздел, статью или урок академии.</p>
+    {!q && <MentorNote pose="encouragement">Введи тему или слово из Писания, чтобы найти материалы.</MentorNote>}
     <form method="get" action="/search" className={styles.form}>
       <label>Что ищем<input type="search" name="q" defaultValue={q} maxLength={100} minLength={2} placeholder="Например, усыновление" required/></label>
       <label>Категория<select name="kind" defaultValue={kind}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
