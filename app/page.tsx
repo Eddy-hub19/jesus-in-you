@@ -1,3 +1,4 @@
+import FeaturedAudio from "@/components/FeaturedAudio"
 import DailyWordHome from "@/components/DailyWord"
 import Testimonies from "@/components/Testimonies"
 import TikTokFeed from "@/components/TikTokFeed"
@@ -230,6 +231,7 @@ export default async function Home() {
       </section>
 
       <DailyWordHome />
+      <FeaturedAudio />
       <section className="blog" id="blog" aria-labelledby="blog-title">
         <div className="container">
           <div className="sec-head reveal">
