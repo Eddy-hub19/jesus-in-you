@@ -23,12 +23,13 @@ function downloadLesson(l:Lesson){
  const html='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(l.title)+'</title><style>body{max-width:680px;margin:32px auto;padding:16px;background:#fffaf2;color:#332b27;font:18px/1.65 system-ui}</style><p>Христос в тебе · Академия</p><h1>'+escape(l.title)+'</h1><p>'+escape(l.referenceLabels.join(" · "))+'</p>'+l.body.map(p=>'<p>'+escape(p)+'</p>').join("")+'<h2>Практика</h2><p>'+escape(l.practice)+'</p><h2>Размышление</h2><p>'+escape(l.reflection)+'</p><h2>Молитва</h2><p>'+escape(l.prayer)+'</p></html>'
  const url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="christ-in-you-lesson.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
-export default function AcademyPortal(){
+export default function AcademyPortal({initialLesson=""}:{initialLesson?:string}){
+ const initialId=flat.some(l=>l.id===initialLesson)?initialLesson:""
  const {celebrate,overlay,settings}=useAcademyCelebration()
  const [client]=useState(academyClient),[user,setUser]=useState<{id:string;email?:string}|null>(null)
  const [progress,setProgress]=useState<Progress>(initial),[revision,setRevision]=useState(""),[ready,setReady]=useState(false)
- const [query,setQuery]=useState(""),[selected,setSelected]=useState<string|null>(null),[choice,setChoice]=useState<number|null>(null)
- const [tab,setTab]=useState("cabinet"),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false)
+ const [query,setQuery]=useState(""),[selected,setSelected]=useState<string|null>(initialId||null),[choice,setChoice]=useState<number|null>(null)
+ const [tab,setTab]=useState(initialId?"lesson":"cabinet"),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false)
  const [publishName,setPublishName]=useState(false),[certificateNumber,setCertificateNumber]=useState("")
  const [note,setNote]=useState(""),[noteRevision,setNoteRevision]=useState<number|null>(null),[pending,setPending]=useState<Note|null>(null)
  const union=catalog.find(t=>t.id==="union")
