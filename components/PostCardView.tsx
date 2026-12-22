@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { Post } from "@/lib/posts"
+import { RoundArt, blogArt } from "./CardArt"
 
 const LONG = 1500
 
@@ -52,8 +53,10 @@ export default function PostCardView({ p, date, theme = "plain" }: { p: Post; da
         </div>
       )}
       <div className="post__body">
-        <time dateTime={p.at}>{date}</time>
-        {p.title && <h3>{p.title}</h3>}
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <RoundArt kind={blogArt(p.id || p.title || p.html)} />
+          <div><time dateTime={p.at}>{date}</time>{p.title && <h3>{p.title}</h3>}</div>
+        </div>
         {p.html && <div ref={text} className={`post__text${cut ? " is-fade" : ""}`} dangerouslySetInnerHTML={{ __html: p.html }} />}
         {p.url && missing && (
           <a className="btn btn--outline" href={p.url} target="_blank" rel="noopener noreferrer">
