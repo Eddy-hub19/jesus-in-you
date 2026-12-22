@@ -17,3 +17,10 @@ test("rejects invalid durations and handles empty details", () => {
   assert.equal(sermonDetails("", "", ""), undefined)
   assert.equal(sermonDetails("", "", "600").minutes, 600)
 })
+
+test("sermon notes preserve paragraphs and limit length", async () => {
+  const { sermonNotes } = await import("../lib/media-metadata.ts")
+  assert.equal(sermonNotes("  Первая мысль\r\n\r\nВторая мысль  "), "Первая мысль\n\nВторая мысль")
+  assert.equal(sermonNotes("а".repeat(21000)).length, 20000)
+  assert.equal(sermonNotes(null), "")
+})
