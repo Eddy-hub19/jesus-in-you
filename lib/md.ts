@@ -53,16 +53,16 @@ function bare(s: string): string {
 }
 
 export function inlineMd(raw: string): string {
-  return raw
-    .split(/(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/)
-    .map((p, i) => {
-      if (i % 2 === 0) return bare(p)
-      const m = p.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/)!
-      let ok = false
-      try { ok = /^https?:$/.test(new URL(m[2]).protocol) } catch {}
-      return ok ? a(m[2], fmt(m[1])) : esc(p)
-    })
-    .join("")
+  return raw.split(/(\[[^\]\n]+\]\((?:https?:\/\/|\/(?!\/)|#)[^\s)]+\))/).map((part, i) => {
+    if (i % 2 === 0) return bare(part)
+    const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+    if (!m) return esc(part)
+    const href = m[2]
+    if (/^\/(?!\/)[^\\\u0000-\u0020]*$/.test(href) || /^#[A-Za-z0-9_-]+$/.test(href))
+      return '<a href="' + esc(href) + '">' + fmt(m[1]) + '</a>'
+    try { if (/^https?:$/.test(new URL(href).protocol)) return a(href, fmt(m[1])) } catch {}
+    return esc(part)
+  }).join("")
 }
 
 const cite = (ref: string) => ` <cite>(${esc(ref.replace(/^\(|\)$/g, ""))})</cite>`
