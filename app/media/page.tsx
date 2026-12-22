@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { isAdmin } from "@/lib/auth"
 import { db } from "@/lib/supabase"
-import { sermonDetails } from "@/lib/media-metadata"
+import { sermonDetails, sermonNotes } from "@/lib/media-metadata"
 import AdminMediaList from "@/components/AdminMediaList"
 import MediaShare from "@/components/MediaShare"
 import { MediaForm, type MediaInput } from "@/components/MediaForm"
@@ -71,7 +71,7 @@ async function save(input: MediaInput): Promise<{ ok?: boolean; msg: string }> {
     }
     const id = randomUUID()
     const sermon = kind !== "photo" && input.sermon ? sermonDetails(input.sermon.scripture, input.sermon.speaker, input.sermon.minutes) ?? { scripture: "", speaker: "", minutes: null } : undefined
-    const record: Item = { id, kind, title, path, url, link: kind === "video" ? url : "", category: clean(input.category, 60) || (input.sermon && kind !== "photo" ? "Проповеди" : ""), description: clean(input.description, 1000), ...(sermon ? { sermon } : {}), hidden: input.hidden === true, created: new Date().toISOString() }
+    const record: Item = { id, kind, title, path, url, link: kind === "video" ? url : "", category: clean(input.category, 60) || (input.sermon && kind !== "photo" ? "Проповеди" : ""), description: clean(input.description, 1000), ...(sermon ? { sermon, notes: sermonNotes(input.notes) } : {}), hidden: input.hidden === true, created: new Date().toISOString() }
     const { error } = await client.from("site_texts").insert({ key: PREFIX + id, value: JSON.stringify(record), updated_at: record.created })
     if (error) return { msg: "Не удалось сохранить материал." }
     revalidatePath("/media")
@@ -95,12 +95,14 @@ async function edit(form: FormData) {
   item.description = clean(form.get("description"), 1000)
   item.hidden = form.get("hidden") === "on"
   if (item.kind !== "photo" && form.get("sermon") === "on") {
+    item.notes = sermonNotes(form.get("notes"))
     item.sermon = sermonDetails(form.get("scripture"), form.get("speaker"), form.get("minutes")) ?? { scripture: "", speaker: "", minutes: null }
     if (!item.category) item.category = "Проповеди"
-  } else delete item.sermon
+  } else { delete item.sermon; delete item.notes }
   const result = await client.from("site_texts").update({ value: JSON.stringify(item), updated_at: new Date().toISOString() }).eq("key", PREFIX + id)
   if (result.error) throw new Error("Не удалось сохранить изменения")
   revalidatePath("/media")
+  revalidatePath("/media/item/" + id)
   redirect("/media?manage=1&saved=1#materials-admin")
 }
 
@@ -142,6 +144,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
         {i.kind === "video" && i.url.startsWith("https://www.youtube.com/watch?v=") && <a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть на YouTube ↗</a>}
         <p style={{ color: "#78654c", fontSize: 13 }}>{labels[i.kind]}{i.category ? " · " + i.category : ""}</p><h2 style={{ fontSize: "1.25rem", margin: "4px 0" }}>{i.title}</h2>{i.sermon && <p style={{ fontSize: 14 }}>{[i.sermon.scripture, i.sermon.speaker, i.sermon.minutes ? i.sermon.minutes + " мин" : ""].filter(Boolean).join(" · ")}</p>}
         {i.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{i.description}</p>}
+        <a className="textlink" href={"/media/item/" + i.id}>Открыть материал →</a>
         <MediaShare id={i.id} title={i.title} />
       </article>)}</div>
     </>}
