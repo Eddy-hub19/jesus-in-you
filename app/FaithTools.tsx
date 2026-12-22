@@ -1,10 +1,9 @@
 "use client"
 
-import { useActionState, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import type { CSSProperties } from "react"
 import { dailyReading } from "@/lib/daily-verse"
 import { FavoriteVerseButton } from "@/components/VerseFavorites"
-import { askTestimony, type AskState } from "./ask/actions"
 
 const welcomes = {
   ru: { label: "Русский", title: "Христос в тебе", body: "Добро пожаловать! Этот проект Даниила Беликова помогает познавать Иисуса Христа, открывать свою идентичность в Нём, изучать Писание и возрастать в вере. Спасение — дар Божьей благодати, а не награда за заслуги.", note: "Материалы сайта на русском языке." },
@@ -14,7 +13,6 @@ const welcomes = {
 } as const
 
 type Language = keyof typeof welcomes
-type PublicTestimony = { id: number; text: string; name: string; note: string | null }
 
 
 // Синодальный перевод. Сокращённые цитаты отмечены многоточием.
@@ -120,8 +118,7 @@ export default function FaithTools() {
   </section>
 }
 
-export function FaithExtras({testimonies=[], showReadingPlan=true}: {testimonies?: PublicTestimony[]; showReadingPlan?: boolean}) {
-  const [testimonyState,sendTestimony,pending] = useActionState<AskState,FormData>(askTestimony,null)
+export function FaithExtras({showReadingPlan=true}: {showReadingPlan?: boolean}) {
   const [plan, setPlan] = useState<number>(7)
   const [progress, setProgress] = useState<Record<string, number>>({})
   const [loaded, setLoaded] = useState(false)
@@ -146,23 +143,6 @@ export function FaithExtras({testimonies=[], showReadingPlan=true}: {testimonies
         <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}><button type="button" style={button} disabled={!loaded || done===plan} onClick={() => update(done+1)}>Отметить день</button><button type="button" style={button} disabled={!loaded || done===0} onClick={() => update(done-1)}>Отменить отметку</button></div>
         <p style={{fontSize:13}}>Прогресс хранится на этом устройстве.</p>
       </article>}
-      <article id="testimonies" style={{...panel,marginTop:16}}>
-        <h3>Свидетельства о Божьей благости</h3>
-        <p>Поделись тем, как Господь действовал в твоей жизни: ответом на молитву, исцелением, переменой сердца, освобождением или другим свидетельством.</p>
-        <div style={{maxHeight:480,overflowY:"auto"}}>{testimonies.map(t => <div key={t.id} style={{borderTop:"1px solid #e8dfd3",padding:"12px 0"}}><strong>{t.name}</strong><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{t.text}</p>{t.note && <p style={{fontSize:14}}>Комментарий администратора: {t.note}</p>}</div>)}</div>
-        {!testimonies.length && <p>Пока нет опубликованных свидетельств. Ты можешь поделиться первым.</p>}
-        <form action={sendTestimony} style={{display:"grid",gap:12,marginTop:16}}>
-          <label>Твоё свидетельство<textarea style={{...field,minHeight:140,resize:"vertical"}} name="question" minLength={10} maxLength={970} required /></label>
-          <label>Имя (необязательно)<input style={field} name="name" maxLength={60} /></label>
-          <label><input type="checkbox" name="show_name" /> Разрешаю показать моё имя рядом со свидетельством</label>
-          <p style={{fontSize:13,margin:0}}>Не указывай контакты, диагнозы или чужую личную информацию. Свидетельство будет опубликовано только после проверки администратором.</p>
-          <label><input type="checkbox" name="publish_consent" required /> Согласен на публичное размещение моего свидетельства после проверки</label>
-          <div style={{display:"none"}} aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-          <button type="submit" style={{...button,background:"#f3d9c1"}} disabled={pending}>{pending ? "Отправляем…" : "Отправить свидетельство"}</button>
-          {testimonyState?.ok && <p role="status">Спасибо! Свидетельство отправлено на проверку.</p>}
-          {testimonyState?.msg && <p role="alert">{testimonyState.msg}</p>}
-        </form>
-      </article>
     </div>
   </section>
 }
