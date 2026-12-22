@@ -74,6 +74,8 @@ export default function Quiz() {
   const [i, setI] = useState(-1)
   const [pickN, setPickN] = useState<number | null>(null)
   const [score, setScore] = useState(0)
+  const [missed, setMissed] = useState<Run[]>([])
+  const [practice, setPractice] = useState(false)
   const dlg = useRef<HTMLDialogElement>(null)
   const next = useRef<HTMLButtonElement>(null)
 
@@ -133,17 +135,21 @@ export default function Quiz() {
       .catch(() => setLoadErr(true))
   }, [open, all])
 
-  const begin = (z: QuizData) => { setQz(z); setRun(prepare(z)); setI(0); setPickN(null); setScore(0) }
+  const begin = (z: QuizData) => { setQz(z); setRun(prepare(z)); setI(0); setPickN(null); setScore(0); setMissed([]); setPractice(false) }
+  const retryMissed = () => {
+    setRun(missed); setMissed([]); setPractice(true); setI(0); setPickN(null); setScore(0)
+  }
   const play = () => { setPeek("fab"); try { sessionStorage.setItem(KEY, "1") } catch {} setOpen(true) }
   const answer = (n: number) => {
     if (pickN !== null) return
     setPickN(n)
     if (n === run[i].right) setScore((s) => s + 1)
+    else setMissed((items) => [...items, run[i]])
     setTimeout(() => next.current?.focus(), 50)
   }
   const total = run.length
   const finished = qz !== null && i === total && total > 0
-  useEffect(() => { if (finished && qz) markDone(qz.id) }, [finished, qz])
+  useEffect(() => { if (finished && qz && !practice) markDone(qz.id) }, [finished, qz, practice])
 
   const q = i >= 0 && i < total ? run[i] : null
   const left = all && qz ? all.filter((z) => z.id !== qz.id) : []
@@ -265,9 +271,22 @@ export default function Quiz() {
               <div className="qz__score"><Heart /><b>{score}</b><span>из {total}</span></div>
               <h2>{verdict(score, total)[0]}</h2>
               <p>{verdict(score, total)[1]}</p>
+              {missed.length > 0 && (
+                <section aria-label="Разбор ошибок" style={{ textAlign: "left", margin: "16px 0" }}>
+                  <h3>Разбор ошибок</h3>
+                  <ul>{missed.map((item, index) => (
+                    <li key={index} style={{ marginBottom: 12 }}>
+                      <b>{item.q}</b>
+                      <div>Правильный ответ: {item.shown[item.right]}</div>
+                      {item.why && <small>{item.why}</small>}
+                    </li>
+                  ))}</ul>
+                </section>
+              )}
               {left.length > 0 && <p className="qz__more">Есть ещё викторины: {left.map((z) => z.title).join(", ")}.</p>}
               <div className="qz__endbtns">
-                {all && all.length > 1 && <button className="btn btn--accent" onClick={() => { setQz(null); setI(-1) }}>Другая викторина</button>}
+                {missed.length > 0 && <button className="btn btn--accent" onClick={retryMissed}>Повторить ошибки</button>}
+                {all && all.length > 1 && <button className="btn btn--outline" onClick={() => { setQz(null); setI(-1) }}>Другая викторина</button>}
                 <button className="btn btn--outline" onClick={() => begin(qz)}>Сыграть ещё раз</button>
                 <button className="btn btn--outline" onClick={() => setOpen(false)}>Закрыть</button>
               </div>
