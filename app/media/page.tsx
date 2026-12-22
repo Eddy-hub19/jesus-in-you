@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { isAdmin } from "@/lib/auth"
 import { db } from "@/lib/supabase"
+import { sermonDetails } from "@/lib/media-metadata"
+import AdminMediaList from "@/components/AdminMediaList"
 import MediaShare from "@/components/MediaShare"
 import { MediaForm, type MediaInput } from "@/components/MediaForm"
 
@@ -68,11 +70,12 @@ async function save(input: MediaInput): Promise<{ ok?: boolean; msg: string }> {
       url = bucket.getPublicUrl(path).data.publicUrl
     }
     const id = randomUUID()
-    const record: Item = { id, kind, title, path, url, link: kind === "video" ? url : "", category: clean(input.category, 60), description: clean(input.description, 1000), hidden: false, created: new Date().toISOString() }
+    const sermon = kind !== "photo" && input.sermon ? sermonDetails(input.sermon.scripture, input.sermon.speaker, input.sermon.minutes) ?? { scripture: "", speaker: "", minutes: null } : undefined
+    const record: Item = { id, kind, title, path, url, link: kind === "video" ? url : "", category: clean(input.category, 60) || (input.sermon && kind !== "photo" ? "Проповеди" : ""), description: clean(input.description, 1000), ...(sermon ? { sermon } : {}), hidden: input.hidden === true, created: new Date().toISOString() }
     const { error } = await client.from("site_texts").insert({ key: PREFIX + id, value: JSON.stringify(record), updated_at: record.created })
     if (error) return { msg: "Не удалось сохранить материал." }
     revalidatePath("/media")
-    return { ok: true, msg: "Материал опубликован." }
+    return { ok: true, msg: record.hidden ? "Черновик сохранён." : "Материал опубликован." }
   } catch { return { msg: "Не удалось сохранить материал." } }
 }
 
@@ -91,12 +94,17 @@ async function edit(form: FormData) {
   item.category = clean(form.get("category"), 60)
   item.description = clean(form.get("description"), 1000)
   item.hidden = form.get("hidden") === "on"
+  if (item.kind !== "photo" && form.get("sermon") === "on") {
+    item.sermon = sermonDetails(form.get("scripture"), form.get("speaker"), form.get("minutes")) ?? { scripture: "", speaker: "", minutes: null }
+    if (!item.category) item.category = "Проповеди"
+  } else delete item.sermon
   const result = await client.from("site_texts").update({ value: JSON.stringify(item), updated_at: new Date().toISOString() }).eq("key", PREFIX + id)
   if (result.error) throw new Error("Не удалось сохранить изменения")
   revalidatePath("/media")
+  redirect("/media?manage=1&saved=1#materials-admin")
 }
 
-export default async function MediaPage({ searchParams }: { searchParams: Promise<{ manage?: string; type?: string; q?: string; category?: string }> }) {
+export default async function MediaPage({ searchParams }: { searchParams: Promise<{ manage?: string; type?: string; q?: string; category?: string; mode?: string; status?: string; saved?: string }> }) {
   const p = await searchParams
   const manage = p.manage === "1"
   if (manage && !(await isAdmin())) redirect("/admin")
@@ -107,14 +115,24 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   const categories = [...new Set(publicItems.filter(i => !type || i.kind === type).map(i => i.category).filter(Boolean))].sort((a,b) => a.localeCompare(b,"ru"))
   const collections = [{kind:"",title:"Все материалы",description:"Вся коллекция"},{kind:"photo",title:"Фототека",description:"Иллюстрации и фотографии"},{kind:"video",title:"Видеотека",description:"Проповеди и видеосвидетельства"},{kind:"audio",title:"Аудиотека",description:"Молитвы, проповеди и записи"}]
   const currentCollection = collections.find(c => c.kind === type) ?? collections[0]
-  const visible = publicItems.filter(i => (!type || type === i.kind) && (!category || category === i.category) && (!q || [i.title,i.category,i.description].join(" ").toLocaleLowerCase("ru").includes(q.toLocaleLowerCase("ru"))))
+  const visible = publicItems.filter(i => (!type || type === i.kind) && (!category || category === i.category) && (!q || [i.title,i.category,i.description,i.sermon?.scripture,i.sermon?.speaker].join(" ").toLocaleLowerCase("ru").includes(q.toLocaleLowerCase("ru"))))
   return <main style={{ maxWidth: 1050, margin: "0 auto", padding: "32px 18px 70px", color: "#29241f" }}>
     <nav className="chips" aria-label="Навигация"><a className="chip chip--sky" href={manage ? "/admin" : "/"}>{manage ? "← Админка" : "← Главная"}</a>{manage ? <a className="chip" href="/media">Открыть медиатеку</a> : <a className="chip" href="/ministry">Моё служение</a>}</nav>
     <header style={{ ...panel, margin: "24px 0", background: "linear-gradient(135deg,#fff5e3,#e7eddf)", padding: "32px 24px" }}><h1 style={{ fontSize: "clamp(2rem,6vw,3.8rem)", margin: "0 0 12px" }}>{manage ? "Управление медиатекой" : "Христианская медиатека"}</h1><p style={{ maxWidth: 680, lineHeight: 1.6 }}>{manage ? "Загружайте фотографии и записи, добавляйте видео по ссылке. Скрытые материалы не отображаются в каталоге; загруженные файлы в публичном хранилище остаются доступны по прямой ссылке." : "Фотографии, проповеди, молитвы, свидетельства и видео о жизни с Богом. Смотрите, слушайте и вдохновляйтесь Словом Божьим."}</p></header>
     {failed && <p role="alert">Медиатека временно недоступна. Попробуйте позже.</p>}
-    {manage ? <><MediaForm save={save} /><h2 style={{ marginTop: 32 }}>Материалы ({items.length})</h2>{items.map(i => <form key={i.id} action={edit} style={{ ...panel, margin: "12px 0", display: "grid", gap: 8 }}><input type="hidden" name="id" value={i.id} /><strong>{labels[i.kind]} · {i.hidden ? "Скрыто" : "Опубликовано"}</strong><label>Название<input style={inputStyle} name="title" defaultValue={i.title} required maxLength={120} /></label><label>Категория<input style={inputStyle} name="category" defaultValue={i.category} maxLength={60} /></label><label>Описание<textarea style={inputStyle} name="description" defaultValue={i.description} maxLength={1000} rows={2} /></label><label><input type="checkbox" name="hidden" defaultChecked={i.hidden} /> Скрыть материал</label><a href={i.url} target="_blank" rel="noreferrer">Открыть файл или видео</a><button type="submit" className="chip chip--sky">Сохранить изменения</button></form>)}</> : <>
+    {manage ? <>
+      <nav className="chips" aria-label="Добавление материалов" style={{ marginBottom: 16 }}>
+        <a className="chip chip--sky" href="/media?manage=1">Обычный материал</a>
+        <a className="chip chip--sage" href="/media?manage=1&mode=sermon">Добавить проповедь</a>
+        <a className="chip" href="/media?manage=1&status=draft#materials-admin">Черновики ({items.filter(i => i.hidden).length})</a>
+      </nav>
+      {p.saved === "1" && <p role="status">Изменения сохранены.</p>}
+      <MediaForm key={p.mode === "sermon" ? "sermon" : "general"} save={save} sermonMode={p.mode === "sermon"} />
+      <AdminMediaList items={items} edit={edit} status={clean(p.status, 20)} query={q} />
+    </> : <>
       <nav aria-label="Разделы медиатеки" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,210px),1fr))",gap:12,marginBottom:24}}>{collections.map(c=>{const count=publicItems.filter(i=>!c.kind||c.kind===i.kind).length;return <a key={c.kind||"all"} href={c.kind?"/media?type="+c.kind:"/media"} aria-current={type===c.kind?"page":undefined} style={{display:"block",border:type===c.kind?"2px solid #5f8066":"1px solid #e8dccb",borderRadius:18,padding:16,background:type===c.kind?"#e2ecdf":"#fffaf2",color:"#332b27",textDecoration:"none"}}><strong style={{display:"block",fontSize:19}}>{c.title}</strong><span style={{display:"block",fontSize:14,margin:"4px 0"}}>{c.description}</span><small>{count} {count%100>=11&&count%100<=14?"материалов":count%10===1?"материал":count%10>=2&&count%10<=4?"материала":"материалов"}</small></a>})}</nav>
       <h2 style={{fontSize:"clamp(22px,4vw,30px)",margin:"0 0 16px"}}>{currentCollection.title}</h2>
+      <a className="chip chip--sage" href="/media?category=Проповеди">Проповеди</a>
       <form method="get" style={{ ...panel, display: "grid", gap: 10, marginBottom: 24 }}><input type="hidden" name="type" value={type} /><label>Поиск<input style={inputStyle} name="q" defaultValue={q} placeholder="Например: молитва" /></label><label>Категория<select style={inputStyle} name="category" defaultValue={category}><option value="">Все категории</option>{categories.map(c => <option key={c}>{c}</option>)}</select></label><button className="chip chip--sky">Найти материалы</button></form>
       {!visible.length && !failed && <div style={panel}><h2>{publicItems.some(i=>!type||i.kind===type) ? "Ничего не найдено" : "Скоро здесь появятся материалы"}</h2><p>{publicItems.some(i=>!type||i.kind===type) ? "Попробуйте другую тему или категорию." : "А пока можно послушать аудиобиблию и посмотреть материалы служения."}</p><a className="chip chip--sage" href="/audio-bible">Аудиобиблия</a><a className="chip chip--sky" href="/#tiktok">Видео TikTok</a></div>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,290px),1fr))", gap: 16 }}>{visible.map(i => <article key={i.id} id={"media-" + i.id} style={{ ...panel, overflow: "hidden", scrollMarginTop: 100 }}>
@@ -122,7 +140,8 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
         {i.kind === "audio" && <><audio src={i.url} controls preload="none" style={{ width: "100%" }} /><a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть аудиозапись ↗</a></>}
         {i.kind === "video" && (i.url.startsWith("https://www.youtube.com/watch?v=") ? <iframe title={i.title} src={"https://www.youtube-nocookie.com/embed/" + i.url.split("v=")[1]} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 14 }} /> : <a className="chip chip--plum" href={i.url} target="_blank" rel="noreferrer">Смотреть в TikTok ↗</a>)}
         {i.kind === "video" && i.url.startsWith("https://www.youtube.com/watch?v=") && <a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть на YouTube ↗</a>}
-        <p style={{ color: "#78654c", fontSize: 13 }}>{labels[i.kind]}{i.category ? " · " + i.category : ""}</p><h2 style={{ fontSize: "1.25rem", margin: "4px 0" }}>{i.title}</h2>{i.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{i.description}</p>}
+        <p style={{ color: "#78654c", fontSize: 13 }}>{labels[i.kind]}{i.category ? " · " + i.category : ""}</p><h2 style={{ fontSize: "1.25rem", margin: "4px 0" }}>{i.title}</h2>{i.sermon && <p style={{ fontSize: 14 }}>{[i.sermon.scripture, i.sermon.speaker, i.sermon.minutes ? i.sermon.minutes + " мин" : ""].filter(Boolean).join(" · ")}</p>}
+        {i.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{i.description}</p>}
         <MediaShare id={i.id} title={i.title} />
       </article>)}</div>
     </>}
