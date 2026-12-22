@@ -2,6 +2,8 @@ import type { NextConfig } from "next"
 
 const supa = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : "https://*.supabase.co"
 
+const academySupabase = "https://dkfbkahisemwlzmyptvn.supabase.co"
+
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -9,7 +11,7 @@ const csp = [
   "font-src 'self' https://fonts.gstatic.com",
   `img-src 'self' data: blob: ${supa}`,
   `media-src 'self' blob: ${supa}`,
-  `connect-src 'self' ${supa}`,
+  `connect-src 'self' ${supa} ${academySupabase}`,
   "object-src 'none'",
   "frame-src 'self' https://www.youtube-nocookie.com",
   "base-uri 'self'",
