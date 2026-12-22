@@ -65,7 +65,7 @@ export function Header({ base = "" }: { base?: string }) {
           <a href={`${base}#story`}>История покаяния</a>
           <a href="/ministry">Служение</a>
           <a href={`${base}#blog`}>Блог</a>
-          <a href="/academy">Академия</a>
+
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
           <a href="/media">Медиатека</a>
@@ -95,7 +95,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <a href={`${base}#story`}>История покаяния</a>
           <a href="/ministry">Служение</a>
           <a href={`${base}#blog`}>Блог</a>
-          <a href="/academy">Академия</a>
+
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
           <a href="/media">Медиатека</a>
