@@ -184,6 +184,7 @@ export default async function Home() {
               <p className="label">Служение</p>
               <h2 id="ministry-title">{t.ministry_title}</h2>
               <Story text={t.ministry_text} />
+              <a className="btn btn--dark" href="/ministry" style={{ marginTop: 16, alignSelf: "flex-start" }}>Подробнее о служении →</a>
             </div>
           </div>
         </div>

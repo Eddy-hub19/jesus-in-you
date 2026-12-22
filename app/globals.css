@@ -1272,3 +1272,14 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
 @keyframes botanical-rise{from{opacity:.72;translate:0 10px}to{opacity:1;translate:0 0}}
 /* Existing reveal observer remains intact. New sections animate only with supported scroll timelines. */
 @media(prefers-reduced-motion:no-preference){@supports (animation-timeline:view()) and (animation-range:entry 0% entry 90%){.homepage :is(#verse-of-day,#bible-search-preview,#bible-dictionary-preview,#reading-plan,#testimonies){animation:botanical-rise linear both;animation-timeline:view();animation-range:entry 0% entry 85%}}}
+
+.ministry-page { padding: 32px 0 72px; }
+.ministry-page__intro { margin-top: 24px; padding: clamp(24px, 5vw, 56px); border-radius: 24px; background: linear-gradient(135deg, #fff5e3, #e7eddf); color: #29241f; }
+.ministry-page__intro h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.1; margin: 12px 0 20px; }
+.ministry-page__intro .prose { max-width: 760px; }
+.ministry-page__section { margin-top: 36px; scroll-margin-top: 100px; }
+.ministry-page__links { margin-top: 16px; }
+.ministry-page__gallery, .ministry-page__contacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+.ministry-page__gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
+.ministry-page__contacts article { background: #fffaf2; border: 1px solid #e8dccb; border-radius: 20px; padding: 22px; color: #29241f; }
+.ministry-page__contacts h3 { margin-top: 0; }
