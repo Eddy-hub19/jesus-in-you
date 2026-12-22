@@ -101,6 +101,7 @@ export function PostEditor({ initial }: { initial?: Initial }) {
       <section className="adm-sec">
         <h2>Содержимое</h2>
         <p className="adm-hint">Добавляй, брат, текстовые и фото-блоки в любом порядке: на странице поста они пойдут сверху вниз так же. Пустая строка в тексте — новый абзац, а ссылки http/https станут кликабельными. Стих из Библии, например «Я есмь путь…» (Ин. 14:6), оформится как цитата сам.</p>
+        <p className="adm-hint">Чтобы вставить запись из медиатеки в текст, добавьте отдельной строкой [[media:ID]] с идентификатором из адреса страницы материала. <a href="/media" target="_blank" rel="noreferrer">Открыть медиатеку ↗</a></p>
         <div className="adm-blocks">
           {blocks.map((b, i) => (
             <div className="adm-block" key={b.k}>

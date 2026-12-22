@@ -39,6 +39,7 @@ export default function AdminMediaList({ items, edit, status, query }: {
           <label>Конспект проповеди<textarea style={field} name="notes" defaultValue={i.notes ?? ""} maxLength={20000} rows={8} /></label>
           <label>Минуты<input style={field} name="minutes" type="number" min={1} max={600} step={1} defaultValue={i.sermon?.minutes ?? ""} /></label>
         </fieldset>}
+        {i.kind === "audio" && <label><input type="checkbox" name="featured" defaultChecked={i.featured} /> Показывать на главной</label>}
         <label><input type="checkbox" name="hidden" defaultChecked={i.hidden} /> Черновик (скрыть из каталога)</label>
         <a href={`/media/item/${i.id}?preview=1`} target="_blank" rel="noreferrer">Предпросмотр материала ↗</a>
         <a href={i.url} target="_blank" rel="noreferrer">Открыть файл или видео ↗</a>
