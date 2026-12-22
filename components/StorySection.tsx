@@ -2,9 +2,9 @@ import CardArt from "@/components/CardArt"
 import Story from "@/components/Story"
 import type { Story as StoryData } from "@/lib/story-types"
 
-export default function StorySection({ story, index }: { story: StoryData; index: number }) {
+export default function StorySection({ story, index, primary = false }: { story: StoryData; index: number; primary?: boolean }) {
   return (
-      <section className="story" id={index === 0 ? "story" : `story-${index + 1}`} aria-labelledby={`story-title-${index}`}>
+      <section className="story" id={primary ? "story" : `story-${index + 1}`} aria-labelledby={`story-title-${index}`}>
         <div className="container">
           <div className={`story__card reveal${story.theme && story.theme !== "peach" ? ` story__card--${story.theme}` : ""}`}>
             <div className="story__head">
