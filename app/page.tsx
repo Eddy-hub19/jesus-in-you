@@ -1,3 +1,4 @@
+import DailyWordHome from "@/components/DailyWord"
 import Testimonies from "@/components/Testimonies"
 import TikTokFeed from "@/components/TikTokFeed"
 import { getPublishedTestimonies, TESTIMONY_PREFIX, authorOf } from "@/lib/questions"
@@ -119,6 +120,7 @@ export default async function Home() {
               <a className="chip chip--coral" href="#story">История покаяния</a>
               <a className="chip chip--sage" href="#ministry">Моё служение</a>
               <a className="chip chip--plum" href="#connect-ministry">Молитва и связь</a>
+              <a className="chip chip--gold" href="#daily-word">Слово на сегодня</a>
               <a className="chip chip--sky" href="#blog">Блог</a>
               <a className="chip chip--plum" href="#questions">Анонимные вопросы</a>
               <a className="chip chip--coral" href="#testimonies">Свидетельства читателей</a>
@@ -227,6 +229,7 @@ export default async function Home() {
         </div>
       </section>
 
+      <DailyWordHome />
       <section className="blog" id="blog" aria-labelledby="blog-title">
         <div className="container">
           <div className="sec-head reveal">
