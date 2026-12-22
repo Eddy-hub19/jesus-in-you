@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"
+import MentorNote from "@/components/MentorNote";
 
 type Duration = 7 | 30 | 90 | 365;
 type Day = { ref: string; theme: string; ch: [number, number][] };
@@ -584,6 +585,7 @@ export default function ReadingPlans() {
     <style>{      ".reading-calendar{max-width:900px;margin:0 auto;padding:32px 18px 64px;color:#332c24;line-height:1.55}.reading-calendar h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:15px 0}.reading-calendar h2{margin:0 0 10px}.reading-calendar a{color:#78501e;text-decoration:underline;text-underline-offset:3px}.reading-calendar .panel{background:#fffcf6;border:1px solid #e6d9c2;border-radius:20px;margin-top:18px;padding:clamp(16px,4vw,27px);box-shadow:0 4px 16px #80623f0b}.reading-calendar .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.reading-calendar button,.reading-calendar select{font:inherit;color:#473721;border:1px solid #d6c6a9;border-radius:10px;padding:10px 12px;background:white;cursor:pointer;min-height:44px}.reading-calendar button[aria-pressed=true]{background:#765125;color:white;border-color:#765125}.reading-calendar button:disabled{opacity:.5;cursor:default}.reading-calendar button:focus-visible,.reading-calendar a:focus-visible,.reading-calendar select:focus-visible{outline:3px solid #b88e44;outline-offset:3px}.reading-calendar .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0}.reading-calendar .days button{padding:9px 2px;font-size:14px}.reading-calendar .complete:not([aria-pressed=true]){background:#e8f0df;color:#385334;border-color:#b9cbb1}.reading-calendar .bar{height:12px;background:#eee3cf;border-radius:14px;overflow:hidden}.reading-calendar .bar span{display:block;height:100%;background:#9b733b;transition:width .2s}.reading-calendar .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.reading-calendar .primary{background:#765125;color:white;border-color:#765125;font-weight:600}.reading-calendar .muted{color:#6e6457;font-size:14px}.reading-calendar .chapter-text{max-height:65vh;overflow:auto;background:white;border-radius:12px;padding:16px;margin-top:16px;border:1px solid #e8dfd3}.reading-calendar .verse{font-family:Georgia,serif;font-size:18px;line-height:1.75;margin:0 0 9px}.reading-calendar .verse sup{color:#967440;margin-right:8px;font-size:12px}.reading-calendar .tag{font-weight:600;color:#78501e}.reading-calendar .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:20px}.reading-calendar .choices button strong{display:block;font-size:19px}.reading-calendar .choices button small{display:block;line-height:1.3;margin:4px 0}.reading-calendar label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}"    }</style>
     <a href="/">← На главную</a>
     <h1>Планы чтения Библии</h1>
+    <MentorNote pose="reading">Выбери план и отмечай прочитанные главы в своём темпе.</MentorNote>
     <p>Открывай Слово Божье каждый день. Выбери путь, читай главы и отмечай завершённые дни. Если пропустил день — просто продолжай.</p>
     <section className="panel" aria-label="Выбор программы">
       <h2>Выбери программу</h2>

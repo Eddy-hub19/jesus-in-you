@@ -1,3 +1,5 @@
+import MentorNote from "@/components/MentorNote"
+import ArticleDownload from "@/components/ArticleDownload"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
@@ -84,7 +86,9 @@ export default async function BlogPost({ params }: { params: Promise<{ id: strin
               <a className="textlink" href="/blog">← Все статьи</a>
               <time dateTime={p.at}>{fmt(p.at)}</time>
               {p.title && <h1>{p.title}</h1>}
+              <MentorNote pose="reading">Читайте статью в удобном темпе. Её можно сохранить для дальнейшего изучения.</MentorNote>
               <Body p={p} />
+              <ArticleDownload title={p.title || plain(p.html).slice(0,80) || "Статья"} text={p.blocks ? p.blocks.filter(b=>b.t==="text").map(b=>b.v).join("\n\n") : plain(p.html)} />
               <div className="post__links">
                 {p.url && (
                   <a className="textlink" href={p.url} target="_blank" rel="noopener noreferrer">

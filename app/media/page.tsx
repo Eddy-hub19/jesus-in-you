@@ -1,3 +1,4 @@
+import MentorNote from "@/components/MentorNote"
 import { randomUUID } from "crypto"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
@@ -124,6 +125,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   return <main style={{ maxWidth: 1050, margin: "0 auto", padding: "32px 18px 70px", color: "#29241f" }}>
     <nav className="chips" aria-label="Навигация"><a className="chip chip--sky" href={manage ? "/admin" : "/"}>{manage ? "← Админка" : "← Главная"}</a>{manage ? <a className="chip" href="/media">Открыть медиатеку</a> : <a className="chip" href="/ministry">Моё служение</a>}</nav>
     <header style={{ ...panel, margin: "24px 0", background: "linear-gradient(135deg,#fff5e3,#e7eddf)", padding: "32px 24px" }}><h1 style={{ fontSize: "clamp(2rem,6vw,3.8rem)", margin: "0 0 12px" }}>{manage ? "Управление медиатекой" : "Христианская медиатека"}</h1><p style={{ maxWidth: 680, lineHeight: 1.6 }}>{manage ? "Загружайте фотографии и записи, добавляйте видео по ссылке. Скрытые материалы не отображаются в каталоге; загруженные файлы в публичном хранилище остаются доступны по прямой ссылке." : "Фотографии, проповеди, молитвы, свидетельства и видео о жизни с Богом. Смотрите, слушайте и вдохновляйтесь Словом Божьим."}</p></header>
+    {!manage && <><MentorNote pose="inspiration">Смотри и слушай материалы служения.</MentorNote><a className="chip" href="/worship">♫ Христианские мелодии</a></>}
     {failed && <p role="alert">Медиатека временно недоступна. Попробуйте позже.</p>}
     {manage ? <>
       <nav className="chips" aria-label="Добавление материалов" style={{ marginBottom: 16 }}>
@@ -149,6 +151,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
         <p style={{ color: "#78654c", fontSize: 13 }}>{labels[i.kind]}{i.category ? " · " + i.category : ""}</p><h2 style={{ fontSize: "1.25rem", margin: "4px 0" }}>{i.title}</h2>{i.sermon && <p style={{ fontSize: 14 }}>{[i.sermon.scripture, i.sermon.speaker, i.sermon.minutes ? i.sermon.minutes + " мин" : ""].filter(Boolean).join(" · ")}</p>}
         {i.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{i.description}</p>}
         <a className="textlink" href={"/media/item/" + i.id}>Открыть материал →</a>
+        {i.kind !== "video" && <a className="textlink" href={i.url} download target="_blank" rel="noopener noreferrer">Открыть файл для скачивания →</a>}
         <MediaShare id={i.id} title={i.title} />
       </article>)}</div>
     </>}
