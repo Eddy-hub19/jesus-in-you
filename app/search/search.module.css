@@ -1,0 +1,14 @@
+.main { max-width:860px; margin:auto; padding:clamp(20px,5vw,48px) 18px; min-height:60vh; }
+.main h1,.main h2,.main h3 { line-height:1.2; margin:0 0 12px; }
+.main a { color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; }
+.form { display:flex; flex-wrap:wrap; align-items:end; gap:12px; background:var(--card); border:1px solid var(--line); padding:20px; border-radius:22px; }
+.form label { display:grid; gap:6px; font-weight:600; }
+.form label:first-child { flex:1 1 240px; }
+.form input,.form select,.form button { font:inherit; min-height:46px; padding:10px 14px; border-radius:14px; border:1px solid var(--line); }
+.form input,.form select { background:var(--bg); color:var(--ink); }
+.form button { background:#a64f35; color:white; font-weight:700; cursor:pointer; }
+.results { list-style:none; padding:0; display:grid; gap:12px; }
+.results li { border:1px solid var(--line); background:var(--card); border-radius:18px; padding:18px; overflow-wrap:anywhere; }
+.results small { color:var(--muted-strong); }
+.results h3 { margin:6px 0; }
+.results p { margin:0; }
