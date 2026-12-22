@@ -1,4 +1,4 @@
-import { FaithExtras } from "./FaithTools"
+import Testimonies from "@/components/Testimonies"
 import TikTokFeed from "@/components/TikTokFeed"
 import { getPublishedTestimonies, TESTIMONY_PREFIX, authorOf } from "@/lib/questions"
 import Posts from "@/components/Posts"
@@ -237,6 +237,7 @@ export default async function Home() {
       <TikTokFeed />
       {slot("blog")}
       <QaSection />
+      <Testimonies testimonies={testimonies} />
       {slot("questions")}
 
       
@@ -285,7 +286,6 @@ export default async function Home() {
       </section>
       {slot("end")}
       <div className="container"><div className="home-ornament home-ornament--end" aria-hidden="true"><span /></div></div>
-      <FaithExtras testimonies={testimonies} showReadingPlan={false} />
 
     </main>
 

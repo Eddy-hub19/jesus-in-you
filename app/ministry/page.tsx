@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Footer, Header, Sprite } from "@/components/Chrome"
 import Story from "@/components/Story"
 import { getMinistryPhotos } from "@/lib/cards"
+import { recentPublicSermons } from "@/lib/media-item"
 import { getTexts } from "@/lib/texts"
 
 export const revalidate = 60
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 }
 
 export default async function MinistryPage() {
-  const [texts, photos] = await Promise.all([getTexts(), getMinistryPhotos()])
+  const [texts, photos, sermons] = await Promise.all([getTexts(), getMinistryPhotos(), recentPublicSermons()])
   return <>
     <Sprite />
     <Header base="/" />
@@ -46,6 +47,15 @@ export default async function MinistryPage() {
             <a className="chip chip--coral" href="/blog">Блог</a>
           </div>
         </section>
+        {sermons.length > 0 && <section className="ministry-page__section" aria-labelledby="recent-sermons">
+          <h2 id="recent-sermons">Последние проповеди</h2>
+          <div className="ministry-page__contacts">{sermons.map(s => <article key={s.id}>
+            <p className="label">{s.kind === "video" ? "Видео" : "Аудио"}{s.scripture ? " · " + s.scripture : ""}</p>
+            <h3>{s.title}</h3>
+            <a className="textlink" href={"/media/item/" + s.id}>Открыть проповедь →</a>
+          </article>)}</div>
+          <p><a className="textlink" href="/media?category=Проповеди">Все проповеди →</a></p>
+        </section>}
         <section id="contact" className="ministry-page__section">
           <h2>Связаться со мной</h2>
           <div className="ministry-page__contacts">
