@@ -1,0 +1,62 @@
+import type { Metadata } from "next"
+import { Footer, Header, Sprite } from "@/components/Chrome"
+import Story from "@/components/Story"
+import { getMinistryPhotos } from "@/lib/cards"
+import { getTexts } from "@/lib/texts"
+
+export const revalidate = 60
+export const metadata: Metadata = {
+  title: "Моё служение",
+  description: "Служение Даниила, материалы, молитвенная поддержка и приглашения на встречи.",
+  alternates: { canonical: "/ministry" },
+}
+
+export default async function MinistryPage() {
+  const [texts, photos] = await Promise.all([getTexts(), getMinistryPhotos()])
+  return <>
+    <Sprite />
+    <Header base="/" />
+    <main className="ministry-page">
+      <div className="container">
+        <nav className="chips" aria-label="Навигация по служению">
+          <a className="chip chip--sky" href="/">← Главная</a>
+          <a className="chip chip--sage" href="#materials">Материалы</a>
+          <a className="chip chip--plum" href="#contact">Связаться</a>
+        </nav>
+        <section className="ministry-page__intro">
+          <p className="label">Христос в тебе · Служение</p>
+          <h1>{texts.ministry_title}<span className="dot">.</span></h1>
+          <Story text={texts.ministry_text} />
+        </section>
+        {photos && photos.length > 0 && <section aria-labelledby="gallery-title" className="ministry-page__section">
+          <h2 id="gallery-title">Фотографии служения</h2>
+          <div className="ministry-page__gallery">{photos.map((p, index) =>
+            <a key={p.path} href={p.url} target="_blank" rel="noreferrer" aria-label={`Открыть фотографию ${index + 1}`}>
+              <img src={p.url} alt={`Фотография служения ${index + 1}`} loading="lazy" />
+            </a>
+          )}</div>
+        </section>}
+        <section id="materials" className="ministry-page__section">
+          <h2>Материалы служения</h2>
+          <p>Проповеди, записи, статьи и книги доступны в разделах проекта.</p>
+          <div className="chips ministry-page__links">
+            <a className="chip chip--sage" href="/media?type=video">Видеотека</a>
+            <a className="chip chip--sky" href="/media?type=audio">Аудиотека</a>
+            <a className="chip chip--gold" href="/books">Книги</a>
+            <a className="chip chip--coral" href="/blog">Блог</a>
+          </div>
+        </section>
+        <section id="contact" className="ministry-page__section">
+          <h2>Связаться со мной</h2>
+          <div className="ministry-page__contacts">
+            <article><h3>Молитвенная поддержка</h3><p>Расскажи о своей просьбе настолько подробно, насколько тебе комфортно.</p>
+              <a className="btn btn--dark" href={"https://t.me/daniilbielikov?text=" + encodeURIComponent("Здравствуйте! Хотел(а) бы попросить о молитвенной поддержке.")}>Попросить о молитве ↗</a></article>
+            <article><h3>Пригласить на служение</h3><p>Напиши о городе, общине, формате встречи и предполагаемой дате.</p>
+              <a className="btn btn--dark" href={"https://t.me/daniilbielikov?text=" + encodeURIComponent("Здравствуйте, Даниил! Хотим обсудить приглашение на служение.\nГород и община: \nФормат: \nДата: ")}>Обсудить приглашение ↗</a></article>
+          </div>
+        </section>
+      </div>
+    </main>
+    <Footer base="/" />
+  </>
+}
