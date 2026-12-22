@@ -16,46 +16,8 @@ import { getTexts } from "@/lib/texts"
 import { getGreeting } from "@/lib/greeting"
 import GreetingPlayer from "@/components/GreetingPlayer"
 
-const personalTestimonies = [
-  {
-    title: "Небесный Отец радуется моему служению",
-    paragraphs: [
-      "Ещё до того, как я начал проповедовать и служить в церкви, когда у меня ещё не было церкви, одному брату во Христе приснился сон. Он увидел меня с Библией в руках. Я проповедовал, а ещё он увидел Отца, Который смотрел на меня и радовался. Брат понимал, что это мой Небесный Отец.",
-      "Для меня этот сон стал пророческим. Он напомнил мне, что, когда я проповедую, передо мной Господь. Я отвечаю перед Ним за то, что проповедую. Моим Судьёй будет Он. Мне не нужно бояться ошибок или того, что люди не одобрят меня. Мой Бог смотрит на меня и радуется.",
-      "Сегодня я служу в церкви учителем Божьего Слова, развиваюсь в пастырском служении и служу как евангелист."
-    ]
-  },
-  {
-    title: "Ты моя радость",
-    paragraphs: [
-      "Однажды я сильно переживал отверженность и душевную боль. Я никому об этом не говорил, вышел из христианского чата и отдалился от людей. Сейчас я вижу, что тогда мне хотелось, чтобы меня заметили и пожалели. Я вырос без отца и долго нёс в себе эту боль.",
-      "На следующее утро мне написала сестра во Христе. Ей приснилось, что огромный радужный ангел радовался, улыбался, показывал на меня в чате и громко восклицал «Ты моя радость! Ты моя радость!»",
-      "Когда я услышал об этом сне, я понял, что не один. Небесный Отец заботится обо мне и любит меня, даже когда другие не знают о моей боли. Я верю, что Господь был со мной всё это время и исцеляет мои душевные раны Своим присутствием.",
-      "Мне больше не нужно смотреть на жизнь через боль прошлого. Господь пришёл в мою жизнь, родил меня заново, и началась новая жизнь. Я — новое творение во Христе. Аминь, аллилуйя!"
-    ]
-  }
-]
-
 function isLessonBlock(title: string, body: string) {
   return /школа ученичества|академия|основы христианской веры|изучение божьего слова/i.test(title) || /начать обучение/i.test(body)
-}
-
-function PersonalTestimonies() {
-  return (
-    <section className="about" id="daniels-testimonies" aria-labelledby="daniels-testimonies-title">
-      <div className="container">
-        <div className="sec-head"><h2 id="daniels-testimonies-title">Мои свидетельства<span className="dot">.</span></h2></div>
-        <div style={{display:"grid",gap:20}}>
-          {personalTestimonies.map(({title, paragraphs}) => (
-            <article className="story__card story__card--sage" key={title} style={{padding:24}}>
-              <h3>{title}</h3>
-              {paragraphs.map(p => <p key={p}>{p}</p>)}
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
 }
 
 export const revalidate = 60
@@ -159,7 +121,8 @@ export default async function Home() {
               <a className="chip chip--plum" href="#connect-ministry">Молитва и связь</a>
               <a className="chip chip--sky" href="#blog">Блог</a>
               <a className="chip chip--plum" href="#questions">Анонимные вопросы</a>
-              <a className="chip chip--coral" href="#testimonies">Свидетельства</a>
+              <a className="chip chip--coral" href="#testimonies">Свидетельства читателей</a>
+              <a className="chip chip--sage" href="/my-testimonies">Мои свидетельства</a>
               <a className="chip chip--gold" href="/books">Книги</a>
               <a className="chip chip--plum" href="#tiktok">Видео TikTok</a>
               <a className="chip chip--sage" href="/media">Медиатека</a>
@@ -280,7 +243,7 @@ export default async function Home() {
       {slot("blog")}
       <QaSection />
       <Testimonies testimonies={testimonies} />
-      <PersonalTestimonies />
+      <section className="about" id="daniels-testimonies" aria-labelledby="daniels-testimonies-title"><div className="container"><div className="story__card story__card--sage" style={{padding:24}}><h2 id="daniels-testimonies-title">Мои свидетельства<span className="dot">.</span></h2><p>Истории о том, как Господь вёл меня и исцелял моё сердце.</p><a className="btn btn--dark" href="/my-testimonies">Перейти подробнее →</a></div></div></section>
       {slot("questions")}
 
       
