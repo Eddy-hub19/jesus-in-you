@@ -91,7 +91,7 @@ export default function Quiz() {
       last = reading.date
       setDaily(reading)
       try { seenDay.current = localStorage.getItem(DAILY_KEY) || seenDay.current } catch {}
-      setDailyOpen(seenDay.current !== reading.date)
+      setDailyOpen(new URLSearchParams(location.search).get("verse") === "1")
     }
     refresh()
     const timer = window.setInterval(refresh, 30000)
@@ -111,12 +111,7 @@ export default function Quiz() {
     if (q === "open") { setOpen(true); return }
     if (q === "peek") { setPeek("shown"); return }
     if (dismissed()) { setPeek("fab"); return }
-    const onScroll = () => {
-      if (scrollY > innerHeight * 0.7) { setPeek("shown"); removeEventListener("scroll", onScroll) }
-    }
-    addEventListener("scroll", onScroll, { passive: true })
-    onScroll()
-    return () => removeEventListener("scroll", onScroll)
+    setPeek("fab")
   }, [])
 
   useEffect(() => {
