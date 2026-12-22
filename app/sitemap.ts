@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { getBooks } from "@/lib/books"
 import { publishedCount, publishedWords } from "@/lib/daily-word"
 import { mediaRows } from "@/lib/media-catalog"
 import { MEDIA_PREFIX, validMediaId } from "@/lib/media-item"
@@ -17,11 +18,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return validMediaId(item.id) && row.key === MEDIA_PREFIX + item.id && !item.hidden && ["photo", "audio", "video"].includes(item.kind) ? [item.id as string] : []
     } catch { return [] }
   })
+  const books = await getBooks()
   const words = publishedWords(publishedCount())
   return [
     { url: SITE_URL + "/word", changeFrequency: "daily", priority: 0.8 },
     ...words.map(w => ({ url: SITE_URL + "/word/" + w.date, changeFrequency: "monthly" as const, priority: 0.6 })),
     ...publicMedia.map(id => ({ url: SITE_URL + "/media/item/" + id, changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...books.filter(b => /^[A-Za-z0-9_-]{1,120}$/.test(b.id)).map(b => ({ url: SITE_URL + "/books/" + encodeURIComponent(b.id), changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/ministry`, changeFrequency: "monthly", priority: 0.7 },

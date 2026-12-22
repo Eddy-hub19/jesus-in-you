@@ -62,15 +62,14 @@ export function Header({ base = "" }: { base?: string }) {
         </a>
         <nav className="nav" aria-label="Основное меню">
           <a href={`${base}#about`}>Обо мне</a>
-          <a href={`${base}#story`}>История покаяния</a>
+          <a href={`${base}#story`}>Моя история</a>
           <a href="/ministry">Служение</a>
           <a href={`${base}#blog`}>Блог</a>
 
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
           <a href="/media">Медиатека</a>
-          <a href="/worship">Прославление</a>
-          <a href={`${base}#support`}>Поддержать</a>
+          <a href={`${base}#connect-ministry`}>Контакты</a>
         </nav>
         <a className="btn btn--dark header__write" href="https://t.me/daniilbielikov" aria-label="Написать мне в Telegram"
           >Написать мне <svg className="arr" aria-hidden="true"><use href="#i-up" /></svg
