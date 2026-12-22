@@ -15,3 +15,7 @@ test("finds terms in published sermon notes", () => {
   assert.equal(matchesMediaQuery(sermon, "надежда усыновление"), true)
   assert.equal(matchesMediaQuery(sermon, "надежда неизвестное"), false)
 })
+test("accepts scripture references without punctuation", () => {
+  assert.equal(matchesMediaQuery(item, "Рим 8 15"), true)
+  assert.equal(matchesMediaQuery(item, "Рим. 8:15"), true)
+})
