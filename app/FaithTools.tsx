@@ -120,7 +120,7 @@ export default function FaithTools() {
   </section>
 }
 
-export function FaithExtras({testimonies=[]}: {testimonies?: PublicTestimony[]}) {
+export function FaithExtras({testimonies=[], showReadingPlan=true}: {testimonies?: PublicTestimony[]; showReadingPlan?: boolean}) {
   const [testimonyState,sendTestimony,pending] = useActionState<AskState,FormData>(askTestimony,null)
   const [plan, setPlan] = useState<number>(7)
   const [progress, setProgress] = useState<Record<string, number>>({})
@@ -137,7 +137,7 @@ export function FaithExtras({testimonies=[]}: {testimonies?: PublicTestimony[]})
   const done = Math.max(0, Math.min(plan, Number(progress[plan]) || 0))
   return <section className="faith-extras" aria-label="Планы чтения и свидетельства" style={{padding: "26px 0 42px"}}>
     <div className="container">
-      <article id="reading-plan" style={{...panel,marginTop:16}}>
+      {showReadingPlan && <article id="reading-plan" style={{...panel,marginTop:16}}>
         <h3>План чтения Библии</h3><p>Выбери длительность и отмечай день после чтения.</p>
         <div style={{display:"flex",flexWrap:"wrap",gap:8,margin:"12px 0"}}>{durations.map(n => <button key={n} type="button" aria-pressed={plan===n} style={{...button,background:plan===n?"#f3d9c1":"#fff"}} onClick={() => setPlan(n)}>{n} дней</button>)}</div>
         <a className="textlink" href={"/reading-plans?days="+plan}>Открыть интерактивный план →</a>
@@ -145,7 +145,7 @@ export function FaithExtras({testimonies=[]}: {testimonies?: PublicTestimony[]})
         <progress aria-label="Прогресс чтения" value={done} max={plan} style={{width:"100%",height:12,accentColor:"#ae694b"}} />
         <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}><button type="button" style={button} disabled={!loaded || done===plan} onClick={() => update(done+1)}>Отметить день</button><button type="button" style={button} disabled={!loaded || done===0} onClick={() => update(done-1)}>Отменить отметку</button></div>
         <p style={{fontSize:13}}>Прогресс хранится на этом устройстве.</p>
-      </article>
+      </article>}
       <article id="testimonies" style={{...panel,marginTop:16}}>
         <h3>Свидетельства о Божьей благости</h3>
         <p>Поделись тем, как Господь действовал в твоей жизни: ответом на молитву, исцелением, переменой сердца, освобождением или другим свидетельством.</p>

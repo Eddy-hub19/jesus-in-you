@@ -1,4 +1,4 @@
-import FaithTools, { FaithExtras } from "./FaithTools"
+import { FaithExtras } from "./FaithTools"
 import TikTokFeed from "@/components/TikTokFeed"
 import { getPublishedTestimonies, TESTIMONY_PREFIX, authorOf } from "@/lib/questions"
 import Posts from "@/components/Posts"
@@ -55,7 +55,6 @@ export default async function Home() {
     ]
   const about = t.about
   const purposeIndex = sections.findIndex(sc => sc.title.startsWith("Для чего создан"))
-  const schoolIndex = sections.findIndex(sc => sc.title === "Школа ученичества")
   return (
     <>
       <Sprite />
@@ -118,12 +117,6 @@ export default async function Home() {
               <a className="chip chip--plum" href="#connect-ministry">Молитва и связь</a>
               <a className="chip chip--sky" href="#blog">Блог</a>
               <a className="chip chip--plum" href="#questions">Анонимные вопросы</a>
-              <a className="chip chip--sage" href="#bible-tools">Изучать Библию</a>
-              <a className="chip chip--gold" href="#verse-of-day">Стих дня</a>
-              <a className="chip chip--sky" href="#bible-search-preview">Поиск по Библии</a>
-              <a className="chip chip--sage" href="#bible-dictionary-preview">Библейский словарь</a>
-              {schoolIndex >= 0 && <a className="chip chip--plum" href={`#section-${schoolIndex + 1}`}>Школа ученичества</a>}
-              <a className="chip chip--sage" href="#reading-plan">Планы чтения</a>
               <a className="chip chip--coral" href="#testimonies">Свидетельства</a>
               <a className="chip chip--gold" href="/books">Книги</a>
               <a className="chip chip--plum" href="#tiktok">Видео TikTok</a>
@@ -137,8 +130,6 @@ export default async function Home() {
       </section>
       {greeting && <GreetingPlayer url={greeting.url} title={greeting.title} caption={greeting.caption} peaks={greeting.peaks} />}
       {slot("hero")}
-        <FaithTools />
-        <div className="container" style={{paddingBottom:24}}><a href="/bible-journey" className="chip chip--sage">Библейское путешествие · игры, события и марафоны →</a></div>
 
       
       {cards.length > 0 && (
@@ -293,7 +284,7 @@ export default async function Home() {
       </section>
       {slot("end")}
       <div className="container"><div className="home-ornament home-ornament--end" aria-hidden="true"><span /></div></div>
-      <FaithExtras testimonies={testimonies} />
+      <FaithExtras testimonies={testimonies} showReadingPlan={false} />
 
     </main>
 
