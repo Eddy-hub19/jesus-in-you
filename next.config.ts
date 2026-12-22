@@ -11,6 +11,7 @@ const csp = [
   `media-src 'self' blob: ${supa}`,
   `connect-src 'self' ${supa}`,
   "object-src 'none'",
+  "frame-src 'self' https://www.youtube-nocookie.com",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",

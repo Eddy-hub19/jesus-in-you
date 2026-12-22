@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { isAdmin } from "@/lib/auth"
 import { db } from "@/lib/supabase"
+import MediaShare from "@/components/MediaShare"
 import { MediaForm, type MediaInput } from "@/components/MediaForm"
 
 export const dynamic = "force-dynamic"
@@ -108,7 +109,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   const currentCollection = collections.find(c => c.kind === type) ?? collections[0]
   const visible = publicItems.filter(i => (!type || type === i.kind) && (!category || category === i.category) && (!q || [i.title,i.category,i.description].join(" ").toLocaleLowerCase("ru").includes(q.toLocaleLowerCase("ru"))))
   return <main style={{ maxWidth: 1050, margin: "0 auto", padding: "32px 18px 70px", color: "#29241f" }}>
-    <nav className="chips" aria-label="Навигация"><a className="chip chip--sky" href={manage ? "/admin" : "/"}>{manage ? "← Админка" : "← Главная"}</a>{manage && <a className="chip" href="/media">Открыть медиатеку</a>}</nav>
+    <nav className="chips" aria-label="Навигация"><a className="chip chip--sky" href={manage ? "/admin" : "/"}>{manage ? "← Админка" : "← Главная"}</a>{manage ? <a className="chip" href="/media">Открыть медиатеку</a> : <a className="chip" href="/ministry">Моё служение</a>}</nav>
     <header style={{ ...panel, margin: "24px 0", background: "linear-gradient(135deg,#fff5e3,#e7eddf)", padding: "32px 24px" }}><h1 style={{ fontSize: "clamp(2rem,6vw,3.8rem)", margin: "0 0 12px" }}>{manage ? "Управление медиатекой" : "Христианская медиатека"}</h1><p style={{ maxWidth: 680, lineHeight: 1.6 }}>{manage ? "Загружайте фотографии и записи, добавляйте видео по ссылке. Скрытые материалы не отображаются в каталоге; загруженные файлы в публичном хранилище остаются доступны по прямой ссылке." : "Фотографии, проповеди, молитвы, свидетельства и видео о жизни с Богом. Смотрите, слушайте и вдохновляйтесь Словом Божьим."}</p></header>
     {failed && <p role="alert">Медиатека временно недоступна. Попробуйте позже.</p>}
     {manage ? <><MediaForm save={save} /><h2 style={{ marginTop: 32 }}>Материалы ({items.length})</h2>{items.map(i => <form key={i.id} action={edit} style={{ ...panel, margin: "12px 0", display: "grid", gap: 8 }}><input type="hidden" name="id" value={i.id} /><strong>{labels[i.kind]} · {i.hidden ? "Скрыто" : "Опубликовано"}</strong><label>Название<input style={inputStyle} name="title" defaultValue={i.title} required maxLength={120} /></label><label>Категория<input style={inputStyle} name="category" defaultValue={i.category} maxLength={60} /></label><label>Описание<textarea style={inputStyle} name="description" defaultValue={i.description} maxLength={1000} rows={2} /></label><label><input type="checkbox" name="hidden" defaultChecked={i.hidden} /> Скрыть материал</label><a href={i.url} target="_blank" rel="noreferrer">Открыть файл или видео</a><button type="submit" className="chip chip--sky">Сохранить изменения</button></form>)}</> : <>
@@ -116,12 +117,13 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
       <h2 style={{fontSize:"clamp(22px,4vw,30px)",margin:"0 0 16px"}}>{currentCollection.title}</h2>
       <form method="get" style={{ ...panel, display: "grid", gap: 10, marginBottom: 24 }}><input type="hidden" name="type" value={type} /><label>Поиск<input style={inputStyle} name="q" defaultValue={q} placeholder="Например: молитва" /></label><label>Категория<select style={inputStyle} name="category" defaultValue={category}><option value="">Все категории</option>{categories.map(c => <option key={c}>{c}</option>)}</select></label><button className="chip chip--sky">Найти материалы</button></form>
       {!visible.length && !failed && <div style={panel}><h2>{publicItems.some(i=>!type||i.kind===type) ? "Ничего не найдено" : "Скоро здесь появятся материалы"}</h2><p>{publicItems.some(i=>!type||i.kind===type) ? "Попробуйте другую тему или категорию." : "А пока можно послушать аудиобиблию и посмотреть материалы служения."}</p><a className="chip chip--sage" href="/audio-bible">Аудиобиблия</a><a className="chip chip--sky" href="/#tiktok">Видео TikTok</a></div>}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,290px),1fr))", gap: 16 }}>{visible.map(i => <article key={i.id} style={{ ...panel, overflow: "hidden" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,290px),1fr))", gap: 16 }}>{visible.map(i => <article key={i.id} id={"media-" + i.id} style={{ ...panel, overflow: "hidden", scrollMarginTop: 100 }}>
         {i.kind === "photo" && <a href={i.url} target="_blank" rel="noreferrer"><img src={i.url} alt={i.title} loading="lazy" style={{ width: "100%", aspectRatio: "4/3", objectFit: "contain", background:"#f4ede3", borderRadius: 14 }} /></a>}
         {i.kind === "audio" && <><audio src={i.url} controls preload="none" style={{ width: "100%" }} /><a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть аудиозапись ↗</a></>}
         {i.kind === "video" && (i.url.startsWith("https://www.youtube.com/watch?v=") ? <iframe title={i.title} src={"https://www.youtube-nocookie.com/embed/" + i.url.split("v=")[1]} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 14 }} /> : <a className="chip chip--plum" href={i.url} target="_blank" rel="noreferrer">Смотреть в TikTok ↗</a>)}
         {i.kind === "video" && i.url.startsWith("https://www.youtube.com/watch?v=") && <a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть на YouTube ↗</a>}
         <p style={{ color: "#78654c", fontSize: 13 }}>{labels[i.kind]}{i.category ? " · " + i.category : ""}</p><h2 style={{ fontSize: "1.25rem", margin: "4px 0" }}>{i.title}</h2>{i.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{i.description}</p>}
+        <MediaShare id={i.id} title={i.title} />
       </article>)}</div>
     </>}
   </main>
