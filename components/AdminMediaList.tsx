@@ -36,11 +36,13 @@ export default function AdminMediaList({ items, edit, status, query }: {
           <label><input type="checkbox" name="sermon" defaultChecked={!!i.sermon || i.category === "Проповеди"} /> Это проповедь</label>
           <label>Место Писания<input style={field} name="scripture" defaultValue={i.sermon?.scripture} maxLength={120} /></label>
           <label>Проповедник<input style={field} name="speaker" defaultValue={i.sermon?.speaker} maxLength={100} /></label>
+          <label>Конспект проповеди<textarea style={field} name="notes" defaultValue={i.notes ?? ""} maxLength={20000} rows={8} /></label>
           <label>Минуты<input style={field} name="minutes" type="number" min={1} max={600} step={1} defaultValue={i.sermon?.minutes ?? ""} /></label>
         </fieldset>}
         <label><input type="checkbox" name="hidden" defaultChecked={i.hidden} /> Черновик (скрыть из каталога)</label>
+        <a href={`/media/item/${i.id}?preview=1`} target="_blank" rel="noreferrer">Предпросмотр материала ↗</a>
         <a href={i.url} target="_blank" rel="noreferrer">Открыть файл или видео ↗</a>
-        {!i.hidden && <a href={"/media#media-" + i.id}>Открыть в каталоге →</a>}
+        {!i.hidden && <a href={"/media/item/" + i.id}>Открыть страницу материала →</a>}
         <button type="submit" className="chip chip--sky">Сохранить изменения</button>
       </form>
     </details>)}

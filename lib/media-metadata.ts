@@ -8,3 +8,7 @@ export function sermonDetails(scripture: unknown, speaker: unknown, minutes: unk
   const validDuration = duration >= 1 && duration <= 600 ? duration : null
   return verse || author || validDuration ? { scripture: verse, speaker: author, minutes: validDuration } : undefined
 }
+
+export function sermonNotes(value: unknown): string {
+  return typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim().slice(0, 20000) : ""
+}

@@ -6,8 +6,7 @@ export default function MediaShare({ id, title }: { id: string; title: string })
   const [message, setMessage] = useState("")
   const [fallback, setFallback] = useState("")
   async function share() {
-    const url = new URL("/media", window.location.origin)
-    url.hash = "media-" + id
+    const url = new URL("/media/item/" + id, window.location.origin)
     setMessage("")
     setFallback("")
     if (navigator.share) {
