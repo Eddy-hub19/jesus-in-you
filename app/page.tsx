@@ -36,6 +36,10 @@ const personalTestimonies = [
   }
 ]
 
+function isLessonBlock(title: string, body: string) {
+  return /школа ученичества|академия|основы христианской веры|изучение божьего слова/i.test(title) || /начать обучение/i.test(body)
+}
+
 function PersonalTestimonies() {
   return (
     <section className="about" id="daniels-testimonies" aria-labelledby="daniels-testimonies-title">
@@ -66,9 +70,9 @@ export default async function Home() {
   const testimonies = (await getPublishedTestimonies()).map(q => ({id:q.id, text:q.question.slice(TESTIMONY_PREFIX.length), name:authorOf(q), note:q.answer}))
   const slot = (p: Place) =>
     [
-      ...stories.flatMap((st, i) => ((st.place ?? "cards") === p ? [<StorySection story={st} index={i} key={i} />] : [])),
+      ...stories.flatMap((st, i) => ((st.place ?? "cards") === p && !isLessonBlock(st.title, st.body) ? [<StorySection story={st} index={i} key={i} />] : [])),
       ...sections.flatMap((sc, i) =>
-        (sc.place ?? "about") === p
+        (sc.place ?? "about") === p && !isLessonBlock(sc.title, sc.body)
           ? [
               sc.theme && sc.theme !== "plain" ? (
                 <section className="story" id={`section-${i + 1}`} aria-label={sc.title} key={`sec${i}`}>
