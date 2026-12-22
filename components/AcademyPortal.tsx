@@ -4,6 +4,7 @@ import catalog from "@/data/academy-catalog.json"
 import {academyClient} from "@/lib/academy-browser"
 import {readNote,writeNote,type Note} from "@/lib/hub-client.mjs"
 import AcademyGroups from "./AcademyGroups"
+import {useAcademyCelebration} from "./AcademyCelebration"
 
 type Lesson=typeof catalog[number]["lessons"][number]
 type Progress={display_name:string;completed:string[];results:Record<string,{score:number;total:number;date:string;attempts:number}>;favorites:string[];updated_at:string}
@@ -20,6 +21,7 @@ function downloadLesson(l:Lesson){
  const url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="christ-in-you-lesson.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
 export default function AcademyPortal(){
+ const {celebrate,overlay,settings}=useAcademyCelebration()
  const [client]=useState(academyClient),[user,setUser]=useState<{id:string;email?:string}|null>(null)
  const [progress,setProgress]=useState<Progress>(initial),[revision,setRevision]=useState(""),[ready,setReady]=useState(false)
  const [query,setQuery]=useState(""),[selected,setSelected]=useState<string|null>(null),[choice,setChoice]=useState<number|null>(null)
@@ -43,7 +45,12 @@ export default function AcademyPortal(){
   if(r.error?.code==="23505"||(!r.error&&!r.data))throw Error("conflict");if(r.error)throw r.error;setRevision(r.data!.updated_at);setMessage("Учебный прогресс сохранён в аккаунте.");
  })}
  function openLesson(id:string){setSelected(id);setChoice(null);setNote("");setNoteRevision(null);setPending(null);setTab("lesson");setMessage("")}
- function complete(){if(!current||choice!==current.q[2])return;localSave({...progress,completed:[...new Set([...progress.completed,current.id])]});setMessage("Урок отмечен пройденным.")}
+ function complete(){if(!current||choice!==current.q[2]||progress.completed.includes(current.id))return;
+  const completed=[...new Set([...progress.completed,current.id])];localSave({...progress,completed});
+  const track=catalog.find(t=>t.id===current.track);
+  const finished=track?.lessons.every(l=>completed.includes(l.id));
+  celebrate(finished?"badge":"lesson",finished?"Программа завершена":"Урок завершён",finished?track!.title:"Молодец, так держать!");
+  setMessage("Урок отмечен пройденным.")}
  async function readCloud(){if(!user||!current)return;await run(async()=>{const n=await readNote(client,user.id,current.id);if(!n){setMessage("Облачной записи пока нет.");return}setPending(n);setMessage("Подтверди загрузку записи, чтобы заменить текст в поле.");})}
  async function saveCloud(){if(!user||!current)return;await run(async()=>{const n=await writeNote(client,user.id,current.id,note,noteRevision);setNoteRevision(n.revision);setMessage("Личная запись сохранена в аккаунте.");})}
  const earned=catalog.filter(t=>t.lessons.every(l=>progress.completed.includes(l.id))&&progress.results["exam:academy-"+t.id]?.total===t.lessons.length&&progress.results["exam:academy-"+t.id]?.score*4>=t.lessons.length*3)
@@ -52,6 +59,7 @@ export default function AcademyPortal(){
  <img src="/academy/mentor-0.webp" width={94} height={94} alt="Даня, персонаж Христос в тебе" style={{borderRadius:18}}/>
  <div><h1 style={{margin:0}}>Кабинет ученика</h1><p>Даня приветствует тебя в академии «Христос в тебе».</p></div></header>
  <nav aria-label="Разделы кабинета">{[["cabinet","Мой прогресс"],["catalog","Уроки и поиск"],["groups","Группы"],["account","Аккаунт"]].map(([id,label])=><button key={id} style={{...button,background:tab===id?"#e0ebdc":button.background}} onClick={()=>{setTab(id);setMessage("")}}>{label}</button>)}</nav>
+ {settings}{overlay}
  {message&&<p role="status">{message}</p>}
  {tab==="account"&&<section style={panel}>{user?<><h2>Аккаунт</h2><p>{user.email}</p><p>Синхронизация переносит учебный прогресс между сайтом и приложением. Заметки сохраняются отдельно по твоему действию.</p><button style={button} disabled={busy} onClick={sync}>Сохранить прогресс в облаке</button><button style={button} disabled={busy} onClick={logout}>Выйти</button></>:<>
  <h2>Вход в существующий аккаунт</h2><p>Адрес и пароль отправляются в Supabase для входа. Учебный прогресс загружается после входа. Локальный прогресс гостя не переносится автоматически.</p>
@@ -60,7 +68,7 @@ export default function AcademyPortal(){
  <p>Создать аккаунт можно в пробном приложении. Гостевые отметки хранятся в этом браузере.</p><a href="https://christ-in-you-mobile-test.fairyak131.chatgpt.site">Пробное приложение</a></>}</section>}
  {tab==="cabinet"&&<><section style={panel}><h2>{progress.display_name||"Ученик"}</h2><p>Уроков пройдено · {flat.filter(l=>progress.completed.includes(l.id)).length} из {flat.length}</p>
  <progress value={flat.filter(l=>progress.completed.includes(l.id)).length} max={flat.length} style={{width:"100%"}}/>
- <p>Свидетельств по учебным отметкам · {earned.length}</p>{earned.map(t=><div key={t.id}><p>✓ {t.title}</p>{user&&<button style={button} disabled={busy} onClick={()=>run(async()=>{const {data,error}=await client.rpc("ciy_issue_certificate",{p_track:t.id,p_publish_name:publishName});if(error)throw error;setCertificateNumber(String(data));setMessage("Номер получен.")})}>Получить проверяемый номер</button>}</div>)}
+ <p>Свидетельств по учебным отметкам · {earned.length}</p>{earned.map(t=><div key={t.id}><p>✓ {t.title}</p>{user&&<button style={button} disabled={busy} onClick={()=>run(async()=>{const {data,error}=await client.rpc("ciy_issue_certificate",{p_track:t.id,p_publish_name:publishName});if(error)throw error;setCertificateNumber(String(data));celebrate("certificate","Свидетельство получено",t.title);setMessage("Номер получен.")})}>Получить проверяемый номер</button>}</div>)}
  {!!earned.length&&user&&<label><input type="checkbox" checked={publishName} onChange={e=>setPublishName(e.target.checked)}/> Показывать имя при публичной проверке номера</label>}
  {certificateNumber&&<p>Номер · <code>{certificateNumber}</code></p>}<p><a href="/verify-certificate">Проверить номер свидетельства</a></p>
  <h3>Последние экзамены</h3>{Object.entries(progress.results).filter(([id])=>id.startsWith("exam:")).sort((a,b)=>b[1].date.localeCompare(a[1].date)).slice(0,5).map(([id,r])=><p key={id}>{id.slice(5)} · {r.score}/{r.total}</p>)}
