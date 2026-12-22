@@ -7,7 +7,7 @@ type SearchableMedia = {
 }
 
 export const normalizeMediaQuery = (value: string) =>
-  value.toLocaleLowerCase("ru").normalize("NFC").replace(/ё/g, "е").replace(/\s+/g, " ").trim()
+  value.toLocaleLowerCase("ru").normalize("NFC").replace(/ё/g, "е").replace(/[.,;:!?()[\]«»]/g, " ").replace(/\s+/g, " ").trim()
 
 export function matchesMediaQuery(item: SearchableMedia, query: string) {
   const words = normalizeMediaQuery(query).split(" ").filter(Boolean)
