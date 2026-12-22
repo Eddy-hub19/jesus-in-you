@@ -5,6 +5,7 @@ import {academyClient} from "@/lib/academy-browser"
 import {readNote,writeNote,type Note} from "@/lib/hub-client.mjs"
 import AcademyGroups from "./AcademyGroups"
 import UnionVerseStudy from "./UnionVerseStudy"
+import UnionSchoolOverview from "./UnionSchoolOverview"
 import {useAcademyCelebration} from "./AcademyCelebration"
 
 type Lesson=typeof catalog[number]["lessons"][number]
@@ -29,6 +30,7 @@ export default function AcademyPortal(){
  const [tab,setTab]=useState("cabinet"),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false)
  const [publishName,setPublishName]=useState(false),[certificateNumber,setCertificateNumber]=useState("")
  const [note,setNote]=useState(""),[noteRevision,setNoteRevision]=useState<number|null>(null),[pending,setPending]=useState<Note|null>(null)
+ const union=catalog.find(t=>t.id==="union")
  const current=flat.find(l=>l.id===selected)
  const results=useMemo(()=>{const words=norm(query).split(" ").filter(Boolean);return words.length?flat.filter(l=>words.every(w=>norm([l.title,l.program,...l.body,l.practice,l.reflection,...l.referenceLabels].join(" ")).includes(w))).slice(0,40):flat.slice(0,20)},[query])
  useEffect(()=>{try{const raw=localStorage.getItem(localKey);if(raw){const p=JSON.parse(raw);if(Array.isArray(p.completed))setProgress({...initial(),...p});}}catch{setMessage("Локальное хранилище недоступно.")}setReady(true);return()=>{void client.auth.stopAutoRefresh()}},[client])
@@ -67,7 +69,7 @@ export default function AcademyPortal(){
  <form onSubmit={e=>{e.preventDefault();void login()}}><label>Почта<input style={field} type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
  <label>Пароль<input style={field} type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button style={button} disabled={busy}>Войти</button></form>
  <p>Создать аккаунт можно в пробном приложении. Гостевые отметки хранятся в этом браузере.</p><a href="https://christ-in-you-mobile-test.fairyak131.chatgpt.site">Пробное приложение</a></>}</section>}
- {tab==="cabinet"&&<><section style={panel}><h2>{progress.display_name||"Ученик"}</h2><p>Уроков пройдено · {flat.filter(l=>progress.completed.includes(l.id)).length} из {flat.length}</p>
+ {tab==="cabinet"&&<>{union&&<UnionSchoolOverview lessons={union.lessons} completed={progress.completed} mode="intro" onProgram={()=>setTab("school")} onLesson={openLesson}/>}<section style={panel}><h2>{progress.display_name||"Ученик"}</h2><p>Уроков пройдено · {flat.filter(l=>progress.completed.includes(l.id)).length} из {flat.length}</p>
  <progress value={flat.filter(l=>progress.completed.includes(l.id)).length} max={flat.length} style={{width:"100%"}}/>
  <p>Свидетельств по учебным отметкам · {earned.length}</p>{earned.map(t=><div key={t.id}><p>✓ {t.title}</p>{user&&<button style={button} disabled={busy} onClick={()=>run(async()=>{const {data,error}=await client.rpc("ciy_issue_certificate",{p_track:t.id,p_publish_name:publishName});if(error)throw error;setCertificateNumber(String(data));celebrate("certificate","Свидетельство получено",t.title);setMessage("Номер получен.")})}>Получить проверяемый номер</button>}</div>)}
  {!!earned.length&&user&&<label><input type="checkbox" checked={publishName} onChange={e=>setPublishName(e.target.checked)}/> Показывать имя при публичной проверке номера</label>}
@@ -76,10 +78,11 @@ export default function AcademyPortal(){
  {user?<button style={button} disabled={busy} onClick={sync}>Сохранить прогресс в аккаунте</button>:<button style={button} onClick={()=>setTab("account")}>Войти для синхронизации</button>}
  </section><section style={panel}><h2>Продолжить обучение</h2>{flat.find(l=>!progress.completed.includes(l.id))?<button style={button} onClick={()=>openLesson(flat.find(l=>!progress.completed.includes(l.id))!.id)}>Открыть следующий урок</button>:<p>Все уроки отмечены.</p>}</section>
  <section style={panel}><h2>Библейский помощник</h2><p>Поиск по текстам академии и связанным местам Писания.</p><button style={button} onClick={()=>{setTab("catalog");setQuery("Римлянам")}}>Искать уроки</button> <a href="/bible-search">Поиск по Библии</a></section></>}
+ {tab==="school"&&union&&<><button style={button} onClick={()=>setTab("cabinet")}>← Мой прогресс</button><UnionSchoolOverview lessons={union.lessons} completed={progress.completed} mode="program" onProgram={()=>setTab("school")} onLesson={openLesson}/></>}
  {tab==="catalog"&&<section style={panel}><h2>Уроки академии</h2><input aria-label="Поиск уроков" style={field} placeholder="Тема или название" value={query} onChange={e=>setQuery(e.target.value.slice(0,200))}/>
  {results.map(l=><article key={l.id} style={{...panel,background:"#fffdf8"}}><small>{l.program}{progress.completed.includes(l.id)?" · ✓ Пройден":" "}</small><h3>{l.title}</h3><button style={button} onClick={()=>openLesson(l.id)}>Открыть урок</button></article>)}
  {!results.length&&<p>Совпадений нет.</p>}</section>}
- {tab==="lesson"&&current&&<article style={panel}><button style={button} onClick={()=>setTab("catalog")}>Все уроки</button><p>{current.program}</p><h2>{current.title}</h2>
+ {tab==="lesson"&&current&&<article style={panel}><button style={button} onClick={()=>setTab(current.track==="union"?"school":"catalog")}>Все уроки программы</button><p>{current.program}</p><h2>{current.title}</h2>
  <p>Писание · {current.referenceLabels.join(" · ")}</p>{current.track==="union"&&<UnionVerseStudy lessonId={current.id}/>} {current.body.map((p,i)=><p key={i}>{p}</p>)}
  <h3>Практика</h3><p>{current.practice}</p><h3>Размышление</h3><p>{current.reflection}</p><h3>Молитва</h3><p>{current.prayer}</p>
  <button style={button} onClick={()=>downloadLesson(current)}>Скачать урок для чтения без интернета</button>

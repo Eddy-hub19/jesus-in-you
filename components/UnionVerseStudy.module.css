@@ -1,0 +1,17 @@
+.study { margin: 20px 0; color: #312820; }
+.study h3,.study h4 { line-height: 1.25; }
+.verse,.meaning,.word,.question,.related {
+  border-radius: 22px;
+  padding: clamp(16px,3vw,22px);
+  margin: 12px 0;
+}
+.verse { background: #fce1d2; }
+.meaning { background: #f0e3fa; }
+.word { background: #d9eee1; }
+.question,.related { background: #fffdf8; border: 1px solid #e7dbcb; }
+.verse h4 { color: #85422e; }
+.study p { margin: 8px 0; }
+.study summary,.study a { color: #85422e; font-weight: 700; }
+.study summary { cursor: pointer; min-height: 44px; padding: 10px 0; }
+.study a { text-decoration: underline; text-underline-offset: 3px; }
+.study summary:focus-visible,.study a:focus-visible { outline: 3px solid #a64f35; outline-offset: 3px; }
