@@ -8,6 +8,11 @@ import DownloadMenu from "./DownloadMenu"
 const BookReader = dynamic(() => import("./BookReader"), { ssr: false })
 const mb = (n: number) => (n ? `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0).replace(".", ",")} МБ` : "")
 
+export function BookReadButton({book}: {book: Book}) {
+  const [open, setOpen] = useState(false)
+  return <><button type="button" className="btn btn--dark" onClick={() => setOpen(true)}>Читать на сайте →</button>{open && <BookReader book={book} onClose={() => setOpen(false)} />}</>
+}
+
 export default function BooksShelf({ books }: { books: Book[] }) {
   const [open, setOpen] = useState<Book | null>(null)
   return (
@@ -27,7 +32,10 @@ export default function BooksShelf({ books }: { books: Book[] }) {
                 <span className="book__read">Читать <svg className="arr" aria-hidden="true"><use href="#i-arrow" /></svg></span>
               </span>
             </button>
-            <span className="book__dl"><DownloadMenu book={b} className="book__dlb" /></span>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"0 16px 14px",flexWrap:"wrap"}}>
+              <a className="textlink" href={"/books/" + encodeURIComponent(b.id)}>Подробнее о книге →</a>
+              <span><DownloadMenu book={b} className="book__dlb" /></span>
+            </div>
           </li>
         ))}
       </ul>
