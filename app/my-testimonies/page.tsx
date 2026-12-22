@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { RoundArt, blogArt } from "@/components/CardArt"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 
 export const metadata: Metadata = { title: "Мои свидетельства", description: "Личные свидетельства Даниила о жизни с Богом." }
@@ -27,6 +28,6 @@ export default function MyTestimonies() {
   return <><Sprite/><Header base="/"/><main><section className="about"><div className="container">
     <a className="textlink" href="/#daniels-testimonies">← На главную</a>
     <div className="sec-head"><div><h1>Мои свидетельства<span className="dot">.</span></h1><p>Истории о жизни с Богом</p></div></div>
-    <div style={{display:"grid",gap:20}}>{personalTestimonies.map(({title,paragraphs})=><article className="story__card story__card--sage" key={title} style={{padding:24}}><h2>{title}</h2>{paragraphs.map(p=><p key={p}>{p}</p>)}</article>)}</div>
+    <div style={{display:"grid",gap:20}}>{personalTestimonies.map(({title,paragraphs})=><article className="story__card story__card--sage" key={title} style={{padding:24}}><div style={{display:"flex",alignItems:"center",gap:14}}><RoundArt kind={blogArt(title)} size={56}/><h2>{title}</h2></div>{paragraphs.map(p=><p key={p}>{p}</p>)}</article>)}</div>
   </div></section></main><Footer base="/"/><MainScript/></>
 }
