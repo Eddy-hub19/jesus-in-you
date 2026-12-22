@@ -5,6 +5,7 @@ import {academyClient} from "@/lib/academy-browser"
 import {readNote,writeNote,type Note} from "@/lib/hub-client.mjs"
 import AcademyGroups from "./AcademyGroups"
 import UnionVerseStudy from "./UnionVerseStudy"
+import StudyConnectionMap from "./StudyConnectionMap"
 import UnionSchoolOverview from "./UnionSchoolOverview"
 import {useAcademyCelebration} from "./AcademyCelebration"
 
@@ -83,7 +84,7 @@ export default function AcademyPortal(){
  {results.map(l=><article key={l.id} style={{...panel,background:"#fffdf8"}}><small>{l.program}{progress.completed.includes(l.id)?" · ✓ Пройден":" "}</small><h3>{l.title}</h3><button style={button} onClick={()=>openLesson(l.id)}>Открыть урок</button></article>)}
  {!results.length&&<p>Совпадений нет.</p>}</section>}
  {tab==="lesson"&&current&&<article style={panel}><button style={button} onClick={()=>setTab(current.track==="union"?"school":"catalog")}>Все уроки программы</button><p>{current.program}</p><h2>{current.title}</h2>
- <p>Писание · {current.referenceLabels.join(" · ")}</p>{current.track==="union"&&<UnionVerseStudy lessonId={current.id}/>} {current.body.map((p,i)=><p key={i}>{p}</p>)}
+ <p>Писание · {current.referenceLabels.join(" · ")}</p>{current.track==="union"&&<><UnionVerseStudy lessonId={current.id}/><StudyConnectionMap key={current.id} lessonId={current.id}/></>} {current.body.map((p,i)=><p key={i}>{p}</p>)}
  <h3>Практика</h3><p>{current.practice}</p><h3>Размышление</h3><p>{current.reflection}</p><h3>Молитва</h3><p>{current.prayer}</p>
  <button style={button} onClick={()=>downloadLesson(current)}>Скачать урок для чтения без интернета</button>
  <h3>{String(current.q[0])}</h3>{(current.q[1] as string[]).map((a,i)=><button key={a} style={{...button,display:"block",background:choice===i?"#e0ebdc":button.background}} onClick={()=>setChoice(i)}>{a}</button>)}
