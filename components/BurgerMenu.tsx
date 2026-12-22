@@ -15,7 +15,7 @@ export default function BurgerMenu({ base = "" }: { base?: string }) {
   const P = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
   const items: [string, string, string, string][] = [
     [`${base}#about`, "Обо мне", "coral", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-7 8-7s8 3 8 7"],
-    [`${base}#story`, "История покаяния", "coral", "M12 21s-7-4.4-9-9.2C1.6 8 4 5 7 5c2 0 3.4 1 5 3 1.600-2 3-3 5-3 3 0 5.400 3 4 6.800C19 16.600 12 21 12 21Z"],
+    [`${base}#story`, "Моя история", "coral", "M12 21s-7-4.4-9-9.2C1.6 8 4 5 7 5c2 0 3.4 1 5 3 1.600-2 3-3 5-3 3 0 5.400 3 4 6.800C19 16.600 12 21 12 21Z"],
     ["/ministry", "Служение", "sage", "M12 3v18M5 9h14"],
     [`${base}#blog`, "Блог", "sky", "M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"],
     [`${base}#questions`, "Вопросы", "plum", "M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"],
@@ -23,6 +23,8 @@ export default function BurgerMenu({ base = "" }: { base?: string }) {
     ["/worship", "Прославление", "gold", "M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3M20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3"],
     ["/media", "Медиатека", "sky", "M3 5h18v14H3zM10 9l5 3-5 3z"],
     ["/books", "Книги", "gold", "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5ZM8 7h7"],
+    ["/my-testimonies", "Мои свидетельства", "sage", "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"],
+    [`${base}#connect-ministry`, "Контакты", "sky", "M4 6h16v12H4zM4 7l8 6 8-6"],
     [`${base}#support`, "Поддержать", "cocoa", "M12 21s-7-4.400-9-9.200C1.600 8 4 5 7 5c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3 0 5.400 3 4 6.800C19 16.600 12 21 12 21Z"],
   ]
   return (
