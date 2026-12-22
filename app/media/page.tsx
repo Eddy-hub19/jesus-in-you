@@ -75,6 +75,7 @@ async function save(input: MediaInput): Promise<{ ok?: boolean; msg: string }> {
     const { error } = await client.from("site_texts").insert({ key: PREFIX + id, value: JSON.stringify(record), updated_at: record.created })
     if (error) return { msg: "Не удалось сохранить материал." }
     revalidatePath("/media")
+    revalidatePath("/ministry")
     return { ok: true, msg: record.hidden ? "Черновик сохранён." : "Материал опубликован." }
   } catch { return { msg: "Не удалось сохранить материал." } }
 }
@@ -102,6 +103,7 @@ async function edit(form: FormData) {
   const result = await client.from("site_texts").update({ value: JSON.stringify(item), updated_at: new Date().toISOString() }).eq("key", PREFIX + id)
   if (result.error) throw new Error("Не удалось сохранить изменения")
   revalidatePath("/media")
+  revalidatePath("/ministry")
   revalidatePath("/media/item/" + id)
   redirect("/media?manage=1&saved=1#materials-admin")
 }
