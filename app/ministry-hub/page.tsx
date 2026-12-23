@@ -93,14 +93,14 @@ export default async function MinistryHub({ searchParams }: { searchParams: Prom
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Rome" }).format(new Date())
   const upcoming = events.filter(e => !e.archived && e.date >= today).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time))
   const nav = [["sermons",t.sermons],["timeline",t.timeline],["gallery",t.gallery],["events",t.events],["diary",t.diary],["books",t.books],["saved",t.saved]]
-  return <><Sprite/><Header base="/"/><style>{css}</style><main className="ministry-hub" lang={lang}><div className="container">
+  return <><Sprite/><Header base="/"/><style>{css + ".daniil-hero{float:right;width:clamp(88px,22vw,180px);height:auto;margin:0 0 8px 12px}.daniil-small{float:right;width:68px;height:auto;margin-left:10px}.hub-hero,.hub-section{display:flow-root}"}</style><main className="ministry-hub" lang={lang}><div className="container">
     <nav className="chips" aria-label={t.home}><a className="chip chip--sky" href="/">← {t.home}</a><a className="chip chip--sage" href="/ministry">{t.ministry}</a></nav>
-    <section className="hub-hero"><p className="label">Христос в тебе</p><h1>{t.title}</h1><p>{t.lead}</p>
+    <section className="hub-hero"><img className="daniil-hero" src="/img/daniil-2.webp" alt="" width="180" height="180"/><p className="label">Христос в тебе</p><h1>{t.title}</h1><p>{t.lead}</p>
       <nav className="chips" aria-label="Language">{(["ru","uk","it","en"] as const).map((l,i) => <a key={l} className="chip" aria-current={lang===l ? "page" : undefined} href={"/ministry-hub?lang="+l}>{["Русский","Українська","Italiano","English"][i]}</a>)}</nav>
     </section>
     <nav className="chips" aria-label={t.title} style={{marginTop:16}}>{nav.map(([id,label],i) => <a key={id} className={"chip chip--"+["sky","sage","plum"][i%3]} href={"#"+id}>{label}</a>)}</nav>
     {lang !== "ru" && <p>{t.original}</p>}
-    <section id="sermons" className="hub-section"><h2>{t.sermons}</h2>
+    <section id="sermons" className="hub-section"><img className="daniil-small" src="/img/daniil-0.webp" alt="" width="76" height="76"/><h2>{t.sermons}</h2>
       {sermons.length ? <ul className="hub-list">{sermons.map(s => <li key={s.id}><h3><a href={"/media/item/"+s.id}>{s.title}</a></h3>{s.scripture && <p>{s.scripture}</p>}<MaterialActions href={"/media/item/"+s.id} title={s.title} lang={lang}/></li>)}</ul> : <p>{t.empty}</p>}
       <p><a className="textlink" href="/media?category=Проповеди">{t.all} →</a></p>
     </section>
@@ -113,7 +113,7 @@ export default async function MinistryHub({ searchParams }: { searchParams: Prom
         <label>Название<input name="title" required maxLength={100}/></label><label>Дата<input name="date" type="date" required/></label><label>Время (Италия)<input name="time" type="time"/></label><label>Место<input name="place" maxLength={120}/></label><label>Описание<textarea name="description" maxLength={600}/></label><label>Ссылка HTTPS<input name="url" type="url" maxLength={500}/></label><button className="btn btn--dark" type="submit">Добавить событие</button>
       </form>{events.map(e=><form key={e.id} action={toggleEvent} style={{marginTop:12}}><input type="hidden" name="id" value={e.id}/><span>{e.date} · {e.title} </span><button className="chip" type="submit">{e.archived ? "Вернуть" : "Скрыть"}</button></form>)}</details> : <a className="textlink" href="/admin">Вход для управления календарём →</a>}
     </section>
-    <section id="diary" className="hub-section"><h2>{t.diary}</h2>{notes.length ? <ul className="hub-list">{notes.map(p=>{const title=p.title || plain(p.html).slice(0,70) || "Заметка"; return <li key={p.id}><h3><a href={"/blog/"+p.id}>{title}</a></h3><p>{plain(p.html).slice(0,160)}</p><MaterialActions href={"/blog/"+p.id} title={title} lang={lang}/></li>})}</ul> : <p>{t.empty}</p>}<a className="textlink" href="/blog">{t.all} →</a><p><a className="chip chip--sky" href="/ministry-hub/feed">{({ru:"Подписаться через RSS",uk:"Підписатися через RSS",it:"Segui via RSS",en:"Subscribe via RSS"})[lang]}</a></p></section>
+    <section id="diary" className="hub-section"><img className="daniil-small" src="/img/daniil-1.webp" alt="" width="76" height="76"/><h2>{t.diary}</h2>{notes.length ? <ul className="hub-list">{notes.map(p=>{const title=p.title || plain(p.html).slice(0,70) || "Заметка"; return <li key={p.id}><h3><a href={"/blog/"+p.id}>{title}</a></h3><p>{plain(p.html).slice(0,160)}</p><MaterialActions href={"/blog/"+p.id} title={title} lang={lang}/></li>})}</ul> : <p>{t.empty}</p>}<a className="textlink" href="/blog">{t.all} →</a></section>
     <section id="books" className="hub-section"><h2>{t.books}</h2>{books.length ? <ul className="hub-list">{books.filter(b=>/^[A-Za-z0-9_-]{1,120}$/.test(b.id)).map(b=><li key={b.id}><h3><a href={"/books/"+b.id}>{b.title}</a></h3><p>{b.description}</p><MaterialActions href={"/books/"+b.id} title={b.title} lang={lang}/></li>)}</ul> : <p>{t.empty}</p>}<a className="textlink" href="/books">{t.all} →</a></section>
     <section id="saved" className="hub-section"><h2>{t.saved}</h2><SavedMaterials lang={lang}/></section>
   </div></main><Footer base="/"/><MainScript/></>
