@@ -1364,3 +1364,39 @@ html[data-ci-theme=night] .ministry-page__contacts article {
   background:linear-gradient(135deg,#293b50,#40324f); border-color:#4b5270; color:#f1eafa;
 }
 html[data-ci-theme=night] .homepage :is(#blog .sec-head h2,#daily-word h2,#testimonies h2) { color:var(--ink); }
+
+/* Desktop readability: reserve space for navigation and long labels. */
+.header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.header .logo{flex:none}
+.header .header__write,.header .burger{flex:none}
+.homepage #connect-ministry article{min-width:0;overflow-wrap:break-word}
+.homepage #connect-ministry article .btn{white-space:normal;max-width:100%;text-align:center;overflow-wrap:anywhere}
+.homepage #connect-ministry article .chips{min-width:0}
+@media(min-width:768px){
+  .homepage #connect-ministry .sec-head + div{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .homepage #connect-ministry article{padding:clamp(24px,3vw,36px) !important}
+  .homepage #connect-ministry article p{line-height:1.6;max-width:65ch}
+}
+@media(min-width:1024px){
+  .header .header__write{animation:none}
+  .header .nav{min-width:0;align-items:center;justify-content:center;gap:4px}
+  .header .nav a{font-size:14px;padding:8px 7px;line-height:1.3}
+  .header .header__in{max-width:1440px;gap:12px}
+  .homepage :is(h2,h3){line-height:1.16;letter-spacing:-.02em}
+  .homepage :is(.story__card,.ministry__body) .prose{max-width:72ch;line-height:1.65}
+}
+@media(min-width:1024px) and (max-width:1279px){
+  .header .header__in{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"logo write burger" "nav nav nav";gap:4px 12px;padding-top:8px;padding-bottom:8px;height:auto}
+  .header .logo{grid-area:logo}
+  .header .header__write{grid-area:write;justify-self:end}
+  .header .burger{grid-area:burger}
+  .header .nav{grid-area:nav;justify-content:space-between;flex-wrap:wrap}
+  html{scroll-padding-top:145px}
+}
+@media(min-width:1280px){
+  .header .header__in{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto}
+  .header .nav{display:flex;flex-wrap:wrap}
+  .header .logo{font-size:18px;gap:9px}
+  .header .logo__mark{width:40px;height:40px}
+  .header .header__write{padding:12px 16px;font-size:14px;white-space:nowrap}
+}
