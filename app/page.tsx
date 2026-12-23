@@ -8,7 +8,7 @@ import DailyWordHome from "@/components/DailyWord"
 import Testimonies from "@/components/Testimonies"
 import TikTokFeed from "@/components/TikTokFeed"
 import { getPublishedTestimonies, TESTIMONY_PREFIX, authorOf } from "@/lib/questions"
-import Posts from "@/components/Posts"
+import HomeBlog from "@/components/HomeBlog"
 import Story from "@/components/Story"
 import StorySection from "@/components/StorySection"
 import { getStories } from "@/lib/stories"
@@ -225,7 +225,7 @@ export default async function Home() {
             <a className="textlink" href="/blog">Все статьи <span aria-hidden="true">→</span></a>
           </div>
 
-          <Posts /></div></section>
+          <HomeBlog /></div></section>
       <TikTokFeed />
       {slot("blog")}
       <QaSection />
