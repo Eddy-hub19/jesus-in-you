@@ -1,3 +1,4 @@
+import MobileHomeNav from "@/components/MobileHomeNav"
 import BooksShowcase from "@/components/BooksShowcase"
 import { getBooks } from "@/lib/books"
 import HomeNavigation from "@/components/HomeNavigation"
@@ -302,6 +303,7 @@ export default async function Home() {
     </main>
 
       <Footer />
+      <MobileHomeNav />
       <MainScript />
     </>
   )

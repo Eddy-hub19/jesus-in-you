@@ -1,0 +1,10 @@
+.dock{display:none}
+@media(max-width:639px){
+  .dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:40;padding:7px 8px max(7px,env(safe-area-inset-bottom));background:var(--card,#fffaf4);border-top:1px solid var(--line,#e1d6c9);box-shadow:0 -5px 22px #29241f12}
+  .dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:47px;border-radius:12px;color:var(--ink,#302920);text-decoration:none;font-size:11px;font-weight:600;line-height:1.2}
+  .dock a[aria-current="page"]{background:linear-gradient(135deg,#588a7433,#627fb52b)}
+  .dock svg{width:21px;height:21px}
+  .dock a:focus-visible{outline:2px solid #477fbd;outline-offset:1px}
+  :global(body):has(.dock){padding-bottom:calc(65px + env(safe-area-inset-bottom))}
+  :global(body):has(.dock) :global(.totop),:global(body):has(.dock) :global(.qz-fab){bottom:calc(76px + env(safe-area-inset-bottom))}
+}
