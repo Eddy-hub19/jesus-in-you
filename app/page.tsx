@@ -69,6 +69,7 @@ export default async function Home() {
       <Header />
 
     <main className="homepage">
+      <style>{".home-extra[open] .reveal{opacity:1;transform:none;transition:none}.home-extra__hint{margin:8px auto 0;color:var(--ink)}"}</style>
       
       <section className="hero" id={about ? "hero" : "about"} aria-labelledby="h1">
         <div className="container hero__grid">
@@ -160,6 +161,7 @@ export default async function Home() {
               <h2 id="ministry-title">{t.ministry_title}</h2>
               <Story text={t.ministry_text} />
               <a className="btn btn--dark" href="/ministry" style={{ marginTop: 16, alignSelf: "flex-start" }}>Подробнее о служении →</a>
+              <a className="textlink" href="/ministry-hub">Портфолио и библиотека служения →</a>
             </div>
           </div>
         </div>
@@ -219,7 +221,8 @@ export default async function Home() {
       </section>
 
 
-      <details className="about"><summary className="container" style={{cursor:"pointer",fontWeight:700}}>Дополнительные разделы и материалы</summary>
+      <details className="about home-extra"><summary className="container" style={{cursor:"pointer",fontWeight:700}}>Дополнительные разделы и материалы</summary>
+      <p className="container home-extra__hint">Выберите карточку, чтобы открыть соответствующий раздел.</p>
       {cards.length > 0 && (
       <section className="cards" id="project-sections" aria-label="Разделы проекта">
         <div className="container">
