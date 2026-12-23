@@ -1,3 +1,5 @@
+import BooksShowcase from "@/components/BooksShowcase"
+import { getBooks } from "@/lib/books"
 import HomeNavigation from "@/components/HomeNavigation"
 import FeaturedAudio from "@/components/FeaturedAudio"
 import DailyWordHome from "@/components/DailyWord"
@@ -28,6 +30,7 @@ function isLessonBlock(title: string, body: string) {
 export const revalidate = 60
 
 export default async function Home() {
+  const books = await getBooks()
   const t = await getTexts()
   const cards = (await getCards()).filter(c => !/\/(academy|discipleship|faith-foundations|bible-study|school)(?:[\/?#]|$)|урок|школ|академ|изучение божьего слова/i.test(`${c.link} ${c.title}`))
   const photos = await getMinistryPhotos()
@@ -207,7 +210,7 @@ export default async function Home() {
       </section>
       <MinistryShowcase photos={photos} />
       {slot("ministry")}
-      <section className="about" id="home-books"><div className="container"><div className="story__card story__card--sage" style={{padding:24}}><h2>Книги<span className="dot">.</span></h2><p>Книги и материалы для чтения.</p><a className="btn btn--dark" href="/books">Открыть книги →</a></div></div></section>
+      <BooksShowcase books={books} />
       <section className="blog" id="blog" aria-labelledby="blog-title">
         <div className="container">
           <div className="sec-head reveal">
