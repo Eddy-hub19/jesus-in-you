@@ -1,0 +1,54 @@
+.atmosphere {
+  position:absolute; inset:0; pointer-events:none; overflow:hidden;
+  background:radial-gradient(ellipse at 82% 35%,rgba(153,177,226,.24),transparent 40%),
+    radial-gradient(ellipse at 15% 65%,rgba(147,196,166,.18),transparent 42%),
+    linear-gradient(115deg,rgba(251,235,216,.3),transparent 48%,rgba(199,180,232,.16));
+}
+.atmosphere::before,.atmosphere::after {
+  content:""; position:absolute; width:45%; aspect-ratio:1; border-radius:50%;
+  filter:blur(38px); opacity:.45; animation:drift 18s ease-in-out infinite alternate;
+}
+.atmosphere::before { top:-65%; right:5%; background:#9dbbe7; }
+.atmosphere::after { bottom:-95%; left:10%; background:#a6cfb0; animation-delay:-8s; }
+@keyframes drift { to { transform:translate(12%,18%) scale(1.12); } }
+.showcase { padding:36px 0; }
+.path,.life { margin-bottom:44px; }
+.showcase h2 { font-size:clamp(30px,5vw,54px); line-height:1.08; letter-spacing:-.04em; overflow-wrap:anywhere; }
+.intro { color:var(--muted-strong); margin:10px 0 22px; max-width:65ch; }
+.stages { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; padding:0; margin:0; list-style:none; }
+.stages li { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:20px; border:1px solid #c6d6e5; border-radius:22px; background:#e9f2fb; color:#20303b; transition:transform .25s ease; }
+.stages li:nth-child(4n+2) { background:#e5f2e9; border-color:#bbd5c4; }
+.stages li:nth-child(4n+3) { background:#f0eafa; border-color:#d3c4e7; }
+.stages li:nth-child(4n+4) { background:#fbece0; border-color:#ebd1bd; }
+.stages li:hover { transform:translateY(-3px); }
+.number { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.75); font-weight:750; margin-bottom:16px; }
+.stages h3 { font-size:21px; line-height:1.2; overflow-wrap:anywhere; }
+.stages p { font-size:15px; margin:8px 0 12px; }
+.stages a { color:#284c65; margin-top:auto; }
+.gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:14px; }
+.photo { position:relative; border:0; padding:0; overflow:hidden; border-radius:22px; background:var(--card); min-height:180px; max-height:320px; }
+.photo img { width:100%; height:100%; max-height:320px; object-fit:cover; transition:transform .35s ease; }
+.photo:hover img { transform:scale(1.035); }
+.photo span { position:absolute; right:12px; bottom:12px; border-radius:50%; width:36px; height:36px; background:#fff; color:#263743; display:grid; place-items:center; }
+.dialog { border:0; padding:42px 12px 12px; border-radius:20px; background:#172029; color:white; max-width:min(94vw,1100px); max-height:94vh; }
+.dialog::backdrop { background:rgba(12,18,24,.78); }
+.dialog img { max-height:72vh; max-width:100%; object-fit:contain; margin:auto; }
+.close,.controls button { border:1px solid #84929e; color:white; background:#283542; border-radius:999px; width:40px; height:40px; }
+.close { position:absolute; right:8px; top:4px; font-size:25px; }
+.controls { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:10px; }
+.feature { display:flex; gap:18px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:24px; border:1px solid var(--line); border-radius:24px; background:var(--card); }
+.feature h2 { font-size:clamp(25px,3vw,38px); }
+:global(html[data-ci-theme=night]) .stages li { background:#263747; color:#f3f5f7; border-color:#43596c; }
+:global(html[data-ci-theme=night]) .number { background:#354a5c; }
+:global(html[data-ci-theme=night]) .stages a { color:#b8dafa; }
+:global(.homepage:has(#decor-motion-toggle:checked)) .atmosphere::before,
+:global(.homepage:has(#decor-motion-toggle:checked)) .atmosphere::after { animation:none; }
+:global(.homepage:has(#decor-motion-toggle:checked)) .stages li,
+:global(.homepage:has(#decor-motion-toggle:checked)) .photo img { transition:none; transform:none; }
+@media(max-width:850px) { .stages { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px) { .stages { grid-template-columns:1fr; } .showcase { padding:24px 0; } }
+@media(prefers-reduced-motion:reduce) {
+  .atmosphere::before,.atmosphere::after { animation:none; }
+  .stages li,.photo img { transition:none; }
+  .stages li:hover,.photo:hover img { transform:none; }
+}
