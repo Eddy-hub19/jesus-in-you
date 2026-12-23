@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { MaterialActions, MinistryGallery, SavedMaterials } from "@/components/MinistryTools"
+import MinistryLibrary, { type LibraryItem } from "@/components/MinistryLibrary"
 import { getMinistryPhotos } from "@/lib/cards"
 import { getBooks } from "@/lib/books"
 import { loadPosts, plain } from "@/lib/posts"
@@ -92,7 +93,12 @@ export default async function MinistryHub({ searchParams }: { searchParams: Prom
   const notes = posts.filter(p => p.source === "manual" && (p.title || plain(p.html))).slice(0, 8)
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Rome" }).format(new Date())
   const upcoming = events.filter(e => !e.archived && e.date >= today).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time))
-  const nav = [["sermons",t.sermons],["timeline",t.timeline],["gallery",t.gallery],["events",t.events],["diary",t.diary],["books",t.books],["saved",t.saved]]
+  const libraryItems: LibraryItem[] = [
+    ...sermons.map(s => ({ key: "sermon-" + s.id, kind: "sermon" as const, title: s.title, description: s.scripture, href: "/media/item/" + s.id })),
+    ...books.filter(b => /^[A-Za-z0-9_-]{1,120}$/.test(b.id)).map(b => ({ key: "book-" + b.id, kind: "book" as const, title: b.title, description: (b.description || "").slice(0, 220), href: "/books/" + b.id })),
+    ...posts.filter(p => p.source === "manual" && !p.hidden && Number.isSafeInteger(p.id)).map(p => ({ key: "post-" + p.id, kind: "post" as const, title: p.title || plain(p.html).slice(0, 80), description: plain(p.html).slice(0, 220), href: "/blog/" + p.id }))
+  ]
+  const nav = [["library", {ru:"Библиотека",uk:"Бібліотека",it:"Biblioteca",en:"Library"}[lang]],["sermons",t.sermons],["timeline",t.timeline],["gallery",t.gallery],["events",t.events],["diary",t.diary],["books",t.books],["saved",t.saved]]
   return <><Sprite/><Header base="/"/><style>{css + ".daniil-hero{float:right;width:clamp(88px,22vw,180px);height:auto;margin:0 0 8px 12px}.daniil-small{float:right;width:68px;height:auto;margin-left:10px}.hub-hero,.hub-section{display:flow-root}"}</style><main className="ministry-hub" lang={lang}><div className="container">
     <nav className="chips" aria-label={t.home}><a className="chip chip--sky" href="/">← {t.home}</a><a className="chip chip--sage" href="/ministry">{t.ministry}</a></nav>
     <section className="hub-hero"><img className="daniil-hero" src="/img/daniil-2.webp" alt="" width="180" height="180"/><p className="label">Христос в тебе</p><h1>{t.title}</h1><p>{t.lead}</p>
@@ -100,6 +106,7 @@ export default async function MinistryHub({ searchParams }: { searchParams: Prom
     </section>
     <nav className="chips" aria-label={t.title} style={{marginTop:16}}>{nav.map(([id,label],i) => <a key={id} className={"chip chip--"+["sky","sage","plum"][i%3]} href={"#"+id}>{label}</a>)}</nav>
     {lang !== "ru" && <p>{t.original}</p>}
+    <MinistryLibrary items={libraryItems} lang={lang}/>
     <section id="sermons" className="hub-section"><img className="daniil-small" src="/img/daniil-0.webp" alt="" width="76" height="76"/><h2>{t.sermons}</h2>
       {sermons.length ? <ul className="hub-list">{sermons.map(s => <li key={s.id}><h3><a href={"/media/item/"+s.id}>{s.title}</a></h3>{s.scripture && <p>{s.scripture}</p>}<MaterialActions href={"/media/item/"+s.id} title={s.title} lang={lang}/></li>)}</ul> : <p>{t.empty}</p>}
       <p><a className="textlink" href="/media?category=Проповеди">{t.all} →</a></p>
