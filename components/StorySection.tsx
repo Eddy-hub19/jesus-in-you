@@ -1,10 +1,12 @@
+import styles from "./StorySection.module.css"
 import CardArt from "@/components/CardArt"
 import Story from "@/components/Story"
 import type { Story as StoryData } from "@/lib/story-types"
 
 export default function StorySection({ story, index, primary = false }: { story: StoryData; index: number; primary?: boolean }) {
+  const minutes = Math.max(1, Math.ceil(story.body.trim().split(/\s+/).length / 180))
   return (
-      <section className="story" id={primary ? "story" : `story-${index + 1}`} aria-labelledby={`story-title-${index}`}>
+      <section className={primary ? `story ${styles.primary}` : "story"} id={primary ? "story" : `story-${index + 1}`} aria-labelledby={`story-title-${index}`}>
         <div className="container">
           <div className={`story__card reveal${story.theme && story.theme !== "peach" ? ` story__card--${story.theme}` : ""}`}>
             <div className="story__head">
@@ -37,7 +39,7 @@ export default function StorySection({ story, index, primary = false }: { story:
               </div>
               )}
               <div className="story__main">
-                <p className="label">{story.label}</p>
+                <p className="label">{primary ? "Личная история" : story.label}</p>
                 <h2 id={`story-title-${index}`}>{story.title}</h2>
                 <div className="collapse" data-prev>
                   <div>
@@ -67,10 +69,11 @@ export default function StorySection({ story, index, primary = false }: { story:
                 <svg className="arr" width="18" height="18" aria-hidden="true"><use href="#i-up" /></svg>
               </button>
               <span className="note"
-                ><svg aria-hidden="true"><use href="#i-doc" /></svg>Длинный рассказ внутри</span
+                ><svg aria-hidden="true"><use href="#i-doc" /></svg>{primary ? `Примерно ${minutes} мин чтения` : "Длинный рассказ внутри"}</span
               >
             </div>
 
+            {primary && <a className={styles.testimonies} href="/my-testimonies">Другие мои свидетельства →</a>}
             <div className="collapse is-closed full" id={`full-story-${index}`} data-full role="region" aria-label="Полный текст истории">
               <div>
                 <Story text={story.body} /></div></div>
