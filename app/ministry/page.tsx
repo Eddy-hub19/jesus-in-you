@@ -21,6 +21,7 @@ export default async function MinistryPage() {
       <div className="container">
         <nav className="chips" aria-label="Навигация по служению">
           <a className="chip chip--sky" href="/">← Главная</a>
+          <a className="chip chip--plum" href="/ministry-hub">Портфолио служения →</a>
           <a className="chip chip--sage" href="#materials">Материалы</a>
           <a className="chip chip--plum" href="#contact">Связаться</a>
         </nav>
