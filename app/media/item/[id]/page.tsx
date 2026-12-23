@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { isAdmin } from "@/lib/auth"
 import { getMediaItem } from "@/lib/media-item"
-import MediaShare from "@/components/MediaShare"
+import { MaterialActions } from "@/components/MinistryTools"
 import { SITE_URL } from "@/lib/site"
 
 export const dynamic = "force-dynamic"
@@ -52,7 +52,7 @@ export default async function MediaItemPage({ params, searchParams }: Props) {
         <h2>Конспект проповеди</h2>
         <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.7 }}>{item.notes}</div>
       </section>}
-      {!preview && <MediaShare id={item.id} title={item.title} />}
+      {!preview && <MaterialActions href={"/media/item/"+item.id} title={item.title} />}
     </article>
   </main>
 }
