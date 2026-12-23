@@ -1400,3 +1400,41 @@ html[data-ci-theme=night] .homepage :is(#blog .sec-head h2,#daily-word h2,#testi
   .header .logo__mark{width:40px;height:40px}
   .header .header__write{padding:12px 16px;font-size:14px;white-space:nowrap}
 }
+
+/* Gentle motion for decorative details across public pages. */
+html { --ambient-play: running; }
+html:has(#decor-motion-toggle:checked) { --ambient-play: paused; }
+@keyframes ambient-leaves { 0%,100% { rotate: 9deg; opacity: .58; } 50% { rotate: 15deg; opacity: .92; } }
+@keyframes ambient-icon { 0%,100% { rotate: -2deg; translate: 0 0; } 50% { rotate: 2deg; translate: 0 -4px; } }
+@keyframes ambient-star { 0%,100% { rotate: 0deg; scale: .85; opacity: .6; } 50% { rotate: 18deg; scale: 1.1; opacity: 1; } }
+@keyframes ambient-dot { 0%,100% { scale: 1; } 50% { scale: 1.18; } }
+@keyframes ambient-wash { 0%,100% { background-position: 0% 40%; } 50% { background-position: 100% 60%; } }
+@media (prefers-reduced-motion: no-preference) {
+  main :is(.story__card,.topic-banner,.cards__track .card)::after {
+    transform-origin: top right; animation: ambient-leaves 7s ease-in-out infinite; animation-play-state: var(--ambient-play);
+  }
+  main :is(.home-featured__grid,.cards__track) .card__art,
+  main .topic-banner__art .card__art {
+    animation: ambient-icon 6s ease-in-out infinite; animation-play-state: var(--ambient-play);
+  }
+  main :is(.home-featured__grid,.cards__track) .card:nth-child(3n+2) .card__art,
+  main .story__card:nth-of-type(even)::after { animation-delay: -2s; }
+  main :is(.home-featured__grid,.cards__track) .card:nth-child(3n) .card__art { animation-delay: -4s; }
+  main .sec-head h2::after {
+    content: "✧"; display: inline-block; font-size: .48em; margin-left: .35em; vertical-align: .28em;
+    color: #b38a50; animation: ambient-star 5s ease-in-out infinite; animation-play-state: var(--ambient-play);
+  }
+  main .dot { display: inline-block; transform-origin: center; animation: ambient-dot 4s ease-in-out infinite; animation-play-state: var(--ambient-play); }
+  .homepage .hero { background-size: 180% 180%; animation: ambient-wash 18s ease-in-out infinite; animation-play-state: var(--ambient-play); }
+  .homepage .home-featured__grid .card { position: relative; }
+  .homepage .home-featured__grid .card::after {
+    content: ""; position: absolute; top: 10px; right: 12px; width: 44px; height: 48px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 52' fill='none' stroke='%23728c6e' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M7 47 Q23 28 40 5 M15 36 Q3 31 6 21 Q17 23 19 31 M24 26 Q13 16 19 9 Q28 15 28 22 M20 35 Q31 24 43 29 Q36 39 20 38 M30 19 Q40 10 46 15 Q41 24 29 24'/%3E%3C/svg%3E") center/contain no-repeat;
+    opacity: .6; transform-origin: top right; animation: ambient-leaves 7s ease-in-out infinite; animation-play-state: var(--ambient-play);
+  }
+  main .ministry__gallery .mtile img, main .ministry__img { transition: scale .55s ease; }
+  main :is(.ministry__gallery .mtile,.ministry__card):hover img { scale: 1.025; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main .sec-head h2::after { animation: none; }
+}
