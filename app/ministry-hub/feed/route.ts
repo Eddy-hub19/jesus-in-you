@@ -2,7 +2,8 @@ import { loadPosts, plain } from "@/lib/posts"
 import { SITE_URL } from "@/lib/site"
 
 export const revalidate = 300
-const xml = (s: string) => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c] || c)).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+const entities: Record<string, string> = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}
+const xml = (s: string) => s.replace(/[&<>"']/g, c => (entities[c] || c)).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
 export async function GET() {
   const posts = (await loadPosts().catch(() => [])).filter(p => p.source === "manual" && Number.isSafeInteger(p.id)).slice(0, 30)
   const items = posts.map(p => {
