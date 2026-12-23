@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { PostCard } from "@/components/Posts"
-import { loadPosts } from "@/lib/posts"
+import { loadPosts, plain } from "@/lib/posts"
+import BlogCatalogFilters, { blogTypes, blogUrl, type BlogType } from "@/components/BlogCatalogFilters"
 import { getBlogTheme } from "@/lib/sections"
 
 export const revalidate = 60
@@ -9,12 +10,23 @@ export const metadata: Metadata = { title: "Блог", description: "Стать�
 
 const PER = 12
 
-export default async function Blog({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function Blog({ searchParams }: { searchParams: Promise<{ page?: string; q?: string; type?: string }> }) {
   const all = await loadPosts()
   const theme = await getBlogTheme()
-  const pages = Math.max(1, Math.ceil(all.length / PER))
-  const page = Math.min(pages, Math.max(1, parseInt((await searchParams).page ?? "1", 10) || 1))
-  const list = all.slice((page - 1) * PER, page * PER)
+  const params = await searchParams
+  const type: BlogType = blogTypes.find(([key]) => key === params.type)?.[0] ?? "all"
+  const query = (params.q ?? "").trim().slice(0, 100)
+  const normalize = (s: string) => s.toLocaleLowerCase("ru").replace(/ё/g, "е")
+  const words = normalize(query).split(/\s+/).filter(Boolean)
+  const filtered = all.filter(post => {
+    const media = post.media.filter(m => m.url)
+    const matchesType = type === "all" || (type === "text" ? media.length === 0 : media.some(m => m.type === type))
+    const text = normalize((post.title ?? "") + " " + plain(post.html))
+    return matchesType && words.every(word => text.includes(word))
+  })
+  const pages = Math.max(1, Math.ceil(filtered.length / PER))
+  const page = Math.min(pages, Math.max(1, parseInt(params.page ?? "1", 10) || 1))
+  const list = filtered.slice((page - 1) * PER, page * PER)
   return (
     <>
       <Sprite />
@@ -28,6 +40,8 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ p
                 <p>Статьи и заметки о жизни с Богом</p>
               </div>
             </div>
+            <BlogCatalogFilters type={type} query={query} />
+            {(query || type !== "all") && <p role="status">Найдено материалов: {filtered.length}</p>}
             {list.length ? (
               <div className="posts">
                 {list.map((p) => (
@@ -35,13 +49,13 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ p
                 ))}
               </div>
             ) : (
-              <p className="posts-empty">Пока нет статей.</p>
+              <p className="posts-empty">{query || type !== "all" ? "По вашему запросу ничего не найдено." : "Пока нет статей."}</p>
             )}
             {pages > 1 && (
               <nav className="pager" aria-label="Страницы">
-                {page > 1 ? <a className="textlink" href={`/blog?page=${page - 1}`}>← Назад</a> : <span />}
+                {page > 1 ? <a className="textlink" href={blogUrl(type, query, page - 1)}>← Назад</a> : <span />}
                 <span>{page} / {pages}</span>
-                {page < pages ? <a className="textlink" href={`/blog?page=${page + 1}`}>Дальше →</a> : <span />}
+                {page < pages ? <a className="textlink" href={blogUrl(type, query, page + 1)}>Дальше →</a> : <span />}
               </nav>
             )}
           </div>
