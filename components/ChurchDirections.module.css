@@ -1,0 +1,9 @@
+.card{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:24px auto 0;padding:clamp(18px,3vw,30px);border:1px solid #90ab9e;border-radius:22px;background:linear-gradient(115deg,#dcece3,#e7e5f5);color:#26352e}
+.pin{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:#ffffff80;color:#386b58}
+.pin svg{width:26px;height:26px}
+.text{flex:1 1 210px;min-width:0}
+.text h3,.text p{margin:0;overflow-wrap:anywhere}
+.text h3{font-size:clamp(20px,3vw,27px);line-height:1.2}
+.text p{margin-top:5px}
+:global(html[data-ci-theme=night]) .card{background:linear-gradient(115deg,#263f37,#303448);color:#f3f5f2}
+@media(max-width:540px){.card>a{width:100%;text-align:center}}
