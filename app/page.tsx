@@ -71,6 +71,7 @@ export default async function Home() {
     <main className="homepage">
       <style>{".home-extra[open] .reveal{opacity:1;transform:none;transition:none}.home-extra__hint{margin:8px auto 0;color:var(--ink)}"}</style>
       
+      <style>{".homepage .hero-orbit{position:absolute;inset:1%;width:98%;height:98%;z-index:1;pointer-events:none;overflow:visible;fill:#81532d;animation:hero-orbit-turn 75s linear infinite}.homepage .hero-orbit text{font-family:inherit;font-weight:650;letter-spacing:.35px}.homepage .hero-botanical{position:absolute;inset:-3%;width:106%;height:106%;z-index:2;pointer-events:none;overflow:visible}.homepage .hero-botanical__sprig{transform-box:fill-box;transform-origin:center;animation:hero-sprig-sway 6s ease-in-out infinite}.homepage .hero-botanical__sprig--second{animation-delay:-3s}.homepage .hero-botanical__cross{transform-box:fill-box;transform-origin:center;animation:hero-cross-glow 5s ease-in-out infinite}.homepage .hero-botanical__cross--second{animation-delay:-2.5s}.homepage .float{z-index:3}.homepage .motion-control{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-strong);cursor:pointer}.homepage .motion-control input{accent-color:#527d68;width:16px;height:16px}.homepage .home-ornament span{animation:ornament-shimmer 5s ease-in-out infinite}.homepage .home-featured__head{position:relative;padding-right:48px}.homepage .home-featured__head::after{content:\"\";position:absolute;right:4px;top:3px;width:32px;height:32px;opacity:.65;background:linear-gradient(#ae8958,#ae8958) center/2px 90% no-repeat,linear-gradient(#ae8958,#ae8958) center 30%/70% 2px no-repeat;animation:ornament-shimmer 5s ease-in-out infinite}.homepage .home-featured__grid .card{transition:transform .25s ease,box-shadow .25s ease}.homepage .home-featured__grid .card:hover,.homepage .home-featured__grid .card:focus-within{transform:translateY(-3px);box-shadow:0 12px 24px rgba(49,83,98,.12)}@keyframes hero-orbit-turn{to{transform:rotate(360deg)}}@keyframes hero-sprig-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}@keyframes hero-cross-glow{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}@keyframes ornament-shimmer{0%,100%{opacity:.65}50%{opacity:1}}html[data-ci-theme=night] .homepage .hero-orbit{fill:#fff0d6}.homepage:has(#decor-motion-toggle:checked) :is(.hero-orbit,.hero-botanical__sprig,.hero-botanical__cross,.hero__tilt,.float,.home-ornament span,.home-featured__head::after){animation:none!important}.homepage:has(#decor-motion-toggle:checked) .home-featured__grid .card{transition:none;transform:none}@media(prefers-reduced-motion:reduce){.homepage :is(.hero-orbit,.hero-botanical__sprig,.hero-botanical__cross,.home-ornament span,.home-featured__head::after){animation:none!important}.homepage .home-featured__grid .card{transition:none}.homepage .home-featured__grid .card:hover,.homepage .home-featured__grid .card:focus-within{transform:none}}@media(max-width:560px){.homepage .hero-orbit text{letter-spacing:.1px}.homepage .hero-botanical{inset:-2%;width:104%;height:104%}}"}</style>
       <section className="hero" id={about ? "hero" : "about"} aria-labelledby="h1">
         <div className="container hero__grid">
           <div className="hero__art reveal">
@@ -95,6 +96,20 @@ export default async function Home() {
                 loading="eager"
               />
             </div>
+
+            <svg className="hero-orbit" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <defs><path id="hero-orbit-path" d="M100,100 m0,-94 a94,94 0 1,1 0,188 a94,94 0 1,1 0,-188" /></defs>
+              <text fontSize="5.1"><textPath href="#hero-orbit-path" textLength="588" lengthAdjust="spacing">Вера · Жизнь · Служение · Христос в тебе · Вера · Жизнь · Служение · Христос в тебе · </textPath></text>
+            </svg>
+            <svg className="hero-botanical" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+              <defs><g id="hero-leaf-sprig" fill="none" stroke="#728c6e" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 42 Q21 23 37 5 M15 33 Q2 28 5 17 Q16 19 18 29 M21 25 Q10 15 15 8 Q24 12 25 21 M28 17 Q23 6 29 1 Q35 8 32 13 M17 31 Q29 20 39 25 Q35 35 17 34 M25 22 Q37 12 44 17 Q40 26 25 25" />
+              </g></defs>
+              <g transform="translate(0 177)"><g className="hero-botanical__sprig"><use href="#hero-leaf-sprig" /></g></g>
+              <g transform="translate(202 16) rotate(165 22 22)"><g className="hero-botanical__sprig hero-botanical__sprig--second"><use href="#hero-leaf-sprig" /></g></g>
+              <g className="hero-botanical__cross" fill="none" stroke="#b58a50" strokeWidth="1.8" strokeLinecap="round"><path d="M21 27v18 M15 33h12" /></g>
+              <g className="hero-botanical__cross hero-botanical__cross--second" fill="none" stroke="#b58a50" strokeWidth="1.6" strokeLinecap="round"><path d="M219 194v15 M214 199h10" /></g>
+            </svg>
             <div className="float float--tl"><b>{t.float_tl_title}</b><span>{t.float_tl_sub}</span></div>
             <div className="float float--br"><b>{t.float_br_title}</b><span>{t.float_br_sub}</span></div>
             </div>
@@ -119,6 +134,7 @@ export default async function Home() {
             </div>
 
             <div className="home-ornament" aria-hidden="true"><span /></div>
+            <label className="motion-control"><input id="decor-motion-toggle" type="checkbox" /> Отключить декоративную анимацию</label>
           </div>
         </div>
       </section>
