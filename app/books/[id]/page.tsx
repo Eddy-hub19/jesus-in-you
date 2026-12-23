@@ -1,3 +1,4 @@
+import { MaterialActions } from "@/components/MinistryTools"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
@@ -33,6 +34,7 @@ export default async function BookPage({params}: {params: Promise<{id: string}>}
       <div className="chips" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center"}}>
         <BookReadButton book={book}/><DownloadMenu book={book} className="book__dlb" up={false}/>
       </div>
+      <MaterialActions href={"/books/"+book.id} title={book.title}/>
     </article>
   </div></section></main><Footer base="/"/><MainScript/></>
 }

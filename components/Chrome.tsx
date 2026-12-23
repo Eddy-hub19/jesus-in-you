@@ -64,6 +64,7 @@ export function Header({ base = "" }: { base?: string }) {
           <a href={`${base}#about`}>Обо мне</a>
           <a href={`${base}#story`}>Моя история</a>
           <a href="/ministry">Служение</a>
+          <a href="/ministry-hub">Портфолио служения</a>
           <a href={`${base}#blog`}>Блог</a>
 
           <a href="/search">Поиск</a>
