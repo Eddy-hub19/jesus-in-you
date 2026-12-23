@@ -1,0 +1,12 @@
+.backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.9}
+.backdrop svg{width:100%;height:100%;display:block}
+.ribbon,.rings{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+ .ribbon{animation:drift 20s ease-in-out infinite alternate}
+ .rings{animation:turn 60s linear infinite;transform-origin:92.9% 14.8%;transform-box:view-box}
+ :global(.homepage:has(#decor-motion-toggle:checked)) .ribbon,:global(.homepage:has(#decor-motion-toggle:checked)) .rings{animation:none}
+}
+@keyframes drift{to{transform:translateY(-8px)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+:global(html[data-ci-theme=night]) .backdrop{opacity:.42}
+@media(max-width:640px){.backdrop{opacity:.55}}
