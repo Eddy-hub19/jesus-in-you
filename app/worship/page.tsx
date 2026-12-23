@@ -1,7 +1,7 @@
 import {Footer,Header,Sprite} from "@/components/Chrome"
 import MentorNote from "@/components/MentorNote"
 
-export const metadata={title:"Христианское прославление — Христос в тебе",description:"Песни прославления с вокалом и инструментальные гимны."}
+export const metadata={title:"Христианское прославление",description:"Песни прославления с вокалом и инструментальные гимны.",alternates:{canonical:"/worship"}}
 const vocals=[
   {file:"amazing-vocal.ogg",title:"Amazing Grace",note:"Удивительная благодать · голос и гитара",author:"Rocks From The Garden",license:"Общественное достояние",source:"https://commons.wikimedia.org/wiki/File:Amazing_Grace_with_vocals_and_guitar_by_Rocks_From_The_Garden_-_20060603.ogg",lyrics:"Amazing grace! how sweet the sound,\nThat saved a wretch like me!\nI once was lost, but now am found,\nWas blind, but now I see."},
   {file:"praise-my-soul.ogg",title:"Praise, My Soul, the King of Heaven",note:"Хвали, душа моя, Царя небесного · церковный хор",author:"St. Paul's Episcopal Church, Indianapolis",license:"CC0",source:"https://commons.wikimedia.org/wiki/File:Praise,_my_soul,_the_King_of_heaven.ogg",lyrics:"Praise, my soul, the King of heaven;\nTo his feet thy tribute bring;\nRansomed, healed, restored, forgiven,\nWho like thee his praise should sing?"},
