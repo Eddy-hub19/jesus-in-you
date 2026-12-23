@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...books.filter(b => /^[A-Za-z0-9_-]{1,120}$/.test(b.id)).map(b => ({ url: SITE_URL + "/books/" + encodeURIComponent(b.id), changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/ministry-hub`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/ministry`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/media`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/books`, changeFrequency: "monthly", priority: 0.7 },
