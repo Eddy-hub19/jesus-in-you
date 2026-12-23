@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { RoundArt, blogArt } from "@/components/CardArt"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 
-export const metadata: Metadata = { title: "Мои свидетельства", description: "Личные свидетельства Даниила о жизни с Богом." }
+export const metadata: Metadata = { title: "Мои свидетельства", description: "Личные свидетельства Даниила о жизни с Богом.", alternates: { canonical: "/my-testimonies" } }
 
 const personalTestimonies = [
   {
