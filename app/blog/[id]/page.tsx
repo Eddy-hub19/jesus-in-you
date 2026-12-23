@@ -1,3 +1,4 @@
+import { MaterialActions } from "@/components/MinistryTools"
 import PostMediaText from "@/components/PostMediaText"
 import MentorNote from "@/components/MentorNote"
 import ArticleDownload from "@/components/ArticleDownload"
@@ -89,6 +90,7 @@ export default async function BlogPost({ params }: { params: Promise<{ id: strin
               {p.title && <h1>{p.title}</h1>}
               <MentorNote pose="reading">Читайте статью в удобном темпе. Её можно сохранить для дальнейшего изучения.</MentorNote>
               <Body p={p} />
+              <MaterialActions href={"/blog/"+p.id} title={p.title || plain(p.html).slice(0,80) || "Статья"} />
               <ArticleDownload title={p.title || plain(p.html).slice(0,80) || "Статья"} text={p.blocks ? p.blocks.filter(b=>b.t==="text").map(b=>b.v).join("\n\n") : plain(p.html)} />
               <div className="post__links">
                 {p.url && (
