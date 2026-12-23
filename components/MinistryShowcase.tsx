@@ -1,5 +1,6 @@
 import type { Photo } from "@/lib/cards"
-import { recentPublicSermons } from "@/lib/media-item"
+import { getMediaItem, recentPublicSermons } from "@/lib/media-item"
+import FeaturedSermon from "./FeaturedSermon"
 import MinistryGallery from "./MinistryGallery"
 import styles from "./MinistryShowcase.module.css"
 
@@ -12,6 +13,7 @@ const stages = [
 
 export default async function MinistryShowcase({ photos }: { photos: Photo[] | null }) {
   const sermons = await recentPublicSermons()
+  const featured = sermons[0] ? await getMediaItem(sermons[0].id).catch(() => null) : null
   const gallery = photos === null ? [{ src: "/img/ministry.jpg", alt: "Беседа о вере на городской площади" }] : photos.map((p, i) => ({ src: p.url, alt: `Фотография служения ${i + 1}` }))
   return <section className={styles.showcase} aria-label="Путь и жизнь служения">
     <div className="container">
@@ -33,12 +35,9 @@ export default async function MinistryShowcase({ photos }: { photos: Photo[] | n
         <p className={styles.intro}>Фотографии встреч и общения.</p>
         <MinistryGallery photos={gallery} />
       </section>}
-      {sermons.length > 0 && <section className={styles.feature} aria-labelledby="featured-sermon-title">
-        <div><p className="label">Материал служения</p><h2 id="featured-sermon-title">{sermons[0].title}</h2>
-          {sermons[0].scripture && <p>{sermons[0].scripture}</p>}
-        </div>
-        <a className="btn btn--dark" href={"/media/item/" + sermons[0].id}>{sermons[0].kind === "video" ? "Смотреть проповедь" : "Слушать проповедь"} →</a>
-      </section>}
+      {sermons[0] && <FeaturedSermon id={sermons[0].id} title={sermons[0].title}
+        scripture={sermons[0].scripture} kind={sermons[0].kind as "video" | "audio"}
+        url={featured && !featured.hidden ? featured.url : undefined} uploaded={!!featured?.path} />}
     </div>
   </section>
 }
