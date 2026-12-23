@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+import ShareSite from "@/components/ShareSite"
 import MobileHomeNav from "@/components/MobileHomeNav"
 import BooksShowcase from "@/components/BooksShowcase"
 import { getBooks } from "@/lib/books"
@@ -28,6 +30,8 @@ import showcaseStyles from "@/components/MinistryShowcase.module.css"
 function isLessonBlock(title: string, body: string) {
   return /школа ученичества|академия|основы христианской веры|изучение божьего слова/i.test(title) || /начать обучение/i.test(body)
 }
+
+export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { type: "website", locale: "ru_RU", siteName: "Христос в тебе", url: "/" } }
 
 export const revalidate = 60
 
@@ -141,6 +145,7 @@ export default async function Home() {
               ></a>
             </div>
 
+            <ShareSite />
             <div className="home-ornament" aria-hidden="true"><span /></div>
             <label className="motion-control"><input id="decor-motion-toggle" type="checkbox" /> Отключить декоративную анимацию</label>
           </div>

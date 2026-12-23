@@ -13,7 +13,7 @@ import MediaShare from "@/components/MediaShare"
 import { MediaForm, type MediaInput } from "@/components/MediaForm"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Медиатека — Христос в тебе", description: "Христианские фотографии, видео и аудиозаписи" }
+export const metadata = { title: "Медиатека", description: "Христианские фотографии, видео и аудиозаписи", alternates: { canonical: "/media" } }
 const PREFIX = "media_item_"
 const labels = { photo: "Фотографии", video: "Видео", audio: "Аудио" }
 type Item = MediaInput & { id: string; url: string; hidden: boolean; created: string }
