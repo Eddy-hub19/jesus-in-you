@@ -1,6 +1,7 @@
 import MobileHomeNav from "@/components/MobileHomeNav"
 import BooksShowcase from "@/components/BooksShowcase"
 import { getBooks } from "@/lib/books"
+import ChurchDirections from "@/components/ChurchDirections"
 import HomeNavigation from "@/components/HomeNavigation"
 import FeaturedAudio from "@/components/FeaturedAudio"
 import DailyWordHome from "@/components/DailyWord"
@@ -209,6 +210,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      <div className="container"><ChurchDirections ministryText={t.ministry_text} /></div>
       <MinistryShowcase photos={photos} />
       {slot("ministry")}
       <BooksShowcase books={books} />
