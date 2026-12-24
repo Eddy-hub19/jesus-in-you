@@ -22,6 +22,8 @@ const TYPES = ["image/jpeg", "image/png", "image/webp"]
 const pad = (n: number) => String(n).padStart(2, "0")
 const local = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 let seq = 0
+const DRAFT_KEY="christinyou-admin-text-draft-v1"
+type TextDraft={title:string;date:string;texts:string[]}
 
 export function PostEditor({ initial }: { initial?: Initial }) {
   const router = useRouter()
@@ -30,7 +32,27 @@ export function PostEditor({ initial }: { initial?: Initial }) {
   const [blocks, setBlocks] = useState<B[]>(() => (initial?.blocks.length ? initial.blocks : [{ t: "text", v: "" }]).map((b) => ({ ...b, k: ++seq }) as B))
   const [err, setErr] = useState("")
   const [busy, setBusy] = useState(false)
-  useEffect(() => { if (!initial) setDate(local(new Date())) }, [initial])
+  const [preview,setPreview]=useState(false)
+  const [draft,setDraft]=useState<TextDraft|null>(null)
+  const [draftStatus,setDraftStatus]=useState("")
+  const [ownsDraft,setOwnsDraft]=useState(false)
+  useEffect(() => { if (!initial) {
+    setDate(local(new Date()))
+    try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(d&&typeof d.title==="string"&&typeof d.date==="string"&&Array.isArray(d.texts)&&d.texts.every((t:unknown)=>typeof t==="string"))setDraft(d)}catch{}
+  } }, [initial])
+  function saveDraft(){
+    if(initial)return
+    const texts=blocks.flatMap(b=>b.t==="text"?[b.v]:[])
+    if(!title.trim()&&!texts.some(t=>t.trim())){setDraftStatus("Добавьте заголовок или текст.");return}
+    if(draft&&!ownsDraft&&!confirm("Заменить ранее сохранённый текстовый черновик?"))return
+    const next={title,date,texts}
+    try{localStorage.setItem(DRAFT_KEY,JSON.stringify(next));setDraft(next);setOwnsDraft(true);setDraftStatus("Текстовый черновик сохранён в этом браузере. Фото нужно будет добавить снова.")}catch{setDraftStatus("Не удалось сохранить черновик.")}
+  }
+  function restoreDraft(){if(!draft||initial)return;if((title.trim()||blocks.some(b=>b.t==="img"||(b.t==="text"&&b.v.trim())))&&!confirm("Заменить содержимое текущей формы сохранённым черновиком?"))return
+    setTitle(draft.title);setDate(draft.date||local(new Date()));setBlocks((draft.texts.length?draft.texts:[""]).map(v=>({k:++seq,t:"text",v})));setOwnsDraft(true);setDraftStatus("Черновик восстановлен. Проверьте дату и добавьте нужные фото.")
+  }
+  function discardDraft(){if(!draft||!confirm("Удалить сохранённый текстовый черновик?"))return;try{localStorage.removeItem(DRAFT_KEY);setDraft(null);setOwnsDraft(false);setDraftStatus("Черновик удалён.")}catch{setDraftStatus("Не удалось удалить черновик.")}}
+
 
   const imgCount = blocks.filter((b) => b.t === "img").length
   const move = (i: number, d: number) => setBlocks((a) => { const n = [...a]; const j = i + d; if (j < 0 || j >= n.length) return a; [n[i], n[j]] = [n[j], n[i]]; return n })
@@ -89,6 +111,7 @@ export function PostEditor({ initial }: { initial?: Initial }) {
         blocks: next.map((b) => (b.t === "text" ? { t: "text", v: b.v } : { t: "img", path: b.path! })),
       })
       if (!res.ok) return setErr(res.msg ?? "Не удалось сохранить.")
+      if(!initial&&ownsDraft){try{localStorage.removeItem(DRAFT_KEY)}catch{}}
       router.push("/admin?s=posts")
       router.refresh()
     } catch {
@@ -102,13 +125,14 @@ export function PostEditor({ initial }: { initial?: Initial }) {
     <form className="adm-form" onSubmit={(e) => { e.preventDefault(); submit() }}>
       <section className="adm-sec">
         <h2>{initial ? "Редактирование поста" : "Новый пост"}</h2>
+        {!initial&&<div className="adm-hint"><p>Можно сохранить текстовый черновик в этом браузере, не публикуя его. Фотографии и черновик не синхронизируются между устройствами.</p><div style={{display:"flex",flexWrap:"wrap",gap:8}}><button type="button" className="chip" onClick={saveDraft} disabled={busy}>Сохранить текстовый черновик</button>{draft&&<><button type="button" className="chip" onClick={restoreDraft} disabled={busy}>Восстановить черновик</button><button type="button" className="chip" onClick={discardDraft} disabled={busy}>Удалить черновик</button></>}</div><p role="status">{draftStatus}</p></div>}
         <label>
           Заголовок <small>необязательно</small>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
         </label>
         <label>
           Дата публикации
-          <input type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} required />
+          <input type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} required /><small>Дата используется для сортировки; сохранение публикует материал по обычным правилам. Это не отложенная публикация.</small>
         </label>
         <fieldset style={{border:"1px solid var(--line)",borderRadius:14,padding:12}}>
           <legend>Размещение и темы</legend>
@@ -148,6 +172,7 @@ export function PostEditor({ initial }: { initial?: Initial }) {
           </label>
         </div>
       </section>
+      <section className="adm-sec"><button className="btn btn--outline" type="button" aria-expanded={preview} onClick={()=>setPreview(!preview)}>{preview?"Скрыть предпросмотр":"Предварительный просмотр"}</button>{preview&&<article style={{padding:18,marginTop:12,border:"1px solid var(--line)",borderRadius:18,background:"var(--card)",color:"var(--ink)"}}><small>Предпросмотр текста и фото · итоговое оформление цитат создаётся при публикации.</small><h2>{title||"Без заголовка"}</h2>{blocks.map(b=>b.t==="text"?<p key={b.k} style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{b.v}</p>:<img key={b.k} src={b.preview??b.url} alt="Фото публикации" style={{maxWidth:"100%",maxHeight:420,objectFit:"contain",borderRadius:12}}/>)}</article>}</section>
       <div className="adm__bar">
         <button className="btn btn--accent" disabled={busy}>{busy ? "Сохраняю…" : "Сохранить"}</button>
         <a className="textlink" href="/admin?s=posts">Отмена</a>

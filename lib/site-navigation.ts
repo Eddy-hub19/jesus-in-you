@@ -22,7 +22,7 @@ export const navigationGroups = [
     {href:"/#about",title:"Обо мне"},{href:"/#story",title:"Моя история"},{href:"/ministry",title:"Моё служение"},{href:"/ministry-hub",title:"Портфолио служения"},{href:"/my-testimonies",title:"Мои свидетельства"},{href:"/ministry-hub#timeline",title:"Хронология служения"},
   ]},
   {id:"materials",title:"Библиотека",description:"Статьи, книги и библейские темы",icon:"book",tone:"sky",links:[
-    {href:"/b/otkroveniya",title:"Откровения от Духа"},{href:"/blog",title:"Блог и статьи"},{href:"/books",title:"Книги"},{href:"/topics",title:"Карта тем и коллекции"},{href:"/sermons",title:"Серии проповедей"},{href:"/archive",title:"Архив служения"},{href:"/word",title:"Слово и молитва дня"},{href:"/saved",title:"Моя библиотека · избранное"},{href:"/bible-search",title:"Поиск по Библии"},{href:"/bible-lexicon",title:"Библейский словарь"},{href:"/reading-plans",title:"Планы чтения"},
+    {href:"/blog?view=feed",title:"Новые материалы · общая лента"},{href:"/b/otkroveniya",title:"Откровения от Духа"},{href:"/blog",title:"Блог и статьи"},{href:"/books",title:"Книги"},{href:"/topics",title:"Карта тем и коллекции"},{href:"/sermons",title:"Серии проповедей"},{href:"/archive",title:"Архив служения"},{href:"/word",title:"Слово и молитва дня"},{href:"/saved",title:"Мой путь · личная библиотека"},{href:"/bible-search",title:"Поиск по Библии"},{href:"/bible-lexicon",title:"Библейский словарь"},{href:"/reading-plans",title:"Планы чтения"},
   ]},
   {id:"media",title:"Медиа",description:"Видео, фото, аудио и прославление",icon:"path",tone:"gold",links:[
     {href:"/media",title:"Медиатека"},{href:"/gallery",title:"Фотогалерея"},{href:"/#tiktok",title:"Видео TikTok"},{href:"/audio-journey",title:"Аудиоистория служения"},{href:"/worship",title:"Прославление"},{href:"/audio-bible",title:"Аудио-Библия"},{href:"/visual-search",title:"Визуальный поиск"},
@@ -33,4 +33,14 @@ export const navigationGroups = [
   {id:"contact",title:"Связаться",description:"Приглашения, поддержка и помощь",icon:"contact",tone:"plum",links:[
     {href:"/contact",title:"Связаться с Даниилом"},{href:"/invite",title:"Пригласить на служение"},{href:"/#connect-ministry",title:"Контакты и молитва"},{href:"/#support",title:"Поддержать проект"},{href:"/guide",title:"Помощник по материалам"},{href:"/?tour=1#site-tour",title:"Знакомство с сайтом"},{href:"/install",title:"Установить сайт как приложение"},{href:"/search",title:"Поиск по сайту"},
   ]}
+] as const
+
+// A visitor chooses a destination, not a diagnosis or an imposed spiritual course.
+export const visitorJourneys = [
+  {id:"jesus",tone:"coral",title:"Хочу узнать Иисуса",text:"Первое знакомство с верой",message:"Начни с доброй вести о Христе.",links:[{href:"/b/poznakom-sya-s-iisusom",title:"Познакомиться с Иисусом"},{href:"/topics/grace",title:"Понять Божью благодать"},{href:"/word",title:"Прочитать слово дня"}]},
+  {id:"prayer",tone:"sage",title:"Мне нужна молитва",text:"Поддержка и общение",message:"Тебе необязательно оставаться с этим одному.",links:[{href:"/contact",title:"Попросить о молитве лично"},{href:"/questions#prayers",title:"Молитвенные нужды сообщества"},{href:"/topics/prayer",title:"Материалы о молитве"}]},
+  {id:"growth",tone:"plum",title:"Хочу расти в вере",text:"Библия, благодать и жизнь с Богом",message:"Выбери тему, которую хочешь исследовать сегодня.",links:[{href:"/topics",title:"Открыть карту тем"},{href:"/b/otkroveniya",title:"Откровения от Духа"},{href:"/saved",title:"Мой путь — личные подборки"}]},
+  {id:"materials",tone:"sky",title:"Ищу материал",text:"Проповеди, книги и статьи",message:"Все форматы можно найти в одном месте.",links:[{href:"/blog?view=feed",title:"Единая лента материалов"},{href:"/books",title:"Библиотека книг"},{href:"/sermons",title:"Проповеди и серии"}]},
+  {id:"story",tone:"coral",title:"Хочу познакомиться с Даниилом",text:"История веры и свидетельства",message:"Давай познакомимся через мой путь со Христом.",links:[{href:"/about",title:"Обо мне"},{href:"/my-testimonies",title:"Мои свидетельства"},{href:"/ministry-hub#timeline",title:"Путь служения"}]},
+  {id:"invite",tone:"gold",title:"Хочу пригласить на встречу",text:"Служение, община и личная связь",message:"Буду рад узнать о вашей общине и пожеланиях.",links:[{href:"/invite",title:"Пригласить на служение"},{href:"/ministry",title:"О моём служении"},{href:"/contact",title:"Обсудить встречу лично"}]},
 ] as const

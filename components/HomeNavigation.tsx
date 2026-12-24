@@ -30,7 +30,7 @@ export default function HomeNavigation() {
       </form>
       {query.trim().length>=2&&<div aria-live="polite" className="ci-nav-matches">{matches.length?matches.map((l,i)=><a key={l.href+i} href={l.href}>{l.title} →</a>):<p>Нажмите «Найти», чтобы выполнить поиск по материалам.</p>}</div>}
       </header>
-      <div className="ci-navigation-start"><a className="chip chip--sage" href="/?tour=1#site-tour">С чего начать?</a><a className="chip" href="/?verse=1">Стих и молитва дня</a></div>
+      <div className="ci-navigation-start"><a className="chip chip--sage" href="#visitor-route">С чего начать?</a><a className="chip" href="/?verse=1">Стих и молитва дня</a></div>
       <nav className="ci-navigation-groups" aria-label="Каталог разделов">
       {navigationGroups.map(g=><details key={g.id} id={"nav-"+g.id} className="ci-nav-card" data-tone={g.tone} open={active===g.id} onToggle={e=>{if(e.currentTarget.open)setActive(g.id);else setActive(v=>v===g.id?"":v)}}>
         <summary><span className="ci-nav-icon"><SectionIcon kind={g.icon}/></span><span><strong>{g.title}</strong><small>{g.description}</small></span><span aria-hidden="true" className="ci-menu-chevron">⌄</span></summary>

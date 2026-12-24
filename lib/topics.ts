@@ -42,3 +42,21 @@ export function hasRevelationTag(text:string) {
 export function topicHashtag(topic:Topic) {
   return "#"+topic.title.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu,"_").replace(/_+$/,"")
 }
+
+export const publicationKinds = [
+  ["all","Все"],["article","Статьи"],["revelation","Откровения"],["word","Слово дня"],["sermon","Проповеди"],["testimony","Свидетельства"],
+] as const
+export type PublicationKind = Exclude<typeof publicationKinds[number][0],"all">
+export type Publication = {href:string; title:string; kind:PublicationKind; date:string; description:string; searchable:string; image?:string; author?:string}
+export function filterPublications(entries:Publication[],kind:PublicationKind|"all",query:string,topic?:Topic) {
+  const words=normalizeTopicText(query).split(/\s+/).filter(Boolean)
+  const seen=new Set<string>()
+  return entries.filter(e=>{
+    if(!/^\/(?!\/)[^\s\\]*$/.test(e.href)||!Number.isFinite(Date.parse(e.date))||seen.has(e.href))return false
+    if(kind!=="all"&&e.kind!==kind)return false
+    const full=e.title+" "+e.searchable
+    if(topic&&!matchesTopic(full,topic))return false
+    if(!words.every(w=>normalizeTopicText(full).includes(w)))return false
+    seen.add(e.href);return true
+  }).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)||a.href.localeCompare(b.href))
+}
