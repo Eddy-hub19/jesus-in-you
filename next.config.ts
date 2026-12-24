@@ -32,7 +32,7 @@ const secure = [
 
 const tiktokFrameCsp = [
   "default-src 'none'",
-  "script-src https://www.tiktok.com/embed.js",
+  "script-src 'self' https://www.tiktok.com/embed.js",
   "style-src 'unsafe-inline'",
   "frame-src https://www.tiktok.com",
   "connect-src https://www.tiktok.com",

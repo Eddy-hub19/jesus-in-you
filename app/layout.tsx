@@ -8,6 +8,7 @@ import SiteDock from "@/components/SiteDock"
 import { ListeningProvider } from "@/components/ListeningPlayer"
 import { SITE_URL } from "@/lib/site"
 import DelightfulDetails from "@/components/DelightfulDetails"
+import DaniilGuide from "@/components/DaniilGuide"
 
 const TITLE = "Христос в тебе — вера, жизнь, служение"
 const DESC = "Личный сайт Даниила «Христос в тебе». История веры, служение, христианские книги, свидетельства и размышления о жизни со Христом."
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeControls />
         <ListeningProvider>
           {children}
-          <Suspense fallback={null}><SiteDock/></Suspense>
+          <Suspense fallback={null}><SiteDock/><DaniilGuide/></Suspense>
         </ListeningProvider>
         <DelightfulDetails />
         <Script src="/main.js" strategy="afterInteractive"/>

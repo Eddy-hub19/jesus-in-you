@@ -3,12 +3,12 @@
 import { useActionState, useEffect, useId, useState } from "react"
 import { askQuestion, type AskState } from "@/app/ask/actions"
 
-export default function AskForm() {
+export default function AskForm({community=false}:{community?:boolean}) {
   const [s, action, pending] = useActionState<AskState, FormData>(askQuestion, null)
-  return <AskUI s={s} action={action} pending={pending} />
+  return <AskUI s={s} action={action} pending={pending} community={community} />
 }
 
-export function AskUI({ s, action, pending }: { s: AskState; action: (fd: FormData) => void; pending: boolean }) {
+export function AskUI({ s, action, pending, community=false }: { s: AskState; action: (fd: FormData) => void; pending: boolean; community?:boolean }) {
   const [name, setName] = useState("")
   const [sent, setSent] = useState(false)
   const [n, setN] = useState(0)
@@ -21,7 +21,7 @@ export function AskUI({ s, action, pending }: { s: AskState; action: (fd: FormDa
     return (
       <div className="qa__ask qa__ask--done" role="status">
         <h3>Вы задали вопрос</h3>
-        <p>Спасибо! Он у меня. Ждите ответ: когда я отвечу, он появится здесь, в этом блоке.</p>
+        <p>Спасибо! Вопрос отправлен на проверку. После публикации его смогут увидеть посетители сайта.</p>
         <button type="button" className="btn btn--outline" onClick={() => { setSent(false); setName(""); setLength(0); setN((x) => x + 1) }}>Задать ещё один вопрос</button>
       </div>
     )
@@ -43,6 +43,7 @@ export function AskUI({ s, action, pending }: { s: AskState; action: (fd: FormDa
         <input type="checkbox" name="show_name" disabled={!name.trim()} />
         <span>Показать моё имя рядом с вопросом<small>Если не отмечено, вопрос будет опубликован анонимно.</small></span>
       </label>
+      {community&&<label className="qa__check"><input type="checkbox" name="discussion_consent"/><span>Разрешаю открыть вопрос для обсуждения после проверки, даже до ответа Даниила.<small>Другие посетители смогут оставить комментарии. Не указывайте личные данные.</small></span></label>}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="qa__hp" />
       <div className="qa__send">
         <button className="btn btn--accent" disabled={pending}>{pending ? "Отправляю…" : "Отправить вопрос"}</button>

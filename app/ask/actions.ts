@@ -40,7 +40,7 @@ async function submitMessage(fd: FormData, testimony: boolean): Promise<AskState
   const all = await s.from("questions").select("id", { count: "exact", head: true }).gte("created_at", since)
   if ((all.count ?? 0) >= 60) return { msg: "Сейчас слишком много сообщений. Попробуйте позже." }
 
-  const { error } = await s.from("questions").insert({ name: name || null, show_name: showName, question, ip_hash: ipHash, is_published: false })
+  const { error } = await s.from("questions").insert({ name: name || null, show_name: showName, question, ip_hash: ipHash, is_published: false, ...(!testimony && fd.get("discussion_consent") === "on" ? { discussion_consent: true } : {}) })
   if (error) {
     console.error("askQuestion failed:", error.message)
     return { msg: "Не удалось отправить сообщение. Попробуйте позже." }

@@ -3,16 +3,21 @@ import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import QuestionLibrary from "@/components/QuestionLibrary"
 import AskForm from "@/components/AskForm"
 import { fmt } from "@/lib/posts"
-import { authorOf, getPublishedQA } from "@/lib/questions"
+import { authorOf } from "@/lib/questions"
+import { getCommunity } from "@/lib/community"
+import CommunityPrayers from "@/components/CommunityPrayers"
+import s from "@/components/Community.module.css"
 
 export const revalidate = 60
-export const metadata: Metadata = { title: "Вопросы", description: "Вопросы и ответы о вере", alternates: { canonical: "/questions" } }
+export const metadata: Metadata = { title: "Вопросы", description: "Анонимные вопросы, ответы, молитвенные нужды и обсуждения сообщества", alternates: { canonical: "/questions" } }
 export default async function Questions() {
-  const { items } = await getPublishedQA()
+  const { available, questions: items, prayers, comments } = await getCommunity()
   return <><Sprite/><Header base="/"/><main><section className="qa"><div className="container">
-    <div className="sec-head reveal"><div><h1 className="sec-title">Вопросы<span className="dot">.</span></h1><p>Все вопросы и ответы</p></div></div>
-    {items.length ? <QuestionLibrary items={items.map(q=>({id:String(q.id),who:authorOf(q),date:fmt(q.answered_at ?? q.created_at),question:q.question,answer:q.answer ?? ""}))}/> :
+    <div className="sec-head reveal"><div><h1 className="sec-title">Вопросы<span className="dot">.</span></h1><p>Задавайте вопросы, делитесь поддержкой и молитесь друг за друга.</p></div></div>
+    <nav className={s.jump} aria-label="Обсуждения"><a className="chip" href="#ask">Задать вопрос</a><a className="chip" href="#prayers">Молитвенные нужды</a></nav>
+    {items.length ? <QuestionLibrary available={available} comments={comments} items={items.map(q=>({id:String(q.id),who:authorOf(q),date:fmt(q.answered_at ?? q.created_at),question:q.question,answer:q.answer ?? ""}))}/> :
       <p className="posts-empty">Пока нет вопросов.</p>}
-    <section id="ask" aria-label="Задать вопрос"><AskForm/></section>
+    <section id="ask" aria-label="Задать вопрос"><AskForm community={available}/></section>
+    <CommunityPrayers prayers={prayers} comments={comments} available={available}/>
   </div></section></main><Footer base="/"/><MainScript/></>
 }

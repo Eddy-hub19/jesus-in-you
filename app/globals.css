@@ -1467,3 +1467,39 @@ html:has(#decor-motion-toggle:checked)::view-transition-new(root) { animation: n
 @media(min-width:1024px){
   .homepage .hero h1{font-size:clamp(92px,9vw,140px);line-height:.96;letter-spacing:-.055em}
 }
+
+/* Compact chapter navigation and a cohesive dark palette. */
+.burger__panel{background:var(--bg);color:var(--ink);max-height:calc(100dvh - 148px);overscroll-behavior:contain;padding:14px}
+.burger__welcome{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#dbeae2,#e3e3f6);color:#293d40}
+.burger__welcome img{object-fit:contain;flex:none}
+.burger__welcome strong{font-size:1.2rem;line-height:1.2;display:block}
+.burger__welcome p{font-size:.84rem;line-height:1.35;margin:5px 0}
+.burger__welcome .textlink{color:inherit;font-size:.82rem;text-decoration:underline}
+.burger__group h2{font-size:.8rem;letter-spacing:.045em;font-weight:750;color:var(--muted-strong);margin:12px 2px 6px}
+.burger__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.burger__grid .burger__i{min-height:66px;padding:8px;gap:7px;font-size:14px;line-height:1.25;border-radius:14px;animation:none}
+.burger__grid .burger__ico{width:32px;height:32px;border-radius:10px}
+.burger__grid .burger__ico svg{width:19px;height:19px}
+.burger__grid .burger__go{display:none}
+.burger__grid .burger__t{overflow-wrap:anywhere}
+.burger__grid .burger__i:hover{background:var(--card)}
+body:has(.burger__panel:not([hidden])) :is(.qz-fab,.totop,.qz-peek){visibility:hidden}
+html[data-ci-theme=night] .burger__panel{background:var(--bg);border-color:var(--line)}
+html[data-ci-theme=night] .burger__welcome{background:linear-gradient(135deg,#28453b,#433557);color:#f0ebfc}
+html[data-ci-theme=night] :is(.burger__i,.burger__btn,.burger__i:hover,.burger__btn:hover){background:var(--card);color:var(--ink);border-color:var(--line)}
+@media(max-width:380px){.burger__grid .burger__i{font-size:12px}.burger__grid .burger__ico{width:28px;height:28px}.burger__welcome img{width:56px;height:56px}}
+@media(min-width:1024px){.burger__panel{width:450px}}
+html[data-ci-theme=night] :is(.post,.qa__ask,.qa__aside,.qa__slide,.adm-day,.adm-qa,.modal__close,.card,.book,.story__card,.rich__prev,.rich__b,.adm-chip,.adm-pick,.adm-q__act button,.adm-block__bar button,.adm-opt__x,.card__ord button){background-color:var(--card);border-color:var(--line);color:var(--ink)}
+html[data-ci-theme=night] :is(.btn--outline,.chip,.tag,.more,.qz__opt,.qa__ask input,.qa__ask textarea){border-color:var(--line)}
+html[data-ci-theme=night] :is(.btn--outline,.chip,.tag){background:var(--card);color:var(--ink)}
+html[data-ci-theme=night] :is(.chip--sky,.chip--sky:hover){background:#2c455d;color:#eef6ff}
+html[data-ci-theme=night] :is(.chip--sage,.chip--sage:hover){background:#2e4938;color:#e6f6e8}
+html[data-ci-theme=night] :is(.chip--plum,.chip--plum:hover){background:#49365b;color:#f6edff}
+html[data-ci-theme=night] :is(.chip--peach,.chip--coral){background:#513b31;color:#fceade}
+html[data-ci-theme=night] :is(.btn--dark,.btn--dark:hover){background:#473a31;color:#fff4e8}
+html[data-ci-theme=night] :is(.qa__ask,.qa__aside,.qa__slide,.post,.card,.book) :is(.sec-title,.qa__q,.qa__who,.post__title,.card__title){color:inherit}
+html[data-ci-theme=night] :is(.header__write,.burger__btn,.modal__close,.more):hover{background-color:var(--card);color:var(--ink)}
+html[data-ci-theme=night] .btn--accent{background:#a64e32;color:#fff8f0}
+html[data-ci-theme=night] :is(.qa__err,.adm__msg--err){color:#ffb6a8}
+html[data-ci-theme=night] :is(.burger__panel,.menu,.dlm__list,.rd__pick-list){color:var(--ink)}
+html[data-ci-theme=night] .homepage :is(.tag,.home-extra__hint){color:var(--ink)}

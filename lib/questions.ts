@@ -9,6 +9,7 @@ export type Question = {
   answer: string | null
   answered_at: string | null
   is_published: boolean
+  discussion_consent?: boolean
 }
 export const QCOLS = "id,created_at,name,show_name,question,answer,answered_at,is_published"
 
@@ -34,7 +35,9 @@ export async function getPublishedTestimonies(): Promise<Question[]> {
 
 export async function getAllQuestions(): Promise<{ available: boolean; items: Question[] }> {
   try {
-    const { data, error } = await db().from("questions").select(QCOLS).order("created_at", { ascending: false }).limit(300)
+    const s=db()
+    const enhanced=await s.from("questions").select(QCOLS + ",discussion_consent").order("created_at", { ascending: false }).limit(300)
+    const {data,error}=enhanced.error ? await s.from("questions").select(QCOLS).order("created_at", { ascending: false }).limit(300) : enhanced
     if (error) throw error
     return { available: true, items: (data ?? []) as Question[] }
   } catch {

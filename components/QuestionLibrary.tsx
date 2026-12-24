@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react"
 import { mdToHtml } from "@/lib/md"
 import s from "./QuestionLibrary.module.css"
+import CommunityThread from "./CommunityThread"
+import type { Comment } from "@/lib/community"
 
 type Entry={id:string;who:string;date:string;question:string;answer:string}
 const normalize=(v:string)=>v.toLocaleLowerCase("ru").replace(/ё/g,"е").trim()
-export default function QuestionLibrary({items}:{items:Entry[]}) {
+export default function QuestionLibrary({items,comments=[],available=false}:{items:Entry[];comments?:Comment[];available?:boolean}) {
   const [query,setQuery]=useState(""),[expanded,setExpanded]=useState<string|null>(null),[status,setStatus]=useState("")
   const list=useRef<HTMLDivElement>(null)
   useEffect(()=>{
@@ -30,9 +32,10 @@ export default function QuestionLibrary({items}:{items:Entry[]}) {
     <div className={s.list} ref={list}>{filtered.map(i=><details key={i.id} id={"q-"+i.id} open={expanded===i.id}
       onToggle={e=>{if(e.currentTarget.open&&expanded!==i.id)setExpanded(i.id);else if(!e.currentTarget.open&&expanded===i.id)setExpanded(null)}}>
       <summary><span className={s.marker} aria-hidden="true">?</span><span><strong>{i.question}</strong><small>{i.who} · {i.date}</small></span><span className={s.plus} aria-hidden="true">+</span></summary>
-      <div className={s.answer}><div className="prose" dangerouslySetInnerHTML={{__html:mdToHtml(i.answer)}}/>
+      <div className={s.answer}>{i.answer ? <><h3>Ответ Даниила</h3><div className="prose" dangerouslySetInnerHTML={{__html:mdToHtml(i.answer)}}/></> : <p>Вопрос открыт для обсуждения. Ответ Даниила ещё не опубликован.</p>}
         <div className="chips"><a className="textlink" href={"#q-"+i.id}>Ссылка на вопрос</a>
           <button type="button" className="chip" onClick={()=>void share(i.id)}>Копировать ссылку</button></div>
+        {available&&<CommunityThread topic={{kind:"question",id:Number(i.id)}} comments={comments.filter(c=>c.question_id===Number(i.id))}/>}
       </div>
     </details>)}</div>
     {!filtered.length&&<p>Ничего не найдено. Попробуйте другое слово.</p>}
