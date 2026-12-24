@@ -1,6 +1,10 @@
 // Public discussion service for the separate community database. No original site secrets.
 const project = Deno.env.get('SUPABASE_URL');
 const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+// API-key authentication for public clients, replacing the legacy JWT gateway.
+let publishable=[];
+try { publishable=Object.values(JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS')||'{}')).filter(k=>typeof k==='string'&&k.startsWith('sb_publishable_')); } catch {}
+const fallback=Deno.env.get('SUPABASE_PUBLISHABLE_KEY'); if(fallback?.startsWith('sb_publishable_'))publishable.push(fallback);
 const cors = {'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:cors});
 async function rest(path, body){
@@ -19,7 +23,8 @@ async function ipHash(req){
 }
 Deno.serve(async req=>{
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
-  if(!project||!service)return json({error:'unavailable'},503);
+  if(!project||!service||!publishable.length)return json({error:'unavailable'},503);
+  if(!publishable.includes(req.headers.get('apikey')))return json({error:'unauthorized'},401);
   try {
     if(req.method==='GET'){
       const topics=await rest('community_topics?select=id,kind,created_at,display_name,body,answer&status=eq.published&order=created_at.desc&limit=100');
