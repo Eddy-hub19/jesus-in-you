@@ -11,7 +11,12 @@ const sign = (v: string) =>
 
 const clean = (v?: string) => (v ?? "").trim().replace(/^(["'])(.*)\1$/s, "$2").trim()
 
+const configured = () => Boolean(clean(process.env.ADMIN_PASSWORD) && clean(process.env.SESSION_SECRET))
+
 export function checkCredentials(user: string, pw: string) {
+  if (!configured() || !pw.trim() || pw.length > 1024 || user.length > 256) {
+    return { ok: false, passOk: false, userOk: false, userConfigured: !!clean(process.env.ADMIN_USERNAME) }
+  }
   const passOk = timingSafeEqual(sha(pw.trim()), sha(clean(process.env.ADMIN_PASSWORD)))
   const expected = clean(process.env.ADMIN_USERNAME).toLowerCase()
   const userOk = expected ? timingSafeEqual(sha(user.trim().toLowerCase()), sha(expected)) : true
@@ -20,6 +25,7 @@ export function checkCredentials(user: string, pw: string) {
 export const credentialsOk = (user: string, pw: string) => checkCredentials(user, pw).ok
 
 export async function createSession() {
+  if (!configured()) throw new Error("Admin authentication is not configured")
   const exp = String(Math.floor(Date.now() / 1000) + TTL)
   const jar = await cookies()
   jar.set(COOKIE, `${exp}.${sign(exp)}`, {
@@ -36,11 +42,15 @@ export async function destroySession() {
 }
 
 export async function isAdmin() {
-  if (!process.env.ADMIN_PASSWORD || !process.env.SESSION_SECRET) return false
+  if (!configured()) return false
   const v = (await cookies()).get(COOKIE)?.value
   if (!v) return false
-  const [exp, sig] = v.split(".")
-  if (!exp || !sig || Number(exp) < Date.now() / 1000) return false
+  const match = /^(\d{1,12})\.([a-f0-9]{64})$/.exec(v)
+  if (!match) return false
+  const [, exp, sig] = match
+  const expires = Number(exp)
+  const now = Math.floor(Date.now() / 1000)
+  if (!Number.isSafeInteger(expires) || expires <= now || expires > now + TTL) return false
   const a = Buffer.from(sig)
   const b = Buffer.from(sign(exp))
   return a.length === b.length && timingSafeEqual(a, b)
