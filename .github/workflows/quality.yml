@@ -1,0 +1,39 @@
+name: Website quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/*.test.mjs
+      - run: npx tsc --noEmit
+      - name: Install browser audit tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright lighthouse
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Build and audit with a local database stub
+        run: |
+          export SUPABASE_URL=http://127.0.0.1:54321
+          export SUPABASE_SERVICE_ROLE_KEY=ci-placeholder
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          node -e 'require("http").createServer((req,res)=>{res.writeHead(200,{"Content-Type":"application/json"});res.end("[]")}).listen(54321,"127.0.0.1")' &
+          stub=$!
+          trap 'kill "$stub" "$server" 2>/dev/null || true' EXIT
+          npm run build
+          npm run start -- --hostname 127.0.0.1 &
+          server=$!
+          for i in {1..60}; do if curl -fsS http://127.0.0.1:3000/ >/dev/null; then break; fi; sleep 1; done
+          node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch();try{const p=await b.newPage();const r=await p.goto("http://127.0.0.1:3000/");if(!r || !r.ok()) throw Error("Homepage failed");if(!(await p.locator("body").innerText()).includes("Христос")) throw Error("Missing site title")}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})'
+          export CHROME_PATH=$(node -p 'require("playwright").chromium.executablePath()')
+          "$RUNNER_TEMP/qa/node_modules/.bin/lighthouse" http://127.0.0.1:3000/ --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path="$RUNNER_TEMP/lighthouse.json" --only-categories=performance,accessibility,seo
+          node -e 'const r=require(process.env.RUNNER_TEMP+"/lighthouse.json");for(const [k,v] of Object.entries(r.categories)) console.log(k,v.score)'
