@@ -19,7 +19,7 @@ export function normalizeTopicText(value: string) {
 }
 export function matchesTopic(text: string, topic: Topic) {
   const normalized = normalizeTopicText(text)
-  return topic.words.some(word => normalized.includes(normalizeTopicText(word)))
+  return text.toLocaleLowerCase("ru").replace(/ё/g,"е").split(/\s+/).includes(topicHashtag(topic)) || topic.words.some(word => normalized.includes(normalizeTopicText(word)))
 }
 export function topicBySlug(slug: string) { return topics.find(t => t.slug === slug) }
 export const topicConnections: [string,string][] = [
@@ -32,4 +32,13 @@ export const topicConnections: [string,string][] = [
 export function relatedTopics(slug:string) {
   const related=new Set(topicConnections.flatMap(([a,b])=>a===slug?[b]:b===slug?[a]:[]))
   return topics.filter(t=>related.has(t.slug))
+}
+
+// An explicit editorial hashtag avoids copying unrelated blog posts into the collection.
+export const revelationTag="#откровения"
+export function hasRevelationTag(text:string) {
+  return /(?:^|[^\p{L}\p{N}_])#откровения(?![\p{L}\p{N}_])/iu.test(text)
+}
+export function topicHashtag(topic:Topic) {
+  return "#"+topic.title.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu,"_").replace(/_+$/,"")
 }

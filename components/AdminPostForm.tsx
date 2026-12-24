@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { savePost, signUploads } from "@/app/admin/actions"
+import { hasRevelationTag, revelationTag, topicHashtag, topics } from "@/lib/topics"
 
 export function ConfirmForm({ action, ids, extra, msg, className, children }: { action: (fd: FormData) => void | Promise<void>; ids: number[]; extra?: Record<string, string>; msg?: string; className?: string; children: ReactNode }) {
   return (
@@ -35,6 +36,18 @@ export function PostEditor({ initial }: { initial?: Initial }) {
   const move = (i: number, d: number) => setBlocks((a) => { const n = [...a]; const j = i + d; if (j < 0 || j >= n.length) return a; [n[i], n[j]] = [n[j], n[i]]; return n })
   const drop = (i: number) => setBlocks((a) => a.filter((_, x) => x !== i))
   const setText = (i: number, v: string) => setBlocks((a) => a.map((b, x) => (x === i && b.t === "text" ? { ...b, v } : b)))
+
+  const allText=blocks.flatMap(b=>b.t==="text"?[b.v]:[]).join("\n")
+  const inRevelations=hasRevelationTag(allText)
+  const containsTag=(tag:string)=>allText.split(/\s+/).includes(tag)
+  function toggleTag(tag:string,already:boolean){
+    setBlocks(items=>{
+      if(already)return items.map(b=>b.t==="text"?{...b,v:b.v.split(/(\s+)/).map(part=>part.toLocaleLowerCase("ru")===tag.toLocaleLowerCase("ru")?"":part).join("").trim()}:b)
+      const idx=items.findLastIndex(b=>b.t==="text")
+      if(idx<0)return [...items,{k:++seq,t:"text",v:tag}]
+      return items.map((b,i)=>i===idx&&b.t==="text"?{...b,v:b.v.trimEnd()+"\n\n"+tag}:b)
+    })
+  }
 
   function addFiles(list: FileList | null) {
     const files = [...(list ?? [])]
@@ -97,6 +110,14 @@ export function PostEditor({ initial }: { initial?: Initial }) {
           Дата публикации
           <input type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} required />
         </label>
+        <fieldset style={{border:"1px solid var(--line)",borderRadius:14,padding:12}}>
+          <legend>Размещение и темы</legend>
+          <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={inRevelations} onChange={()=>toggleTag(revelationTag,inRevelations)}/> Показать также в «Откровения от Духа»</label>
+          <p className="adm-hint">Пост публикуется один раз. Выбранные темы станут хештегами и помогут найти его в коллекциях и RSS.</p>
+          <div className="chips" style={{display:"flex",flexWrap:"wrap",gap:6}}>
+            {topics.map(t=>{const tag=topicHashtag(t),selected=containsTag(tag);return <button key={t.slug} type="button" className={selected?"chip chip--sage":"chip"} aria-pressed={selected} onClick={()=>toggleTag(tag,selected)}>{t.title}</button>})}
+          </div>
+        </fieldset>
       </section>
       <section className="adm-sec">
         <h2>Содержимое</h2>

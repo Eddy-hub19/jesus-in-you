@@ -41,12 +41,48 @@ html[data-ci-theme=night] :is(input:not([type=checkbox]):not([type=radio]),selec
 html[data-ci-theme=night] :is(input,textarea)::placeholder{color:var(--muted)}
 html[data-ci-theme=night] :focus-visible{outline-color:#f2bc9c}
 `;
+const PALETTE_KEY="christinyou-palette-v1", FORMAT_KEY="christinyou-format-v1"
+const palettes=[["classic","Персиковая"],["ocean","Морская"],["forest","Шалфей"],["lilac","Лаванда"]] as const
+const formats=[["classic","Обычный"],["compact","Компактный"],["reading","Для чтения"]] as const
+type Palette=typeof palettes[number][0]
+type Format=typeof formats[number][0]
+const evening=()=>{const hour=new Date().getHours();return hour>=19||hour<7}
 export default function ThemeControls(){
- const pathname=usePathname();const [night,setNight]=useState(false);const [automatic,setAutomatic]=useState(false);const [admin,setAdmin]=useState(false);const [ready,setReady]=useState(false);const [motionOff,setMotionOff]=useState(false);
- const evening=()=>{const hour=new Date().getHours();return hour>=19||hour<7};
- useEffect(()=>{const management=pathname.startsWith("/admin")||(pathname==="/media"&&new URLSearchParams(location.search).get("manage")==="1");setAdmin(management);let stored="light";try{stored=localStorage.getItem(KEY)||"light"}catch{}const auto=stored==="auto";const value=auto?evening():stored==="night";setAutomatic(auto);setNight(value);let off=false;try{off=localStorage.getItem(MOTION_KEY)==="off"}catch{}setMotionOff(off);document.documentElement.dataset.motion=off?"off":"on";setReady(true);document.documentElement.dataset.ciTheme=!management&&value?"night":"light";if(auto&&!management){const timer=setInterval(()=>{const current=evening();setNight(current);document.documentElement.dataset.ciTheme=current?"night":"light"},60_000);return()=>clearInterval(timer)}},[pathname]);
- function toggle(){const next=!night;setNight(next);setAutomatic(false);document.documentElement.dataset.ciTheme=next?"night":"light";try{localStorage.setItem(KEY,next?"night":"light");}catch{}}
- function toggleAutomatic(){const next=!automatic;setAutomatic(next);if(next){const current=evening();setNight(current);document.documentElement.dataset.ciTheme=current?"night":"light";try{localStorage.setItem(KEY,"auto")}catch{}}else{try{localStorage.setItem(KEY,night?"night":"light")}catch{}}}
+ const pathname=usePathname()
+ const [night,setNight]=useState(false),[automatic,setAutomatic]=useState(false),[admin,setAdmin]=useState(false),[ready,setReady]=useState(false),[motionOff,setMotionOff]=useState(false)
+ const [palette,setPalette]=useState<Palette>("classic"),[format,setFormat]=useState<Format>("classic")
+ useEffect(()=>{
+  const management=pathname.startsWith("/admin")||(pathname==="/media"&&new URLSearchParams(location.search).get("manage")==="1")
+  setAdmin(management)
+  let stored="light",off=false,p:Palette="classic",f:Format="classic"
+  try{
+   stored=localStorage.getItem(KEY)||"light";off=localStorage.getItem(MOTION_KEY)==="off"
+   p=palettes.find(([key])=>key===localStorage.getItem(PALETTE_KEY))?.[0]??"classic"
+   f=formats.find(([key])=>key===localStorage.getItem(FORMAT_KEY))?.[0]??"classic"
+  }catch{}
+  const auto=stored==="auto",value=auto?evening():stored==="night"
+  setAutomatic(auto);setNight(value);setMotionOff(off);setPalette(p);setFormat(f)
+  const d=document.documentElement.dataset
+  d.motion=off?"off":"on";d.ciTheme=!management&&value?"night":"light"
+  d.ciPalette=management?"classic":p;d.ciFormat=management?"classic":f;setReady(true)
+ },[pathname])
+ useEffect(()=>{
+  if(!ready||admin||!automatic)return
+  const timer=setInterval(()=>{const current=evening();setNight(current);document.documentElement.dataset.ciTheme=current?"night":"light"},60_000)
+  return()=>clearInterval(timer)
+ },[ready,admin,automatic])
+ function toggle(){const next=!night;setNight(next);setAutomatic(false);document.documentElement.dataset.ciTheme=next?"night":"light";try{localStorage.setItem(KEY,next?"night":"light")}catch{}}
+ function toggleAutomatic(){const next=!automatic;setAutomatic(next);if(next){const current=evening();setNight(current);document.documentElement.dataset.ciTheme=current?"night":"light"}try{localStorage.setItem(KEY,next?"auto":night?"night":"light")}catch{}}
  function toggleMotion(){const off=!motionOff;setMotionOff(off);document.documentElement.dataset.motion=off?"off":"on";try{localStorage.setItem(MOTION_KEY,off?"off":"on")}catch{}}
- return <><style>{rules}</style>{ready&&!admin&&<div className="ci-theme-bar"><button type="button" className="ci-theme-toggle" aria-pressed={night&&!automatic} onClick={toggle}>{night?"☀ Светлый режим":"☾ Ночной режим"}</button><button type="button" className="ci-theme-toggle" aria-pressed={automatic} onClick={toggleAutomatic} title="Автоматически менять тему по местному времени: тёмная с 19:00 до 07:00">{automatic?"◐ Авто включено":"◐ По времени"}</button><button type="button" className="ci-motion-toggle" aria-pressed={motionOff} onClick={toggleMotion}>{motionOff?"Включить эффекты":"Без анимации"}</button></div>}</>;
+ function choosePalette(p:Palette){setPalette(p);document.documentElement.dataset.ciPalette=p;try{localStorage.setItem(PALETTE_KEY,p)}catch{}}
+ function chooseFormat(f:Format){setFormat(f);document.documentElement.dataset.ciFormat=f;try{localStorage.setItem(FORMAT_KEY,f)}catch{}}
+ return <><style>{rules}</style>{ready&&!admin&&<div className="ci-theme-bar ci-appearance-bar">
+  <details className="ci-appearance"><summary><span aria-hidden="true" className="ci-appearance-dots"><i/><i/><i/></span> Оформление сайта <span aria-hidden="true">⌄</span></summary>
+   <div className="ci-appearance-panel">
+    <fieldset><legend>Тема</legend><div className="ci-appearance-options"><button type="button" className="ci-theme-toggle" aria-pressed={night&&!automatic} onClick={toggle}>{night?"☀ Светлый режим":"☾ Ночной режим"}</button><button type="button" className="ci-theme-toggle" aria-pressed={automatic} onClick={toggleAutomatic} title="Тёмная тема с 19:00 до 07:00 по местному времени">◐ По времени</button><button type="button" className="ci-theme-toggle" aria-pressed={motionOff} onClick={toggleMotion}>{motionOff?"Включить эффекты":"Без анимации"}</button></div></fieldset>
+    <fieldset><legend>Цветовая палитра</legend><div className="ci-appearance-options">{palettes.map(([key,label])=><button type="button" className="ci-theme-toggle ci-palette-choice" data-palette={key} aria-pressed={palette===key} key={key} onClick={()=>choosePalette(key)}><i aria-hidden="true"/>{label}</button>)}</div></fieldset>
+    <fieldset><legend>Формат страницы</legend><div className="ci-appearance-options">{formats.map(([key,label])=><button type="button" className="ci-theme-toggle" aria-pressed={format===key} key={key} onClick={()=>chooseFormat(key)}>{label}</button>)}</div></fieldset>
+   </div>
+  </details>
+ </div>}</>;
 }

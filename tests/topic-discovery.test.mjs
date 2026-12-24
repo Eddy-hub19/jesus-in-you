@@ -22,3 +22,19 @@ test("extended sermon metadata validates dates and event types",()=>{
   assert.equal(data.eventPlace,"Mestre");assert.equal(data.eventType,"Встреча")
   assert.equal(extendedSermonDetails(undefined,"",2,"2026-12-23","","unknown").part,undefined)
 })
+
+test("revelation publications use an explicit tag and manually selected topics",async()=>{
+  const {hasRevelationTag,topicHashtag}=await import("../lib/topics.ts")
+  assert.equal(hasRevelationTag("Откровения от Духа"),false)
+  assert.equal(hasRevelationTag("Текст #ОТКРОВЕНИЯ"),true)
+  assert.equal(hasRevelationTag("#откровения_архив"),false)
+  for(const t of topics)assert.equal(matchesTopic(topicHashtag(t),t),true,t.slug)
+})
+
+test("grouped navigation preserves core destinations and uses unique local links",async()=>{
+  const {navigationGroups,localSiteUrl}=await import("../lib/site-navigation.ts")
+  const links=navigationGroups.flatMap(g=>g.links.map(l=>l.href))
+  assert.equal(new Set(links).size,links.length)
+  for(const href of links)assert.equal(localSiteUrl(href),true,href)
+  for(const href of ["/#about","/#story","/ministry","/ministry-hub","/blog","/books","/media","/questions","/questions#prayers","/topics","/sermons","/saved","/worship","/my-testimonies","/#testimonies","/#connect-ministry","/#support","/search","/feeds","/install","/b/otkroveniya"])assert.ok(links.includes(href),href)
+})
