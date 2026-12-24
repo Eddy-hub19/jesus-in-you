@@ -43,7 +43,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
       {open && <div className="burger__back" onClick={()=>close(true)}/>}
       <div ref={panel} className={`burger__panel${open ? " is-open" : ""}`} id="burger-panel" hidden={!open}>
         <div className="burger__welcome"><img src="/img/daniil-white-1.webp" width="64" height="64" alt=""/><div><strong>Куда отправимся?</strong><a href="/guide" className="textlink" onClick={()=>close()}>С чего начать? →</a></div></div>
-        <div className="ci-menu-quick"><a href="/" onClick={()=>close()}>Главная</a><a href="/search" onClick={()=>close()}>Поиск</a><a href="/saved" onClick={()=>close()}>Избранное</a></div>
+        <div className="ci-menu-quick"><a href="/" onClick={()=>close()}>Главная</a><a href="/search" onClick={()=>close()}>Поиск</a><a href="/saved" onClick={()=>close()}>Избранное</a><a href="/account" onClick={()=>close()}>Мой аккаунт</a></div>
         <nav className="ci-menu-groups" aria-label="Все разделы сайта">
           {navigationGroups.map(g=><details className="ci-menu-group" name="ci-menu-group" key={g.id} data-tone={g.tone}>
             <summary><span><strong>{g.title}</strong><small>{g.description}</small></span><span className="ci-menu-chevron" aria-hidden="true">⌄</span></summary>

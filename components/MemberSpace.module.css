@@ -1,0 +1,25 @@
+.shell{max-width:1060px;margin:0 auto;padding:clamp(18px,4vw,48px) 18px 110px;color:var(--ink);font:inherit}
+.hero{background:linear-gradient(125deg,#d9e8dd,#d9e4ed 52%,#eadced);border:1px solid #c9d5d3;border-radius:26px;padding:clamp(20px,4vw,34px);display:flex;align-items:center;gap:18px;color:#243b38;box-shadow:0 12px 30px #213c3310}
+.hero img{width:clamp(68px,18vw,112px);height:auto;flex:none;border-radius:24px}
+.hero h1{font-size:clamp(30px,5vw,47px);line-height:1.04;margin:0 0 8px;letter-spacing:-.04em}
+.hero p{margin:0;line-height:1.55}.hero a{color:inherit}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 16px}
+.tabs button,.button,.secondary{padding:10px 16px;border:1px solid var(--line);border-radius:14px;min-height:44px;background:var(--card);color:var(--ink);font:600 .94rem/1.35 var(--font);cursor:pointer}
+.tabs button[aria-pressed=true],.button{background:#356a56;color:#fff;border-color:#356a56}
+.button:disabled,.secondary:disabled{opacity:.55;cursor:not-allowed}
+.secondary:hover,.tabs button:hover{border-color:#6b947f}
+.panel,.post{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px);margin:12px 0;color:var(--ink)}
+.panel h2,.post h2{margin:0 0 12px;font-size:clamp(20px,3vw,26px)}
+.panel h3{margin:8px 0}.panel p,.post p{line-height:1.6;margin:8px 0 12px}
+.subtle{color:var(--muted-strong);font-size:.9rem}.notice{padding:12px 14px;border:1px solid var(--line);border-left:4px solid #719b86;border-radius:12px;background:var(--card);color:var(--ink);line-height:1.55;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid a{display:block;color:var(--ink);text-decoration:none;padding:17px;border-radius:15px;background:var(--card);border:1px solid var(--line)}
+.grid a strong,.grid a small{display:block}.grid a small{color:var(--muted-strong);margin-top:5px}
+.form{display:grid;gap:12px}.form label{display:grid;gap:6px;color:var(--ink);font-weight:600}.form input:not([type=checkbox]):not([type=radio]),.form textarea,.form select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:var(--bg);color:var(--ink);font:inherit;min-height:44px;box-sizing:border-box}.form textarea{resize:vertical;min-height:100px}
+.form .check{display:flex;align-items:flex-start;font-weight:400}.check input{margin-top:5px;flex:none;accent-color:#356a56}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.avatarRow{display:flex;gap:8px;flex-wrap:wrap}.avatarRow button{background:var(--bg);border:2px solid var(--line);border-radius:15px;padding:4px;cursor:pointer}.avatarRow button[aria-pressed=true]{border-color:#356a56;box-shadow:0 0 0 2px #8cbaa5}.avatarRow img{display:block;width:60px;height:60px;object-fit:contain}
+.author{display:flex;align-items:center;gap:12px;margin-bottom:12px}.author img{width:49px;height:49px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.author a,.shell .link{color:var(--accent-ink);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.post .body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}.post h3{font-size:1.28rem;overflow-wrap:anywhere;color:var(--ink)}.tag{display:inline-block;font-size:.81rem;padding:5px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-weight:600}
+.entries{display:grid;gap:10px}.entry{border:1px solid var(--line);background:var(--bg);padding:14px;border-radius:14px;overflow-wrap:anywhere}.entry h3{margin:5px 0}.entry p{white-space:pre-wrap}
+.danger{color:var(--accent-ink)}.list{padding:0;list-style:none}.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.list a{color:var(--ink);overflow-wrap:anywhere}
+html[data-ci-theme=night] .hero{background:linear-gradient(125deg,#203f35,#263d4c 52%,#41364b);color:#f2e9df;border-color:#526357}
+@media(max-width:540px){.hero{align-items:flex-start;gap:12px}.hero h1{font-size:30px}.grid{grid-template-columns:1fr}.tabs button{flex:1 1 43%}.shell{padding-inline:13px}.list li{flex-wrap:wrap}.panel,.post{border-radius:17px}}
