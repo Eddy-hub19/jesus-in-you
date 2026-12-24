@@ -51,3 +51,8 @@
 .guidePanel .copy p{margin-bottom:14px}
 .guideTabs button:focus-visible,.guidePanel:focus-visible{outline:3px solid #527fa7;outline-offset:3px}
 @media(max-width:680px){.guidePanel{grid-template-columns:1fr}.guidePanel .visual{min-height:130px;max-height:180px}.guideTabs button{padding:8px 11px;font-size:.9rem}}
+:global(html[data-ci-theme=night]) .guidePanel{--base:#293f54;--end:#3b4e68;--line-art:#c4e0ff;--core:#2b475a}
+:global(html[data-ci-theme=night]) .guidePanel[data-art=sermon]{--base:#403151;--end:#57446c;--line-art:#e2ccff;--core:#403151}
+:global(html[data-ci-theme=night]) .guidePanel[data-art=path]{--base:#294035;--end:#3c5a46;--line-art:#c6ebcd;--core:#284035}
+:global(html[data-ci-theme=night]) .guidePanel[data-art=contact]{--base:#49362d;--end:#5e4337;--line-art:#ffdbc8;--core:#47352d}
+:global(html[data-ci-theme=night]) .guideTabs button[aria-selected=true]{background:#2c455d;color:#edf6ff;border-color:#557b9b}
