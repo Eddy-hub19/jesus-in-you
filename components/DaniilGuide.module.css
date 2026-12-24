@@ -18,6 +18,7 @@
 .chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{font-size:.75rem}
 .form{display:grid;gap:6px}.form label{font-size:.8rem;font-weight:650}.form>div{display:flex;gap:5px}
 .form input{min-width:0;flex:1;background:var(--bg);color:var(--ink);font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:12px;padding:10px}
+.form input::placeholder{color:var(--muted-strong);opacity:1}
 .form button{padding:8px 14px}
 .preference{display:flex;align-items:center;gap:7px;font-size:.75rem;color:var(--muted-strong)}
 :global(html[data-ci-theme=night]) .head{background:linear-gradient(135deg,#293e52,#4a365c);color:#f4eefc}
