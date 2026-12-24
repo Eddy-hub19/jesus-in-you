@@ -1716,3 +1716,14 @@ html[data-ci-format=reading] .homepage>section:not(.hero) .container{max-width:9
 @media(max-width:850px){.ci-route-options{grid-template-columns:repeat(2,minmax(0,1fr))}.ci-route-links{grid-template-columns:1fr}.ci-feed-grid{grid-template-columns:1fr}}
 @media(max-width:450px){.ci-route-options button{padding:11px;min-height:112px}.ci-route-intro img{width:80px}.ci-feed-art{flex-basis:76px}.ci-feed-copy{padding:12px}.ci-feed-filter label,.ci-feed-filter .btn{flex-basis:100%}.ci-path-grid{grid-template-columns:1fr}}
 html[data-ci-format=compact] .ci-route-options button{min-height:78px;padding:10px}html[data-ci-format=compact] .ci-feed-copy{padding:10px}
+
+
+/* Decorative infinite loops only: leave entrances, buttons' interactions and
+   reading/scrollytelling transitions untouched. Resume when near the viewport. */
+main .ci-ambient-offscreen { --ambient-play: paused; }
+main .ci-ambient-offscreen.hero,
+main .ci-ambient-offscreen.hero :is(.hero-orbit,.hero-botanical__sprig,.hero-botanical__cross,.hero__tilt,.float,.hero__cta .btn--accent),
+main .ci-ambient-offscreen.home-ornament span,
+main .ci-ambient-offscreen.home-featured__head::after {
+  animation-play-state: paused !important;
+}
