@@ -6,10 +6,10 @@ import type { Topic, Comment } from "@/lib/community"
 import s from "./Community.module.css"
 
 const date = (v:string) => new Date(v).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"})
-function MessageForm({action,prayer=false,reply=false}:{action:(s:CommunityState,fd:FormData)=>Promise<CommunityState>;prayer?:boolean;reply?:boolean}) {
+function MessageForm({action,prayer=false,reply=false,prefill=""}:{action:(s:CommunityState,fd:FormData)=>Promise<CommunityState>;prayer?:boolean;reply?:boolean;prefill?:string}) {
   const [state,dispatch,pending] = useActionState(action,null)
   const [again,setAgain] = useState(false)
-  const [body,setBody] = useState("")
+  const [body,setBody] = useState(prefill)
   if(state?.ok&&!again) return <div className={s.notice} role="status"><p>{state.msg}</p><button className="chip" type="button" onClick={()=>{setAgain(true);setBody("")}}>Написать ещё</button></div>
   const max=prayer?1500:1000
   return <form className={s.form} action={dispatch} onSubmit={()=>setAgain(false)}>
@@ -29,6 +29,7 @@ export function PrayerForm(){return <MessageForm action={submitPrayer} prayer/>}
 export default function CommunityThread({topic,comments}:{topic:Topic;comments:Comment[]}) {
   const [reply,setReply]=useState<number|null>(null)
   const [open,setOpen]=useState(false)
+  const [support,setSupport]=useState(false)
   const roots=comments.filter(c=>c.parent_id===null)
   const render=(c:Comment)=><><div className={s.byline}><b>{c.display_name||"Аноним"}</b><time dateTime={c.created_at}>{date(c.created_at)}</time></div><p className={s.body}>{c.body}</p></>
   return <section className={s.thread} aria-label="Комментарии">
@@ -40,7 +41,8 @@ export default function CommunityThread({topic,comments}:{topic:Topic;comments:C
       {reply===c.id&&<MessageForm action={submitComment.bind(null,topic,c.id)} reply/>}
       {comments.some(r=>r.parent_id===c.id)&&<ul className={s.replies}>{comments.filter(r=>r.parent_id===c.id).map(r=><li key={r.id}>{render(r)}</li>)}</ul>}
     </li>)}</ul>
-    <button className="btn btn--outline" type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?"Скрыть форму":"Написать комментарий"}</button>
-    {open&&<MessageForm action={submitComment.bind(null,topic,null)}/>}
+    <button className="btn btn--outline" type="button" aria-expanded={open} onClick={()=>{setOpen(!open);setSupport(false)}}>{open?"Скрыть форму":"Написать комментарий"}</button>
+    {topic.kind==="prayer"&&!open&&<button type="button" className="chip chip--sage" style={{margin:8}} onClick={()=>{setSupport(true);setOpen(true)}}>Молюсь за тебя</button>}
+    {open&&<MessageForm key={support?"support":"comment"} prefill={support?"Молюсь за тебя!":""} action={submitComment.bind(null,topic,null)}/> }
   </section>
 }

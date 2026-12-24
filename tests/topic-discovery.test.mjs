@@ -38,3 +38,19 @@ test("grouped navigation preserves core destinations and uses unique local links
   for(const href of links)assert.equal(localSiteUrl(href),true,href)
   for(const href of ["/#about","/#story","/ministry","/ministry-hub","/blog","/books","/media","/questions","/questions#prayers","/topics","/sermons","/saved","/worship","/my-testimonies","/#testimonies","/#connect-ministry","/#support","/search","/feeds","/install","/b/otkroveniya"])assert.ok(links.includes(href),href)
 })
+
+test("visitor journeys preserve real destinations and distinct routes",async()=>{
+  const {visitorJourneys,localSiteUrl}=await import("../lib/site-navigation.ts")
+  assert.equal(visitorJourneys.length,6)
+  assert.equal(new Set(visitorJourneys.map(r=>r.id)).size,visitorJourneys.length)
+  for(const route of visitorJourneys){assert.equal(route.links.length,3);for(const l of route.links)assert.ok(localSiteUrl(l.href))}
+  assert.ok(visitorJourneys.find(r=>r.id==="prayer").links.some(l=>l.href==="/contact"))
+})
+test("unified feed filters by kind, text and topic, sorts and deduplicates",async()=>{
+  const {filterPublications}=await import("../lib/topics.ts")
+  const item=(href,kind,date,searchable)=>({href,kind,date,searchable,title:"Материал",description:""})
+  const entries=[item("/blog/1","article","2026-12-01","Божья благодать"),item("/blog/2","revelation","2026-12-04","#благодать"),item("/word/2026-12-03","word","2026-12-03","Слово о молитве"),item("/blog/2","revelation","2026-12-04","#благодать"),item("//example.com","article","2026-12-05","благодать"),item("/blog/3","article","invalid","благодать")]
+  assert.deepEqual(filterPublications(entries,"all","",topicBySlug("grace")).map(x=>x.href),["/blog/2","/blog/1"])
+  assert.deepEqual(filterPublications(entries,"word","МОЛИТВЕ").map(x=>x.href),["/word/2026-12-03"])
+  assert.deepEqual(filterPublications(entries,"revelation","благодать").map(x=>x.href),["/blog/2"])
+})

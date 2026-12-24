@@ -34,6 +34,7 @@ export default function TikTokFeed({videos=[]}:{videos?:Video[]}) {
         <iframe ref={frame} title="Последние видео TikTok @godsgracewithme" src="/tiktok-feed.html" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="autoplay; fullscreen" referrerPolicy="no-referrer" style={{width:"100%",height,visibility:height?"visible":"hidden",border:0,display:"block",background:"transparent"}}/>
       </div>}
     </div>
-    {videos.length>0&&<div className={styles.library}><h3>Видео из медиатеки</h3><div className={styles.cards}>{videos.map(v=><a key={v.id} className={styles.card} href={v.url} target="_blank" rel="noopener noreferrer" data-cursor="play"><span className={styles.art} aria-hidden="true">▶</span><strong>{v.title}</strong><small>Смотреть в TikTok ↗</small></a>)}</div></div>}
+    {videos.length>0&&<div className={styles.library}><h3>Видео из медиатеки</h3><div className={styles.cards}>{videos.map(v=><a key={v.id} className={styles.card} href={v.url} target="_blank" rel="noopener noreferrer" data-cursor="play"><span className={styles.art} aria-hidden="true">▶</span><strong>{v.title}</strong><small>{Number.isFinite(Date.parse(v.created))?new Date(v.created).toLocaleDateString("ru-RU",{timeZone:"Europe/Rome"})+" · ":""}Смотреть в TikTok ↗</small></a>)}</div></div>}
+    <p className="ci-tiktok-library-link"><a className="textlink" href="/media?type=video">Все доступные видео в медиатеке →</a></p>
   </div></section>
 }

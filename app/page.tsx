@@ -166,12 +166,12 @@ export default async function Home() {
           </div>
         </div>
       </section>
-      <div className="container"><p><a className="textlink" href="/saved">Настроить личные подборки →</a> · <a className="textlink" href="/guide">Помощник по материалам →</a></p></div>
+      <div className="container"><p><a className="textlink" href="/saved">Мой путь · личные подборки →</a> · <a className="textlink" href="/guide">Помощник по материалам →</a></p></div>
       <div className="container"><PersonalShelf compact/></div>
       <HomeChapterNav/>
+      <VisitorRoutes />
       <HomeNavigation />
       <VisualGuide/>
-      <VisitorRoutes />
       <style>{".home-featured{padding:36px 0 24px}.home-featured__head{margin-bottom:20px}.home-featured__head h2{margin:0 0 6px}.home-featured__head p{margin:0;color:var(--ink)}.home-featured__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.home-featured__grid .card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border:1px solid #b9cddd;border-radius:20px;background:#e8f2fb;box-shadow:none}.home-featured__grid .card:nth-child(3n+2){background:#e5f2e9;border-color:#b4d2bf}.home-featured__grid .card:nth-child(3n){background:#f0eafa;border-color:#d0bee6}.home-featured__grid .card h3,.home-featured__grid .card p{margin:0;overflow-wrap:anywhere;color:#202b31}.home-featured__grid .card p{flex:1}.home-featured__grid .card__link{display:inline-flex;align-items:center;gap:6px;width:auto;height:auto;min-height:36px;padding:6px 12px;border-radius:20px;color:#fff;background:#263f54}.home-featured__more{margin-top:16px}.home-featured__more summary{cursor:pointer;font-weight:700;padding:10px 0}.home-featured__more[open] summary{margin-bottom:8px}[data-theme=dark] .home-featured__grid .card,.dark .home-featured__grid .card{background:#263747;border-color:#43596c}[data-theme=dark] .home-featured__grid .card h3,[data-theme=dark] .home-featured__grid .card p,.dark .home-featured__grid .card h3,.dark .home-featured__grid .card p{color:#f3f5f7}@media(max-width:900px){.home-featured__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.home-featured{padding:24px 0 16px}.home-featured__grid{grid-template-columns:1fr;gap:12px}.home-featured__grid .card{padding:16px}}"}</style>
       {cards.length > 0 && (
         <section className="home-featured" id="project-sections" aria-labelledby="home-featured-title">
