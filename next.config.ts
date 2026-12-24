@@ -11,7 +11,7 @@ const csp = [
   "font-src 'self' https://fonts.gstatic.com",
   `img-src 'self' data: blob: ${supa}`,
   `media-src 'self' blob: ${supa}`,
-  `connect-src 'self' ${supa} ${academySupabase}`,
+  `connect-src 'self' ${supa} ${academySupabase} https://nfzvnazymdxftwqwirja.supabase.co`,
   "object-src 'none'",
   "frame-src 'self' https://www.youtube-nocookie.com",
   "base-uri 'self'",

@@ -13,7 +13,7 @@ import { getStories } from "@/lib/stories"
 import { getBooks } from "@/lib/books"
 import { MAX_AUDIO_BYTES, MAX_AUDIO_MB, getGreeting, type Greeting } from "@/lib/greeting"
 import { MAX_BOOKS, MAX_BOOK_BYTES, MAX_BOOK_MB, type Book } from "@/lib/book-types"
-import { QCOLS, TESTIMONY_PREFIX, type Question } from "@/lib/questions"
+import { QCOLS, type Question } from "@/lib/questions"
 import { revalidateBlog, textToHtml, type Block } from "@/lib/posts"
 
 export type State = { ok?: boolean; msg?: string } | null
@@ -381,28 +381,24 @@ export async function answerQuestion(input: { id: number; question: string; answ
   const question = str(input.question, 1000)
   const answer = str(input.answer, 20000)
   if (!question) return { msg: "Текст вопроса не может быть пустым." }
+  if (input.publish && !answer) return { msg: "Чтобы опубликовать, напишите ответ." }
   const s = db()
-  const enhanced=await s.from("questions").select("answered_at,show_name,question,discussion_consent").eq("id",input.id).maybeSingle()
-  const {data:cur,error:e1}=enhanced.error ? await s.from("questions").select("answered_at,show_name,question").eq("id",input.id).maybeSingle() : enhanced
+  const { data: cur, error: e1 } = await s.from("questions").select("answered_at").eq("id", input.id).maybeSingle()
   if (e1 || !cur) return { msg: "Вопрос не найден." }
-  if (question.startsWith(TESTIMONY_PREFIX) !== cur.question.startsWith(TESTIMONY_PREFIX)) return {msg:"Нельзя менять тип сообщения."}
-  const consent = "discussion_consent" in cur && cur.discussion_consent === true && !cur.question.startsWith(TESTIMONY_PREFIX)
-  if(input.publish && !answer && !consent) return {msg:"Для публикации без ответа нужно согласие автора."}
   const row = {
     question,
     answer: answer || null,
-    show_name: !!input.showName && cur.show_name,
-    is_published: input.publish && (!!answer || consent),
+    show_name: !!input.showName,
+    is_published: input.publish && !!answer,
     answered_at: answer ? cur.answered_at ?? new Date().toISOString() : null,
   }
   const { data, error } = await s.from("questions").update(row).eq("id", input.id).select(QCOLS).single()
   if (error) {
-    console.error("answerQuestion failed:", error.code)
+    console.error("answerQuestion failed:", error.message)
     return { msg: "Не удалось сохранить." }
   }
   revalidatePath("/")
-  revalidatePath("/questions")
-  return { ok: true, msg: row.is_published ? "Опубликовано на сайте." : "Сохранено (на сайте не показывается).", q: { ...data, discussion_consent: consent } as Question }
+  return { ok: true, msg: row.is_published ? "Опубликовано на сайте." : "Сохранено (на сайте не показывается).", q: data as Question }
 }
 
 export async function deleteQuestion(id: number): Promise<{ ok?: boolean; msg?: string }> {
@@ -411,7 +407,6 @@ export async function deleteQuestion(id: number): Promise<{ ok?: boolean; msg?: 
   const { error } = await db().from("questions").delete().eq("id", id)
   if (error) return { msg: "Не удалось удалить." }
   revalidatePath("/")
-  revalidatePath("/questions")
   return { ok: true }
 }
 

@@ -10,7 +10,7 @@ export default function CommunityPrayers({prayers,comments,available}:{prayers:P
       <div className={s.prayers}>{prayers.map(p=><article key={p.id} className={s.prayer} id={"prayer-"+p.id}>
         <div className={s.byline}><b>{p.display_name||"Аноним"}</b><time dateTime={p.created_at}>{new Date(p.created_at).toLocaleDateString("ru-RU",{timeZone:"Europe/Rome"})}</time></div>
         <p className={s.body}>{p.body}</p><a className="textlink" href={"#prayer-"+p.id}>Ссылка на просьбу</a>
-        <CommunityThread topic={{kind:"prayer",id:p.id}} comments={comments.filter(c=>c.prayer_id===p.id)}/>
+        <CommunityThread topic={{kind:"prayer",id:p.id}} comments={comments.filter(c=>c.topic_id===p.id)}/>
       </article>)}</div>
       {!prayers.length&&<p className="posts-empty">Пока нет опубликованных молитвенных просьб.</p>}
       <h3 id="new-prayer">Оставить молитвенную просьбу для сообщества</h3><PrayerForm/>

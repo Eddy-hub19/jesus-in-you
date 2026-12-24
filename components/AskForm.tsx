@@ -2,9 +2,10 @@
 
 import { useActionState, useEffect, useId, useState } from "react"
 import { askQuestion, type AskState } from "@/app/ask/actions"
+import { submitCommunityQuestion } from "@/app/community/actions"
 
 export default function AskForm({community=false}:{community?:boolean}) {
-  const [s, action, pending] = useActionState<AskState, FormData>(askQuestion, null)
+  const [s, action, pending] = useActionState<AskState, FormData>((state, data) => community && data.get("discussion_consent") === "on" ? submitCommunityQuestion(state,data) : askQuestion(state,data), null)
   return <AskUI s={s} action={action} pending={pending} community={community} />
 }
 

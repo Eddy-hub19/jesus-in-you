@@ -23,7 +23,6 @@ import { GreetingEditor } from "@/components/AdminGreeting"
 import { getGreeting } from "@/lib/greeting"
 import AdminPosts from "@/components/AdminPosts"
 import AdminCommunity from "@/components/AdminCommunity"
-import { getCommunityAdmin } from "@/lib/community"
 
 export const metadata: Metadata = { title: "Админка", robots: { index: false, follow: false } }
 export const dynamic = "force-dynamic"
@@ -38,7 +37,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (s === "posts") body = <AdminPosts posts={await loadPosts(true)} theme={await getBlogTheme()} />
   else if (s === "cards") body = <CardsEditor initial={await getCards()} />
   else if (s === "questions") { const qs = await getAllQuestions(); body = <QuestionsAdmin initial={qs.items} available={qs.available} sql={QUESTIONS_SQL} /> }
-  else if (s === "community") body = <AdminCommunity {...await getCommunityAdmin()}/>
+  else if (s === "community") body = <AdminCommunity/>
   else if (s === "quizzes") body = <QuizzesEditor initial={await getQuizzes()} />
   else if (s === "stories") body = <StoriesEditor initial={await getStories()} />
   else if (s === "books") body = <BooksEditor initial={await getBooks()} />
