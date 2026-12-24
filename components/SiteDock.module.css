@@ -18,3 +18,4 @@
 }
 @keyframes icon-in{from{transform:translateY(3px) scale(.9);opacity:.65}to{transform:translateY(0) scale(1);opacity:1}}
 :global(html[data-motion=off]) .dock svg{animation:none;transform:none}
+:global(html[data-ci-theme=night]) .dock a[aria-current=page],:global(html[data-ci-theme=night]) .action[aria-pressed=true]{background:linear-gradient(135deg,#2b443a,#2e435d);color:#f2faff;border-color:#53746d}

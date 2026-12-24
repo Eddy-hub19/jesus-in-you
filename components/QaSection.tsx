@@ -22,7 +22,7 @@ export default async function QaSection() {
             <h2 id="qa-title">Анонимные вопросы от зрителей<span className="dot">.</span></h2>
             <p>Задай свой вопрос, и я отвечу на него здесь</p>
           </div>
-          <a className="textlink" href="/questions">Все вопросы <span aria-hidden="true">→</span></a>
+          <a className="textlink" href="/questions">Все вопросы и обсуждения <span aria-hidden="true">→</span></a>
         </div>
         {slides.length > 0 && <QaSlider items={slides} />}
         <QaAsk />

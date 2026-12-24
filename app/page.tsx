@@ -17,6 +17,7 @@ import FeaturedAudio from "@/components/FeaturedAudio"
 import DailyWordHome from "@/components/DailyWord"
 import Testimonies from "@/components/Testimonies"
 import TikTokFeed from "@/components/TikTokFeed"
+import { recentTikTokVideos } from "@/lib/media-item"
 import { getPublishedTestimonies, TESTIMONY_PREFIX, authorOf } from "@/lib/questions"
 import HomeBlog from "@/components/HomeBlog"
 import HomeTextPreview from "@/components/HomeTextPreview"
@@ -256,7 +257,7 @@ export default async function Home() {
           </div>
 
           <HomeBlog /></div></section>
-      <TikTokFeed />
+      <TikTokFeed videos={await recentTikTokVideos()}/>
       {slot("blog")}
       <QaSection />
       <Testimonies testimonies={testimonies} />

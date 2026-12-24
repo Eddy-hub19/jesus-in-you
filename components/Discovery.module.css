@@ -46,3 +46,8 @@ a.card:hover,.node:hover{transform:translateY(-2px);box-shadow:0 9px 22px #40362
 .topicCard small{font-size:.9rem;line-height:1.45}
 .topicCard[aria-pressed=true]{border-color:#66518e;box-shadow:0 0 0 2px #a88cce66}
 .topicCard:focus-visible,.toolButtons button:focus-visible{outline:3px solid #527fa7;outline-offset:3px}
+:global(html[data-ci-theme=night]) .eyebrow{color:var(--accent-ink)}
+:global(html[data-ci-theme=night]) .peach{background:linear-gradient(135deg,#473126,#5b3e31);color:#fff0e4}
+:global(html[data-ci-theme=night]) .sky{background:linear-gradient(135deg,#293f54,#35536d);color:#edf6ff}
+:global(html[data-ci-theme=night]) .sage{background:linear-gradient(135deg,#293d30,#3d5941);color:#eaf8eb}
+:global(html[data-ci-theme=night]) .violet{background:linear-gradient(135deg,#3b2e50,#55416e);color:#f6eeff}
