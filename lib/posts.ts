@@ -101,5 +101,7 @@ export async function getPost(id: number): Promise<Post | null> {
 export function revalidateBlog() {
   revalidatePath("/")
   revalidatePath("/blog")
+  revalidatePath("/b/otkroveniya")
+  revalidatePath("/topics/[slug]", "page")
   revalidatePath("/blog/[id]", "page")
 }

@@ -60,16 +60,11 @@ export function Header({ base = "" }: { base?: string }) {
           <span>Христос в тебе<span className="dot">.</span></span>
         </a>
         <nav className="nav" aria-label="Основное меню">
-          <a href={`${base}#about`}>Обо мне</a>
-          <a href={`${base}#story`}>Моя история</a>
-          <a href="/ministry">Служение</a>
-          <a href="/ministry-hub">Портфолио служения</a>
-          <a href={`${base}#blog`}>Блог</a>
-
-          <a href="/search">Поиск</a>
-          <a href="/books">Книги</a>
-          <a href="/media">Медиатека</a>
-          <a href={`${base}#connect-ministry`}>Контакты</a>
+          <a href="/#nav-about">Обо мне</a>
+          <a href="/#nav-materials">Библиотека</a>
+          <a href="/#nav-media">Медиа</a>
+          <a href="/#nav-community">Сообщество</a>
+          <a href="/#nav-contact">Связаться</a>
         </nav>
         <a className="btn btn--dark header__write" href="https://t.me/daniilbielikov" aria-label="Написать мне в Telegram"
           >Написать мне <svg className="arr" aria-hidden="true"><use href="#i-up" /></svg
