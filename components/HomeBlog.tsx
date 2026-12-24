@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { fmt, loadPosts, plain } from "@/lib/posts"
 import styles from "./HomeBlog.module.css"
+import ReadingMeta from "./ReadingMeta"
 
 function Ornament({ variant }: { variant: number }) {
   return <svg viewBox="0 0 240 120" className={styles.art} fill="none" aria-hidden="true">
@@ -28,6 +29,7 @@ export default async function HomeBlog() {
         <div className={styles.body}>
           <time dateTime={post.at}>{fmt(post.at)}</time>
           <h3>{title}</h3>
+          <ReadingMeta text={excerpt}/>
           {excerpt && excerpt !== title && <p>{excerpt}</p>}
           <span className={styles.read}>Читать статью <span aria-hidden="true">→</span></span>
         </div>

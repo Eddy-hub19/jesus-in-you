@@ -1,0 +1,20 @@
+.dock{position:fixed;z-index:75;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:7px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 10px 38px #24364c30;max-width:calc(100vw - 130px)}
+.dock a,.action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:65px;min-height:48px;padding:5px 9px;border:1px solid transparent;border-radius:16px;background:transparent;color:var(--ink);font:600 11px/1.2 var(--font);text-decoration:none;cursor:pointer;transition:background .18s,transform .18s}
+.dock svg{width:21px;height:21px;flex:none}
+.dock a[aria-current=page],.action[aria-pressed=true]{background:linear-gradient(135deg,#dcece3,#dce8f8);color:#25433e;border-color:#9bb9b4}
+.dock a:focus-visible,.action:focus-visible{outline:2px solid #477fbd;outline-offset:1px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.dock a:hover,.action:hover{background:#799fc323;transform:translateY(-2px)}}
+@media(max-width:639px){
+ .dock{bottom:0;left:0;right:0;transform:none;max-width:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;border-radius:18px 18px 0 0;padding:5px 5px max(5px,env(safe-area-inset-bottom));box-shadow:0 -4px 22px #24364c1c}
+ .dock a,.action{min-width:0;min-height:48px;padding:4px 1px;border-radius:12px;font-size:clamp(9px,2.7vw,11px)}
+}
+:global(body):has(.dock){padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+:global(body):has(.dock) :global(.totop),:global(body):has(.dock) :global(.qz-fab){bottom:calc(90px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){.dock a,.action{transition:none}}
+:global(html[data-motion=off]) .dock a,:global(html[data-motion=off]) .action{transition:none;transform:none}
+@media(prefers-reduced-motion:no-preference){
+ .dock a[aria-current=page] svg{animation:icon-in .32s ease-out}
+ .dock a:active svg,.action:active svg{transform:scale(.88)}
+}
+@keyframes icon-in{from{transform:translateY(3px) scale(.9);opacity:.65}to{transform:translateY(0) scale(1);opacity:1}}
+:global(html[data-motion=off]) .dock svg{animation:none;transform:none}

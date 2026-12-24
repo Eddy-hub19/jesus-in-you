@@ -1,0 +1,16 @@
+.cursor{position:fixed;left:0;top:0;z-index:2000;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #fff9;border-radius:999px;background:#253c4a;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transform:translate3d(-100px,-100px,0) scale(.8);transition:opacity .15s,scale .15s;box-shadow:0 6px 20px #182b3a38}
+.visible{opacity:1;scale:1}
+.lens{position:relative;width:13px;height:13px;border:2px solid currentColor;border-radius:50%}
+.lens::after{content:"";position:absolute;width:7px;height:2px;right:-5px;bottom:-2px;background:currentColor;transform:rotate(48deg);border-radius:2px}
+.play{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid currentColor}
+.surprise{position:fixed;right:18px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:1000;display:flex;align-items:center;gap:14px;max-width:min(440px,calc(100vw - 32px));padding:16px 18px;border:1px solid #d6c6a9;border-radius:20px;background:linear-gradient(135deg,#fffaf2,#eaf3ea 62%,#eef1fb);color:#2c2a25;box-shadow:0 14px 40px #27231f24;animation:arrive .35s cubic-bezier(.2,.8,.2,1) both}
+.surprise strong{display:block;font-size:15px}
+.surprise p{margin:5px 0 0;font-size:14px;line-height:1.45}
+.surprise button{align-self:flex-start;border:0;background:transparent;color:inherit;font:inherit;font-size:24px;line-height:1;cursor:pointer}
+.spark{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#df805c;color:white;font-size:25px}
+@media(hover:hover) and (pointer:fine){:global([data-cursor="zoom"]),:global([data-cursor="play"]){cursor:none}}
+@keyframes arrive{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+html[data-ci-theme=night] .surprise{background:#302d27;color:#f4e9dc;border-color:#51493c}
+html[data-motion=off] .cursor{display:none}
+@media(any-hover:none),(pointer:coarse){.cursor{display:none}}
+@media(prefers-reduced-motion:reduce){.cursor{display:none}.surprise{animation:none}}

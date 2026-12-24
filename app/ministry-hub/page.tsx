@@ -1,9 +1,16 @@
 import type { Metadata } from "next"
+import MinistryTimeline from "@/components/MinistryTimeline"
+import MaterialSpotlight, { type SpotlightItem } from "@/components/MaterialSpotlight"
+import MeetingCalendar from "@/components/MeetingCalendar"
+import { CalendarButton, MinistryEventMap, type MinistryEvent } from "@/components/MinistryEventsTools"
+import { parseCoordinates, validCoordinates } from "@/lib/event-calendar.mjs"
+import { ministryPhases } from "@/lib/ministry-phases"
 import { randomUUID } from "crypto"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
-import { MaterialActions, MinistryGallery, SavedMaterials } from "@/components/MinistryTools"
+import { MaterialActions, SavedMaterials } from "@/components/MinistryTools"
+import MinistryGallery from "@/components/MinistryGallery"
 import MinistryLibrary, { type LibraryItem } from "@/components/MinistryLibrary"
 import { getMinistryPhotos } from "@/lib/cards"
 import { getBooks } from "@/lib/books"
@@ -16,13 +23,13 @@ import { db } from "@/lib/supabase"
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Портфолио служения", description: "Проповеди, история, фотографии, встречи и книги Даниила.", alternates: { canonical: "/ministry-hub" } }
 type Lang = "ru" | "uk" | "it" | "en"
-type Event = { id: string; title: string; date: string; time: string; place: string; description: string; url: string; archived: boolean }
+type Event = MinistryEvent
 const KEY = "ministry_events_v1"
 const copy = {
-  ru: { title: "Портфолио служения", lead: "Проповеди, история моего пути, встречи и материалы служения.", sermons: "Проповеди", timeline: "Моя хронология", gallery: "Галерея служения", events: "Ближайшие встречи", diary: "Дневник служения", books: "Мои книги", saved: "Избранное", all: "Все материалы", empty: "Пока нет опубликованных материалов.", original: "Материалы открываются на русском языке.", phases: [["Украина", "Я родился и вырос в Украине."], ["Переезд в Италию", "В подростковом возрасте я переехал в Италию и искал смысл жизни."], ["Встреча со Христом", "Читая об Иисусе, я узнал о вечной жизни во Христе."], ["Первая церковь", "Знакомые пригласили меня в церковь, где я впервые рассказал о своей вере."], ["Служение людям", "Сегодня я служу молодёжи, проповедую и преподаю Божье Слово."]], story: "Читать историю", open: "Открыть", home: "Главная", ministry: "О служении" },
-  uk: { title: "Портфоліо служіння", lead: "Проповіді, історія мого шляху, зустрічі та матеріали служіння.", sermons: "Проповіді", timeline: "Моя хронологія", gallery: "Галерея служіння", events: "Найближчі зустрічі", diary: "Щоденник служіння", books: "Мої книги", saved: "Обране", all: "Усі матеріали", empty: "Поки немає опублікованих матеріалів.", original: "Матеріали відкриваються російською мовою.", phases: [["Україна", "Я народився і виріс в Україні."], ["Переїзд до Італії", "Підлітком я переїхав до Італії та шукав сенс життя."], ["Зустріч із Христом", "Читаючи про Ісуса, я дізнався про вічне життя у Христі."], ["Перша церква", "Знайомі запросили мене до церкви, де я вперше розповів про свою віру."], ["Служіння людям", "Сьогодні я служу молоді, проповідую та навчаю Божого Слова."]], story: "Читати історію", open: "Відкрити", home: "Головна", ministry: "Про служіння" },
-  it: { title: "Il mio ministero", lead: "Predicazioni, storia del mio cammino, incontri e materiali.", sermons: "Predicazioni", timeline: "Il mio percorso", gallery: "Galleria", events: "Prossimi incontri", diary: "Diario del ministero", books: "I miei libri", saved: "Preferiti", all: "Tutti i materiali", empty: "Nessun materiale pubblicato per ora.", original: "I materiali si aprono in russo.", phases: [["Ucraina", "Sono nato e cresciuto in Ucraina."], ["Trasferimento in Italia", "Da adolescente mi sono trasferito in Italia e cercavo il senso della vita."], ["Incontro con Cristo", "Leggendo di Gesù ho scoperto la vita eterna in Cristo."], ["La prima chiesa", "Alcuni amici mi hanno invitato in chiesa, dove ho raccontato la mia fede."], ["Servire le persone", "Oggi servo i giovani, predico e insegno la Parola di Dio."]], story: "Leggi la storia", open: "Apri", home: "Home", ministry: "Il ministero" },
-  en: { title: "Ministry portfolio", lead: "Sermons, my story, meetings and ministry resources.", sermons: "Sermons", timeline: "My timeline", gallery: "Ministry gallery", events: "Upcoming meetings", diary: "Ministry journal", books: "My books", saved: "Saved", all: "All materials", empty: "No published materials yet.", original: "Materials open in Russian.", phases: [["Ukraine", "I was born and grew up in Ukraine."], ["Moving to Italy", "As a teenager I moved to Italy and searched for the meaning of life."], ["Meeting Christ", "Reading about Jesus, I learned of eternal life in Christ."], ["My first church", "Friends invited me to church, where I first shared my faith."], ["Serving people", "Today I serve young people, preach and teach the Word of God."]], story: "Read my story", open: "Open", home: "Home", ministry: "About the ministry" },
+  ru: { title: "Портфолио служения", lead: "Проповеди, история моего пути, встречи и материалы служения.", sermons: "Проповеди", timeline: "Моя хронология", gallery: "Галерея служения", events: "Ближайшие встречи", diary: "Дневник служения", books: "Мои книги", saved: "Избранное", all: "Все материалы", empty: "Пока нет опубликованных материалов.", original: "Материалы открываются на русском языке.", phases: ministryPhases.ru, story: "Читать историю", open: "Открыть", home: "Главная", ministry: "О служении" },
+  uk: { title: "Портфоліо служіння", lead: "Проповіді, історія мого шляху, зустрічі та матеріали служіння.", sermons: "Проповіді", timeline: "Моя хронологія", gallery: "Галерея служіння", events: "Найближчі зустрічі", diary: "Щоденник служіння", books: "Мої книги", saved: "Обране", all: "Усі матеріали", empty: "Поки немає опублікованих матеріалів.", original: "Матеріали відкриваються російською мовою.", phases: ministryPhases.uk, story: "Читати історію", open: "Відкрити", home: "Головна", ministry: "Про служіння" },
+  it: { title: "Il mio ministero", lead: "Predicazioni, storia del mio cammino, incontri e materiali.", sermons: "Predicazioni", timeline: "Il mio percorso", gallery: "Galleria", events: "Prossimi incontri", diary: "Diario del ministero", books: "I miei libri", saved: "Preferiti", all: "Tutti i materiali", empty: "Nessun materiale pubblicato per ora.", original: "I materiali si aprono in russo.", phases: ministryPhases.it, story: "Leggi la storia", open: "Apri", home: "Home", ministry: "Il ministero" },
+  en: { title: "Ministry portfolio", lead: "Sermons, my story, meetings and ministry resources.", sermons: "Sermons", timeline: "My timeline", gallery: "Ministry gallery", events: "Upcoming meetings", diary: "Ministry journal", books: "My books", saved: "Saved", all: "All materials", empty: "No published materials yet.", original: "Materials open in Russian.", phases: ministryPhases.en, story: "Read my story", open: "Open", home: "Home", ministry: "About the ministry" },
 }
 function validDate(s: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
@@ -52,11 +59,13 @@ async function addEvent(form: FormData) {
   if (!(await isAdmin())) redirect("/admin")
   const field = (name: string, max: number) => String(form.get(name) || "").trim().slice(0, max)
   const title = field("title", 100), date = field("date", 10), time = field("time", 5), place = field("place", 120), description = field("description", 600), rawUrl = field("url", 500), url = safeUrl(rawUrl)
+  const rawLat = field("lat", 24), rawLon = field("lon", 24), coordinates = parseCoordinates(rawLat, rawLon)
+  if ((rawLat || rawLon) && !coordinates) redirect("/ministry-hub?notice=invalid#events")
   if (!title || !validDate(date) || (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) || (rawUrl && !url)) redirect("/ministry-hub?notice=invalid#events")
   try {
     const events = await readEvents(true)
     if (events.length >= 100) throw new Error("Limit")
-    await storeEvents([{ id: randomUUID(), title, date, time, place, description, url, archived: false }, ...events])
+    await storeEvents([{ id: randomUUID(), title, date, time, place, description, url, archived: false, ...(coordinates || {}) }, ...events])
   } catch { redirect("/ministry-hub?notice=error#events") }
   redirect("/ministry-hub?notice=saved#events")
 }
@@ -98,7 +107,23 @@ export default async function MinistryHub({ searchParams }: { searchParams: Prom
     ...books.filter(b => /^[A-Za-z0-9_-]{1,120}$/.test(b.id)).map(b => ({ key: "book-" + b.id, kind: "book" as const, title: b.title, description: (b.description || "").slice(0, 220), href: "/books/" + b.id })),
     ...posts.filter(p => p.source === "manual" && !p.hidden && Number.isSafeInteger(p.id)).map(p => ({ key: "post-" + p.id, kind: "post" as const, title: p.title || plain(p.html).slice(0, 80), description: plain(p.html).slice(0, 220), href: "/blog/" + p.id }))
   ]
-  const nav = [["library", {ru:"Библиотека",uk:"Бібліотека",it:"Biblioteca",en:"Library"}[lang]],["sermons",t.sermons],["timeline",t.timeline],["gallery",t.gallery],["events",t.events],["diary",t.diary],["books",t.books],["saved",t.saved]]
+  const spotlightGroups: SpotlightItem[][] = [
+    notes.filter(p => !p.hidden && Number.isSafeInteger(p.id)).slice(0, 3).map(p => ({
+      key: "post-" + p.id, kind: "post", title: p.title || plain(p.html).slice(0, 80),
+      description: plain(p.html).slice(0, 200), href: "/blog/" + p.id
+    })),
+    books.filter(b => /^[A-Za-z0-9_-]{1,120}$/.test(b.id)).slice(0, 3).map(b => ({
+      key: "book-" + b.id, kind: "book", title: b.title,
+      description: (b.description || "").slice(0, 200), href: "/books/" + b.id,
+      cover: b.cover?.url && /^(https:\/\/[^\s]+|\/(?!\/)[^\s]+)$/.test(b.cover.url) ? b.cover.url : undefined
+    })),
+    sermons.filter(s => /^[A-Za-z0-9_-]{1,120}$/.test(s.id)).slice(0, 3).map(s => ({
+      key: "sermon-" + s.id, kind: "sermon", title: s.title,
+      description: s.scripture, href: "/media/item/" + s.id
+    }))
+  ]
+  const spotlight = [0, 1, 2].flatMap(i => spotlightGroups.flatMap(group => group[i] ? [group[i]] : []))
+  const nav = [["spotlight", {ru:"Витрина",uk:"Вітрина",it:"Vetrina",en:"Spotlight"}[lang]],["library", {ru:"Библиотека",uk:"Бібліотека",it:"Biblioteca",en:"Library"}[lang]],["sermons",t.sermons],["timeline",t.timeline],["gallery",t.gallery],["events",t.events],["diary",t.diary],["books",t.books],["saved",t.saved]]
   return <><Sprite/><Header base="/"/><style>{css + ".daniil-hero{float:right;width:clamp(88px,22vw,180px);height:auto;margin:0 0 8px 12px}.daniil-small{float:right;width:68px;height:auto;margin-left:10px}.hub-hero,.hub-section{display:flow-root}"}</style><main className="ministry-hub" lang={lang}><div className="container">
     <nav className="chips" aria-label={t.home}><a className="chip chip--sky" href="/">← {t.home}</a><a className="chip chip--sage" href="/ministry">{t.ministry}</a></nav>
     <section className="hub-hero"><img className="daniil-hero" src="/img/daniil-2.webp" alt="" width="180" height="180"/><p className="label">Христос в тебе</p><h1>{t.title}</h1><p>{t.lead}</p>
@@ -106,18 +131,23 @@ export default async function MinistryHub({ searchParams }: { searchParams: Prom
     </section>
     <nav className="chips" aria-label={t.title} style={{marginTop:16}}>{nav.map(([id,label],i) => <a key={id} className={"chip chip--"+["sky","sage","plum"][i%3]} href={"#"+id}>{label}</a>)}</nav>
     {lang !== "ru" && <p>{t.original}</p>}
+    <div id="spotlight" style={{scrollMarginTop:100}}><MaterialSpotlight items={spotlight} lang={lang}/></div>
     <MinistryLibrary items={libraryItems} lang={lang}/>
     <section id="sermons" className="hub-section"><img className="daniil-small" src="/img/daniil-0.webp" alt="" width="76" height="76"/><h2>{t.sermons}</h2>
       {sermons.length ? <ul className="hub-list">{sermons.map(s => <li key={s.id}><h3><a href={"/media/item/"+s.id}>{s.title}</a></h3>{s.scripture && <p>{s.scripture}</p>}<MaterialActions href={"/media/item/"+s.id} title={s.title} lang={lang}/></li>)}</ul> : <p>{t.empty}</p>}
       <p><a className="textlink" href="/media?category=Проповеди">{t.all} →</a></p>
     </section>
-    <section id="timeline" className="hub-section"><h2>{t.timeline}</h2><ol className="hub-list">{t.phases.map(([title,body],i)=><li key={title}><h3>{i+1}. {title}</h3><p>{body}</p></li>)}</ol><a className="textlink" href="/#story">{t.story} →</a></section>
-    <section id="gallery" className="hub-section"><h2>{t.gallery}</h2>{photos?.length ? <MinistryGallery photos={photos} lang={lang}/> : <p>{t.empty}</p>}</section>
+    <section id="timeline" className="hub-section"><MinistryTimeline lang={lang}/></section>
+    <section id="gallery" className="hub-section"><h2>{t.gallery}</h2>{photos?.length ? <MinistryGallery photos={photos.map((p,i) => ({src:p.url,alt:t.gallery + " " + (i+1),download:"/api/download/gallery/"+i}))} lang={lang}/> : <p>{t.empty}</p>}</section>
     <section id="events" className="hub-section"><h2>{t.events}</h2>
       {query.notice && <p role="status">{query.notice === "saved" ? "Событие сохранено." : query.notice === "invalid" ? "Проверьте поля и HTTPS-ссылку." : "Не удалось сохранить событие."}</p>}
-      {upcoming.length ? <ul className="hub-list">{upcoming.map(e=><li key={e.id}><h3>{e.title}</h3><p>{dateText(e.date,lang)} {e.time && "· " + e.time} {e.place && "· " + e.place}</p>{e.description && <p>{e.description}</p>}{safeUrl(e.url) && <a className="textlink" href={safeUrl(e.url)} rel="noopener noreferrer" target="_blank">{t.open} ↗</a>}</li>)}</ul> : <p>{t.empty}</p>}
+      {upcoming.length ? <ul className="hub-list">{upcoming.map(e=><li key={e.id}><h3>{e.title}</h3><p>{dateText(e.date,lang)} {e.time && "· " + e.time} {e.place && "· " + e.place}</p>{e.description && <p>{e.description}</p>}<CalendarButton event={e} lang={lang}/>{safeUrl(e.url) && <a className="textlink" href={safeUrl(e.url)} rel="noopener noreferrer" target="_blank">{t.open} ↗</a>}</li>)}</ul> : <p>{t.empty}</p>}
+      <MeetingCalendar events={events} today={today} lang={lang}/>
+      <MinistryEventMap events={events.filter(e => validCoordinates(e.lat,e.lon))} lang={lang}/>
       {admin ? <details className="hub-card"><summary>Управление календарём</summary><form action={addEvent} className="hub-form">
-        <label>Название<input name="title" required maxLength={100}/></label><label>Дата<input name="date" type="date" required/></label><label>Время (Италия)<input name="time" type="time"/></label><label>Место<input name="place" maxLength={120}/></label><label>Описание<textarea name="description" maxLength={600}/></label><label>Ссылка HTTPS<input name="url" type="url" maxLength={500}/></label><button className="btn btn--dark" type="submit">Добавить событие</button>
+        <label>Название<input name="title" required maxLength={100}/></label><label>Дата<input name="date" type="date" required/></label><label>Время (Италия)<input name="time" type="time"/></label><label>Место<input name="place" maxLength={120}/></label><label>Описание<textarea name="description" maxLength={600}/></label><label>Ссылка HTTPS<input name="url" type="url" maxLength={500}/></label>
+        <label>Широта места (необязательно, видна публично)<input name="lat" inputMode="decimal" maxLength={24}/></label>
+        <label>Долгота места (необязательно, видна публично)<input name="lon" inputMode="decimal" maxLength={24}/></label><button className="btn btn--dark" type="submit">Добавить событие</button>
       </form>{events.map(e=><form key={e.id} action={toggleEvent} style={{marginTop:12}}><input type="hidden" name="id" value={e.id}/><span>{e.date} · {e.title} </span><button className="chip" type="submit">{e.archived ? "Вернуть" : "Скрыть"}</button></form>)}</details> : <a className="textlink" href="/admin">Вход для управления календарём →</a>}
     </section>
     <section id="diary" className="hub-section"><img className="daniil-small" src="/img/daniil-1.webp" alt="" width="76" height="76"/><h2>{t.diary}</h2>{notes.length ? <ul className="hub-list">{notes.map(p=>{const title=p.title || plain(p.html).slice(0,70) || "Заметка"; return <li key={p.id}><h3><a href={"/blog/"+p.id}>{title}</a></h3><p>{plain(p.html).slice(0,160)}</p><MaterialActions href={"/blog/"+p.id} title={title} lang={lang}/></li>})}</ul> : <p>{t.empty}</p>}<a className="textlink" href="/blog">{t.all} →</a></section>

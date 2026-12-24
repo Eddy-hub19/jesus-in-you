@@ -36,6 +36,11 @@ export default function AdminMediaList({ items, edit, status, query }: {
           <label><input type="checkbox" name="sermon" defaultChecked={!!i.sermon || i.category === "Проповеди"} /> Это проповедь</label>
           <label>Место Писания<input style={field} name="scripture" defaultValue={i.sermon?.scripture} maxLength={120} /></label>
           <label>Проповедник<input style={field} name="speaker" defaultValue={i.sermon?.speaker} maxLength={100} /></label>
+          <label>Серия<input style={field} name="series" defaultValue={i.sermon?.series} maxLength={120} /></label>
+          <label>Номер в серии<input style={field} name="part" type="number" min={1} max={999} defaultValue={i.sermon?.part ?? ""} /></label>
+          <label>Дата служения<input style={field} name="eventDate" type="date" defaultValue={i.sermon?.eventDate ?? ""} /></label>
+          <label>Место служения<input style={field} name="eventPlace" maxLength={120} defaultValue={i.sermon?.eventPlace ?? ""} /></label>
+          <label>Событие<select style={field} name="eventType" defaultValue={i.sermon?.eventType ?? ""}><option value="">Не указано</option>{["Богослужение","Встреча","Конференция","Другое"].map(t=><option key={t}>{t}</option>)}</select></label>
           <label>Конспект проповеди<textarea style={field} name="notes" defaultValue={i.notes ?? ""} maxLength={20000} rows={8} /></label>
           <label>Минуты<input style={field} name="minutes" type="number" min={1} max={600} step={1} defaultValue={i.sermon?.minutes ?? ""} /></label>
         </fieldset>}

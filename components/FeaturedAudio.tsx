@@ -1,3 +1,4 @@
+import { ListenButton } from "@/components/ListeningPlayer"
 import { mediaRows } from "@/lib/media-catalog"
 import { MEDIA_PREFIX, validMediaId } from "@/lib/media-item"
 import type { MediaRecord } from "@/lib/media-item"
@@ -14,7 +15,7 @@ export default async function FeaturedAudio() {
   return <section className="about" aria-label="Слушать на сайте"><div className="container">
     <div className="sec-head"><h2>Слушать на сайте<span className="dot">.</span></h2></div>
     <div style={{ display: "grid", gap: 16 }}>{items.map(item => <article key={item.id} style={{ background: "#fffaf2", borderRadius: 16, padding: 18 }}>
-      <h3>{item.title}</h3><audio controls preload="none" src={item.url} style={{ width: "100%" }} />
+      <h3>{item.title}</h3><ListenButton track={{id:item.id,title:item.title,url:item.url,href:"/media/item/"+item.id}}/>
       <a className="textlink" href={"/media/item/" + item.id}>Открыть запись →</a>
     </article>)}</div>
     <a className="textlink" href="/media?type=audio">Вся аудиотека →</a>

@@ -1,7 +1,13 @@
+import ReadingExperience from "@/components/ReadingExperience"
+import { isPostStoragePath } from "@/lib/download-path"
+import RelatedMaterials from "@/components/RelatedMaterials"
+import RelatedTopics from "@/components/RelatedTopics"
+import { ReadingTracker } from "@/components/ReadingHistory"
 import { MaterialActions } from "@/components/MinistryTools"
 import PostMediaText from "@/components/PostMediaText"
 import MentorNote from "@/components/MentorNote"
 import ArticleDownload from "@/components/ArticleDownload"
+import QuoteCardMaker from "@/components/QuoteCardMaker"
 import ReadingProgress from "@/components/ReadingProgress"
 import RelatedArticles from "@/components/RelatedArticles"
 import { relatedPosts } from "@/lib/related-posts"
@@ -40,20 +46,24 @@ function Body({ p }: { p: Post }) {
       <>
         {p.blocks.map((b, i) =>
           b.t === "img" ? (
-            <img key={i} className="article__img" src={b.url} alt="" loading="lazy" />
+            <figure key={i}><img className="article__img" src={b.url} alt="" loading="lazy" />
+              {isPostStoragePath(b.path)&&<figcaption><a className="textlink" href={`/api/download/post/${p.id}/${i}`} download>Скачать фото ↓</a></figcaption>}
+            </figure>
           ) : (
             <PostMediaText key={i} text={b.v} />
           ),
         )}
       </>
     )
-  const ready = p.media.filter((m) => m.url)
+  const ready = p.media.map((m,index)=>({m,index})).filter(({m}) => m.url)
   return (
     <>
       {ready.length > 0 && (
         <div className="article__gallery">
-          {ready.map((m, i) => (
-            <Item key={i} m={m} />
+          {ready.map(({m,index}) => (
+            <figure key={index}><Item m={m}/>{m.path&&isPostStoragePath(m.path)&&<figcaption>
+              <a className="textlink" href={`/api/download/post/${p.id}/${index}`} download>Скачать файл ↓</a>
+            </figcaption>}</figure>
           ))}
         </div>
       )}
@@ -85,20 +95,24 @@ export default async function BlogPost({ params }: { params: Promise<{ id: strin
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <ReadingTracker href={"/blog/"+p.id} title={p.title || plain(p.html).slice(0,80) || "Статья"}/>
       <Sprite />
       <ReadingProgress />
       <Header base="/" />
       <main>
         <section className="blog">
           <div className="container">
-            <article className="article" id="reading-article">
+            <article className="article article--journal" id="reading-article">
               <a className="textlink" href="/blog">← Все статьи</a>
               <time dateTime={p.at}>{fmt(p.at)} · примерно {minutes} мин чтения</time>
               {p.title && <h1>{p.title}</h1>}
               <MentorNote pose="reading">Читайте статью в удобном темпе. Её можно сохранить для дальнейшего изучения.</MentorNote>
-              <Body p={p} />
+              <ReadingExperience href={"/blog/"+p.id} showProgress={false}><Body p={p} /></ReadingExperience>
+              <RelatedMaterials href={"/blog/"+p.id} text={(p.title || "")+" "+plain(p.html)}/>
+              <RelatedTopics text={(p.title || "")+" "+plain(p.html)}/>
               <MaterialActions href={"/blog/"+p.id} title={p.title || plain(p.html).slice(0,80) || "Статья"} />
               <ArticleDownload title={p.title || plain(p.html).slice(0,80) || "Статья"} text={p.blocks ? p.blocks.filter(b=>b.t==="text").map(b=>b.v).join("\n\n") : plain(p.html)} />
+              <QuoteCardMaker title={p.title || "Статья"} text={p.blocks ? p.blocks.filter(b=>b.t==="text").map(b=>b.v).join("\n\n") : plain(p.html)}/>
               <div className="post__links">
                 {p.url && (
                   <a className="textlink" href={p.url} target="_blank" rel="noopener noreferrer">

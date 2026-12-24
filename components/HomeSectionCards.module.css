@@ -1,0 +1,22 @@
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{--tint:#dcecf8;--edge:#98b7d1;--accent:#365f83;position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) 24px;align-items:start;gap:12px;padding:18px;border:1px solid var(--edge);border-radius:22px;background:linear-gradient(140deg,var(--card),var(--tint));color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.card[data-color="1"]{--tint:#e1efe2;--edge:#a5c5a9;--accent:#416e50}
+.card[data-color="2"]{--tint:#ede2f7;--edge:#c4addd;--accent:#6e4c91}
+.icon{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;background:var(--tint);color:var(--accent);border:1px solid var(--edge)}
+.icon svg{width:36px;height:36px}
+.copy{display:grid;gap:5px;min-width:0}
+.copy strong{font-size:clamp(1.05rem,1.8vw,1.3rem);line-height:1.2;overflow-wrap:anywhere}
+.copy>span{font-size:.92rem;line-height:1.4;color:var(--muted-strong);overflow-wrap:anywhere}
+.arrow{color:var(--accent);font-size:1.25rem;font-weight:700}
+.more{margin-top:14px}
+.more summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--ink)}
+.more[open] summary{margin-bottom:8px}
+.card:focus-visible,.more summary:focus-visible{outline:3px solid #527fa7;outline-offset:3px}
+:global(html[data-ci-theme=night]) .card{background:linear-gradient(140deg,var(--card),#303746);border-color:#526172}
+:global(html[data-ci-theme=night]) .icon{color:#263b48}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #30475d20}}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr;gap:10px}.card{padding:14px;grid-template-columns:44px minmax(0,1fr) 20px;gap:10px}.icon{width:44px;height:44px;border-radius:13px}.icon svg{width:30px;height:30px}}
+:global(html[data-motion=off]) .card{transition:none;transform:none}
+@media(prefers-reduced-motion:reduce){.card{transition:none;transform:none}}
+.card::after{content:"";position:absolute;right:0;top:0;width:54px;height:24px;pointer-events:none;opacity:.35;background:repeating-linear-gradient(135deg,transparent 0 5px,var(--edge) 5px 6px,transparent 6px 10px);clip-path:polygon(25% 0,100% 0,100% 100%)}

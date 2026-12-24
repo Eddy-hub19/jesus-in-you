@@ -1,0 +1,27 @@
+.story{margin:18px 0}
+.switch,.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.switch button[aria-pressed=true]{border:2px solid #547da3}
+.panel{display:grid;grid-template-columns:minmax(110px,.35fr) minmax(0,1fr);border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--card)}
+.visual{position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(155deg,#d9e8f7,#e6d9f3,#d8ecdd)}
+.visual span{position:absolute;width:75%;aspect-ratio:1;border:1px solid #587b9a55;border-radius:50%;box-shadow:0 0 0 12px #6586a31c,0 0 0 24px #6586a314}
+.visual img{position:relative;width:min(90%,160px);height:auto}
+.scene{padding:clamp(16px,3vw,30px);min-width:0}
+.progress{height:5px;border-radius:5px;background:#a5b8c344;overflow:hidden}
+.progress span{display:block;height:100%;background:#608cb5;border-radius:5px}
+@media(max-width:600px){.panel{grid-template-columns:1fr}.visual{height:110px}.visual img{width:95px}.visual span{width:90px}}
+@media(prefers-reduced-motion:no-preference){
+ .visual span{animation:scene-orbit 16s linear infinite}
+ .visual img{animation:scene-float 5s ease-in-out infinite}
+ .scene>div:has(> .progress)+div{animation:scene-in .3s ease-out}
+}
+@keyframes scene-orbit{to{transform:rotate(360deg)}}
+@keyframes scene-float{50%{transform:translateY(-5px)}}
+@keyframes scene-in{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+:global(html[data-motion=off]) .visual span,:global(html[data-motion=off]) .visual img,:global(html[data-motion=off]) .scene>div{animation:none}
+@supports (animation-timeline:view()) {
+ @media(prefers-reduced-motion:no-preference) {
+  .visual img{animation:scene-parallax linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+ }
+}
+@keyframes scene-parallax{from{transform:translateY(8px) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+:global(html[data-motion=off]) .visual img{animation:none}

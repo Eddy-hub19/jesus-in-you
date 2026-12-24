@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
+import { isBlockStoragePath } from "@/lib/download-path"
+import ArticleDownload from "@/components/ArticleDownload"
 import CardArt from "@/components/CardArt"
 import { getCards } from "@/lib/cards"
 import { mdToHtml } from "@/lib/md"
@@ -45,7 +47,9 @@ export default async function BlockPage({ params }: { params: Promise<{ slug: st
               <div className="home-ornament topic-ornament" aria-hidden="true"><span /></div>
               {c.content!.map((b, i) =>
                 b.t === "img" ? (
-                  <img key={i} className="article__img" src={b.url} alt="" loading="lazy" />
+                  <figure key={i}><img className="article__img" src={b.url} alt="" loading="lazy"/>
+                    {isBlockStoragePath(b.path)&&<figcaption><a className="textlink" href={`/api/download/block/${c.slug}/${i}`} download>Скачать фото ↓</a></figcaption>}
+                  </figure>
                 ) : (
                   <div key={i} className="prose article__prose" dangerouslySetInnerHTML={{ __html: mdToHtml(b.v) }} />
                 ),
@@ -53,6 +57,7 @@ export default async function BlockPage({ params }: { params: Promise<{ slug: st
               <div className="post__links">
                 <a className="textlink" href="/">← На главную</a>
               </div>
+            <ArticleDownload title={c.title} text={c.content!.flatMap(b=>b.t==="text"?[b.v]:[]).join("\n\n")}/>
             </article>
           </div>
         </section>

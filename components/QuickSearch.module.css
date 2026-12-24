@@ -1,0 +1,21 @@
+.trigger{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:65px;min-height:48px;padding:5px 9px;border:1px solid transparent;border-radius:16px;background:transparent;color:var(--ink);font:600 11px/1.2 var(--font);cursor:pointer}
+.trigger svg{width:21px;height:21px}
+.dialog{width:min(94vw,560px);max-width:none;max-height:min(85dvh,720px);padding:0;border:1px solid var(--line);border-radius:26px;background:var(--card);color:var(--ink);box-shadow:0 24px 80px #24364c55;overflow:auto}
+.dialog::backdrop{background:#1d304599;backdrop-filter:blur(4px)}
+.inner{padding:clamp(16px,4vw,28px)}
+.inner header,.historyHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.inner header p{margin:0;color:var(--muted-strong);font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.inner h2{margin:4px 0 0;font-size:clamp(1.7rem,5vw,2.4rem)}
+.close{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);font-size:25px;cursor:pointer}
+.inner form{display:flex;gap:8px;margin:20px 0}
+.inner input{min-width:0;flex:1;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.inner form button,.all{font:inherit;font-weight:650;border:0;border-radius:14px;padding:10px 14px;background:#365b51;color:white;cursor:pointer}
+.inner form button:disabled{opacity:.55;cursor:default}
+.results h3{font-size:1rem;margin:16px 0 10px}
+.results ul{list-style:none;padding:0;display:grid;gap:6px}
+.results li button{width:100%;display:grid;grid-template-columns:1fr auto;text-align:left;gap:2px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);cursor:pointer}
+.results li small{grid-column:1;color:var(--muted-strong)}.results li span{grid-column:2;grid-row:1/3;align-self:center}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chips button,.historyHead button{border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:inherit;padding:6px 11px;cursor:pointer}
+.all{margin-top:8px}.trigger:focus-visible,.inner :focus-visible{outline:2px solid #477fbd;outline-offset:2px}
+@media(max-width:639px){.trigger{min-width:0;min-height:48px;padding:4px 1px;border-radius:12px;font-size:clamp(9px,2.7vw,11px)}}

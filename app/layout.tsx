@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next"
 import "./globals.css"
+import "./visual-effects.css"
 import ThemeControls from "./ThemeControls"
+import Script from "next/script"
+import { Suspense } from "react"
+import SiteDock from "@/components/SiteDock"
+import { ListeningProvider } from "@/components/ListeningPlayer"
 import { SITE_URL } from "@/lib/site"
+import DelightfulDetails from "@/components/DelightfulDetails"
 
 const TITLE = "Христос в тебе — вера, жизнь, служение"
 const DESC = "Личный сайт Даниила «Христос в тебе». История веры, служение, христианские книги, свидетельства и размышления о жизни со Христом."
@@ -38,7 +44,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: 'document.body.classList.remove("no-js")' }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <ThemeControls />
-        {children}
+        <ListeningProvider>
+          {children}
+          <Suspense fallback={null}><SiteDock/></Suspense>
+        </ListeningProvider>
+        <DelightfulDetails />
+        <Script src="/main.js" strategy="afterInteractive"/>
       </body>
     </html>
   )

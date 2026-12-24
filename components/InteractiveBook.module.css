@@ -1,0 +1,7 @@
+.section{margin:12px 0}
+.panel{padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--card);margin-top:12px}
+.canvas{display:block;width:100%;height:clamp(230px,42vw,380px);background:radial-gradient(ellipse at center,#dce8f3,#ddd8eb 65%,#dce9df);border-radius:15px;touch-action:pan-y}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.controls label{display:grid;gap:4px;font-size:.9rem}
+.controls input{accent-color:#527eaa}
+.fallback{display:block;max-height:210px;max-width:100%;margin:12px auto;object-fit:contain}
