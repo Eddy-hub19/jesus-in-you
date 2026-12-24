@@ -9,6 +9,7 @@ export default function QaAsk() {
       <aside className="qa__aside">
         <CardArt kind="chat" />
         <h3>Задай мне вопрос</h3>
+        <p><a className="textlink" href="/questions">Обсуждения и молитвенные нужды сообщества →</a></p>
         <p>Я постараюсь тебе ответить. Можно спросить о вере, о жизни с Богом, о служении, о том, что тревожит или непонятно.</p>
         <ul>
           <li>Ответ появится здесь, в этом блоке</li>

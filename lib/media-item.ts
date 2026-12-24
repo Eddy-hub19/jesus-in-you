@@ -33,3 +33,21 @@ export async function recentPublicSermons() {
     }).sort((a, b) => b.created.localeCompare(a.created)).slice(0, 3)
   } catch { return [] }
 }
+
+// A first-party fallback for the profile embed; only already published, real
+// videos belonging to Daniil's public TikTok profile are included.
+export async function recentTikTokVideos() {
+  try {
+    const { data,error }=await db().from("site_texts").select("key,value").like("key",MEDIA_PREFIX+"%").order("updated_at",{ascending:false}).limit(500)
+    if(error)return []
+    return (data??[]).flatMap(row=>{
+      const item=parseItem(row.value)
+      if(!item||row.key!==MEDIA_PREFIX+item.id||item.hidden||item.kind!=="video")return []
+      try{
+        const u=new URL(item.url)
+        if(u.protocol!=="https:"||!["tiktok.com","www.tiktok.com"].includes(u.hostname)||!/^\/@godsgracewithme\/video\/\d+\/?$/i.test(u.pathname))return []
+        return [{id:item.id,title:item.title,created:String(item.created),url:"https://www.tiktok.com"+u.pathname}]
+      }catch{return []}
+    }).sort((a,b)=>b.created.localeCompare(a.created)).slice(0,6)
+  }catch{return []}
+}
