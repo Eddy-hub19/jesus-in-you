@@ -21,7 +21,7 @@ export default async function SavedPage() {
   ].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))}))
   return <><Sprite/><Header base="/"/><main className={s.shell}><p className={s.eyebrow}>На этом устройстве</p>
     <h1 className={s.title}>Мой путь</h1><p className={s.lead}>Твоё личное пространство для чтения, размышления и молитвы. Избранное, история, темы и дневники хранятся в этом браузере, без регистрации и синхронизации.</p>
-    <nav className="ci-path-grid" aria-label="Моё духовное пространство">
+    <p><a className="btn btn--accent" href="/account">Мой аккаунт · синхронизация →</a></p><nav className="ci-path-grid" aria-label="Моё духовное пространство">
       {[["#recent","Продолжить чтение","Недавно открытые материалы"],["#my-saved","Избранное","Книги, статьи и проповеди"],["/journal","Мои дневники","Размышления и молитвы"],["#my-collections","Личные подборки","Материалы по твоим темам"],["#my-topics","Подписки","Новые материалы тем"],["/favorite-verses","Избранные стихи","Слова Писания"],["/reading-plans","Планы чтения","Чтение Библии"],["/blog?view=feed","Новые публикации","Единая лента"]].map(([href,title,description])=><a href={href} key={href}><strong>{title}</strong><small>{description}</small><span aria-hidden="true">→</span></a>)}
     </nav>
     <div className="ci-path-section" id="recent"><ReadingHistory/></div>

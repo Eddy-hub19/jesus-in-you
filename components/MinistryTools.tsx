@@ -39,6 +39,9 @@ export function MaterialActions({ href, title, lang = "ru" }: { href: string; ti
     if (!write(active ? current.filter(i => i.href !== href) : [{ href, title: title.slice(0, 180) }, ...current])) setMessage("Не удалось сохранить в этом браузере")
     else setMessage("")
   }
+  async function accountSave() {
+    setMessage("");try { const {saveAccountBookmark}=await import("@/lib/member-client");if(await saveAccountBookmark({href,title}))setMessage("Материал сохранён в аккаунте");else setMessage("Войдите в личный аккаунт, чтобы синхронизировать избранное") }catch{setMessage("Не удалось сохранить в аккаунте")}
+  }
   async function share() {
     const url = new URL(href, window.location.origin).href
     setMessage(""); setFallback("")
@@ -49,6 +52,7 @@ export function MaterialActions({ href, title, lang = "ru" }: { href: string; ti
   }
   return <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 12 }}>
     <button type="button" className="chip chip--sage" aria-pressed={active} onClick={toggle}>{active ? t[1] : t[0]}</button>
+    {lang==="ru"&&<button type="button" className="chip" onClick={accountSave}>В аккаунт</button>}
     <button type="button" className="chip chip--sky" onClick={share}>{t[2]}</button>
     <span role="status" style={{ fontSize: 14 }}>{message}</span>
     {fallback && <input aria-label={t[4]} readOnly value={fallback} onFocus={e => e.currentTarget.select()} />}
