@@ -1,0 +1,8 @@
+export const ministryPhases = {
+  ru: [["Украина", "Я родился и вырос в Украине."], ["Переезд в Италию", "В подростковом возрасте я переехал в Италию и искал смысл жизни."], ["Встреча со Христом", "Читая об Иисусе, я узнал о вечной жизни во Христе."], ["Первая церковь", "Знакомые пригласили меня в церковь, где я впервые рассказал о своей вере."], ["Служение людям", "Сегодня я служу молодёжи, проповедую и преподаю Божье Слово."]],
+  uk: [["Україна", "Я народився і виріс в Україні."], ["Переїзд до Італії", "Підлітком я переїхав до Італії та шукав сенс життя."], ["Зустріч із Христом", "Читаючи про Ісуса, я дізнався про вічне життя у Христі."], ["Перша церква", "Знайомі запросили мене до церкви, де я вперше розповів про свою віру."], ["Служіння людям", "Сьогодні я служу молоді, проповідую та навчаю Божого Слова."]],
+  it: [["Ucraina", "Sono nato e cresciuto in Ucraina."], ["Trasferimento in Italia", "Da adolescente mi sono trasferito in Italia e cercavo il senso della vita."], ["Incontro con Cristo", "Leggendo di Gesù ho scoperto la vita eterna in Cristo."], ["La prima chiesa", "Alcuni amici mi hanno invitato in chiesa, dove ho raccontato la mia fede."], ["Servire le persone", "Oggi servo i giovani, predico e insegno la Parola di Dio."]],
+  en: [["Ukraine", "I was born and grew up in Ukraine."], ["Moving to Italy", "As a teenager I moved to Italy and searched for the meaning of life."], ["Meeting Christ", "Reading about Jesus, I learned of eternal life in Christ."], ["My first church", "Friends invited me to church, where I first shared my faith."], ["Serving people", "Today I serve young people, preach and teach the Word of God."]],
+} as const
+
+export type TimelineLanguage = keyof typeof ministryPhases

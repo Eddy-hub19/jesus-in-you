@@ -23,3 +23,15 @@ test("excerpts show matches deep in a lesson and handle ё",async()=>{
  assert.ok(excerpt.startsWith("…"))
  assert.equal(searchExcerpt("Короткий текст","текст"),"Короткий текст")
 })
+
+test("search includes personal stories, books and recordings without mixing filters",()=>{
+ const items=[
+  {title:"Моя история покаяния",description:"Личное свидетельство",href:"/read/story/0",kind:"История"},
+  {title:"Книга о вере",description:"Покаяние и вера",href:"/books/example",kind:"Книга"},
+  {title:"Проповедь о покаянии",description:"Аудиозапись",href:"/media/item/example",kind:"Запись"}
+ ]
+ assert.equal(searchSite(items,"покаяние").total,3)
+ assert.deepEqual(searchSite(items,"покаяние","История").results.map(r=>r.href),["/read/story/0"])
+ assert.equal(searchSite(items,"покаяние","Книга").total,1)
+ assert.equal(searchSite(items,"покаяние","Запись").total,1)
+})

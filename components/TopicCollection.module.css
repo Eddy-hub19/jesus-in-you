@@ -1,0 +1,34 @@
+.collection{margin:clamp(24px,4vw,48px) 0}
+.heading{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.heading h2{margin:0;font-size:clamp(1.7rem,3vw,2.7rem);letter-spacing:-.04em}
+.eyebrow,.tag{font-size:.77rem;letter-spacing:.08em;font-weight:700;color:var(--muted-strong)}
+.eyebrow{margin:0;text-transform:uppercase}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.controls button{font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:var(--card);color:var(--ink);cursor:pointer}
+.controls button[aria-pressed=true]{background:#365b75;color:#fff;border-color:#365b75}
+.feature,.card{--tint:#dceaf7;--line-art:#416587;border:1px solid var(--line);background:var(--card);border-radius:22px;overflow:hidden;min-width:0}
+.feature[data-kind="Книга"],.card[data-kind="Книга"]{--tint:#dcebdc;--line-art:#42694d}
+.feature[data-kind="Проповедь"],.card[data-kind="Проповедь"]{--tint:#e7dcf4;--line-art:#694d86}
+.feature[data-kind="История"],.card[data-kind="История"]{--tint:#f5dfd3;--line-art:#85533c}
+.feature[data-kind="Раздел"],.card[data-kind="Раздел"]{--tint:#dcebe9;--line-art:#416967}
+.feature{display:grid;grid-template-columns:1fr 1.6fr;margin:18px 0}
+.art{position:relative;display:grid;place-items:center;min-height:110px;overflow:hidden;background:linear-gradient(140deg,var(--tint),#ffffff99);color:var(--line-art)}
+.art svg{position:relative;width:52px;height:52px;z-index:1}
+.rings{position:absolute;width:82px;height:82px;border:1px solid currentColor;border-radius:50%;opacity:.25;box-shadow:0 0 0 13px var(--tint),0 0 0 14px currentColor,0 0 0 27px var(--tint),0 0 0 28px currentColor}
+.feature .art{min-height:200px}
+.feature .art svg{width:80px;height:80px}
+.copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;min-width:0}
+.copy h3{margin:0;line-height:1.25;overflow-wrap:anywhere}
+.copy h3 a{color:inherit;text-decoration:none}
+.copy h3 a:hover{text-decoration:underline}
+.copy p{margin:0;line-height:1.5;color:var(--muted-strong);overflow-wrap:anywhere}
+.feature .copy{justify-content:center;padding:clamp(18px,3vw,32px)}
+.feature h3{font-size:clamp(1.5rem,3vw,2.5rem)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.list{display:grid;gap:10px}
+.list .card{display:grid;grid-template-columns:82px minmax(0,1fr)}
+.list .art{min-height:82px}
+.list .art svg{width:36px;height:36px}
+.preview{border:0;background:transparent;color:var(--accent-ink);padding:3px 0;font:inherit;cursor:pointer;text-decoration:underline}
+.controls button:focus-visible,.preview:focus-visible,.copy a:focus-visible{outline:3px solid #527fa7;outline-offset:3px}
+@media(max-width:640px){.feature{grid-template-columns:1fr}.feature .art{min-height:125px}}

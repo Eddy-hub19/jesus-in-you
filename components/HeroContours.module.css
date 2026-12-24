@@ -10,3 +10,12 @@
 @keyframes turn{to{transform:rotate(360deg)}}
 :global(html[data-ci-theme=night]) .backdrop{opacity:.42}
 @media(max-width:640px){.backdrop{opacity:.55}}
+/* Scroll the decorative layer at a different rate from the hero text. */
+@supports (animation-timeline: view()) {
+ @media(prefers-reduced-motion:no-preference) and (min-width:641px) {
+  .backdrop{view-timeline-name:--hero-contours;view-timeline-axis:block}
+  .backdrop svg{animation:contour-parallax linear both;animation-timeline:--hero-contours;animation-range:entry 0% exit 100%}
+  :global(html[data-motion=off]) .backdrop svg{animation:none}
+ }
+}
+@keyframes contour-parallax{from{transform:translateY(-9px) scale(1.06)}to{transform:translateY(9px) scale(1.06)}}

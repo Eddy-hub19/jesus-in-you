@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { isAdmin } from "@/lib/auth"
 import { db } from "@/lib/supabase"
-import { sermonDetails, sermonNotes } from "@/lib/media-metadata"
+import { sermonDetails, sermonNotes, extendedSermonDetails } from "@/lib/media-metadata"
 import { matchesMediaQuery } from "@/lib/media-search"
 import AdminMediaList from "@/components/AdminMediaList"
 import MediaShare from "@/components/MediaShare"
@@ -74,7 +74,7 @@ async function save(input: MediaInput): Promise<{ ok?: boolean; msg: string }> {
       url = bucket.getPublicUrl(path).data.publicUrl
     }
     const id = randomUUID()
-    const sermon = kind !== "photo" && input.sermon ? sermonDetails(input.sermon.scripture, input.sermon.speaker, input.sermon.minutes) ?? { scripture: "", speaker: "", minutes: null } : undefined
+    const sermon = kind !== "photo" && input.sermon ? extendedSermonDetails(sermonDetails(input.sermon.scripture, input.sermon.speaker, input.sermon.minutes), input.sermon.series, input.sermon.part, input.sermon.eventDate, input.sermon.eventPlace, input.sermon.eventType) : undefined
     const record: Item = { id, kind, title, path, url, link: kind === "video" ? url : "", category: clean(input.category, 60) || (input.sermon && kind !== "photo" ? "Проповеди" : ""), description: clean(input.description, 1000), ...(sermon ? { sermon, notes: sermonNotes(input.notes) } : {}), hidden: input.hidden === true, featured: kind === "audio" && input.featured === true, created: new Date().toISOString() }
     const { error } = await client.from("site_texts").insert({ key: PREFIX + id, value: JSON.stringify(record), updated_at: record.created })
     if (error) return { msg: "Не удалось сохранить материал." }
@@ -104,7 +104,7 @@ async function edit(form: FormData) {
   item.featured = item.kind === "audio" && form.get("featured") === "on"
   if (item.kind !== "photo" && form.get("sermon") === "on") {
     item.notes = sermonNotes(form.get("notes"))
-    item.sermon = sermonDetails(form.get("scripture"), form.get("speaker"), form.get("minutes")) ?? { scripture: "", speaker: "", minutes: null }
+    item.sermon = extendedSermonDetails(sermonDetails(form.get("scripture"), form.get("speaker"), form.get("minutes")), form.get("series"), form.get("part"), form.get("eventDate"), form.get("eventPlace"), form.get("eventType"))
     if (!item.category) item.category = "Проповеди"
   } else { delete item.sermon; delete item.notes }
   const result = await client.from("site_texts").update({ value: JSON.stringify(item), updated_at: new Date().toISOString() }).eq("key", PREFIX + id)
@@ -163,10 +163,10 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
       <p role="status" style={{ color: "#78654c" }}>Найдено материалов · {matches.length}</p>
       {!visible.length && !failed && <div style={panel}><h2>{publicItems.some(i=>!type||i.kind===type) ? "Ничего не найдено" : "Скоро здесь появятся материалы"}</h2><p>{publicItems.some(i=>!type||i.kind===type) ? "Попробуйте другую тему или сбросьте фильтры поиска." : "А пока можно послушать аудиобиблию и посмотреть материалы служения."}</p><a className="chip chip--sage" href="/audio-bible">Аудиобиблия</a><a className="chip chip--sky" href="/#tiktok">Видео TikTok</a></div>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,290px),1fr))", gap: 16 }}>{visible.map(i => <article key={i.id} id={"media-" + i.id} style={{ ...panel, overflow: "hidden", scrollMarginTop: 100 }}>
-        {i.kind === "photo" && <a href={i.url} target="_blank" rel="noreferrer"><img src={i.url} alt={i.title} loading="lazy" style={{ width: "100%", aspectRatio: "4/3", objectFit: "contain", background:"#f4ede3", borderRadius: 14 }} /></a>}
+        {i.kind === "photo" && <a data-cursor="zoom" href={i.url} target="_blank" rel="noreferrer"><img src={i.url} alt={i.title} loading="lazy" style={{ width: "100%", aspectRatio: "4/3", objectFit: "contain", background:"#f4ede3", borderRadius: 14 }} /></a>}
         {i.kind === "audio" && <><audio src={i.url} controls preload="none" style={{ width: "100%" }} /><a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть аудиозапись ↗</a></>}
-        {i.kind === "video" && i.path && <video src={i.url} controls preload="none" playsInline style={{ width: "100%", borderRadius: 14 }} />}
-        {i.kind === "video" && !i.path && (i.url.startsWith("https://www.youtube.com/watch?v=") ? <iframe title={i.title} src={"https://www.youtube-nocookie.com/embed/" + i.url.split("v=")[1]} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 14 }} /> : <a className="chip chip--plum" href={i.url} target="_blank" rel="noreferrer">Смотреть в TikTok ↗</a>)}
+        {i.kind === "video" && i.path && <video data-cursor="play" src={i.url} controls preload="none" playsInline style={{ width: "100%", borderRadius: 14 }} />}
+        {i.kind === "video" && !i.path && (i.url.startsWith("https://www.youtube.com/watch?v=") ? <iframe title={i.title} src={"https://www.youtube-nocookie.com/embed/" + i.url.split("v=")[1]} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 14 }} /> : <a data-cursor="play" className="chip chip--plum" href={i.url} target="_blank" rel="noreferrer">Смотреть в TikTok ↗</a>)}
         {i.kind === "video" && !i.path && i.url.startsWith("https://www.youtube.com/watch?v=") && <a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть на YouTube ↗</a>}
         <p style={{ color: "#78654c", fontSize: 13 }}>{labels[i.kind]}{i.category ? " · " + i.category : ""}</p><h2 style={{ fontSize: "1.25rem", margin: "4px 0" }}>{i.title}</h2>{i.sermon && <p style={{ fontSize: 14 }}>{[i.sermon.scripture, i.sermon.speaker, i.sermon.minutes ? i.sermon.minutes + " мин" : ""].filter(Boolean).join(" · ")}</p>}
         {i.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{i.description}</p>}

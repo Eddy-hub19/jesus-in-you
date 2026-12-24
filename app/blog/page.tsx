@@ -1,3 +1,4 @@
+import BlogFeature from "@/components/BlogFeature"
 import type { Metadata } from "next"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { PostCard } from "@/components/Posts"
@@ -6,7 +7,7 @@ import BlogCatalogFilters, { blogTypes, blogUrl, type BlogType } from "@/compone
 import { getBlogTheme } from "@/lib/sections"
 
 export const revalidate = 60
-export const metadata: Metadata = { title: "Блог", description: "Статьи и заметки о жизни с Богом", alternates: { canonical: "/blog" } }
+export const metadata: Metadata = { title: "Блог", description: "Статьи и заметки о жизни с Богом", alternates: { canonical: "/blog", types: {"application/rss+xml":"/feed.xml?type=blog"} } }
 
 const PER = 12
 
@@ -27,6 +28,8 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ p
   const pages = Math.max(1, Math.ceil(filtered.length / PER))
   const page = Math.min(pages, Math.max(1, parseInt(params.page ?? "1", 10) || 1))
   const list = filtered.slice((page - 1) * PER, page * PER)
+  const featured = page === 1 && type === "all" && !query ? list[0] : undefined
+  const cards = featured ? list.slice(1) : list
   return (
     <>
       <Sprite />
@@ -40,15 +43,17 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ p
                 <p>Статьи и заметки о жизни с Богом</p>
               </div>
             </div>
+            <p><a className="textlink" href="/feeds">Подписаться через RSS →</a></p>
             <BlogCatalogFilters type={type} query={query} />
             {(query || type !== "all") && <p role="status">Найдено материалов: {filtered.length}</p>}
-            {list.length ? (
+            {featured && <BlogFeature post={featured}/>}
+            {cards.length ? (
               <div className="posts">
-                {list.map((p) => (
+                {cards.map((p) => (
                   <PostCard p={p} theme={theme} key={p.id} />
                 ))}
               </div>
-            ) : (
+            ) : !featured && (
               <p className="posts-empty">{query || type !== "all" ? "По вашему запросу ничего не найдено." : "Пока нет статей."}</p>
             )}
             {pages > 1 && (

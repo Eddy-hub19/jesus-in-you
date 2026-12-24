@@ -1,0 +1,75 @@
+"use client"
+import { useEffect, useRef, useState } from "react"
+import { topics } from "@/lib/topics"
+import { sitePages } from "@/lib/site-search.mjs"
+import { conceptSearch } from "@/lib/concept-search.mjs"
+import s from "./QuickSearch.module.css"
+
+const RECENT="christinyou-quick-search-v1"
+const pages=[
+  ...sitePages.filter(p=>!["/academy","/discipleship","/faith-foundations"].includes(p.href)),
+  ...topics.map(t=>({title:t.title,href:"/topics/"+t.slug,description:t.description+" "+t.words.join(" "),kind:"Раздел"})),
+]
+function recent():string[]{
+  try {
+    const data:unknown=JSON.parse(sessionStorage.getItem(RECENT)||"[]")
+    return Array.isArray(data)?data.filter((x):x is string=>typeof x==="string"&&x.length>=2&&x.length<=100).slice(0,5):[]
+  } catch{return []}
+}
+function save(items:string[]){try{sessionStorage.setItem(RECENT,JSON.stringify(items.slice(0,5)))}catch{}}
+export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
+  const dialog=useRef<HTMLDialogElement>(null),input=useRef<HTMLInputElement>(null),trigger=useRef<HTMLButtonElement>(null)
+  const [query,setQuery]=useState(""),[history,setHistory]=useState<string[]>([])
+  const q=query.trim()
+  const matches=q.length>=2?conceptSearch(pages,q,6).results:[]
+  function open(){
+    setHistory(recent());setQuery("")
+    if(!dialog.current?.open)dialog.current?.showModal()
+    requestAnimationFrame(()=>input.current?.focus())
+  }
+  useEffect(()=>{
+    const key=(e:KeyboardEvent)=>{
+      const el=e.target as HTMLElement|null
+      const editing=!!el?.closest("input,textarea,select,[contenteditable=true]")
+      if((e.key.toLowerCase()==="k"&&(e.metaKey||e.ctrlKey))||(e.key==="/"&&!editing&&!e.metaKey&&!e.ctrlKey&&!e.altKey)){
+        if(document.querySelector("dialog[open]")&&!dialog.current?.open)return
+        e.preventDefault();open()
+      }
+    }
+    addEventListener("keydown",key);return ()=>removeEventListener("keydown",key)
+  },[])
+  function go(href:string,term?:string){
+    if(term&&term.length>=2){const next=[term,...recent().filter(x=>x.toLocaleLowerCase("ru")!==term.toLocaleLowerCase("ru"))];save(next);setHistory(next)}
+    dialog.current?.close();navigate(href)
+  }
+  return <>
+    <button ref={trigger} type="button" className={s.trigger} onClick={open} aria-haspopup="dialog" aria-label="Открыть быстрый поиск" title="Поиск · Ctrl/⌘ K">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Поиск</span>
+    </button>
+    <dialog ref={dialog} className={s.dialog} aria-labelledby="quick-search-title"
+      onClose={()=>trigger.current?.focus({preventScroll:true})}
+      onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
+      <div className={s.inner}>
+        <header><div><p>Навигация по сайту</p><h2 id="quick-search-title">Быстрый поиск</h2></div>
+          <button type="button" className={s.close} onClick={()=>dialog.current?.close()} aria-label="Закрыть поиск">×</button></header>
+        <form onSubmit={e=>{e.preventDefault();if(q.length>=2)go("/search?q="+encodeURIComponent(q),q)}}>
+          <label htmlFor="quick-search-input" className="sr-only">Что ищем?</label>
+          <input ref={input} id="quick-search-input" type="search" value={query} onChange={e=>setQuery(e.target.value)} minLength={2} maxLength={100} placeholder="Раздел, книга, тема…" autoComplete="off"/>
+          <button type="submit" disabled={q.length<2}>Найти →</button>
+        </form>
+        <div className={s.results} aria-live="polite">
+          {q.length>=2 ? <>
+            <h3>Быстрые переходы</h3>
+            {matches.length ? <ul>{matches.map(p=><li key={p.href}><button type="button" onClick={()=>go(p.href,q)}><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span></button></li>)}</ul> : <p>Подходящих разделов нет.</p>}
+            <button type="button" className={s.all} onClick={()=>go("/search?q="+encodeURIComponent(q),q)}>Искать во всех материалах →</button>
+          </> : <>
+            <h3>Частые переходы</h3>
+            <div className={s.chips}>{[["/topics","Карта тем"],["/sermons","Проповеди"],["/my-testimonies","Свидетельства"],["/saved","Моя библиотека"]].map(([href,label])=><button type="button" key={href} onClick={()=>go(href)}>{label} →</button>)}</div>
+            {history.length>0&&<><div className={s.historyHead}><h3>Недавние запросы</h3><button type="button" onClick={()=>{save([]);setHistory([])}}>Очистить</button></div>
+              <div className={s.chips}>{history.map(term=><button type="button" key={term} onClick={()=>{setQuery(term);input.current?.focus()}}>{term}</button>)}</div></>}
+          </>}
+        </div>
+      </div>
+    </dialog>
+  </>
+}

@@ -7,7 +7,7 @@ import DownloadMenu from "./DownloadMenu"
 const saved = (id: string) => { try { return JSON.parse(localStorage.getItem(`book:${id}`) ?? "{}") as { p?: number; z?: number; t?: number; ts?: number } } catch { return {} } }
 const keep = (id: string, patch: object) => { try { localStorage.setItem(`book:${id}`, JSON.stringify({ ...saved(id), ...patch })) } catch {} }
 
-export default function BookReader({ book, onClose }: { book: Book; onClose: () => void }) {
+export default function BookReader({ book, onClose, preview = false }: { book: Book; onClose: () => void; preview?: boolean }) {
   const dlg = useRef<HTMLDialogElement>(null)
   const [fmt, setFmt] = useState<"pdf" | "epub">(() => (book.files.some((f) => f.format === "epub") ? "epub" : "pdf"))
   const file = book.files.find((f) => f.format === fmt) ?? book.files[0]
@@ -30,7 +30,8 @@ export default function BookReader({ book, onClose }: { book: Book; onClose: () 
         <DownloadMenu book={book} className="rd__btn" up={false} />
         <button type="button" className="rd__btn rd__x" onClick={onClose} aria-label="Закрыть читалку">✕</button>
       </div>
-      {file.format === "pdf" ? <PdfView key={view.id} {...view} /> : <EpubView key={view.id} {...view} />}
+      {preview && <p className="rd__msg">Фрагмент книги · первые страницы или первая часть EPUB</p>}
+      {file.format === "pdf" ? <PdfView key={view.id} {...view} preview={preview}/> : <EpubView key={view.id} {...view} preview={preview}/>}
     </dialog>
   )
 }
@@ -63,9 +64,9 @@ async function pageParagraphs(pg: import("pdfjs-dist").PDFPageProxy): Promise<st
   return out
 }
 
-function PdfView({ id, url }: { id: string; url: string }) {
+function PdfView({ id, url, preview = false }: { id: string; url: string; preview?: boolean }) {
   const [doc, setDoc] = useState<import("pdfjs-dist").PDFDocumentProxy | null>(null)
-  const [page, setPage] = useState(() => saved(id).p ?? 1)
+  const [page, setPage] = useState(() => preview ? 1 : saved(id).p ?? 1)
   const [err, setErr] = useState("")
   const [tsize, setTsize] = useState(() => saved(id).ts ?? 1)
   const [paras, setParas] = useState<string[] | null>(null)
@@ -85,7 +86,7 @@ function PdfView({ id, url }: { id: string; url: string }) {
         const d = await task.promise
         if (dead) return
         setDoc(d)
-        setPage((p) => Math.min(Math.max(1, p), d.numPages))
+        setPage((p) => Math.min(Math.max(1, p), preview ? Math.min(3,d.numPages) : d.numPages))
       } catch {
         if (!dead) setErr("Не удалось открыть книгу. Попробуйте скачать файл.")
       }
@@ -133,14 +134,14 @@ function PdfView({ id, url }: { id: string; url: string }) {
     return () => { dead = true }
   }, [doc, page])
 
-  const total = doc?.numPages ?? 0
+  const total = preview ? Math.min(doc?.numPages ?? 0,3) : doc?.numPages ?? 0
   const go = useCallback((n: number) => {
     if (!total) return
     const p = Math.min(total, Math.max(1, n))
     setPage(p)
-    keep(id, { p })
+    if (!preview) keep(id, { p })
     wrap.current?.scrollTo({ top: 0 })
-  }, [total, id])
+  }, [total, id, preview])
   const ts = (d: number) => setTsize((z) => { const n = Math.min(2, Math.max(0.8, Math.round((z + d) * 10) / 10)); keep(id, { ts: n }); return n })
 
   return (
@@ -262,9 +263,9 @@ async function openEpub(url: string): Promise<Epub> {
   }
 }
 
-function EpubView({ id, url }: { id: string; url: string }) {
+function EpubView({ id, url, preview = false }: { id: string; url: string; preview?: boolean }) {
   const [ep, setEp] = useState<Epub | null>(null)
-  const [ch, setCh] = useState(() => saved(id).p ?? 0)
+  const [ch, setCh] = useState(() => preview ? 0 : saved(id).p ?? 0)
   const [size, setSize] = useState(() => saved(id).z ?? 1)
   const [html, setHtml] = useState("")
   const [err, setErr] = useState("")
@@ -290,8 +291,8 @@ function EpubView({ id, url }: { id: string; url: string }) {
     return () => { dead = true }
   }, [ep, ch])
 
-  const total = ep?.chapters.length ?? 0
-  const go = (n: number) => { if (!total) return; const c = Math.min(total - 1, Math.max(0, n)); setCh(c); keep(id, { p: c }) }
+  const total = preview ? Math.min(ep?.chapters.length ?? 0,1) : ep?.chapters.length ?? 0
+  const go = (n: number) => { if (!total) return; const c = Math.min(total - 1, Math.max(0, n)); setCh(c); if (!preview) keep(id, { p: c }) }
   const fs = (d: number) => { const z = Math.min(1.6, Math.max(0.8, Math.round((size + d) * 10) / 10)); setSize(z); keep(id, { z }) }
 
   return (
@@ -315,7 +316,7 @@ function EpubView({ id, url }: { id: string; url: string }) {
       </div>
       <div className="rd__nav">
         <button type="button" className="rd__btn" onClick={() => go(ch - 1)} disabled={ch <= 0} aria-label="Предыдущая часть">‹</button>
-        <Picker items={ep?.chapters.map((c) => c.title) ?? []} value={ch} onPick={go} />
+        <Picker items={ep?.chapters.slice(0,total).map((c) => c.title) ?? []} value={ch} onPick={go} />
         <button type="button" className="rd__btn" onClick={() => go(ch + 1)} disabled={!total || ch >= total - 1} aria-label="Следующая часть">›</button>
         <span className="rd__sp" />
         <button type="button" className="rd__btn" onClick={() => fs(-0.1)} disabled={size <= 0.8} aria-label="Мельче шрифт">A−</button>

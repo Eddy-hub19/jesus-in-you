@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { RoundArt, blogArt } from "@/components/CardArt"
+import PersonalTestimonyLibrary from "@/components/PersonalTestimonyLibrary"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 
 export const metadata: Metadata = { title: "Мои свидетельства", description: "Личные свидетельства Даниила о жизни с Богом.", alternates: { canonical: "/my-testimonies" } }
@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "Мои свидетельства", 
 const personalTestimonies = [
   {
     title: "Небесный Отец радуется моему служению",
+    category: "Призвание и служение",
     paragraphs: [
       "Ещё до того, как я начал проповедовать и служить в церкви, когда у меня ещё не было церкви, одному брату во Христе приснился сон. Он увидел меня с Библией в руках. Я проповедовал, а ещё он увидел Отца, Который смотрел на меня и радовался. Брат понимал, что это мой Небесный Отец.",
       "Для меня этот сон стал пророческим. Он напомнил мне, что, когда я проповедую, передо мной Господь. Я отвечаю перед Ним за то, что проповедую. Моим Судьёй будет Он. Мне не нужно бояться ошибок или того, что люди не одобрят меня. Мой Бог смотрит на меня и радуется.",
@@ -15,6 +16,7 @@ const personalTestimonies = [
   },
   {
     title: "Ты моя радость",
+    category: "Божья любовь и исцеление",
     paragraphs: [
       "Однажды я сильно переживал отверженность и душевную боль. Я никому об этом не говорил, вышел из христианского чата и отдалился от людей. Сейчас я вижу, что тогда мне хотелось, чтобы меня заметили и пожалели. Я вырос без отца и долго нёс в себе эту боль.",
       "На следующее утро мне написала сестра во Христе. Ей приснилось, что огромный радужный ангел радовался, улыбался, показывал на меня в чате и громко восклицал «Ты моя радость! Ты моя радость!»",
@@ -28,6 +30,6 @@ export default function MyTestimonies() {
   return <><Sprite/><Header base="/"/><main><section className="about"><div className="container">
     <a className="textlink" href="/#daniels-testimonies">← На главную</a>
     <div className="sec-head"><div><h1>Мои свидетельства<span className="dot">.</span></h1><p>Истории о жизни с Богом</p></div></div>
-    <div style={{display:"grid",gap:20}}>{personalTestimonies.map(({title,paragraphs})=><article className="story__card story__card--sage" key={title} style={{padding:24}}><div style={{display:"flex",alignItems:"center",gap:14}}><RoundArt kind={blogArt(title)} size={56}/><h2>{title}</h2></div>{paragraphs.map(p=><p key={p}>{p}</p>)}</article>)}</div>
+    <PersonalTestimonyLibrary entries={personalTestimonies}/>
   </div></section></main><Footer base="/"/><MainScript/></>
 }

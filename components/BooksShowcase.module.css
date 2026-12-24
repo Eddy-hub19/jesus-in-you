@@ -24,3 +24,11 @@
 .ornament{width:60px;height:60px;flex:none;border-radius:50%;border:1px solid #588674;display:grid;place-items:center;font-size:1.6rem;color:#366b58}
 @media(max-width:540px){.heading{align-items:start}.heading>a{width:100%;text-align:center}.cover{height:190px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+.cover { perspective: 700px; overflow: hidden; }
+.cover img, .placeholder { transition: transform .3s ease, filter .3s ease; transform: rotateY(-8deg) rotateZ(-1deg); transform-origin: center; }
+.card:hover .cover img, .card:focus-visible .cover img,
+.card:hover .placeholder, .card:focus-visible .placeholder { transform: rotateY(0deg) translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  .cover img, .placeholder, .card:hover .cover img, .card:focus-visible .cover img,
+  .card:hover .placeholder, .card:focus-visible .placeholder { transform: none; transition: none; }
+}

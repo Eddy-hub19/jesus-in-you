@@ -12,3 +12,9 @@
 .results small { color:var(--muted-strong); }
 .results h3 { margin:6px 0; }
 .results p { margin:0; }
+.facets,.pagination{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.main .facets a,.main .pagination a{display:inline-flex;align-items:center;padding:8px 13px;border:1px solid var(--line);border-radius:20px;text-decoration:none;background:var(--card);color:var(--ink);font-weight:600}
+.main .facets a[aria-current=true]{background:#dcece3;border-color:#8bb5a1;color:#234437}
+.pagination{justify-content:space-between;color:var(--muted-strong)}
+@media(max-width:480px){.form{padding:14px}.form label,.form button{width:100%}.form input,.form select{width:100%}}
+.empty{margin:14px 0 22px}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useEffect, useState } from "react"
+import { useActionState, useEffect, useId, useState } from "react"
 import { askQuestion, type AskState } from "@/app/ask/actions"
 
 export default function AskForm() {
@@ -12,6 +12,8 @@ export function AskUI({ s, action, pending }: { s: AskState; action: (fd: FormDa
   const [name, setName] = useState("")
   const [sent, setSent] = useState(false)
   const [n, setN] = useState(0)
+  const [length, setLength] = useState(0)
+  const lengthId = useId()
 
   useEffect(() => { if (s?.ok) setSent(true) }, [s])
 
@@ -20,16 +22,18 @@ export function AskUI({ s, action, pending }: { s: AskState; action: (fd: FormDa
       <div className="qa__ask qa__ask--done" role="status">
         <h3>Вы задали вопрос</h3>
         <p>Спасибо! Он у меня. Ждите ответ: когда я отвечу, он появится здесь, в этом блоке.</p>
-        <button type="button" className="btn btn--outline" onClick={() => { setSent(false); setName(""); setN((x) => x + 1) }}>Задать ещё один вопрос</button>
+        <button type="button" className="btn btn--outline" onClick={() => { setSent(false); setName(""); setLength(0); setN((x) => x + 1) }}>Задать ещё один вопрос</button>
       </div>
     )
   }
   return (
     <form className="qa__ask" action={action} key={n}>
       <h3>Задать вопрос</h3>
+      <p>Напиши, что тебя волнует. После проверки вопрос и ответ могут появиться на сайте.</p>
       <label>
         Ваш вопрос
-        <textarea name="question" rows={4} minLength={10} maxLength={1000} required placeholder="О вере, о жизни с Богом, о служении…" />
+        <textarea name="question" rows={4} minLength={10} maxLength={1000} required aria-describedby={lengthId} onChange={e=>setLength(e.target.value.length)} placeholder="О вере, о жизни с Богом, о служении…" />
+        <small id={lengthId}>{length} / 1000 символов · минимум 10</small>
       </label>
       <label>
         Имя <small>необязательно</small>

@@ -1,0 +1,14 @@
+.root{padding:clamp(14px,3vw,24px);border:1px solid var(--line);border-radius:20px;background:var(--card);margin:18px 0}
+.head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.head strong{flex:1;text-align:center;text-transform:capitalize}
+.head button,.grid button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.grid>*{min-height:36px;display:grid;place-items:center;position:relative}
+.week{font-size:.8rem;color:var(--muted-strong)}
+.grid button{padding:6px;min-height:42px;background:#dcebf6;color:#29445a;border-color:#94b4cc}
+.grid button[aria-pressed=true],.selected{outline:2px solid #547da3;outline-offset:-2px;border-radius:10px}
+.grid i{position:absolute;bottom:3px;width:5px;height:5px;background:#456c9a;border-radius:50%}
+.details ul{padding:0;list-style:none;display:grid;gap:8px}
+.details li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.details li span{color:var(--muted-strong)}
+.details p{color:var(--muted-strong)}

@@ -1,0 +1,59 @@
+/* Progressive enhancements for browsers that support document transitions. */
+@view-transition { navigation: auto; }
+::view-transition-old(root){animation:page-out .18s ease both}
+::view-transition-new(root){animation:page-in .3s ease both}
+@keyframes page-out{to{opacity:.6}}
+@keyframes page-in{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+.homepage .hero{
+ background:
+ radial-gradient(ellipse at 9% 28%,rgba(153,198,182,.18),transparent 37%),
+ radial-gradient(ellipse at 90% 15%,rgba(169,171,224,.2),transparent 38%),
+ radial-gradient(ellipse at 60% 90%,rgba(143,190,224,.13),transparent 40%);
+}
+html[data-ci-theme=night] .homepage .hero{
+ background:radial-gradient(ellipse at 12% 25%,#34544766,transparent 38%),
+ radial-gradient(ellipse at 90% 18%,#50456966,transparent 40%);
+}
+.homepage :is(.ministry__card,.support__card){position:relative;isolation:isolate}
+.homepage .ministry__card::before,.homepage .support__card::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:linear-gradient(125deg,#a4c9e72b,transparent 38%,#9fbda52b 72%,#b5a1dd32);
+}
+.ci-motion-toggle{font:inherit;font-weight:600;min-height:34px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+.ci-theme-bar{gap:8px;flex-wrap:wrap}
+html[data-motion=off] .homepage *,
+html[data-motion=off] .homepage *::before,
+html[data-motion=off] .homepage *::after{
+ animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;
+}
+html[data-motion=off]{scroll-behavior:auto}
+html[data-motion=off]::view-transition-old(root),html[data-motion=off]::view-transition-new(root){animation:none}
+@media(prefers-reduced-motion:reduce){
+ @view-transition { navigation: none; }
+ ::view-transition-old(root),::view-transition-new(root){animation:none}
+ html{scroll-behavior:auto}
+}
+html[data-motion=off]{--ambient-play:paused}
+html[data-motion=off] *,
+html[data-motion=off] *::before,
+html[data-motion=off] *::after{
+ animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;
+}
+
+.homepage :is(#hero,#about,#story,#ministry,#life-gallery,#home-books,#blog,#testimonies,#connect-ministry,#support){scroll-margin-top:62px}
+.book-detail-heading{display:grid;grid-template-columns:minmax(100px,220px) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,36px)}
+.book-detail-cover{display:grid;place-items:center;min-height:180px;padding:20px;border-radius:20px;background:linear-gradient(145deg,#d9e8e1,#d9ddf3);perspective:700px}
+.book-detail-cover img{display:block;width:100%;max-height:300px;object-fit:contain;filter:drop-shadow(5px 8px 7px #25374750);transform:rotateY(-7deg)}
+.book-detail-cover span{font-size:3rem;color:#395e68}
+.book-detail-heading h1{overflow-wrap:anywhere;line-height:1.15}
+@media(max-width:520px){.book-detail-heading{grid-template-columns:1fr}.book-detail-cover{max-width:230px}}
+@media(prefers-reduced-motion:reduce){.book-detail-cover img{transform:none}}
+.article--journal>h1{font-size:clamp(2rem,4.7vw,3.8rem);line-height:1.12;letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}
+.article--journal .post__text,.article--journal .prose{font-size:clamp(1.02rem,1.3vw,1.18rem);line-height:1.75}
+.article--journal time{font-weight:600;letter-spacing:.035em}
+.article--journal figure{margin:18px 0}
+.article--journal figure img{border-radius:18px}
+.magnetic-submit{transform:translate(var(--mx,0),var(--my,0));transition:transform .15s ease-out}
+@media(prefers-reduced-motion:reduce){.magnetic-submit{transform:none;transition:none}}
+html[data-motion=off] .magnetic-submit{transform:none;transition:none}

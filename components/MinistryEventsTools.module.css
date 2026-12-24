@@ -1,0 +1,5 @@
+.map{border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px);background:var(--card);margin:18px 0}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choices button{font:inherit;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:8px 12px;cursor:pointer}
+.choices button[aria-pressed=true]{background:#d6e8f4;color:#263c52}
+.map iframe{width:100%;height:clamp(220px,40vw,380px);border:0;border-radius:14px;margin-top:12px}

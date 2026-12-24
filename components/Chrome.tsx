@@ -1,4 +1,3 @@
-import Script from "next/script"
 import Quiz from "./Quiz"
 import ToTop from "./ToTop"
 import BurgerMenu from "./BurgerMenu"
@@ -90,6 +89,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <span>Христос в тебе<span className="dot">.</span></span>
         </a>
         <nav className="fnav" aria-label="Меню в подвале">
+          <a href="/?tour=1#site-tour">Знакомство с сайтом</a>
           <a href="/install">Установить приложение</a>
           <a href={`${base}#about`}>Обо мне</a>
           <a href={`${base}#story`}>История покаяния</a>
@@ -99,7 +99,12 @@ export function Footer({ base = "" }: { base?: string }) {
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
           <a href="/media">Медиатека</a>
+          <a href="/topics">Карта тем</a>
+          <a href="/sermons">Проповеди</a>
+          <a href="/saved">Моя библиотека</a>
           <a href="/worship">Прославление</a>
+          <a href="/feeds">RSS-подписки</a>
+          <a href="/contact">Связаться</a>
           <a href={`${base}#support`}>Поддержать</a
           >
         </nav>
@@ -132,7 +137,6 @@ export function Footer({ base = "" }: { base?: string }) {
 
 export const MainScript = () => (
   <>
-    <Script src="/main.js" strategy="afterInteractive" />
     <Quiz />
     <ToTop />
     <Lightbox />

@@ -2,8 +2,9 @@
 import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
 const KEY="christinyou-theme-v1";
+const MOTION_KEY="christinyou-motion-v1";
 const rules = `
-.ci-theme-bar{display:flex;justify-content:flex-end;align-items:center;padding:6px 16px;min-height:44px;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);font-size:14px}
+.ci-theme-bar{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 16px;min-height:44px;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);font-size:14px}
 .ci-theme-toggle{font:inherit;font-weight:600;min-height:34px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
 html[data-ci-theme=night]{color-scheme:dark;--bg:#181714;--card:#25231f;--line:#494239;--peach:#392e27;--peach-2:#513b30;--accent:#efa883;--accent-ink:#f2bc9c;--ink:#f4e9dc;--muted:#c0b3a5;--muted-strong:#d6c9bb;--shadow:0 8px 28px rgba(0,0,0,.24)}
 html[data-ci-theme=night] body{background:var(--bg);color:var(--ink)}
@@ -41,8 +42,11 @@ html[data-ci-theme=night] :is(input,textarea)::placeholder{color:var(--muted)}
 html[data-ci-theme=night] :focus-visible{outline-color:#f2bc9c}
 `;
 export default function ThemeControls(){
- const pathname=usePathname();const [night,setNight]=useState(false);const [admin,setAdmin]=useState(false);const [ready,setReady]=useState(false);
- useEffect(()=>{const management=pathname.startsWith("/admin")||(pathname==="/media"&&new URLSearchParams(location.search).get("manage")==="1");setAdmin(management);let value=false;try{value=localStorage.getItem(KEY)==="night";}catch{}setNight(value);setReady(true);document.documentElement.dataset.ciTheme=!management&&value?"night":"light";},[pathname]);
- function toggle(){const next=!night;setNight(next);document.documentElement.dataset.ciTheme=next?"night":"light";try{localStorage.setItem(KEY,next?"night":"light");}catch{}}
- return <><style>{rules}</style>{ready&&!admin&&<div className="ci-theme-bar"><button type="button" className="ci-theme-toggle" aria-pressed={night} onClick={toggle}>{night?"☀ Светлый режим":"☾ Ночной режим"}</button></div>}</>;
+ const pathname=usePathname();const [night,setNight]=useState(false);const [automatic,setAutomatic]=useState(false);const [admin,setAdmin]=useState(false);const [ready,setReady]=useState(false);const [motionOff,setMotionOff]=useState(false);
+ const evening=()=>{const hour=new Date().getHours();return hour>=19||hour<7};
+ useEffect(()=>{const management=pathname.startsWith("/admin")||(pathname==="/media"&&new URLSearchParams(location.search).get("manage")==="1");setAdmin(management);let stored="light";try{stored=localStorage.getItem(KEY)||"light"}catch{}const auto=stored==="auto";const value=auto?evening():stored==="night";setAutomatic(auto);setNight(value);let off=false;try{off=localStorage.getItem(MOTION_KEY)==="off"}catch{}setMotionOff(off);document.documentElement.dataset.motion=off?"off":"on";setReady(true);document.documentElement.dataset.ciTheme=!management&&value?"night":"light";if(auto&&!management){const timer=setInterval(()=>{const current=evening();setNight(current);document.documentElement.dataset.ciTheme=current?"night":"light"},60_000);return()=>clearInterval(timer)}},[pathname]);
+ function toggle(){const next=!night;setNight(next);setAutomatic(false);document.documentElement.dataset.ciTheme=next?"night":"light";try{localStorage.setItem(KEY,next?"night":"light");}catch{}}
+ function toggleAutomatic(){const next=!automatic;setAutomatic(next);if(next){const current=evening();setNight(current);document.documentElement.dataset.ciTheme=current?"night":"light";try{localStorage.setItem(KEY,"auto")}catch{}}else{try{localStorage.setItem(KEY,night?"night":"light")}catch{}}}
+ function toggleMotion(){const off=!motionOff;setMotionOff(off);document.documentElement.dataset.motion=off?"off":"on";try{localStorage.setItem(MOTION_KEY,off?"off":"on")}catch{}}
+ return <><style>{rules}</style>{ready&&!admin&&<div className="ci-theme-bar"><button type="button" className="ci-theme-toggle" aria-pressed={night&&!automatic} onClick={toggle}>{night?"☀ Светлый режим":"☾ Ночной режим"}</button><button type="button" className="ci-theme-toggle" aria-pressed={automatic} onClick={toggleAutomatic} title="Автоматически менять тему по местному времени: тёмная с 19:00 до 07:00">{automatic?"◐ Авто включено":"◐ По времени"}</button><button type="button" className="ci-motion-toggle" aria-pressed={motionOff} onClick={toggleMotion}>{motionOff?"Включить эффекты":"Без анимации"}</button></div>}</>;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Footer, Header, Sprite } from "@/components/Chrome"
 import Story from "@/components/Story"
+import ReadingHeading from "@/components/ReadingHeading"
 import { getMinistryPhotos } from "@/lib/cards"
 import { recentPublicSermons } from "@/lib/media-item"
 import { getTexts } from "@/lib/texts"
@@ -24,10 +25,11 @@ export default async function MinistryPage() {
           <a className="chip chip--plum" href="/ministry-hub">Портфолио служения →</a>
           <a className="chip chip--sage" href="#materials">Материалы</a>
           <a className="chip chip--plum" href="#contact">Связаться</a>
+          <a className="chip chip--coral" href="/invite">Пригласить на служение</a>
+          <a className="chip chip--sage" href="/audio-journey">Аудиоистория служения</a>
         </nav>
         <section className="ministry-page__intro">
-          <p className="label">Христос в тебе · Служение</p>
-          <h1>{texts.ministry_title}<span className="dot">.</span></h1>
+          <ReadingHeading title={texts.ministry_title} label="Христос в тебе · Служение" back="/#ministry" backLabel="На главную"/>
           <Story text={texts.ministry_text} />
         </section>
         {photos && photos.length > 0 && <section aria-labelledby="gallery-title" className="ministry-page__section">

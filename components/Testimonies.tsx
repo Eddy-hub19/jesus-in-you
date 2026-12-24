@@ -17,6 +17,7 @@ export default function Testimonies({ testimonies }: { testimonies: Testimony[] 
         <h2 id="testimonies-title">Свидетельства о Божьей благости<span className="dot">.</span></h2>
         <p>Поделись тем, как Господь действовал в твоей жизни: ответом на молитву, исцелением или переменой сердца.</p>
         <a className="chip chip--coral" href="#share-testimony" onClick={() => { if (formDetails.current) formDetails.current.open = true }}>Поделиться свидетельством ↓</a>
+        <a className="chip chip--sky" href="/community-testimonies" style={{ marginLeft: 8 }}>Все свидетельства сообщества →</a>
         <div style={{ display: "grid", gap: 12, marginTop: 20 }}>
           {visible.map(t => <article key={t.id} style={{ border: "1px solid #e8dfd3", borderRadius: 14, padding: 16, background: "#fffaf3" }}>
             <strong>{t.name}</strong>

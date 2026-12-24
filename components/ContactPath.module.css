@@ -1,0 +1,19 @@
+.root{margin:20px 0}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.steps span{border:1px solid var(--line);border-radius:20px;padding:7px 12px;color:var(--muted-strong);font-size:.85rem}
+.steps span[data-active=true]{background:#dcebf6;color:#29445a;border-color:#94b4cc;font-weight:700}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.choices button,.panel{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px}
+.choices button{display:grid;gap:8px;text-align:left;font:inherit;cursor:pointer}
+.choices small{color:var(--muted-strong);line-height:1.45}
+.icon{display:grid;place-items:center;width:44px;height:44px;background:#dcebf6;color:#365f83;border-radius:14px}
+.choices button:nth-child(2) .icon{background:#e1efe2;color:#416e50}
+.choices button:nth-child(3) .icon{background:#ede2f7;color:#6e4c91}
+.icon svg{width:30px;height:30px}
+.panel form,.panel label{display:grid;gap:8px}
+.panel form{margin:16px 0;gap:14px}
+.panel input,.panel textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
+.panel form button{justify-self:start}
+.choices button:focus-visible,.panel button:focus-visible{outline:3px solid #527fa7;outline-offset:2px}
+@media(hover:hover){.choices button:hover{border-color:#759bb8}}
+@media(max-width:700px){.choices{grid-template-columns:1fr}}

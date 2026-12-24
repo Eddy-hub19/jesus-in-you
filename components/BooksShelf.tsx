@@ -13,6 +13,12 @@ export function BookReadButton({book}: {book: Book}) {
   return <><button type="button" className="btn btn--dark" onClick={() => setOpen(true)}>Читать на сайте →</button>{open && <BookReader book={book} onClose={() => setOpen(false)} />}</>
 }
 
+export function BookPreviewButton({book}: {book:Book}) {
+  const [open,setOpen]=useState(false)
+  return <><button type="button" className="chip chip--sky" onClick={()=>setOpen(true)}>Посмотреть фрагмент →</button>
+    {open && <BookReader book={book} preview onClose={()=>setOpen(false)}/>}</>
+}
+
 export default function BooksShelf({ books }: { books: Book[] }) {
   const [open, setOpen] = useState<Book | null>(null)
   return (

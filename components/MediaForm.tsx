@@ -23,7 +23,7 @@ export function MediaForm({ save, sermonMode = false }: { save: (input: MediaInp
     const input: MediaInput = { kind, title: String(data.get("title") ?? "").trim(), category: String(data.get("category") ?? ""), description: String(data.get("description") ?? ""), path: "", link: String(data.get("link") ?? ""), hidden: draft, featured: data.get("featured") === "on" }
     if (sermon) {
       input.notes = String(data.get("notes") ?? "")
-      input.sermon = { scripture: String(data.get("scripture") ?? ""), speaker: String(data.get("speaker") ?? ""), minutes: data.get("minutes") ? Number(data.get("minutes")) : null }
+      input.sermon = { scripture: String(data.get("scripture") ?? ""), speaker: String(data.get("speaker") ?? ""), minutes: data.get("minutes") ? Number(data.get("minutes")) : null, series: String(data.get("series") ?? ""), part: Number(data.get("part")) || undefined, eventDate: String(data.get("eventDate") ?? ""), eventPlace: String(data.get("eventPlace") ?? ""), eventType: String(data.get("eventType") ?? "") }
     }
     const files = data.getAll("file").filter((f): f is File => f instanceof File && f.size > 0)
     const needsFile = kind !== "video" || !external
@@ -50,7 +50,7 @@ export function MediaForm({ save, sermonMode = false }: { save: (input: MediaInp
     <label>Тип <select style={field} value={kind} onChange={e => { const k = e.target.value as MediaKind; setKind(k); if (k === "photo") setSermon(false) }} disabled={busy}><option value="photo">Фотография</option><option value="video">Видео</option><option value="audio">Аудиозапись</option></select></label>
     <label>Название <input style={field} name="title" maxLength={120} required /></label>
     <label>Категория <input style={field} name="category" list="media-categories" defaultValue={sermonMode ? "Проповеди" : ""} maxLength={60} /></label>
-    <datalist id="media-categories">{["Молитвы","Причастие","Проповеди","Прославление","Свидетельства"].map(c => <option key={c} value={c} />)}</datalist>
+    <datalist id="media-categories">{["Молитвы","Причастие","Проповеди","Прославление","Свидетельства","Аудиоистория служения"].map(c => <option key={c} value={c} />)}</datalist>
     <label>Описание или текст размышления <textarea style={field} name="description" maxLength={1000} rows={5} /></label>
     {kind === "video" && <label><input type="checkbox" checked={external} onChange={e => setExternal(e.target.checked)} disabled={busy} /> Использовать ссылку YouTube или TikTok</label>}
     {kind === "video" && external ? <label>Ссылка на видео <input style={field} type="url" name="link" required placeholder="https://…" /></label> :
@@ -61,6 +61,11 @@ export function MediaForm({ save, sermonMode = false }: { save: (input: MediaInp
       <legend>Данные проповеди</legend>
       <label>Место Писания <input style={field} name="scripture" maxLength={120} /></label>
       <label>Проповедник <input style={field} name="speaker" maxLength={100} /></label>
+      <label>Серия проповедей <input style={field} name="series" maxLength={120} placeholder="Одинаковое название для всей серии" /></label>
+      <label>Номер в серии <input style={field} name="part" type="number" min={1} max={999} /></label>
+      <label>Дата служения <input style={field} name="eventDate" type="date" /></label>
+      <label>Место служения <input style={field} name="eventPlace" maxLength={120} /></label>
+      <label>Событие <select style={field} name="eventType"><option value="">Не указано</option>{["Богослужение","Встреча","Конференция","Другое"].map(t=><option key={t}>{t}</option>)}</select></label>
       <label>Конспект <textarea style={field} name="notes" maxLength={20000} rows={8} /></label>
       <label>Длительность в минутах <input style={field} name="minutes" type="number" min={1} max={600} step={1} /></label>
     </fieldset>}

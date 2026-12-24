@@ -1,0 +1,11 @@
+.section{margin:28px 0;padding:clamp(16px,3vw,30px);border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink)}
+.section h2{margin:0 0 8px}
+.choices,.order{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.choices button,.order button{font:inherit;border:1px solid var(--line);border-radius:20px;padding:8px 12px;color:var(--ink);background:var(--card);cursor:pointer}
+.choices button[aria-pressed=true]{background:#d6e8df;color:#254437;border-color:#76a28c}
+.order>div{display:flex;gap:6px;align-items:center}
+.order button:disabled{opacity:.45;cursor:default}
+.group{margin:20px 0}
+.group ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;padding:0;list-style:none}
+.group li{display:grid;gap:5px;border:1px solid var(--line);border-radius:14px;padding:12px}
+.group a{color:inherit;font-weight:650}

@@ -1,7 +1,14 @@
+import ProfileLinks from "@/components/ProfileLinks"
+import PersonalShelf from "@/components/PersonalShelf"
+import HomeChapterNav from "@/components/HomeChapterNav"
+import FlowDivider from "@/components/FlowDivider"
+import VisualGuide from "@/components/VisualGuide"
+import DiscoveryNav from "@/components/DiscoveryNav"
+import { ReadingHistory } from "@/components/ReadingHistory"
+import discoveryStyles from "@/components/Discovery.module.css"
 import HeroContours from "@/components/HeroContours"
 import type { Metadata } from "next"
 import ShareSite from "@/components/ShareSite"
-import MobileHomeNav from "@/components/MobileHomeNav"
 import BooksShowcase from "@/components/BooksShowcase"
 import { getBooks } from "@/lib/books"
 import ChurchDirections from "@/components/ChurchDirections"
@@ -12,7 +19,7 @@ import Testimonies from "@/components/Testimonies"
 import TikTokFeed from "@/components/TikTokFeed"
 import { getPublishedTestimonies, TESTIMONY_PREFIX, authorOf } from "@/lib/questions"
 import HomeBlog from "@/components/HomeBlog"
-import Story from "@/components/Story"
+import HomeTextPreview from "@/components/HomeTextPreview"
 import StorySection from "@/components/StorySection"
 import { getStories } from "@/lib/stories"
 import { getSections } from "@/lib/sections"
@@ -26,7 +33,10 @@ import { getTexts } from "@/lib/texts"
 import { getGreeting } from "@/lib/greeting"
 import GreetingPlayer from "@/components/GreetingPlayer"
 import MinistryShowcase from "@/components/MinistryShowcase"
+import MinistryTimeline from "@/components/MinistryTimeline"
+import SiteIntroduction from "@/components/SiteIntroduction"
 import showcaseStyles from "@/components/MinistryShowcase.module.css"
+import VisitorRoutes from "@/components/VisitorRoutes"
 
 function isLessonBlock(title: string, body: string) {
   return /школа ученичества|академия|основы христианской веры|изучение божьего слова/i.test(title) || /начать обучение/i.test(body)
@@ -57,7 +67,7 @@ export default async function Home() {
                   <div className="container">
                     <div className={`story__card sec-card reveal${sc.theme !== "peach" ? ` story__card--${sc.theme}` : ""}`}>
                       <h2>{sc.title}</h2>
-                      <Story text={sc.body} />
+                      <HomeTextPreview text={sc.body} href={`/read/section/${i}`} />
                     </div>
                   </div>
                 </section>
@@ -65,7 +75,7 @@ export default async function Home() {
                 <section className="about" id={`section-${i + 1}`} aria-label={sc.title} key={`sec${i}`}>
                   <div className="container">
                     <div className="sec-head reveal"><h2>{sc.title}<span className="dot">.</span></h2></div>
-                    <Story text={sc.body} />
+                    <HomeTextPreview text={sc.body} href={`/read/section/${i}`} />
                   </div>
                 </section>
               ),
@@ -79,6 +89,7 @@ export default async function Home() {
     <>
       <Sprite />
       <Header />
+      <SiteIntroduction />
 
     <main className="homepage">
       <style>{".home-extra[open] .reveal{opacity:1;transform:none;transition:none}.home-extra__hint{margin:8px auto 0;color:var(--ink)}"}</style>
@@ -147,13 +158,19 @@ export default async function Home() {
               ></a>
             </div>
 
+            <a className="textlink" href="/?tour=1#site-tour">Познакомиться с сайтом →</a>
             <ShareSite />
             <div className="home-ornament" aria-hidden="true"><span /></div>
-            <label className="motion-control"><input id="decor-motion-toggle" type="checkbox" /> Отключить декоративную анимацию</label>
+
           </div>
         </div>
       </section>
+      <div className="container"><p><a className="textlink" href="/saved">Настроить личные подборки →</a> · <a className="textlink" href="/guide">Помощник по материалам →</a></p></div>
+      <div className="container"><PersonalShelf compact/></div>
+      <HomeChapterNav/>
       <HomeNavigation />
+      <VisualGuide/>
+      <VisitorRoutes />
       <style>{".home-featured{padding:36px 0 24px}.home-featured__head{margin-bottom:20px}.home-featured__head h2{margin:0 0 6px}.home-featured__head p{margin:0;color:var(--ink)}.home-featured__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.home-featured__grid .card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border:1px solid #b9cddd;border-radius:20px;background:#e8f2fb;box-shadow:none}.home-featured__grid .card:nth-child(3n+2){background:#e5f2e9;border-color:#b4d2bf}.home-featured__grid .card:nth-child(3n){background:#f0eafa;border-color:#d0bee6}.home-featured__grid .card h3,.home-featured__grid .card p{margin:0;overflow-wrap:anywhere;color:#202b31}.home-featured__grid .card p{flex:1}.home-featured__grid .card__link{display:inline-flex;align-items:center;gap:6px;width:auto;height:auto;min-height:36px;padding:6px 12px;border-radius:20px;color:#fff;background:#263f54}.home-featured__more{margin-top:16px}.home-featured__more summary{cursor:pointer;font-weight:700;padding:10px 0}.home-featured__more[open] summary{margin-bottom:8px}[data-theme=dark] .home-featured__grid .card,.dark .home-featured__grid .card{background:#263747;border-color:#43596c}[data-theme=dark] .home-featured__grid .card h3,[data-theme=dark] .home-featured__grid .card p,.dark .home-featured__grid .card h3,.dark .home-featured__grid .card p{color:#f3f5f7}@media(max-width:900px){.home-featured__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.home-featured{padding:24px 0 16px}.home-featured__grid{grid-template-columns:1fr;gap:12px}.home-featured__grid .card{padding:16px}}"}</style>
       {cards.length > 0 && (
         <section className="home-featured" id="project-sections" aria-labelledby="home-featured-title">
@@ -185,12 +202,17 @@ export default async function Home() {
         <section className="about" id="about" aria-label="Обо мне">
           <div className="container">
             <div className="sec-head reveal"><h2>Обо мне<span className="dot">.</span></h2></div>
-            <Story text={about} />
+            <HomeTextPreview text={about} href="/about" label="Читать обо мне подробнее" />
+            <ProfileLinks/>
           </div>
         </section>
       )}
       {primaryStoryIndex >= 0 && <StorySection story={stories[primaryStoryIndex]} index={primaryStoryIndex} primary />}
+      <FlowDivider tone="blue"/>
       {slot("about")}
+      <section className="about" aria-label="Хронология моего пути">
+        <div className="container"><MinistryTimeline /></div>
+      </section>
       <section className="ministry" id="ministry" aria-labelledby="ministry-title">
         <div className="container">
           <div className={`ministry__card reveal${photos !== null && !photos.length ? " ministry__card--solo" : ""}`}>
@@ -210,8 +232,7 @@ export default async function Home() {
             <div className="ministry__body">
               <p className="label">Служение</p>
               <h2 id="ministry-title">{t.ministry_title}</h2>
-              <Story text={t.ministry_text} />
-              <a className="btn btn--dark" href="/ministry" style={{ marginTop: 16, alignSelf: "flex-start" }}>Подробнее о служении →</a>
+              <HomeTextPreview text={t.ministry_text} href="/ministry" label="Подробнее о служении" alwaysLink linkClass="btn btn--dark" />
               <a className="textlink" href="/ministry-hub">Портфолио и библиотека служения →</a>
             </div>
           </div>
@@ -220,7 +241,9 @@ export default async function Home() {
       <div className="container"><ChurchDirections ministryText={t.ministry_text} /></div>
       <MinistryShowcase photos={photos} />
       {slot("ministry")}
+      <FlowDivider tone="green"/>
       <BooksShowcase books={books} />
+      <div className="container"><p><a className="textlink" href="/ministry-hub#spotlight">Выбрать статью, книгу или проповедь в витрине материалов →</a></p></div>
       <section className="blog" id="blog" aria-labelledby="blog-title">
         <div className="container">
           <div className="sec-head reveal">
@@ -254,7 +277,7 @@ export default async function Home() {
             <article className="story__card" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
               <h3>Пригласить на служение</h3>
               <p>Молодёжная встреча, проповедь, совместное изучение Писания или евангелизация. Напиши о вашей общине, городе, формате и возможной дате — обсудим возможность встречи.</p>
-              <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href={"https://t.me/daniilbielikov?text="+encodeURIComponent("Здравствуйте, Даниил! Хотим обсудить приглашение на служение.\nГород и община: \nФормат: \nПредполагаемая дата: ")}>Обсудить приглашение ↗</a>
+              <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href="/invite">Как пригласить на служение →</a>
             </article>
             <article id="community-chat" className="story__card story__card--sage" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
               <h3>Не пропускай новые материалы</h3>
@@ -269,7 +292,8 @@ export default async function Home() {
               <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href="/install">Установить сайт как приложение →</a>
             </article>
           </div>
-          <div style={{marginTop:24}}><h3>Материалы служения</h3><div className="chips" style={{marginTop:12,display:"flex",flexWrap:"wrap",gap:8}}><a className="btn btn--dark" href="/media?type=video">Смотреть видео</a><a className="btn btn--dark" href="/media?type=audio">Слушать аудио</a><a className="btn btn--dark" href="/media">Медиатека</a><a className="btn btn--dark" href="/books">Читать книги</a><a className="btn btn--dark" href="/blog">Размышления и статьи</a></div></div>
+          <p><a className="textlink" href="/contact">Пошаговая форма связи →</a></p>
+          <div style={{marginTop:24}}><h3>Материалы служения</h3><div className="chips" style={{marginTop:12,display:"flex",flexWrap:"wrap",gap:8}}><a className="btn btn--dark" href="/media?type=video">Смотреть видео</a><a className="btn btn--dark" href="/media?type=audio">Слушать аудио</a><a className="btn btn--dark" href="/audio-journey">Аудиоистория служения</a><a className="btn btn--dark" href="/media">Медиатека</a><a className="btn btn--dark" href="/books">Читать книги</a><a className="btn btn--dark" href="/blog">Размышления и статьи</a></div></div>
         </div>
       </section>
 
@@ -285,6 +309,13 @@ export default async function Home() {
             <span className="go" aria-hidden="true"><svg><use href="#i-arrow" /></svg></span>
           </a>
         </div>
+      </section>
+      <FlowDivider tone="violet"/>
+      <section className={discoveryStyles.home} aria-labelledby="discovery-title">
+        <p className={discoveryStyles.eyebrow}>Библиотека служения</p>
+        <h2 id="discovery-title">Исследуйте материалы</h2>
+        <p>Находите проповеди, книги и статьи по интересующей теме.</p>
+        <DiscoveryNav/><ReadingHistory compact/>
       </section>
       {slot("support")}
 
@@ -312,7 +343,6 @@ export default async function Home() {
     </main>
 
       <Footer />
-      <MobileHomeNav />
       <MainScript />
     </>
   )

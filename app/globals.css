@@ -1438,3 +1438,32 @@ html:has(#decor-motion-toggle:checked) { --ambient-play: paused; }
 @media (prefers-reduced-motion: reduce) {
   main .sec-head h2::after { animation: none; }
 }
+
+.home-text-preview > p { line-height: 1.65; margin: 0 0 12px; }
+.home-text-preview > a { display: inline-flex; margin-top: 6px; }
+
+@supports (view-transition-name: root) {
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation-duration: .15s; }
+    ::view-transition-new(root) { animation-duration: .2s; }
+  }
+}
+html:has(#decor-motion-toggle:checked)::view-transition-old(root),
+html:has(#decor-motion-toggle:checked)::view-transition-new(root) { animation: none; }
+.homepage .home-featured__grid .card { position: relative; overflow: hidden; }
+.homepage .home-featured__grid .card::after {
+  content: ""; pointer-events: none; position: absolute; top: -25px; right: -25px;
+  width: 70px; height: 70px; border: 1px solid #799aaf55; border-radius: 50%;
+  box-shadow: 0 0 0 8px #799aaf18, 0 0 0 16px #799aaf12;
+  transition: transform .3s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .homepage .home-featured__grid .card:hover::after { transform: translate(-5px, 5px) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) { .homepage .home-featured__grid .card::after { transition: none; } }
+
+/* Large editorial title on wide screens; retain the compact mobile layout. */
+@media(min-width:1024px){
+  .homepage .hero h1{font-size:clamp(92px,9vw,140px);line-height:.96;letter-spacing:-.055em}
+}
