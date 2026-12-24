@@ -70,7 +70,13 @@ export function merge(rows: Row[]): Post[] {
 }
 
 export async function loadPosts(all = false): Promise<Post[]> {
-  let q = db().from("posts").select(COLS).order("posted_at", { ascending: false }).limit(1000)
+  let q
+  try {
+    q = db().from("posts").select(COLS).order("posted_at", { ascending: false }).limit(1000)
+  } catch (error) {
+    console.error("posts unavailable:", error instanceof Error ? error.message : "Unable to connect")
+    return []
+  }
   if (!all) q = q.eq("is_hidden", false)
   const { data, error } = await q
   if (error) {
