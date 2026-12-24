@@ -2,11 +2,14 @@ import { MaterialActions } from "@/components/MinistryTools"
 import PostMediaText from "@/components/PostMediaText"
 import MentorNote from "@/components/MentorNote"
 import ArticleDownload from "@/components/ArticleDownload"
+import ReadingProgress from "@/components/ReadingProgress"
+import RelatedArticles from "@/components/RelatedArticles"
+import { relatedPosts } from "@/lib/related-posts"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { SITE_URL } from "@/lib/site"
-import { fmt, getPost, plain, type Media, type Post } from "@/lib/posts"
+import { fmt, getPost, loadPosts, plain, type Media, type Post } from "@/lib/posts"
 
 export const revalidate = 60
 
@@ -65,6 +68,9 @@ function Body({ p }: { p: Post }) {
 export default async function BlogPost({ params }: { params: Promise<{ id: string }> }) {
   const p = await load((await params).id)
   if (!p) notFound()
+  const related = relatedPosts(p, await loadPosts().catch(() => []))
+  const text = p.blocks ? p.blocks.filter(b => b.t === "text").map(b => b.v).join(" ") : plain(p.html)
+  const minutes = Math.max(1, Math.ceil(text.trim().split(/\s+/).length / 180))
   const ld = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -80,13 +86,14 @@ export default async function BlogPost({ params }: { params: Promise<{ id: strin
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <Sprite />
+      <ReadingProgress />
       <Header base="/" />
       <main>
         <section className="blog">
           <div className="container">
-            <article className="article">
+            <article className="article" id="reading-article">
               <a className="textlink" href="/blog">← Все статьи</a>
-              <time dateTime={p.at}>{fmt(p.at)}</time>
+              <time dateTime={p.at}>{fmt(p.at)} · примерно {minutes} мин чтения</time>
               {p.title && <h1>{p.title}</h1>}
               <MentorNote pose="reading">Читайте статью в удобном темпе. Её можно сохранить для дальнейшего изучения.</MentorNote>
               <Body p={p} />
@@ -101,6 +108,7 @@ export default async function BlogPost({ params }: { params: Promise<{ id: strin
                 <a className="textlink" href="/blog">← Все статьи</a>
               </div>
             </article>
+            <RelatedArticles {...related} />
           </div>
         </section>
       </main>
