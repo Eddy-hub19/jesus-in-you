@@ -48,14 +48,13 @@ export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: {
 export const revalidate = 60
 
 export default async function Home() {
-  const books = await getBooks()
-  const t = await getTexts()
-  const cards = (await getCards()).filter(c => !/\/(academy|discipleship|faith-foundations|bible-study|school)(?:[\/?#]|$)|урок|школ|академ|изучение божьего слова/i.test(`${c.link} ${c.title}`))
-  const photos = await getMinistryPhotos()
-  const stories = await getStories()
-  const sections = await getSections()
-  const greeting = await getGreeting()
-  const testimonies = (await getPublishedTestimonies()).map(q => ({id:q.id, text:q.question.slice(TESTIMONY_PREFIX.length), name:authorOf(q), note:q.answer}))
+  // Independent public reads share one wait instead of a sequential waterfall.
+  const [books, t, allCards, photos, stories, sections, greeting, publishedTestimonies, tikTokVideos] = await Promise.all([
+    getBooks(), getTexts(), getCards(), getMinistryPhotos(), getStories(),
+    getSections(), getGreeting(), getPublishedTestimonies(), recentTikTokVideos(),
+  ])
+  const cards = allCards.filter(c => !/\/(academy|discipleship|faith-foundations|bible-study|school)(?:[\/?#]|$)|урок|школ|академ|изучение божьего слова/i.test(`${c.link} ${c.title}`))
+  const testimonies = publishedTestimonies.map(q => ({id:q.id, text:q.question.slice(TESTIMONY_PREFIX.length), name:authorOf(q), note:q.answer}))
   const primaryStoryIndex = stories.findIndex(st => /как я встретил иисуса/i.test(st.title) && !isLessonBlock(st.title, st.body))
   const slot = (p: Place) =>
     [
@@ -100,7 +99,7 @@ export default async function Home() {
         <div className={showcaseStyles.atmosphere} aria-hidden="true" />
         <HeroContours />
         <div className="container hero__grid" style={{ position: "relative" }}>
-          <div className="hero__art reveal">
+          <div className="hero__art">
             <div className="hero__tilt">
             <div className="halo" aria-hidden="true"></div>
             <div className="disc">
@@ -117,7 +116,8 @@ export default async function Home() {
                 <span>Здесь будет иллюстрация</span><small>img/hero.png</small>
               </div>
               <img
-                src="img/hero.jpg"
+                src="/img/hero.jpg"
+                width={640} height={640} fetchPriority="high"
                 alt="Улыбающийся юноша с кубком; над ним ладони, держащие сердце" data-art
                 loading="eager"
               />
@@ -141,7 +141,7 @@ export default async function Home() {
             </div>
           </div>
 
-          <div className="hero__text reveal">
+          <div className="hero__text">
             <span className="tag">Вера · Жизнь · Служение</span>
             <h1 id="h1">Христос<br />в тебе<span className="dot">.</span></h1>
             <p className="hero__sub">Меня зовут Даниил. Здесь я делюсь своей историей, служением, книгами и размышлениями о жизни со Христом.</p>
@@ -257,7 +257,7 @@ export default async function Home() {
           </div>
 
           <HomeBlog /></div></section>
-      <TikTokFeed videos={await recentTikTokVideos()}/>
+      <TikTokFeed videos={tikTokVideos}/>
       {slot("blog")}
       <QaSection />
       <Testimonies testimonies={testimonies} />

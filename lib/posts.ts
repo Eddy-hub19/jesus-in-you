@@ -86,6 +86,40 @@ export async function loadPosts(all = false): Promise<Post[]> {
   return merge((data ?? []) as Row[])
 }
 
+// The homepage needs only three published posts, not the entire archive.
+// Telegram albums may span the initial window, so fetch each selected album
+// in full and retain the same canonical row and display order as loadPosts.
+export async function loadRecentPosts(limit = 3): Promise<Post[]> {
+  const count = Math.max(1, Math.min(12, Math.floor(limit) || 3))
+  const windowSize = count * 8
+  try {
+    const s = db()
+    const { data, error } = await s.from("posts").select(COLS).eq("is_hidden", false)
+      .order("posted_at", { ascending: false }).limit(windowSize)
+    if (error) return loadPosts().then(posts => posts.slice(0, count))
+    const rows = (data ?? []) as Row[]
+    const selected = merge(rows).slice(0, count)
+    if (selected.length < count && rows.length === windowSize) {
+      return (await loadPosts()).slice(0, count)
+    }
+    const selectedIds = new Set(selected.map(post => post.id))
+    const representatives = rows.filter(row => selectedIds.has(row.id))
+    const groupIds = representatives.flatMap(row => row.media_group_id ? [row.media_group_id] : [])
+    if (!groupIds.length) return selected
+    const albums = await s.from("posts").select(COLS).eq("is_hidden", false)
+      .in("media_group_id", groupIds).order("posted_at", { ascending: false })
+    if (albums.error) return (await loadPosts()).slice(0, count)
+    const albumRows = (albums.data ?? []) as Row[]
+    return representatives.map(row => {
+      if (!row.media_group_id) return merge([row])[0]
+      const rest = albumRows.filter(member => member.media_group_id === row.media_group_id && member.id !== row.id)
+      return merge([row, ...rest])[0]
+    })
+  } catch {
+    return (await loadPosts()).slice(0, count)
+  }
+}
+
 export async function getPost(id: number): Promise<Post | null> {
   const s = db()
   const { data, error } = await s.from("posts").select(COLS).eq("id", id).eq("is_hidden", false).maybeSingle()

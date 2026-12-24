@@ -58,7 +58,7 @@ export const FIELDS: Field[] = [
 export async function getTexts(): Promise<Record<string, string>> {
   const out: Record<string, string> = Object.fromEntries(FIELDS.map((f) => [f.key, f.def]))
   try {
-    const { data, error } = await db().from("site_texts").select("key,value")
+    const { data, error } = await db().from("site_texts").select("key,value").in("key", FIELDS.map(f => f.key))
     if (error) throw error
     for (const r of data ?? []) {
       if (r.key in out && typeof r.value === "string" && r.value.trim()) out[r.key] = r.value

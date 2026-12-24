@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { fmt, loadPosts, plain } from "@/lib/posts"
+import { fmt, loadRecentPosts, plain } from "@/lib/posts"
 import styles from "./HomeBlog.module.css"
 import ReadingMeta from "./ReadingMeta"
 
@@ -17,11 +17,12 @@ function Ornament({ variant }: { variant: number }) {
 }
 
 export default async function HomeBlog() {
-  const posts = (await loadPosts().catch(() => [])).slice(0, 3)
+  const posts = await loadRecentPosts(3).catch(() => [])
   if (!posts.length) return <p className="posts-empty">Новые статьи появятся здесь после публикации.</p>
   return <div className={styles.grid}>
     {posts.map((post, index) => {
       const excerpt = plain(post.html)
+      const preview = excerpt.length > 420 ? excerpt.slice(0, 420).replace(/\s+\S*$/, "") + "…" : excerpt
       const title = post.title?.trim() || (excerpt.length > 72 ? excerpt.slice(0, 72).replace(/\s+\S*$/, "") + "…" : excerpt) || "Материал блога"
       const photo = post.media.find(m => m.type === "photo" && m.url)?.url
       return <Link href={"/blog/" + post.id} className={styles.card} key={post.id} data-tone={index}>
@@ -30,7 +31,7 @@ export default async function HomeBlog() {
           <time dateTime={post.at}>{fmt(post.at)}</time>
           <h3>{title}</h3>
           <ReadingMeta text={excerpt}/>
-          {excerpt && excerpt !== title && <p>{excerpt}</p>}
+          {excerpt && excerpt !== title && <p>{preview}</p>}
           <span className={styles.read}>Читать статью <span aria-hidden="true">→</span></span>
         </div>
       </Link>
