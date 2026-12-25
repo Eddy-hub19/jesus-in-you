@@ -36,3 +36,39 @@
 /* Keep the initial guide above the floating heart and allow it to be moved again. */
 .root:not([data-moved=true]){bottom:calc(158px + env(safe-area-inset-bottom))}
 .root[data-moved=true]{z-index:81}
+
+/* Daniil 2.0: thematic scenes and a compact welcome moment, using the existing artwork. */
+.moment{max-width:1080px;width:calc(100% - 32px);margin:18px auto 10px;padding:12px 18px;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:16px;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink)}
+.moment>img{width:100%;height:auto;max-height:112px;object-fit:contain;filter:drop-shadow(0 6px 12px #49365822)}
+.moment h2{font-size:clamp(1.05rem,2.4vw,1.3rem);margin:0 0 3px;line-height:1.2}
+.moment p{font-size:.87rem;color:var(--muted-strong);margin:0 0 8px}
+.momentActions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.momentActions a,.momentActions button,.guideChip,.frequency button{padding:9px 12px;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit;font-weight:650;font-size:.79rem;line-height:1.3;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+.momentActions button{background:var(--ink);color:var(--bg)}
+.invitation{position:fixed;left:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:78;width:min(410px,calc(100vw - 92px));max-height:45dvh;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:102px minmax(0,1fr);align-items:center;gap:12px;padding:14px 14px 14px 10px;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 12px 45px #18233036;animation:mascot-arrive .42s cubic-bezier(.2,.8,.2,1) both}
+.invitationPortrait{width:100%;height:auto;max-height:148px;object-fit:contain;border-radius:20px;transform-origin:bottom center;animation:mascot-wave .7s ease-in-out 2}
+.inviteCopy{min-width:0;display:grid;gap:6px;overflow-wrap:anywhere;padding-right:2px}
+.inviteCopy>small{font-size:.72rem;color:var(--muted-strong);font-weight:700;padding-right:35px}
+.inviteCopy>strong{font-size:1rem;line-height:1.25;color:var(--ink)}
+.inviteCopy p{font-size:.84rem;margin:0;color:var(--muted-strong);line-height:1.4}
+.inviteLink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:var(--ink);color:var(--bg)!important;padding:9px 12px;border-radius:12px;font-size:.82rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere;text-decoration:none;max-width:100%;white-space:normal;text-align:center}
+.inviteActions{display:flex;flex-wrap:wrap;gap:3px 8px}
+.inviteActions button{min-height:38px;background:transparent;color:var(--muted-strong);border:0;text-decoration:underline;padding:4px 2px;font:inherit;font-size:.74rem;cursor:pointer;text-align:left}
+.inviteClose{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-size:1.25rem;cursor:pointer}
+.scene{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;animation:mascot-reveal .3s ease-out both}
+.scene img{width:90px;height:100px;border-radius:14px;object-fit:cover}
+.scene strong,.scene small{display:block}
+.settings{border:1px solid var(--line);padding:10px;border-radius:12px;background:var(--bg);color:var(--ink)}
+.settings summary{font-size:.82rem;font-weight:700;cursor:pointer}
+.settings p{font-size:.76rem;color:var(--muted-strong);margin:12px 0 6px}
+.frequency{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.frequency button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.guideChip:focus-visible,.frequency button:focus-visible,.momentActions>*:focus-visible,.inviteLink:focus-visible,.inviteClose:focus-visible,.inviteActions button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+@keyframes mascot-arrive{from{transform:translateX(-104%);opacity:0}to{transform:none;opacity:1}}
+@keyframes mascot-wave{0%,100%{rotate:0deg}50%{rotate:5deg}}
+@keyframes mascot-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+:global(body:has(dialog[open])) .invitation,:global(body:has(.qz-peek)) .invitation,:global(body:has(.burger__panel:not([hidden]))) .invitation{display:none}
+@media(max-width:639px){.invitation{width:min(360px,calc(100vw - 82px));grid-template-columns:60px minmax(0,1fr);gap:8px;bottom:calc(86px + env(safe-area-inset-bottom));padding:10px 10px 10px 8px}.invitationPortrait{max-height:110px}.inviteClose{width:36px;height:36px}.inviteCopy strong{font-size:.91rem}.inviteCopy p{font-size:.79rem}.moment{grid-template-columns:70px minmax(0,1fr);gap:10px;padding:10px;width:calc(100% - 32px)}.momentActions a,.momentActions button{padding:8px;font-size:.77rem}.scene{grid-template-columns:72px minmax(0,1fr)}.scene img{width:72px;height:84px}}
+@media(max-width:360px){.invitation{grid-template-columns:minmax(0,1fr)}.invitationPortrait{display:none}.scene{grid-template-columns:60px minmax(0,1fr)}.scene img{width:60px;height:72px}}
+:global(html[data-motion=off]) .invitation,:global(html[data-motion=off]) .invitationPortrait,:global(html[data-motion=off]) .scene{animation:none!important}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){.invitation,.invitationPortrait,.scene{animation:none!important}}
