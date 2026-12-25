@@ -42,3 +42,9 @@ test("each mood has its own immediate visible sample and distinct voice pace",()
  assert.equal(new Set(companionMoods.map(m=>m.rate)).size,3)
  assert.equal(companionMood({mood:"calm"}).previewImage,4)
 })
+
+test("animated preview and speech player use distinct sibling identities on every replay",()=>{
+ const code=fs.readFileSync(new URL("../components/DaniilToday.tsx",import.meta.url),"utf8")
+ assert.match(code,/moodPreviewStage[^>]*key=\{"stage-"\+mood.id\+"-"\+previewRevision\}/)
+ assert.match(code,/<GuideVoice key=\{"voice-"\+mood.id\+"-"\+previewRevision\}/)
+})
