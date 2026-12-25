@@ -85,6 +85,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <a href="/?tour=1#site-tour">Знакомство с сайтом</a>
           <a href="/install">Установить приложение</a>
           <a href={`${base}#about`}>Обо мне</a>
+          <a href="/faith">Во что я верю</a>
           <a href={`${base}#story`}>История покаяния</a>
           <a href="/ministry">Служение</a>
           <a href={`${base}#blog`}>Блог</a>

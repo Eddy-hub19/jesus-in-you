@@ -11,6 +11,7 @@ export default async function AboutPage() {
   return <><Sprite/><Header base="/"/><main><section className="blog"><div className="container">
     <article className="article">
       <ReadingHeading title="Обо мне" label="Христос в тебе" back="/#about" backLabel="На главную"/>
+      <p><a className="textlink" href="/faith">Во что я верю и чему учу →</a></p>
       <Story text={about || ""}/>
       <a className="textlink" href="/ministry">Моё служение →</a>
     </article>
