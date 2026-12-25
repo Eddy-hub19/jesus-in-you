@@ -53,11 +53,11 @@ export default function DaniilToday(){
      <p>Характер общения</p><div className={s.todayMoods}>{companionMoods.map(m=><button key={m.id} type="button" className={s.guideChip} aria-pressed={prefs.mood===m.id} onClick={()=>{setPreviewSpeaking(false);setPreviewRevision(n=>n+1);savePrefs({...prefs,mood:m.id})}}><strong>{m.label}</strong><small>{m.description}</small></button>)}</div>
      <div className={s.moodPreview} aria-label="Предпросмотр характера Даниила">
       <small>Так выглядит выбранный режим</small>
-      <div className={s.moodPreviewStage} data-mood={mood.id} key={mood.id+"-"+previewRevision}>
+      <div className={s.moodPreviewStage} data-mood={mood.id} key={"stage-"+mood.id+"-"+previewRevision}>
        <LivingDaniil fallback={mascotPose(mood.previewImage)} waveOnView={false} speaking={previewSpeaking}/>
        <div aria-live="polite"><strong>{mood.previewTitle}</strong><p>{mood.greeting}</p><small>{mood.description}</small></div>
       </div>
-      <GuideVoice key={mood.id+"-"+previewRevision} text={mood.greeting} styleMood={prefs.mood} onSpeakingChange={setPreviewSpeaking} playLabel="▶ Послушать пример голоса" showSettings={false}/>
+      <GuideVoice key={"voice-"+mood.id+"-"+previewRevision} text={mood.greeting} styleMood={prefs.mood} onSpeakingChange={setPreviewSpeaking} playLabel="▶ Послушать пример голоса" showSettings={false}/>
      </div>
      <p>Какие материалы предлагать?</p><div className={s.frequency}>{[{id:null,label:"Разное"},...interests].map(i=><button key={i.id||"all"} type="button" aria-pressed={prefs.interest===i.id} onClick={()=>{if(prefs.interest!==i.id)saveDaily(completeDaily(daily,day,"explore",false));savePrefs({...prefs,interest:i.id})}}>{i.label}</button>)}</div>
      <div className={s.recommendPreview} aria-live="polite"><small>Пример рекомендации</small><a href={recommendation.href!}>{recommendation.label} →</a></div>
