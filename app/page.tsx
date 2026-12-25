@@ -161,6 +161,7 @@ export default async function Home() {
             </div>
 
             <a className="textlink" href="/?tour=1#site-tour">Познакомиться с сайтом →</a>
+            <a className="btn btn--sage" href="/academy">Школа единения со Христом →</a>
             <ShareSite />
             <div className="home-ornament" aria-hidden="true"><span /></div>
 
