@@ -1321,22 +1321,22 @@ body:not(.no-js) .article .post__text--full:not(.split){visibility:hidden;animat
   background:linear-gradient(135deg,#f1e7fa,#e2d0f0); border-color:#cab3e0; color:#432b5b;
 }
 .homepage :is(#home-books,#daniels-testimonies) .story__card h2 { color:inherit; }
-.homepage #connect-ministry article {
+.homepage #connect-details article {
   --panel-start:#e5f1fc; --panel-end:#d2e6f8; --panel-line:#a8c8e1; --panel-ink:#183951;
   --action-start:#285b86; --action-end:#36709c;
   background:linear-gradient(135deg,var(--panel-start),var(--panel-end));
   border:1px solid var(--panel-line); color:var(--panel-ink);
 }
-.homepage #connect-ministry article:nth-of-type(2) {
+.homepage #connect-details article:nth-of-type(2) {
   --panel-start:#f2e8fb; --panel-end:#e4d3f3; --panel-line:#cbb5df; --panel-ink:#432b5b;
   --action-start:#634383; --action-end:#754d91;
 }
-.homepage #connect-ministry article:nth-of-type(3) {
+.homepage #connect-details article:nth-of-type(3) {
   --panel-start:#e1f1e5; --panel-end:#c9e5d1; --panel-line:#a1c9ad; --panel-ink:#214832;
   --action-start:#316348; --action-end:#416f51;
 }
-.homepage #connect-ministry article h3 { color:inherit; }
-.homepage #connect-ministry article .btn--dark {
+.homepage #connect-details article h3 { color:inherit; }
+.homepage #connect-details article .btn--dark {
   background:linear-gradient(135deg,var(--action-start),var(--action-end)); color:#fff;
 }
 .homepage #blog .sec-head h2, .homepage #daily-word h2 { color:#285b86; }
@@ -1359,13 +1359,13 @@ html[data-ci-theme=night] .homepage nav[aria-label="Основные разде�
 html[data-ci-theme=night] .homepage nav[aria-label="Основные разделы"] > a:is([href="/ministry"],[href="/my-testimonies"]) {
   --tile-start:#49325f; --tile-end:#5b4073;
 }
-html[data-ci-theme=night] .homepage #connect-ministry article {
+html[data-ci-theme=night] .homepage #connect-details article {
   --panel-start:#243b50; --panel-end:#2c475e; --panel-line:#42637e; --panel-ink:#eef6ff;
 }
-html[data-ci-theme=night] .homepage #connect-ministry article:nth-of-type(2) {
+html[data-ci-theme=night] .homepage #connect-details article:nth-of-type(2) {
   --panel-start:#3e2d50; --panel-end:#503961; --panel-line:#705681; --panel-ink:#f7ecff;
 }
-html[data-ci-theme=night] .homepage #connect-ministry article:nth-of-type(3) {
+html[data-ci-theme=night] .homepage #connect-details article:nth-of-type(3) {
   --panel-start:#263e30; --panel-end:#314d3a; --panel-line:#4c7057; --panel-ink:#e7f7e9;
 }
 html[data-ci-theme=night] .homepage :is(#home-books,#daniels-testimonies) .story__card,
@@ -1379,13 +1379,13 @@ html[data-ci-theme=night] .homepage :is(#blog .sec-head h2,#daily-word h2,#testi
 .header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 .header .logo{flex:none}
 .header .header__write,.header .burger{flex:none}
-.homepage #connect-ministry article{min-width:0;overflow-wrap:break-word}
-.homepage #connect-ministry article .btn{white-space:normal;max-width:100%;text-align:center;overflow-wrap:anywhere}
-.homepage #connect-ministry article .chips{min-width:0}
+.homepage #connect-details article{min-width:0;overflow-wrap:break-word}
+.homepage #connect-details article .btn{white-space:normal;max-width:100%;text-align:center;overflow-wrap:anywhere}
+.homepage #connect-details article .chips{min-width:0}
 @media(min-width:768px){
   .homepage #connect-ministry .sec-head + div{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
-  .homepage #connect-ministry article{padding:clamp(24px,3vw,36px) !important}
-  .homepage #connect-ministry article p{line-height:1.6;max-width:65ch}
+  .homepage #connect-details article{padding:clamp(24px,3vw,36px) !important}
+  .homepage #connect-details article p{line-height:1.6;max-width:65ch}
 }
 @media(min-width:1024px){
   .header .header__write{animation:none}

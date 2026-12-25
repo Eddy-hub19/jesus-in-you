@@ -1,3 +1,6 @@
+import TikTokFeed from "@/components/TikTokFeed"
+import { recentTikTokVideos } from "@/lib/media-item"
+import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { mediaRows, mediaPageNumber } from "@/lib/media-catalog"
 import { LIBRARY_PATH, MEDIA_BUCKET, mediaExtension } from "@/lib/media-upload"
 import MentorNote from "@/components/MentorNote"
@@ -117,10 +120,18 @@ async function edit(form: FormData) {
   redirect("/media?manage=1&saved=1#materials-admin")
 }
 
-export default async function MediaPage({ searchParams }: { searchParams: Promise<{ manage?: string; type?: string; q?: string; category?: string; mode?: string; status?: string; saved?: string; page?: string }> }) {
+export default async function MediaPage({ searchParams }: { searchParams: Promise<{ manage?: string; type?: string; q?: string; category?: string; mode?: string; status?: string; saved?: string; page?: string; source?: string }> }) {
   const p = await searchParams
   const manage = p.manage === "1"
   if (manage && !(await isAdmin())) redirect("/admin")
+  if (!manage && p.source === "tiktok") return <>
+    <Sprite/><Header base="/"/>
+    <main>
+      <div className="container" style={{paddingTop:20}}><a className="textlink" href="/#blog">← Публикации</a> · <a className="textlink" href="/media?type=video">Видеотека</a></div>
+      <TikTokFeed videos={await recentTikTokVideos()}/>
+    </main>
+    <Footer base="/"/><MainScript/>
+  </>
   const { items, failed } = await getItems()
   const publicItems = items.filter(i => !i.hidden)
   const requestedType = clean(p.type, 20)
@@ -158,10 +169,10 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
     </> : <>
       <nav aria-label="Разделы медиатеки" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,210px),1fr))",gap:12,marginBottom:24}}>{collections.map(c=>{const count=publicItems.filter(i=>!c.kind||c.kind===i.kind).length;return <a key={c.kind||"all"} href={c.kind?"/media?type="+c.kind:"/media"} aria-current={type===c.kind?"page":undefined} style={{display:"block",border:type===c.kind?"2px solid #5f8066":"1px solid #e8dccb",borderRadius:18,padding:16,background:type===c.kind?"#e2ecdf":"#fffaf2",color:"#332b27",textDecoration:"none"}}><strong style={{display:"block",fontSize:19}}>{c.title}</strong><span style={{display:"block",fontSize:14,margin:"4px 0"}}>{c.description}</span><small>{count} {count%100>=11&&count%100<=14?"материалов":count%10===1?"материал":count%10>=2&&count%10<=4?"материала":"материалов"}</small></a>})}</nav>
       <h2 style={{fontSize:"clamp(22px,4vw,30px)",margin:"0 0 16px"}}>{currentCollection.title}</h2>
-      <a className="chip chip--sage" href="/media?category=Проповеди">Проповеди</a>
+      <a className="chip chip--sage" href="/media?category=Проповеди">Проповеди</a> <a className="chip chip--sky" href="/media?source=tiktok&type=video#tiktok">Видео TikTok</a>
       <form method="get" style={{ ...panel, display: "grid", gap: 10, marginBottom: 24 }}><input type="hidden" name="type" value={type} /><label>Поиск<input style={inputStyle} name="q" defaultValue={q} placeholder="Например: молитва" /></label><label>Категория<select style={inputStyle} name="category" defaultValue={category}><option value="">Все категории</option>{categories.map(c => <option key={c}>{c}</option>)}</select></label><div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}><button className="chip chip--sky" type="submit">Найти материалы</button>{(q || category) && <a className="chip" href={type ? "/media?type=" + type : "/media"}>Сбросить фильтры</a>}</div></form>
       <p role="status" style={{ color: "#78654c" }}>Найдено материалов · {matches.length}</p>
-      {!visible.length && !failed && <div style={panel}><h2>{publicItems.some(i=>!type||i.kind===type) ? "Ничего не найдено" : "Скоро здесь появятся материалы"}</h2><p>{publicItems.some(i=>!type||i.kind===type) ? "Попробуйте другую тему или сбросьте фильтры поиска." : "А пока можно послушать аудиобиблию и посмотреть материалы служения."}</p><a className="chip chip--sage" href="/audio-bible">Аудиобиблия</a><a className="chip chip--sky" href="/#tiktok">Видео TikTok</a></div>}
+      {!visible.length && !failed && <div style={panel}><h2>{publicItems.some(i=>!type||i.kind===type) ? "Ничего не найдено" : "Скоро здесь появятся материалы"}</h2><p>{publicItems.some(i=>!type||i.kind===type) ? "Попробуйте другую тему или сбросьте фильтры поиска." : "А пока можно послушать аудиобиблию и посмотреть материалы служения."}</p><a className="chip chip--sage" href="/audio-bible">Аудиобиблия</a><a className="chip chip--sky" href="/media?source=tiktok&type=video#tiktok">Видео TikTok</a></div>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,290px),1fr))", gap: 16 }}>{visible.map(i => <article key={i.id} id={"media-" + i.id} style={{ ...panel, overflow: "hidden", scrollMarginTop: 100 }}>
         {i.kind === "photo" && <a data-cursor="zoom" href={i.url} target="_blank" rel="noreferrer"><img src={i.url} alt={i.title} loading="lazy" style={{ width: "100%", aspectRatio: "4/3", objectFit: "contain", background:"#f4ede3", borderRadius: 14 }} /></a>}
         {i.kind === "audio" && <><audio src={i.url} controls preload="none" style={{ width: "100%" }} /><a href={i.url} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:8,color:"#855139"}}>Открыть аудиозапись ↗</a></>}

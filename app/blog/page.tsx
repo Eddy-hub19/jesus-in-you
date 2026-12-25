@@ -15,7 +15,7 @@ export const revalidate = 60
 export const metadata: Metadata = { title: "Блог", description: "Статьи и заметки о жизни с Богом", alternates: { canonical: "/blog", types: {"application/rss+xml":"/feed.xml?type=blog"} } }
 
 const PER = 12
-type Params = {page?:string;q?:string;type?:string;view?:string;kind?:string;topic?:string}
+type Params = {page?:string;q?:string;type?:string;view?:string;kind?:string;topic?:string;source?:string}
 const short=(s:string,n=180)=>s.replace(/\s+/g," ").trim().slice(0,n)
 const feedHref=(kind:string,query:string,topic:string,page=1)=>{
   const p=new URLSearchParams({view:"feed"})
@@ -66,9 +66,10 @@ async function UnifiedFeed({posts,params}:{posts:Post[];params:Params}) {
 }
 
 export default async function Blog({ searchParams }: { searchParams: Promise<Params> }) {
-  const all = await loadPosts()
   const params = await searchParams
-  const feed=params.view==="feed"
+  const source=params.source==="telegram"?"telegram":undefined
+  const all = (await loadPosts()).filter(post=>!source||post.source===source)
+  const feed=params.view==="feed"&&!source
   const theme = feed ? "plain" : await getBlogTheme()
   const type: BlogType = blogTypes.find(([key]) => key === params.type)?.[0] ?? "all"
   const query = (typeof params.q==="string"?params.q:"").trim().slice(0, 100)
@@ -94,14 +95,14 @@ export default async function Blog({ searchParams }: { searchParams: Promise<Par
           <div className="container">
             <div className="sec-head reveal">
               <div>
-                <h1 className="sec-title">Блог<span className="dot">.</span></h1>
-                <p>Статьи и заметки о жизни с Богом</p>
+                <h1 className="sec-title">{source?"Telegram-блог":"Блог"}<span className="dot">.</span></h1>
+                <p>{source?"Опубликованные посты из Telegram":"Статьи и заметки о жизни с Богом"}</p>
               </div>
             </div>
-            <nav className="ci-feed-switch ci-feed-views" aria-label="Вид публикаций"><a href="/blog?view=feed" aria-current={feed?"page":undefined}>Общая лента</a><a href="/blog" aria-current={!feed?"page":undefined}>Статьи блога</a></nav>
+            <nav className="ci-feed-switch ci-feed-views" aria-label="Вид публикаций"><a href="/blog?view=feed" aria-current={feed?"page":undefined}>Общая лента</a><a href="/blog" aria-current={!feed&&!source?"page":undefined}>Статьи блога</a><a href="/blog?source=telegram" aria-current={source?"page":undefined}>Telegram-блог</a></nav>
             {feed?<UnifiedFeed posts={all} params={params}/>:<>
             <p><a className="textlink" href="/feeds">Подписаться через RSS →</a></p>
-            <BlogCatalogFilters type={type} query={query} />
+            <BlogCatalogFilters type={type} query={query} source={source} />
             {(query || type !== "all") && <p role="status">Найдено материалов: {filtered.length}</p>}
             {featured && <BlogFeature post={featured}/>}
             {cards.length ? (
@@ -115,9 +116,9 @@ export default async function Blog({ searchParams }: { searchParams: Promise<Par
             )}
             {pages > 1 && (
               <nav className="pager" aria-label="Страницы">
-                {page > 1 ? <a className="textlink" href={blogUrl(type, query, page - 1)}>← Назад</a> : <span />}
+                {page > 1 ? <a className="textlink" href={blogUrl(type, query, page - 1, source)}>← Назад</a> : <span />}
                 <span>{page} / {pages}</span>
-                {page < pages ? <a className="textlink" href={blogUrl(type, query, page + 1)}>Дальше →</a> : <span />}
+                {page < pages ? <a className="textlink" href={blogUrl(type, query, page + 1, source)}>Дальше →</a> : <span />}
               </nav>
             )}
             </>}

@@ -14,12 +14,8 @@ import { getBooks } from "@/lib/books"
 import ChurchDirections from "@/components/ChurchDirections"
 import HomeNavigation from "@/components/HomeNavigation"
 import FeaturedAudio from "@/components/FeaturedAudio"
-import DailyWordHome from "@/components/DailyWord"
 import Testimonies from "@/components/Testimonies"
-import TikTokFeed from "@/components/TikTokFeed"
-import { recentTikTokVideos } from "@/lib/media-item"
 import { getPublishedTestimonies, TESTIMONY_PREFIX, authorOf } from "@/lib/questions"
-import HomeBlog from "@/components/HomeBlog"
 import HomeTextPreview from "@/components/HomeTextPreview"
 import StorySection from "@/components/StorySection"
 import { getStories } from "@/lib/stories"
@@ -39,6 +35,7 @@ import SiteIntroduction from "@/components/SiteIntroduction"
 import SectionFlipCard from "@/components/SectionFlipCard"
 import showcaseStyles from "@/components/MinistryShowcase.module.css"
 import VisitorRoutes from "@/components/VisitorRoutes"
+import HomeQuickLinks from "./HomeQuickLinks"
 
 function isLessonBlock(title: string, body: string) {
   return /школа ученичества|академия|основы христианской веры|изучение божьего слова/i.test(title) || /начать обучение/i.test(body)
@@ -50,9 +47,9 @@ export const revalidate = 60
 
 export default async function Home() {
   // Independent public reads share one wait instead of a sequential waterfall.
-  const [books, t, allCards, photos, stories, sections, greeting, publishedTestimonies, tikTokVideos] = await Promise.all([
+  const [books, t, allCards, photos, stories, sections, greeting, publishedTestimonies] = await Promise.all([
     getBooks(), getTexts(), getCards(), getMinistryPhotos(), getStories(),
-    getSections(), getGreeting(), getPublishedTestimonies(), recentTikTokVideos(),
+    getSections(), getGreeting(), getPublishedTestimonies(),
   ])
   const cards = allCards.filter(c => !/\/(academy|discipleship|faith-foundations|bible-study|school)(?:[\/?#]|$)|урок|школ|академ|изучение божьего слова/i.test(`${c.link} ${c.title}`))
   const testimonies = publishedTestimonies.map(q => ({id:q.id, text:q.question.slice(TESTIMONY_PREFIX.length), name:authorOf(q), note:q.answer}))
@@ -93,10 +90,10 @@ export default async function Home() {
       <SiteIntroduction />
 
     <main className="homepage">
-      <style>{".home-extra[open] .reveal{opacity:1;transform:none;transition:none}.home-extra__hint{margin:8px auto 0;color:var(--ink)}"}</style>
+      <style>{".home-extra{width:min(100% - 32px,1120px);margin:14px auto;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);scroll-margin-top:155px}.home-extra>summary{cursor:pointer;padding:18px;font-weight:750;font-size:clamp(17px,2.4vw,21px);color:var(--ink)}.home-extra>summary:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px;border-radius:20px}.home-extra[open] .reveal{opacity:1;transform:none;transition:none}.home-extra .home-featured__head{padding-right:36px}.home-extra :is(section,[id]){scroll-margin-top:155px}"}</style>
       
       <style>{".homepage .hero-orbit{position:absolute;inset:1%;width:98%;height:98%;z-index:1;pointer-events:none;overflow:visible;fill:#81532d;animation:hero-orbit-turn 75s linear infinite}.homepage .hero-orbit text{font-family:inherit;font-weight:650;letter-spacing:.35px}.homepage .hero-botanical{position:absolute;inset:-3%;width:106%;height:106%;z-index:2;pointer-events:none;overflow:visible}.homepage .hero-botanical__sprig{transform-box:fill-box;transform-origin:center;animation:hero-sprig-sway 6s ease-in-out infinite}.homepage .hero-botanical__sprig--second{animation-delay:-3s}.homepage .hero-botanical__cross{transform-box:fill-box;transform-origin:center;animation:hero-cross-glow 5s ease-in-out infinite}.homepage .hero-botanical__cross--second{animation-delay:-2.5s}.homepage .float{z-index:3}.homepage .motion-control{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-strong);cursor:pointer}.homepage .motion-control input{accent-color:#527d68;width:16px;height:16px}.homepage .home-ornament span{animation:ornament-shimmer 5s ease-in-out infinite}.homepage .home-featured__head{position:relative;padding-right:48px}.homepage .home-featured__head::after{content:\"\";position:absolute;right:4px;top:3px;width:32px;height:32px;opacity:.65;background:linear-gradient(#ae8958,#ae8958) center/2px 90% no-repeat,linear-gradient(#ae8958,#ae8958) center 30%/70% 2px no-repeat;animation:ornament-shimmer 5s ease-in-out infinite}.homepage .home-featured__grid .card{transition:transform .25s ease,box-shadow .25s ease}.homepage .home-featured__grid .card:hover,.homepage .home-featured__grid .card:focus-within{transform:translateY(-3px);box-shadow:0 12px 24px rgba(49,83,98,.12)}@keyframes hero-orbit-turn{to{transform:rotate(360deg)}}@keyframes hero-sprig-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}@keyframes hero-cross-glow{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}@keyframes ornament-shimmer{0%,100%{opacity:.65}50%{opacity:1}}html[data-ci-theme=night] .homepage .hero-orbit{fill:#fff0d6}.homepage:has(#decor-motion-toggle:checked) :is(.hero-orbit,.hero-botanical__sprig,.hero-botanical__cross,.hero__tilt,.float,.home-ornament span,.home-featured__head::after){animation:none!important}.homepage:has(#decor-motion-toggle:checked) .home-featured__grid .card{transition:none;transform:none}@media(prefers-reduced-motion:reduce){.homepage :is(.hero-orbit,.hero-botanical__sprig,.hero-botanical__cross,.home-ornament span,.home-featured__head::after){animation:none!important}.homepage .home-featured__grid .card{transition:none}.homepage .home-featured__grid .card:hover,.homepage .home-featured__grid .card:focus-within{transform:none}}@media(max-width:560px){.homepage .hero-orbit text{letter-spacing:.1px}.homepage .hero-botanical{inset:-2%;width:104%;height:104%}}"}</style>
-      <section className="hero" style={{ position: "relative", isolation: "isolate" }} id={about ? "hero" : "about"} aria-labelledby="h1">
+      <section className="hero" style={{ position: "relative", isolation: "isolate" }} id="hero" aria-labelledby="h1">
         <div className={showcaseStyles.atmosphere} aria-hidden="true" />
         <HeroContours />
         <div className="container hero__grid" style={{ position: "relative" }}>
@@ -147,7 +144,7 @@ export default async function Home() {
             <h1 id="h1">Христос<br />в тебе<span className="dot">.</span></h1>
             <p className="hero__sub">Меня зовут Даниил. Здесь я делюсь своей историей, служением, книгами и размышлениями о жизни со Христом.</p>
             <div className="hero__cta">
-              <a className="btn btn--lg btn--accent" href="#story"
+              <a className="btn btn--lg btn--accent" href={primaryStoryIndex>=0?"#story":"/my-testimonies"}
                 >Моя история
                 <span className="circ"
                   ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
@@ -162,16 +159,18 @@ export default async function Home() {
 
             <a className="textlink" href="/?tour=1#site-tour">Познакомиться с сайтом →</a>
             <p style={{margin:"12px 0"}}><a className="textlink" href="/faith">Во что я верю и чему учу →</a></p>
-            <a className="btn btn--sage" href="/academy">Школа единения со Христом →</a>
             <ShareSite />
             <div className="home-ornament" aria-hidden="true"><span /></div>
 
           </div>
         </div>
       </section>
+      <HomeChapterNav/>
+      <HomeQuickLinks/>
+      <details className="home-extra" id="home-directory">
+        <summary>Все разделы и возможности</summary>
       <div className="container"><p><a className="textlink" href="/saved">Мой путь · личные подборки →</a> · <a className="textlink" href="/guide">Помощник по материалам →</a></p></div>
       <div className="container"><PersonalShelf compact/></div>
-      <HomeChapterNav/>
       <VisitorRoutes />
       <HomeNavigation />
       <VisualGuide/>
@@ -189,6 +188,9 @@ export default async function Home() {
           </div>
         </section>
       )}
+      </details>
+      <details className="home-extra" id="home-ministry">
+        <summary>Обо мне, служение и книги</summary>
       {greeting && <GreetingPlayer url={greeting.url} title={greeting.title} caption={greeting.caption} peaks={greeting.peaks} />}
       {slot("hero")}
 
@@ -242,27 +244,16 @@ export default async function Home() {
       <FlowDivider tone="green"/>
       <BooksShowcase books={books} />
       <div className="container"><p><a className="textlink" href="/ministry-hub#spotlight">Выбрать статью, книгу или проповедь в витрине материалов →</a></p></div>
-      <section className="blog" id="blog" aria-labelledby="blog-title">
-        <div className="container">
-          <div className="sec-head reveal">
-            <div>
-              <h2 id="blog-title">Блог<span className="dot">.</span></h2>
-              <p>Статьи и заметки о жизни с Богом</p>
-            </div>
-            
-            <a className="textlink" href="/blog">Все статьи <span aria-hidden="true">→</span></a>
-          </div>
-
-          <HomeBlog /></div></section>
-      <TikTokFeed videos={tikTokVideos}/>
       {slot("blog")}
+      </details>
+      <details className="home-extra" id="home-community">
+        <summary>Общение, молитва и свидетельства</summary>
       <QaSection />
       <Testimonies testimonies={testimonies} />
       <section className="about" id="daniels-testimonies" aria-labelledby="daniels-testimonies-title"><div className="container"><div className="story__card story__card--sage" style={{padding:24}}><h2 id="daniels-testimonies-title">Мои свидетельства<span className="dot">.</span></h2><p>Истории о том, как Господь вёл меня и исцелял моё сердце.</p><a className="btn btn--dark" href="/my-testimonies">Перейти подробнее →</a></div></div></section>
       {slot("questions")}
-      <DailyWordHome />
       <FeaturedAudio />
-      <section id="connect-ministry" className="about" aria-labelledby="connect-title" style={{scrollMarginTop:100}}>
+      <section id="connect-details" className="about" aria-labelledby="connect-title" style={{scrollMarginTop:100}}>
         <div className="container">
           <div className="sec-head"><div><h2 id="connect-title">Остаёмся на связи<span className="dot">.</span></h2><p>Молитва, встречи, новые материалы и духовный рост — выбери, что тебе сейчас нужно.</p></div></div>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 260px), 1fr))",gap:16}}>
@@ -277,7 +268,7 @@ export default async function Home() {
               <p>Молодёжная встреча, проповедь, совместное изучение Писания или евангелизация. Напиши о вашей общине, городе, формате и возможной дате — обсудим возможность встречи.</p>
               <a className="btn btn--dark" style={{marginTop:"auto",alignSelf:"flex-start"}} href="/invite">Как пригласить на служение →</a>
             </article>
-            <article id="community-chat" className="story__card story__card--sage" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
+            <article className="story__card story__card--sage" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
               <h3>Не пропускай новые материалы</h3>
               <p>Следи за публикациями, видео и новостями служения в социальных сетях. Подпишись там, где тебе удобнее.</p>
               <div className="chips" style={{marginTop:"auto",display:"flex",flexWrap:"wrap",gap:8}}><a className="btn btn--dark" href="https://t.me/cuoredidio">Telegram</a><a className="btn btn--dark" href="https://www.instagram.com/daniil.bielikov56">Instagram</a><a className="btn btn--dark" href="https://www.tiktok.com/@godsgracewithme">TikTok</a></div>
@@ -308,6 +299,9 @@ export default async function Home() {
           </a>
         </div>
       </section>
+      </details>
+      <details className="home-extra" id="home-library">
+        <summary>Исследовать материалы и продолжить чтение</summary>
       <FlowDivider tone="violet"/>
       <section className={discoveryStyles.home} aria-labelledby="discovery-title">
         <p className={discoveryStyles.eyebrow}>Библиотека служения</p>
@@ -315,6 +309,9 @@ export default async function Home() {
         <p>Находите проповеди, книги и статьи по интересующей теме.</p>
         <DiscoveryNav/><ReadingHistory compact/>
       </section>
+      </details>
+      <details className="home-extra" id="home-support">
+        <summary>Поддержать служение</summary>
       {slot("support")}
 
     
@@ -336,6 +333,7 @@ export default async function Home() {
       </section>
       {slot("donate")}
       {slot("end")}
+      </details>
       <div className="container"><div className="home-ornament home-ornament--end" aria-hidden="true"><span /></div></div>
 
     </main>
