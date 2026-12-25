@@ -4,7 +4,7 @@ export const COMPANION_KEY:string
 export const DAILY_KEY:string
 export const COMPANION_EVENT:string
 export const DAILY_URL:string
-export const companionMoods:{id:Companion["mood"];label:string;description:string;greeting:string;prefix:string;rate:number;pitch:number}[]
+export const companionMoods:{id:Companion["mood"];label:string;description:string;greeting:string;prefix:string;previewImage:number;previewTitle:string;rate:number;pitch:number}[]
 export const interests:{id:NonNullable<Companion["interest"]>;label:string;moments:string[];links:{label:string;href:string;image:number}[]}[]
 export function cleanCompanion(raw:unknown):Companion
 export function companionMood(raw:unknown):typeof companionMoods[number]

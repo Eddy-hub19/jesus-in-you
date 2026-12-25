@@ -211,3 +211,38 @@
  :global(html[data-motion=on]) .todayScene[data-mood=calm] .livingStill{animation-duration:2.5s}
  :global(html[data-motion=on]) .todayScene[data-mood=energetic] .livingStill{animation-duration:1.15s}
 }
+
+/* Interactive conversation and immediate in-place mood preview. */
+.dialogueLaunch{display:grid;gap:4px;text-align:left;background:var(--ink);color:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:44px;font:inherit;cursor:pointer}
+.dialogueLaunch span{font-weight:750;font-size:1.04rem}.dialogueLaunch small{color:inherit;font-size:.78rem}
+.dialogue{display:grid;gap:11px;min-width:0;overflow-wrap:anywhere}
+.dialogueToolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.dialogueToolbar button:disabled{opacity:.55;cursor:default}
+.dialogueScene{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:11px;min-width:0}
+.dialogueScene h3{margin:3px 0 7px;font-size:1.05rem;line-height:1.25;color:var(--ink)}
+.dialogueScene p{margin:0;color:var(--ink);font-size:.85rem;line-height:1.45}
+.dialogueScene small,.dialogue>small{font-size:.75rem;color:var(--muted-strong)}
+.dialogueChoiceBubble{justify-self:end;padding:8px 11px;background:var(--tone-2,var(--bg));border:1px solid var(--line);border-radius:14px 14px 3px 14px;color:var(--ink);font-size:.81rem;max-width:95%}
+.dialogueOptions{display:grid;gap:7px;min-width:0}
+.dialogueOptions button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;font:inherit;font-size:.85rem;font-weight:650;color:var(--ink);background:var(--card);cursor:pointer}
+.dialogueOptions button span{color:var(--accent-ink);flex:none}
+.dialogue button:focus-visible,.dialogue a:focus-visible,.dialogueLaunch:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.moodPreview,.recommendPreview{display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);min-width:0;color:var(--ink);overflow-wrap:anywhere}
+.moodPreview>small,.recommendPreview>small{font-size:.73rem;color:var(--muted-strong);font-weight:650}
+.moodPreviewStage{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.moodPreviewStage strong{display:block;color:var(--ink);line-height:1.25;font-size:.93rem}
+.moodPreviewStage p{font-size:.85rem;color:var(--ink);line-height:1.4;margin:5px 0}
+.moodPreviewStage small{color:var(--muted-strong);font-size:.72rem}
+.previewVoice summary{font-size:.8rem;color:var(--accent-ink);cursor:pointer;min-height:38px;display:flex;align-items:center}
+.recommendPreview a{color:var(--accent-ink);font-size:.84rem;font-weight:700}
+@keyframes preview-calm{from{transform:translateY(4px);opacity:.65}to{transform:none;opacity:1}}
+@keyframes preview-friendly{0%{transform:rotate(-4deg) scale(.96)}50%{transform:rotate(4deg) scale(1.02)}100%{transform:none}}
+@keyframes preview-energetic{0%{transform:translateY(6px) scale(.9)}42%{transform:translateY(-5px) scale(1.05)}75%{transform:translateY(1px)}100%{transform:none}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ :global(html[data-motion=on]) .moodPreviewStage[data-mood=calm]>div:first-child{animation:preview-calm .8s ease-out both}
+ :global(html[data-motion=on]) .moodPreviewStage[data-mood=friendly]>div:first-child{animation:preview-friendly .65s ease-out both}
+ :global(html[data-motion=on]) .moodPreviewStage[data-mood=energetic]>div:first-child{animation:preview-energetic .6s ease-out both}
+ :global(html[data-motion=on]) .dialogueScene>div:first-child{animation:preview-calm .45s ease-out both}
+ :global(html[data-motion=on]) .dialogueScene[data-mood="6"]>div:first-child{animation:preview-energetic .6s ease-out both}
+}
+@media(max-width:359px){.dialogueScene{grid-template-columns:58px minmax(0,1fr)}.moodPreviewStage{grid-template-columns:56px minmax(0,1fr)}}

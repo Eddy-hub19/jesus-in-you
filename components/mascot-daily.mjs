@@ -4,9 +4,9 @@ export const DAILY_KEY="christinyou-daniil-today-v1"
 export const COMPANION_EVENT="ci-daniil-companion"
 export const DAILY_URL="/#daniil-today"
 export const companionMoods=[
- {id:"calm",label:"Спокойный",description:"Мягко, без спешки",greeting:"Давай найдём тихую минутку.",prefix:"В своём темпе.",rate:.9,pitch:1},
- {id:"friendly",label:"Дружелюбный",description:"Тёплый и общительный",greeting:"Рад, что ты здесь! Что откроем вместе?",prefix:"",rate:1.04,pitch:1.12},
- {id:"energetic",label:"Энергичный",description:"Больше энтузиазма",greeting:"Ну что, начнём новое приключение?",prefix:"Вперёд, попробуем!",rate:1.16,pitch:1.18}
+ {id:"calm",label:"Спокойный",description:"Мягко, без спешки",greeting:"Давай найдём тихую минутку.",prefix:"В своём темпе.",previewImage:4,previewTitle:"Тихая минутка",rate:.9,pitch:1},
+ {id:"friendly",label:"Дружелюбный",description:"Тёплый и общительный",greeting:"Рад, что ты здесь! Что откроем вместе?",prefix:"",previewImage:0,previewTitle:"Рад тебя видеть!",rate:1.04,pitch:1.12},
+ {id:"energetic",label:"Энергичный",description:"Больше энтузиазма",greeting:"Ну что, начнём новое приключение?",prefix:"Вперёд, попробуем!",previewImage:6,previewTitle:"Новое приключение!",rate:1.16,pitch:1.18}
 ]
 export const interests=[
  {id:"word",label:"Слово и молитва",moments:["daily","bible","prayer","faith"],links:[{label:"Планы чтения",href:"/reading-plans",image:4},{label:"Открыть Библию",href:"/bible",image:4},{label:"Молитвенные нужды",href:"/questions#prayers",image:3}]},
