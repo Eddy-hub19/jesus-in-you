@@ -19,7 +19,7 @@ const date=(v:string)=>new Date(v).toLocaleDateString("ru-RU")
 const avatar=(n:number)=>"/img/daniil-white-"+(Number.isInteger(n)&&n>=0&&n<=2?n:1)+".webp"
 const callback=()=>window.location.origin+"/account"
 const initialView=(view:string|null)=>["feed","profile","journal","bookmarks","posts","following"].includes(view??"")?view!:"home"
-const REGISTER_ENABLED=process.env.NEXT_PUBLIC_MEMBER_EMAIL_REGISTRATION==="on"
+const REGISTER_ENABLED=process.env.NEXT_PUBLIC_MEMBER_EMAIL_REGISTRATION!=="off"
 const GOOGLE_ENABLED=process.env.NEXT_PUBLIC_MEMBER_GOOGLE_LOGIN==="on"
 function AuthPanel({recovery,onRecovered}:{recovery:boolean;onRecovered:()=>void}){
  const [mode,setMode]=useState<"login"|"signup"|"reset">("login"),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState("")
