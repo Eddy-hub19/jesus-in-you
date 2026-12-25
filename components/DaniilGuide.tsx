@@ -15,6 +15,8 @@ function guideFor(path:string,section?:string,source?:string):GuideContext {
 
 import s from "./DaniilGuide.module.css"
 import dynamic from "next/dynamic"
+const DaniilDialogue=dynamic(()=>import("./DaniilDialogue"),{ssr:false,loading:()=> <p>Загружаем диалог…</p>})
+import {DIALOGUE_EVENT} from "./mascot-dialogue.mjs"
 const GuideRecording=dynamic(()=>import("./GuideRecording"),{ssr:false})
 import {SUPPORT_URL,supportReply} from "./support-answers.mjs"
 import {advanceReplay, readReplay, stopReplay, REPLAY_TOPICS, TOUR_EVENT, TOUR_URL, INVITE_COUNT} from "./site-tour-replay.mjs"
@@ -66,6 +68,7 @@ export default function DaniilGuide(){
   const [companion,setCompanion]=useState<Companion>(()=>cleanCompanion(null)),[speaking,setSpeaking]=useState(false)
   useEffect(()=>{const load=()=>{try{setCompanion(cleanCompanion(JSON.parse(localStorage.getItem(COMPANION_KEY)||"null")))}catch{}};load();addEventListener(COMPANION_EVENT,load);addEventListener("storage",load);return()=>{removeEventListener(COMPANION_EVENT,load);removeEventListener("storage",load)}},[])
   const mood=companionMood(companion)
+  const [dialogue,setDialogue]=useState(false)
   const [open,setOpen]=useState(false),[auto,setAuto]=useState(true),[ready,setReady]=useState(false),[peek,setPeek]=useState(false)
   const trigger=useRef<HTMLButtonElement>(null)
   const [invitation,setInvitation]=useState<GuideContext|null>(null),[invitePref,setInvitePref]=useState("normal")
@@ -73,8 +76,9 @@ export default function DaniilGuide(){
   const openRef=useRef(false),invitationRef=useRef(false),lastInteraction=useRef(0),activeSection=useRef("")
   const [inviteHeld,setInviteHeld]=useState(false)
   const suggestion=()=>nextInvite(path,activeSection.current)
-  useEffect(()=>{openRef.current=open;if(open)setInvitation(null)},[open])
-  useEffect(()=>{const openGuide=()=>{setReply(nextInvite(path,activeSection.current));setPeek(false);setInvitation(null);setOpen(true);requestAnimationFrame(()=>document.getElementById("daniil-guide-title")?.focus())};window.addEventListener("ci-daniil-open",openGuide);return()=>window.removeEventListener("ci-daniil-open",openGuide)},[path])
+  useEffect(()=>{openRef.current=open;if(open)setInvitation(null);else setDialogue(false)},[open])
+  useEffect(()=>{const openGuide=()=>{setDialogue(false);setReply(nextInvite(path,activeSection.current));setPeek(false);setInvitation(null);setOpen(true);requestAnimationFrame(()=>document.getElementById("daniil-guide-title")?.focus())};window.addEventListener("ci-daniil-open",openGuide);return()=>window.removeEventListener("ci-daniil-open",openGuide)},[path])
+  useEffect(()=>{const begin=()=>{setReply(null);setDialogue(true);setPeek(false);setInvitation(null);setOpen(true)};window.addEventListener(DIALOGUE_EVENT,begin);return()=>window.removeEventListener(DIALOGUE_EVENT,begin)},[])
   useEffect(()=>{
     const refresh=()=>{const pref=invitationPref();setInvitePref(pref);if(pref==="off")setInvitation(null)}
     refresh();addEventListener("ci-guide-invites",refresh);addEventListener("storage",refresh)
@@ -170,6 +174,8 @@ export default function DaniilGuide(){
     {open&&<section className={s.panel} style={panelStyle} aria-labelledby="daniil-guide-title">
       <header className={s.head}><img src="/img/daniil-white-1.webp" alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>Твой проводник по сайту · {mood.label.toLowerCase()}</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);trigger.current?.focus()}}>×</button></header>
       <div className={s.content}>
+        {dialogue?<DaniilDialogue mood={companion.mood} onClose={()=>setDialogue(false)} onSuggestion={()=>{setDialogue(false);setReply(suggestion())}} onNavigate={()=>{setDialogue(false);setOpen(false)}}/>:<>
+        <button type="button" className={s.dialogueLaunch} onClick={()=>setDialogue(true)}><span>Поговорим?</span><small>Выбери тему · Даниил поможет найти занятие</small></button>
         <div className={s.message} aria-live="polite"><div className={s.scene} key={current.title}><LivingDaniil fallback={pose(current.image)} waveOnView={false} speaking={speaking}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
         <GuideVoice text={current.title+". "+current.text} styleMood={companion.mood} onSpeakingChange={setSpeaking}/>
         {!reply&&<GuideRecording key={audioCategory} category={"Аудиогид: "+audioCategory}/>}
@@ -184,7 +190,8 @@ export default function DaniilGuide(){
         <small>Автоматический путеводитель по сайту, не живой чат и не генеративный ИИ. Вопрос обрабатывается в браузере; запрос поиска передаётся только при переходе в поиск.</small>
         <small>Перетащи круглый значок пальцем или мышью. С клавиатуры — стрелками; Home возвращает значок на место.</small>
         {position&&<button type="button" className={s.reset} onClick={reset}>Вернуть значок на место</button>}
-        <details className={s.settings}><summary>Настроить присутствие Даниила</summary><p>Как часто предлагать занятие?</p><div className={s.frequency}>{[["normal","Иногда"],["often","Чаще"],["off","Выключить"]].map(([value,label])=><button type="button" key={value} aria-pressed={invitePref===value} onClick={()=>changeInvites(value)}>{label}</button>)}</div><label className={s.preference}><input checked={auto} type="checkbox" onChange={toggleTips}/> Подсказки при первом посещении раздела</label></details>
+        <details className={s.settings}><summary>Настроить присутствие Даниила</summary><p>Как часто предлагать занятие?</p><div className={s.frequency}>{[["normal","Иногда"],["often","Чаще"],["off","Выключить"]].map(([value,label])=><button type="button" key={value} aria-pressed={invitePref===value} onClick={()=>changeInvites(value)}>{label}</button>)}</div><p aria-live="polite">{invitePref==="off"?"Автоматические приглашения выключены. Помощник остаётся доступен вручную.":invitePref==="often"?"До трёх автоматических предложений за сеанс, первое примерно через 18 секунд свободного просмотра.":"Одно автоматическое предложение за сеанс, примерно через 45 секунд свободного просмотра."}</p><label className={s.preference}><input checked={auto} type="checkbox" onChange={toggleTips}/> Подсказки при первом посещении раздела</label></details>
+        </>}
       </div>
     </section>}
     <button ref={trigger} className={s.launch} type="button" aria-expanded={open} aria-label={open?"Свернуть проводника":"Открыть проводника по сайту"} title="Даниил · перетащи значок" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={keyMove} onClick={e=>{if(suppress.current&&e.detail!==0){suppress.current=false;return}setOpen(!open);setReply(null);setPeek(false)}}><img src="/img/daniil-white-1.webp" width="46" height="46" alt="" draggable={false}/></button>

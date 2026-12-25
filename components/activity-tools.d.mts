@@ -1,4 +1,4 @@
-export type ActivityId="person"|"verse"|"timeline"|"memory"
+export type ActivityId="person"|"verse"|"timeline"|"memory"|"reference"|"speaker"
 export type Style={palette:string;format:string;accent:string;background:string;harmony:"analogous"|"mono"|"triad";font:string;shape:string;pattern:string;decoration:boolean}
 export type Progress={games:ActivityId[];dates:string[]}
 export const shortcutOptions:{id:string;label:string;href:string}[]
@@ -13,6 +13,8 @@ export function encodeStyle(raw:unknown):string
 export function parseStyle(input:string):Style|null
 export function dateKey(d?:Date):string
 export const dailyTasks:{id:ActivityId;title:string;text:string}[]
+export const extraTasks:{id:ActivityId;title:string;text:string}[]
+export const allTasks:{id:ActivityId;title:string;text:string}[]
 export function dailyTask(key:string):typeof dailyTasks[number]
 export const people:{question:string;answer:string;choices:string[];ref:string;detail:string}[]
 export const verses:{ref:string;parts:string[];note:string}[]

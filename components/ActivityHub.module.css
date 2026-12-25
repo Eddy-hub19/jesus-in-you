@@ -35,3 +35,18 @@
 @media(max-width:600px){.hub{padding:16px 12px 98px;gap:13px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,.42fr);padding:16px;gap:6px}.hero h1{font-size:clamp(25px,7vw,34px)}.hero p{font-size:.94rem}.daily{flex-direction:column;align-items:stretch}.hub .tile{padding:14px}.tile strong{font-size:1rem}.options{grid-template-columns:1fr}.memory{grid-template-columns:repeat(3,minmax(0,1fr))}.memory button{font-size:.9rem;min-height:72px}.badges,.checks{grid-template-columns:repeat(2,minmax(0,1fr))}.editor{grid-template-columns:1fr}.heading button{font-size:.9rem}.cardPreview{max-width:420px;width:100%;margin:auto}}
 @media(prefers-reduced-motion:reduce),(pointer:coarse){.hub *{animation:none!important;transition:none!important}}
 :global(html[data-motion=off]) .hub *{animation:none!important;transition:none!important}
+
+/* Scripture detective: distinct scene, readable excerpt and direct source. */
+.detective{display:grid;gap:14px;min-width:0}
+.detectiveTop{display:flex;align-items:center;gap:13px;font-size:.85rem;font-weight:700;color:var(--muted-strong)}
+.detectiveTop span{flex:none}.detectiveTop progress{min-width:0;flex:1}
+.detectiveScene,.detectiveResult{display:grid;grid-template-columns:clamp(74px,18vw,138px) minmax(0,1fr);gap:16px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(12px,3vw,24px)}
+.detectiveScene img,.detectiveResult img{width:100%;height:auto;object-fit:contain;aspect-ratio:1;max-width:140px;border-radius:16px}
+.detectiveScene h3,.detectiveResult h3{margin:0 0 8px;color:var(--ink)}
+.detectiveScene blockquote{margin:0;border-left:3px solid var(--accent-ink);padding-left:12px;font:500 clamp(1.05rem,2.4vw,1.45rem)/1.5 Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
+.detective>small a{color:var(--accent-ink)}
+@keyframes detective-reaction{0%{transform:translateY(3px) scale(.92)}45%{transform:translateY(-4px) scale(1.045)}100%{transform:none}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){:global(html[data-motion=on]) .detectiveScene[data-result=correct] img{animation:detective-reaction .6s ease-out both}:global(html[data-motion=on]) .detectiveScene[data-result=retry] img{animation:arrive .45s ease-out both}}
+@media(max-width:600px){.detectiveScene,.detectiveResult{grid-template-columns:66px minmax(0,1fr);gap:10px}.detectiveScene blockquote{font-size:1rem}.detectiveScene h3{font-size:1.03rem}}
+.hub .grid:has(> :nth-child(6)),.hub .badges:has(> :nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:720px){.hub .grid:has(> :nth-child(6)),.hub .badges:has(> :nth-child(6)){grid-template-columns:repeat(2,minmax(0,1fr))}}

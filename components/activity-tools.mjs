@@ -43,6 +43,8 @@ export const dailyTasks=[
  {id:"timeline",title:"Порядок событий",text:"Пройдись по библейской истории."},
  {id:"memory",title:"Найди пару",text:"Запомни людей и их образы."}
 ]
+export const extraTasks=[{id:"reference",title:"Где написано?",text:"Узнай книгу по фрагменту Писания."},{id:"speaker",title:"Кто сказал?",text:"Угадай, кому принадлежат слова."}]
+export const allTasks=[...dailyTasks,...extraTasks]
 export function dailyTask(key){
  const sum=[...key].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0)|0,0)>>>0
  return dailyTasks[sum%dailyTasks.length]
@@ -84,13 +86,13 @@ export function scrambledIndices(length,random=Math.random){
 export function correctSequence(indices,length){return indices.length===length&&indices.every((n,i)=>n===i)}
 export function cleanProgress(raw){
  const r=raw&&typeof raw==="object"?raw:{}
- const games=Array.isArray(r.games)?[...new Set(r.games.filter(x=>dailyTasks.some(g=>g.id===x)))]:[]
+ const games=Array.isArray(r.games)?[...new Set(r.games.filter(x=>allTasks.some(g=>g.id===x)))]:[]
  const dates=Array.isArray(r.dates)?[...new Set(r.dates.filter(x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-60):[]
  return {games,dates}
 }
 export function completeProgress(raw,id,key){
  const p=cleanProgress(raw)
- if(!dailyTasks.some(g=>g.id===id))return p
+ if(!allTasks.some(g=>g.id===id))return p
  if(!p.games.includes(id))p.games.push(id)
  if(/^\d{4}-\d{2}-\d{2}$/.test(key)&&dailyTask(key).id===id&&!p.dates.includes(key))p.dates.push(key)
  return cleanProgress(p)
