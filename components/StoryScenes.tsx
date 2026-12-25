@@ -4,15 +4,15 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import styles from "./StoryScenes.module.css"
 
 const poses=[0,3,4,2,5,1]
-export default function StoryScenes({ scenes, full }: { scenes: ReactNode[]; full: ReactNode }) {
+export default function StoryScenes({ scenes, full, storyId }: { scenes: ReactNode[]; full: ReactNode; storyId?: string }) {
   const [mode,setMode]=useState(false),[index,setIndex]=useState(0),[finished,setFinished]=useState(false),[restored,setRestored]=useState(false)
   const heading=useRef<HTMLHeadingElement>(null), key=useRef("")
   const total=scenes.length
   useEffect(()=>{
-    key.current="ci-story-scenes-v2:"+location.pathname
+    key.current="ci-story-scenes-v2:"+location.pathname+(storyId?":"+storyId:"")
     try{const saved=JSON.parse(localStorage.getItem(key.current)||"null");if(saved&&saved.total===total&&Number.isInteger(saved.index)&&saved.index>=0&&saved.index<total){setIndex(saved.index);setMode(saved.mode===true);setFinished(saved.finished===true&&saved.index===total-1)}}catch{}
     setRestored(true)
-  },[total])
+  },[total,storyId])
   useEffect(()=>{if(restored&&key.current)try{localStorage.setItem(key.current,JSON.stringify({total,index,mode,finished}))}catch{}},[restored,total,index,mode,finished])
   function go(next:number){
     setIndex(Math.max(0,Math.min(total-1,next)));setFinished(false)
