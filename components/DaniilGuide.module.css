@@ -27,3 +27,8 @@
 @media(min-width:640px){.root{bottom:83px}}
 @media(max-width:639px){.launch span{display:none}.launch{padding:3px}.panel{max-height:min(61dvh,510px)}}
 @media(max-height:520px){.root{bottom:80px}.panel{max-height:52dvh}}
+/* The anchor is movable, but the popup always stays within the viewport. */
+.launch{width:54px;height:54px;min-height:54px;display:grid;place-items:center;padding:3px;touch-action:none;user-select:none;cursor:grab;flex:none}
+.launch img{pointer-events:none;user-select:none}.root[data-dragging=true] .launch{cursor:grabbing;box-shadow:0 10px 24px #172a3d50}
+.root[data-moved=true]{width:54px;height:54px;display:block;max-width:none}.root[data-moved=true] .panel,.root[data-moved=true] .tip{position:fixed;margin:0}.root[data-moved=true] .tip{max-width:min(240px,calc(100vw - 24px))}
+.support,.reset{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.81rem;font-weight:700;text-decoration:none;text-align:left;overflow-wrap:anywhere;cursor:pointer}.support{color:var(--accent-ink)}.reset:focus-visible,.launch:focus-visible{outline:2px solid #6c9c84;outline-offset:3px}

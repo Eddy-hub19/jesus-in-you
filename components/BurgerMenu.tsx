@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { navigationGroups } from "@/lib/site-navigation"
+import {SUPPORT_URL} from "./support-answers.mjs"
 
 export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
   const [open, setOpen] = useState(false)
@@ -47,7 +48,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
         <nav className="ci-menu-groups" aria-label="Все разделы сайта">
           {navigationGroups.map(g=><details className="ci-menu-group" name="ci-menu-group" key={g.id} data-tone={g.tone}>
             <summary><span><strong>{g.title}</strong><small>{g.description}</small></span><span className="ci-menu-chevron" aria-hidden="true">⌄</span></summary>
-            <div className="ci-menu-links">{g.id==="materials"&&<><a href="/account?view=bible" onClick={()=>close()}>Библия<span aria-hidden="true">→</span></a><a href="/account?view=school" onClick={()=>close()}>Академия жизни во Христе<span aria-hidden="true">→</span></a></>}{g.links.map(l=><a key={l.href} href={l.href} onClick={()=>close()}>{l.title}<span aria-hidden="true">→</span></a>)}</div>
+            <div className="ci-menu-links">{g.id==="materials"&&<><a href="/account?view=bible" onClick={()=>close()}>Библия<span aria-hidden="true">→</span></a><a href="/account?view=school" onClick={()=>close()}>Академия жизни во Христе<span aria-hidden="true">→</span></a></>}{g.id==="contact"&&<a href={SUPPORT_URL} onClick={()=>close()}>Техподдержка<span aria-hidden="true">→</span></a>}{g.links.map(l=><a key={l.href} href={l.href} onClick={()=>close()}>{l.title}<span aria-hidden="true">→</span></a>)}</div>
           </details>)}
         </nav>
         <div className="ci-menu-quick ci-menu-utilities">

@@ -4,6 +4,8 @@ import { useState } from "react"
 import AskForm from "./AskForm"
 import SectionIcon from "./SectionIcon"
 import s from "./ContactPath.module.css"
+import SupportCenter from "./SupportCenter"
+import {SUPPORT_EMAIL} from "./support-answers.mjs"
 
 const paths=[
   {id:"prayer",title:"Попросить о молитве",icon:"contact" as const,description:"Расскажите столько, сколько вам комфортно."},
@@ -22,7 +24,7 @@ export default function ContactPath() {
     try{await navigator.clipboard.writeText(message);setStatus("Сообщение скопировано.")}catch{setStatus("Выделите текст сообщения и скопируйте вручную.")}
   }
   function select(next:Path){if(next!==path){setNote("");setCity("");setFormat("");setDate("")}setPath(next);setStep(0);setStatus("")}
-  return <section className={s.root} aria-label="Маршрут связи">
+  return <><p style={{overflowWrap:"anywhere"}}><strong>Электронная почта: </strong><a className="textlink" href={"mailto:"+SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a> · <a className="textlink" href="#tech-support">Техподдержка →</a></p><section className={s.root} aria-label="Маршрут связи">
     <div className={s.steps} aria-label="Этапы"><span data-active={step===0}>01 · Выбор</span><span data-active={step===1}>02 · Детали</span><span data-active={step===2}>03 · Отправка</span></div>
     {step===0 && <div className={s.choices}>{paths.map(p=><button type="button" key={p.id} onClick={()=>{select(p.id);setStep(1)}}>
       <span className={s.icon}><SectionIcon kind={p.icon}/></span><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span>
@@ -49,5 +51,5 @@ export default function ContactPath() {
         <button className="chip" type="button" onClick={()=>void copy()}>Копировать</button>
         <button className="chip" type="button" onClick={()=>setStep(1)}>← Изменить</button></div><p role="status">{status}</p>
     </div>}
-  </section>
+  </section><SupportCenter/></>
 }
