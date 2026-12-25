@@ -7,6 +7,8 @@ export const sections = [
  {key:"likes",table:"member_likes",order:"post_id",fields:["post_id"]},
  {key:"subscriptions",table:"member_follows",order:"target_id",fields:["target_id"]},
  {key:"learningProgress",table:"member_learning_progress",order:"lesson_id",fields:["lesson_id","best_score","attempts","updated_at"]},
+ {key:"chatSettings",table:"member_chat_settings",order:"user_id",fields:["accept_requests"]},
+ {key:"sentMessages",table:"member_chat_messages",order:"id",ownerColumn:"sender_id",fields:["id","thread_id","body","created_at"]},
  {key:"encryptedJournal",table:"member_journal_vault",order:"user_id",fields:["salt","iv","ciphertext","version","revision"]},
 ]
 export async function collectRows(fetchPage, {pageSize=200,maxRows=10000}={}) {
@@ -28,7 +30,7 @@ export async function exportAccount({userId,email,includeEmail=false,includeJour
   if(section.key==="encryptedJournal"&&!includeJournal)continue
   const rows=await collectRows((start,end)=>fetchPage(section,start,end))
   data[section.key]=rows.map(row=>{
-   if(row?.user_id!==userId)throw new Error("owner_mismatch")
+   if(row?.[section.ownerColumn??"user_id"]!==userId)throw new Error("owner_mismatch")
    return Object.fromEntries(section.fields.map(field=>{
     const value=row[field]
     if(value!==null&&!["string","number","boolean"].includes(typeof value))throw new Error("invalid_field")

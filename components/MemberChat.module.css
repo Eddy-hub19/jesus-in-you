@@ -1,0 +1,22 @@
+.stack{display:grid;min-width:0;gap:8px}
+.heading{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.heading>div{flex:1 1 200px;min-width:0}
+.preference{display:flex;align-items:flex-start;gap:12px;margin:12px 0;padding:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;cursor:pointer}
+.preference input{flex:none;width:20px;height:20px;accent-color:#356a56;margin:3px 0}
+.preference small,.inbox small{display:block;color:var(--muted-strong);line-height:1.55;margin-top:4px}
+.privacy{padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+.privacy summary{cursor:pointer;font-weight:650;color:var(--ink)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:12px;align-items:start;min-width:0}
+.workspace>section{min-width:0}
+.inbox{list-style:none;padding:0;display:grid;gap:7px}
+.inbox button{display:flex;width:100%;align-items:center;text-align:left;gap:9px;padding:12px 8px;min-height:60px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.inbox button[aria-pressed=true]{border:2px solid #6b947f}
+.inbox img{border-radius:12px;object-fit:contain;flex:none}
+.inbox span{min-width:0;overflow-wrap:anywhere}
+.status{display:inline-block;margin-bottom:12px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--bg)}
+.timeline{display:grid;gap:10px;max-height:min(65vh,580px);overflow:auto;padding:12px 2px;min-width:0;overscroll-behavior:contain}
+.timeline article{min-width:0;max-width:90%;justify-self:start;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 12px;overflow-wrap:anywhere}
+.timeline article[data-own=true]{justify-self:end;background:var(--card);border:1px solid #719b86;border-radius:14px 14px 4px 14px}
+.timeline article small{display:block;color:var(--muted-strong);font-size:.78rem}
+.timeline article p{margin:4px 0!important;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:850px){.workspace{grid-template-columns:minmax(0,1fr)}}
