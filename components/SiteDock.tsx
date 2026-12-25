@@ -100,6 +100,9 @@ export default function SiteDock() {
       if(!(a instanceof HTMLAnchorElement)||a.target||a.hasAttribute("download"))return
       const u=new URL(a.href,location.href)
       if(u.origin!==location.origin||(u.pathname===location.pathname&&(!u.search||u.search===location.search))||/^\/(api|admin)(\/|$)/.test(u.pathname)||/\.[a-z0-9]+$/i.test(u.pathname))return
+      // These explicit actions initialize page-level experiences on load.
+      // Let the browser navigate normally when they were not handled in place.
+      if(u.pathname==="/"&&(u.searchParams.get("tour")==="1"||u.searchParams.has("quiz")||u.searchParams.get("verse")==="1"))return
       if(u.pathname==="/media"&&u.searchParams.get("manage")==="1")return
       e.preventDefault();save();navigateWithTransition(router,u.pathname+u.search+u.hash)
     }

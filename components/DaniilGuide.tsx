@@ -5,9 +5,10 @@ import {guideFor,guideReply,sections,type GuideContext} from "@/lib/guide-contex
 import s from "./DaniilGuide.module.css"
 import GuideRecording from "./GuideRecording"
 import {SUPPORT_URL,supportReply} from "./support-answers.mjs"
+import {advanceReplay, readReplay, stopReplay, REPLAY_TOPICS, TOUR_EVENT, TOUR_URL, INVITE_COUNT} from "./site-tour-replay.mjs"
 
 const PREF="christinyou-daniil-guide-v1"
-const INVITE_KEY="christinyou-guide-invites-v1", INVITE_COUNT="christinyou-guide-session-invites-v1"
+const INVITE_KEY="christinyou-guide-invites-v1"
 const invites:GuideContext[]=[
  {title:"Бросаю тебе дружеский вызов!",text:"Давай проверим, как хорошо ты знаешь Библию. Ошибаться можно — главное учиться!",label:"Пройти викторину",href:"/?quiz=open",image:1},
  {title:"Минутка со Словом",text:"Давай прочитаем Слово дня, поразмышляем и вместе помолимся.",label:"Читать Слово дня",href:"/word",image:2},
@@ -16,6 +17,11 @@ const invites:GuideContext[]=[
  {title:"Первый шаг с Иисусом",text:"Хочешь разобраться в основах? Давай начнём с Евангелия.",label:"Школа для новообращённых",href:"/discipleship",image:0},
  {title:"Хочу рассказать историю",text:"Почитай, как Господь вёл меня. Выбирай любую историю.",label:"Мои свидетельства",href:"/my-testimonies",image:1}
 ]
+const replayInvites:Record<string,GuideContext>={
+  quiz:invites[0],daily:invites[1],bible:invites[2],
+  prayer:{title:"Помолимся друг за друга?",text:"Загляни в молитвенные нужды, чтобы попросить о молитве или поддержать кого-то.",label:"Молитвенные нужды",href:"/questions#prayers",image:3},
+  community:invites[3]
+}
 function nextInvite(path:string){const choices=invites.filter(i=>i.href!==path);return choices[Math.floor(Math.random()*choices.length)]??invites[0]}
 function invitationPref(){try{return localStorage.getItem(INVITE_KEY)||"normal"}catch{return "off"}}
 function invitationCount(){try{return Number(sessionStorage.getItem(INVITE_COUNT)||0)}catch{return 99}}
@@ -35,6 +41,7 @@ export default function DaniilGuide(){
   const [open,setOpen]=useState(false),[auto,setAuto]=useState(true),[ready,setReady]=useState(false),[peek,setPeek]=useState(false)
   const trigger=useRef<HTMLButtonElement>(null)
   const [invitation,setInvitation]=useState<GuideContext|null>(null),[invitePref,setInvitePref]=useState("normal")
+  const [replayRevision,setReplayRevision]=useState(0),[replayInvitation,setReplayInvitation]=useState(false)
   const openRef=useRef(false),lastInteraction=useRef(0)
   useEffect(()=>{openRef.current=open;if(open)setInvitation(null)},[open])
   useEffect(()=>{
@@ -43,24 +50,39 @@ export default function DaniilGuide(){
     return()=>{removeEventListener("ci-guide-invites",refresh);removeEventListener("storage",refresh)}
   },[])
   useEffect(()=>{
+    const update=()=>{setInvitation(null);setPeek(false);setOpen(false);setReplayRevision(n=>n+1)}
+    window.addEventListener(TOUR_EVENT,update)
+    return()=>window.removeEventListener(TOUR_EVENT,update)
+  },[])
+  useEffect(()=>{
     setInvitation(null)
-    if(management||invitePref==="off"||!ready||!["/","/about","/blog","/guide","/books","/topics","/my-testimonies","/media"].includes(path))return
+    let replay=readReplay(sessionStorage)
+    if(management||!ready||(!replay&&invitePref==="off")||!["/","/about","/blog","/guide","/books","/topics","/my-testimonies","/media","/word","/questions","/discipleship","/favorite-verses"].includes(path))return
     const limit=invitePref==="often"?3:1
     let timeout:number|undefined
     const onInteraction=()=>{lastInteraction.current=Date.now()}
     const offer=()=>{
-      if(invitationCount()>=limit)return
-      if(document.hidden||openRef.current||document.querySelector("dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Date.now()-lastInteraction.current<2500){timeout=window.setTimeout(offer,12000);return}
+      replay=readReplay(sessionStorage)
+      if(!replay&&(invitePref==="off"||invitationCount()>=limit))return
+      if(replay&&replay.dueAt>Date.now()){timeout=window.setTimeout(offer,replay.dueAt-Date.now());return}
+      if(document.hidden||openRef.current||document.querySelector("dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Date.now()-lastInteraction.current<2500){timeout=window.setTimeout(offer,replay?5000:12000);return}
+      if(replay){
+        setPeek(false);setReplayInvitation(true);setInvitation(replayInvites[REPLAY_TOPICS[replay.index]])
+        const next=advanceReplay(sessionStorage)
+        if(next)timeout=window.setTimeout(offer,Math.max(0,next.dueAt-Date.now()))
+        return
+      }
       try{sessionStorage.setItem(INVITE_COUNT,String(invitationCount()+1))}catch{return}
-      setPeek(false);setInvitation(nextInvite(path))
+      setPeek(false);setReplayInvitation(false);setInvitation(nextInvite(path))
       if(invitationCount()<limit)timeout=window.setTimeout(offer,180000)
     }
-    timeout=window.setTimeout(offer,invitePref==="often"?18000:45000)
+    timeout=window.setTimeout(offer,replay?Math.max(0,replay.dueAt-Date.now()):invitePref==="often"?18000:45000)
     addEventListener("pointerdown",onInteraction,{passive:true});addEventListener("keydown",onInteraction);addEventListener("scroll",onInteraction,{passive:true})
     return()=>{if(timeout!==undefined)clearTimeout(timeout);removeEventListener("pointerdown",onInteraction);removeEventListener("keydown",onInteraction);removeEventListener("scroll",onInteraction)}
-  },[path,management,invitePref,ready])
-  useEffect(()=>{if(!invitation)return;const t=window.setTimeout(()=>setInvitation(null),14000);return()=>clearTimeout(t)},[invitation])
-  function stopInvites(){try{localStorage.setItem(INVITE_KEY,"off")}catch{}setInvitePref("off");setInvitation(null);window.dispatchEvent(new Event("ci-guide-invites"))}
+  },[path,management,invitePref,ready,replayRevision])
+  useEffect(()=>{if(!invitation)return;const t=window.setTimeout(()=>setInvitation(null),replayInvitation?20000:14000);return()=>clearTimeout(t)},[invitation,replayInvitation])
+  function finishTourInvites(){stopReplay(sessionStorage);setInvitation(null);window.dispatchEvent(new Event(TOUR_EVENT))}
+  function stopInvites(){try{localStorage.setItem(INVITE_KEY,"off")}catch{}finishTourInvites();setInvitePref("off");window.dispatchEvent(new Event("ci-guide-invites"))}
 
   const [position,setPosition]=useState<Point|null>(null),[viewport,setViewport]=useState({w:0,h:0}),[dragging,setDragging]=useState(false)
   const ratio=useRef<Point|null>(null),drag=useRef<{id:number;start:Point;origin:Point;moved:boolean}|null>(null),suppress=useRef(false)
@@ -103,7 +125,7 @@ export default function DaniilGuide(){
   function toggleTips(){const next=!auto;setAuto(next);setPeek(false);try{localStorage.setItem(PREF,next?"tips":"manual")}catch{}}
   return <><style>{`
 .ci-daniil-invitation{position:fixed;left:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:78;width:min(344px,calc(100vw - 24px));display:grid;grid-template-columns:86px minmax(0,1fr);align-items:end;gap:8px;padding:12px;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 12px 45px #18233036;animation:ci-daniil-slide .48s cubic-bezier(.2,.8,.2,1) both}.ci-daniil-invitation>img{width:86px;height:110px;object-fit:contain;transform-origin:bottom center;animation:ci-daniil-wave .8s ease-in-out 2}.ci-invite-copy{min-width:0;display:grid;gap:5px}.ci-invite-copy strong{font-size:1rem;line-height:1.3}.ci-invite-copy p{font-size:.82rem;margin:0;color:var(--muted-strong);line-height:1.4}.ci-invite-copy>a{display:block;color:var(--ink);background:var(--peach);border:1px solid var(--line);padding:8px 10px;border-radius:12px;font-size:.81rem;font-weight:700;overflow-wrap:anywhere}.ci-invite-actions{display:flex;flex-wrap:wrap;gap:5px}.ci-invite-actions button{background:transparent;color:var(--muted-strong);border:0;text-decoration:underline;padding:4px 2px;font-size:.71rem}.ci-invite-close{position:absolute;top:3px;left:5px;display:grid;place-items:center;min-width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-size:1.2rem}@keyframes ci-daniil-slide{from{transform:translateX(-110%);opacity:0}to{transform:none;opacity:1}}@keyframes ci-daniil-wave{0%,100%{rotate:0deg}50%{rotate:5deg}}html[data-motion=off] .ci-daniil-invitation,html[data-motion=off] .ci-daniil-invitation>img{animation:none!important}@media(prefers-reduced-motion:reduce){.ci-daniil-invitation,.ci-daniil-invitation>img{animation:none!important}}body:has(dialog[open]) .ci-daniil-invitation,body:has(.qz-peek) .ci-daniil-invitation,body:has(.burger__panel:not([hidden])) .ci-daniil-invitation{display:none}@media(max-width:639px){.ci-daniil-invitation{width:min(310px,calc(100vw - 86px));grid-template-columns:57px minmax(0,1fr);bottom:calc(86px + env(safe-area-inset-bottom))}.ci-daniil-invitation>img{width:57px;height:83px}}
-`}</style>{invitation&&!open&&!dragging&&<aside className="ci-daniil-invitation" aria-label="Приглашение Даниила" data-no-sound><button className="ci-invite-close" type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button><img src={"/img/daniil-white-"+invitation.image+".webp"} alt="" width="86" height="110"/><div className="ci-invite-copy"><strong>{invitation.title}</strong><p>{invitation.text}</p><a href={invitation.href} onClick={()=>setInvitation(null)}>{invitation.label} →</a><div className="ci-invite-actions"><button type="button" onClick={()=>setInvitation(null)}>Не сейчас</button><button type="button" onClick={stopInvites}>Не показывать приглашения</button></div></div></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
+`}</style>{invitation&&!open&&!dragging&&<aside className="ci-daniil-invitation" aria-label="Приглашение Даниила" data-no-sound><button className="ci-invite-close" type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button><img src={"/img/daniil-white-"+invitation.image+".webp"} alt="" width="86" height="110"/><div className="ci-invite-copy"><strong>{invitation.title}</strong><p>{invitation.text}</p><a href={invitation.href} onClick={()=>setInvitation(null)}>{invitation.label} →</a><div className="ci-invite-actions"><button type="button" onClick={()=>setInvitation(null)}>Не сейчас</button><button type="button" onClick={replayInvitation?finishTourInvites:stopInvites}>{replayInvitation?"Закончить подсказки экскурсии":"Не показывать приглашения"}</button></div></div></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
     {!open&&peek&&<button className={s.tip} style={panelStyle} type="button" onClick={()=>{setOpen(true);setPeek(false)}}><strong>{context.title}</strong><span>Показать подсказку Даниила →</span></button>}
     {open&&<section className={s.panel} style={panelStyle} aria-labelledby="daniil-guide-title">
       <header className={s.head}><img src={"/img/daniil-white-"+current.image+".webp"} alt="" width="72" height="72"/><div><h2 id="daniil-guide-title">Даниил</h2><small>Проводник по сайту</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);trigger.current?.focus()}}>×</button></header>
@@ -114,6 +136,7 @@ export default function DaniilGuide(){
         <div className={s.chips}>{["С чего начать?","Найти книги","Попросить о молитве"].map(t=><button type="button" className="chip" key={t} onClick={()=>setReply(replyFor(t))}>{t}</button>)}</div>
         <form className={s.form} onSubmit={e=>{e.preventDefault();if(!question.trim())return;setReply(replyFor(question.trim()));setQuestion("")}}><label htmlFor="daniil-guide-query">Спроси о возможностях сайта</label><div><input id="daniil-guide-query" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={100} placeholder="Где найти проповедь?"/><button type="submit" className="btn btn--accent" aria-label="Найти ответ">→</button></div></form>
         <button type="button" className={s.reset} onClick={()=>setReply(nextInvite(path))}>✧ Даниил, предложи занятие!</button>
+        <a className={s.support} href={TOUR_URL} onClick={()=>setOpen(false)}>↻ Начать знакомство с сайтом заново</a>
         <a className={s.support} href={SUPPORT_URL} onClick={()=>setOpen(false)}>🛟 Техподдержка · написать Даниилу →</a>
         <small>Автоматический путеводитель по инструкциям, не живой чат и не генеративный ИИ. Текст вопроса остаётся в браузере.</small>
         <small>Перетащи круглый значок пальцем или мышью. С клавиатуры — стрелками; Home возвращает значок на место.</small>
