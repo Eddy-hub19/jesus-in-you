@@ -4,11 +4,15 @@ import { useEffect, useRef, useState } from "react"
 import type { Q, Quiz as QuizData } from "@/lib/quizzes"
 import { dailyReading } from "@/lib/daily-verse"
 import { FavoriteVerseButton } from "@/components/VerseFavorites"
+import styles from "./QuizExperience.module.css"
 
 type Run = Q & { shown: string[]; right: number }
 const KEY = "qz-dismissed"
 const DONE = "qz-done"
 const DAILY_KEY = "christinyou-daily-reading-dismissed"
+const BEST_KEY = "christinyou-quiz-best-v1"
+type Best = Record<string,{score:number;total:number}>
+function readBest():Best{try{const v=JSON.parse(localStorage.getItem(BEST_KEY)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).filter(([,r])=>!!r&&typeof r==="object"&&Number.isInteger((r as Best[string]).score)&&Number.isInteger((r as Best[string]).total)&&(r as Best[string]).total>0&&(r as Best[string]).score>=0&&(r as Best[string]).score<=(r as Best[string]).total)) as Best:{}}catch{return {}}}
 
 const shuffle = <T,>(a: T[]) => {
   const n = [...a]
@@ -76,6 +80,9 @@ export default function Quiz() {
   const [score, setScore] = useState(0)
   const [missed, setMissed] = useState<Run[]>([])
   const [practice, setPractice] = useState(false)
+  const [best,setBest]=useState<Best>({})
+  const [query,setQuery]=useState("")
+  const [streak,setStreak]=useState(0)
   const dlg = useRef<HTMLDialogElement>(null)
   const next = useRef<HTMLButtonElement>(null)
 
@@ -130,21 +137,22 @@ export default function Quiz() {
       .catch(() => setLoadErr(true))
   }, [open, all])
 
-  const begin = (z: QuizData) => { setQz(z); setRun(prepare(z)); setI(0); setPickN(null); setScore(0); setMissed([]); setPractice(false) }
+  const begin = (z: QuizData) => { setStreak(0); setQz(z); setRun(prepare(z)); setI(0); setPickN(null); setScore(0); setMissed([]); setPractice(false) }
   const retryMissed = () => {
-    setRun(missed); setMissed([]); setPractice(true); setI(0); setPickN(null); setScore(0)
+    setStreak(0); setRun(missed); setMissed([]); setPractice(true); setI(0); setPickN(null); setScore(0)
   }
   const play = () => { setPeek("fab"); try { sessionStorage.setItem(KEY, "1") } catch {} setOpen(true) }
   const answer = (n: number) => {
     if (pickN !== null) return
     setPickN(n)
-    if (n === run[i].right) setScore((s) => s + 1)
-    else setMissed((items) => [...items, run[i]])
+    if (n === run[i].right) {setScore((s) => s + 1);setStreak(v=>v+1)}
+    else {setMissed((items) => [...items, run[i]]);setStreak(0)}
     setTimeout(() => next.current?.focus(), 50)
   }
   const total = run.length
   const finished = qz !== null && i === total && total > 0
-  useEffect(() => { if (finished && qz && !practice) markDone(qz.id) }, [finished, qz, practice])
+  useEffect(()=>{if(open)setBest(readBest())},[open])
+  useEffect(() => { if (finished && qz && !practice) {markDone(qz.id);try{const next=readBest(),previous=next[qz.id];if(!previous||score/total>previous.score/previous.total)next[qz.id]={score,total};localStorage.setItem(BEST_KEY,JSON.stringify(next));setBest(next)}catch{}} }, [finished, qz, practice, score, total])
 
   const q = i >= 0 && i < total ? run[i] : null
   const left = all && qz ? all.filter((z) => z.id !== qz.id) : []
@@ -186,7 +194,7 @@ export default function Quiz() {
         <button className="qz-fab" onClick={play} aria-label="Викторина"><Heart /></button>
       )}
 
-      <dialog ref={dlg} className="qz" onClose={() => setOpen(false)} onClick={(e) => { if (e.target === dlg.current) setOpen(false) }} aria-label="Викторина">
+      <dialog ref={dlg} className={`qz ${styles.experience}`} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === dlg.current) setOpen(false) }} aria-label="Викторина">
         <div className="qz__in">
           <div className="qz__top">
             <span className="label">Викторина{qz ? ` · ${qz.title}` : ""}</span>
@@ -208,13 +216,12 @@ export default function Quiz() {
 
           {all && !qz && (
             <div className="qz__pick">
-              <div className="qz__jesus"><Jesus /></div>
-              <h2>Какую викторину хотите пройти?</h2>
+              <div className={styles.guide}><img src="/academy/mentor-5.webp" alt="" width="110" height="110"/><div><h2>Библейский вызов</h2><p>Выбери викторину. Без таймера и спешки — после каждого ответа разберём смысл.</p></div></div><label className={styles.search}>Найти викторину<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Название или тема"/></label>
               <ul className="qz__list">
-                {all.map((z) => (
+                {all.filter(z=>(z.title+" "+(z.intro??"")+" "+z.questions.map(q=>q.kind).join(" ")).toLocaleLowerCase("ru").includes(query.trim().toLocaleLowerCase("ru"))).map((z) => (
                   <li key={z.id}>
                     <button type="button" className="qz__choice" onClick={() => begin(z)}>
-                      <span><b>{z.title}</b><small style={{display:"block",fontWeight:400,marginTop:4}}>{z.questions.length} вопросов</small></span>
+                      <span><b>{z.title}</b><small style={{display:"block",fontWeight:400,marginTop:4}}>{z.questions.length} вопросов{best[z.id]?" · Лучший результат "+Math.round(best[z.id].score/best[z.id].total*100)+"%":""}</small></span>
                       {doneIds().includes(z.id) && <em>Пройдена</em>}
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
@@ -226,7 +233,7 @@ export default function Quiz() {
 
           {qz && i === -1 && (
             <div className="qz__start">
-              <div className="qz__jesus"><Jesus /></div>
+              <div className={styles.avatar}><img src="/academy/mentor-4.webp" alt="" width="150" height="150"/></div>
               <h2>{qz.title}</h2>
               <p>{qz.intro || `${qz.questions.length} вопросов. После каждого ответа я покажу пояснение.`}</p>
               <button className="btn btn--lg btn--accent" onClick={() => begin(qz)}>Начать <span className="circ"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span></button>
@@ -236,7 +243,7 @@ export default function Quiz() {
           {q && (
             <div className="qz__q" key={`${qz?.id}-${i}`}>
               <div className="qz__bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={i + 1}><i style={{ width: `${((i + (pickN !== null ? 1 : 0)) / total) * 100}%` }} /></div>
-              <p className="qz__meta"><span>{q.kind}</span><span>{i + 1} / {total}</span></p>
+              <div className={styles.hud}><span>Вопрос {i+1}/{total}</span><span>✓ {score} верно</span><span>✦ Серия {streak}</span></div><p className="qz__meta"><span>{q.kind}</span><span>{practice?"Повторение":"Без таймера"}</span></p>
               <h3>{q.q}</h3>
               <div className="qz__opts">
                 {q.shown.map((t, n) => (
@@ -246,13 +253,13 @@ export default function Quiz() {
                     onClick={() => answer(n)}
                     disabled={pickN !== null}
                   >
-                    {t}
+                    <span className={styles.optionLetter}>{String.fromCharCode(65+n)}</span><span>{t}</span>
                   </button>
                 ))}
               </div>
               {pickN !== null && (
                 <div className="qz__why" role="status">
-                  <b>{pickN === q.right ? "Верно!" : "Не совсем."}</b> {q.why}
+                  <div className={styles.reply}><img src={pickN===q.right?"/academy/mentor-3.webp":"/academy/mentor-2.webp"} alt="" width="55" height="55"/><div><b>{pickN === q.right ? "Верно!" : "Попробуем разобраться."}</b> {q.why}</div></div>
                 </div>
               )}
               {pickN !== null && (
@@ -264,7 +271,7 @@ export default function Quiz() {
           {finished && qz && (
             <div className="qz__end">
               <div className="qz__score"><Heart /><b>{score}</b><span>из {total}</span></div>
-              <h2>{verdict(score, total)[0]}</h2>
+              <h2>{verdict(score, total)[0]}</h2><p className={styles.result}>{Math.round(score/total*100)}% правильных ответов{!practice&&best[qz.id]?" · Личный рекорд "+Math.round(best[qz.id].score/best[qz.id].total*100)+"%":""}</p>
               <p>{verdict(score, total)[1]}</p>
               {missed.length > 0 && (
                 <section aria-label="Разбор ошибок" style={{ textAlign: "left", margin: "16px 0" }}>
@@ -281,7 +288,7 @@ export default function Quiz() {
               {left.length > 0 && <p className="qz__more">Есть ещё викторины: {left.map((z) => z.title).join(", ")}.</p>}
               <div className="qz__endbtns">
                 {missed.length > 0 && <button className="btn btn--accent" onClick={retryMissed}>Повторить ошибки</button>}
-                {all && all.length > 1 && <button className="btn btn--outline" onClick={() => { setQz(null); setI(-1) }}>Другая викторина</button>}
+                {all && all.length > 1 && <button className="btn btn--outline" onClick={() => { setQz(null); setI(-1); setQuery("") }}>Другая викторина</button>}
                 <button className="btn btn--outline" onClick={() => begin(qz)}>Сыграть ещё раз</button>
                 <button className="btn btn--outline" onClick={() => setOpen(false)}>Закрыть</button>
               </div>

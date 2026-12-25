@@ -50,6 +50,7 @@ export function MediaForm({ save, sermonMode = false }: { save: (input: MediaInp
     <label>Тип <select style={field} value={kind} onChange={e => { const k = e.target.value as MediaKind; setKind(k); if (k === "photo") setSermon(false) }} disabled={busy}><option value="photo">Фотография</option><option value="video">Видео</option><option value="audio">Аудиозапись</option></select></label>
     <label>Название <input style={field} name="title" maxLength={120} required /></label>
     <label>Категория <input style={field} name="category" list="media-categories" defaultValue={sermonMode ? "Проповеди" : ""} maxLength={60} /></label>
+    {kind!=="photo"&&<small>Для учебного урока используй категорию из раздела «Как добавить запись этого урока», например <code>Урок: academy:union:0</code>.</small>}
     <datalist id="media-categories">{["Молитвы","Причастие","Проповеди","Прославление","Свидетельства","Аудиоистория служения"].map(c => <option key={c} value={c} />)}</datalist>
     <label>Описание или текст размышления <textarea style={field} name="description" maxLength={1000} rows={5} /></label>
     {kind === "video" && <label><input type="checkbox" checked={external} onChange={e => setExternal(e.target.checked)} disabled={busy} /> Использовать ссылку YouTube или TikTok</label>}
