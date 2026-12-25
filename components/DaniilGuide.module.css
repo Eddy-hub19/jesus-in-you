@@ -94,3 +94,40 @@
   :global(html:not([data-motion=off])) .invitationPortrait{animation:mascot-greet-alive .85s ease-in-out both,mascot-breathe-alive 2.8s ease-in-out .9s 2}
   :global(html[data-motion=off]) .scene img,:global(html[data-motion=off]) .launch img,:global(html[data-motion=off]) .invitationPortrait{animation:none}
 }
+
+/* A real frame-by-frame wave, loaded only when motion is allowed and in view. */
+.livingPortrait{position:relative;display:grid;place-items:center;min-width:0;width:100%;aspect-ratio:1/1;isolation:isolate}
+.livingStill,.livingWave{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 5px 9px #20233120)}
+.livingWave{position:absolute;inset:0;opacity:0}
+.livingPortrait[data-living=true] .livingWave{opacity:1}
+.livingPortrait[data-living=true] .livingStill{opacity:0}
+.waveButton{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:5px 11px;font:inherit;font-weight:650;font-size:.73rem;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px #00000014}
+.waveButton:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+.waveButton[aria-disabled=true]{cursor:default}
+.moment{grid-template-columns:clamp(104px,16vw,172px) minmax(0,1fr);padding-block:12px}
+.momentPortrait{max-width:172px;overflow:visible}
+.momentPortrait[data-interactive=true]{aspect-ratio:1/1.18;grid-template-rows:minmax(0,1fr) 44px}
+.momentPortrait[data-interactive=true] .livingStill{grid-row:1;min-height:0}
+.momentPortrait[data-interactive=true] .livingWave{height:calc(100% - 44px)}
+.momentPortrait .waveButton{grid-row:2;position:relative;left:auto;bottom:auto;transform:none;align-self:start}
+.invitationLiving{width:100%;max-height:166px;transform-origin:bottom center}
+.invitation{grid-template-columns:120px minmax(0,1fr);width:min(440px,calc(100vw - 92px))}
+@keyframes guide-card-arrival{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes guide-character-arrival{0%{opacity:0;transform:translateX(-44px) translateY(3px)}35%{opacity:1;transform:translateX(-17px) translateY(-4px)}70%{transform:translateX(-5px) translateY(2px)}100%{transform:none}}
+@keyframes guide-character-arrival-right{0%{opacity:0;transform:translateX(44px) translateY(3px)}35%{opacity:1;transform:translateX(17px) translateY(-4px)}70%{transform:translateX(5px) translateY(2px)}100%{transform:none}}
+@media(min-width:640px){
+ .invitation[data-side=right]{left:auto;right:12px;bottom:calc(158px + env(safe-area-inset-bottom))}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ :global(html:not([data-motion=off])) .invitation{animation:guide-card-arrival .35s ease-out both}
+ :global(html:not([data-motion=off])) .invitationLiving{animation:guide-character-arrival .7s cubic-bezier(.2,.8,.2,1) both}
+ :global(html:not([data-motion=off])) .invitation[data-side=right] .invitationLiving{animation-name:guide-character-arrival-right}
+}
+@media(max-width:639px){
+ .moment{grid-template-columns:80px minmax(0,1fr);padding:10px}
+ .invitation{width:min(360px,calc(100vw - 82px));grid-template-columns:64px minmax(0,1fr)}
+ .invitationLiving{max-height:110px}
+}
+@media(max-width:360px){.invitation{grid-template-columns:minmax(0,1fr)}.invitationLiving{display:none}.moment{grid-template-columns:64px minmax(0,1fr);gap:8px}}
+:global(html[data-motion=off]) .invitationLiving{animation:none!important}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){.invitationLiving{animation:none!important}.livingWave{display:none!important}.livingStill{opacity:1!important}}
