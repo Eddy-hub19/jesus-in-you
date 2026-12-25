@@ -1,0 +1,47 @@
+"use client"
+import {useEffect,useRef,useState} from "react"
+import {dailyTasks, dailyTask,dateKey,cleanProgress,completeProgress,PROGRESS_KEY,people,verses,timelines,pairs,scrambledIndices,correctSequence,shuffle,type ActivityId,type Progress} from "./activity-tools.mjs"
+import CreativeWorkshop from "./CreativeWorkshop"
+import s from "./ActivityHub.module.css"
+
+const symbols:Record<ActivityId,string>={person:"✦",verse:"✎",timeline:"⌛",memory:"✧"}
+const descriptions:Record<ActivityId,string>={person:"8 вопросов о людях Библии",verse:"Восстанови фрагменты Писания",timeline:"Расположи события в верном порядке",memory:"Открой 12 карт и найди 6 пар"}
+type Done=(id:ActivityId)=>void
+function PersonGame({done}:{done:Done}){
+ const [index,setIndex]=useState(0),[choice,setChoice]=useState(""),[score,setScore]=useState(0),[finished,setFinished]=useState(false)
+ const q=people[index]
+ if(finished)return <div className={s.feedback}><h3>Путешествие пройдено!</h3><p>Верных ответов: {score} из {people.length}. Возвращайся к Писанию и пробуй снова.</p><button onClick={()=>{setIndex(0);setChoice("");setScore(0);setFinished(false)}}>Играть снова</button></div>
+ return <><p className={s.meta}>Вопрос {index+1} из {people.length}</p><progress value={index+1} max={people.length}/><h3>{q.question}</h3><div className={s.options}>{q.choices.map(c=><button key={c} disabled={!!choice} className={choice?(c===q.answer?s.correct:c===choice?s.incorrect:""):""} onClick={()=>{setChoice(c);if(c===q.answer)setScore(n=>n+1)}}>{c}</button>)}</div>{choice&&<div className={s.feedback} role="status"><strong>{choice===q.answer?"Верно!":"Правильный ответ: "+q.answer}</strong><p>{q.detail} · {q.ref}</p><button onClick={()=>{if(index===people.length-1){setFinished(true);done("person")}else{setIndex(index+1);setChoice("")}}}>{index===people.length-1?"Завершить":"Следующий вопрос"}</button></div>}</>
+}
+function SequenceGame({mode,done}:{mode:"verse"|"timeline";done:Done}){
+ const rounds=mode==="verse"?verses.map(v=>({parts:v.parts,ref:v.ref,note:v.note})):timelines.map(t=>({parts:t.map(x=>x.name),ref:t.map(x=>x.ref).join(" · "),note:"Открой эти главы и проследи историю."}))
+ const [index,setIndex]=useState(0),[chosen,setChosen]=useState<number[]>([]),[order,setOrder]=useState(()=>scrambledIndices(rounds[0].parts.length,()=>0)),[check,setCheck]=useState<boolean|null>(null)
+ const r=rounds[index]
+ return <><p className={s.meta}>Раунд {index+1} из {rounds.length} {mode==="verse"?"· Синодальный перевод":""}</p><h3>{mode==="verse"?"Собери стих: "+r.ref:"Расположи от раннего события к позднему"}</h3><div className={s.sequence} aria-live="polite">{chosen.length?chosen.map((n,i)=><button key={n} disabled={check===true} onClick={()=>{setChosen(a=>a.filter(x=>x!==n));setCheck(null)}}>{i+1}. {r.parts[n]}</button>):<span>Выбирай карточки снизу по порядку.</span>}</div><div className={s.options}>{order.filter(n=>!chosen.includes(n)).map(n=><button key={n} onClick={()=>{setChosen(a=>[...a,n]);setCheck(null)}}>{r.parts[n]}</button>)}</div><div className={s.actions}><button disabled={chosen.length!==r.parts.length||check===true} onClick={()=>{const ok=correctSequence(chosen,r.parts.length);setCheck(ok);if(ok)done(mode)}}>Проверить</button><button disabled={!chosen.length} onClick={()=>{setChosen([]);setCheck(null)}}>Начать заново</button></div>{check!==null&&<div className={s.feedback} role="status"><strong>{check?"Получилось!":"Почти! Попробуй переставить карточки."}</strong>{check&&<><p>{r.note} · {r.ref}</p><button onClick={()=>{const n=(index+1)%rounds.length;setIndex(n);setChosen([]);setCheck(null);setOrder(scrambledIndices(rounds[n].parts.length))}}>Следующий раунд</button></>}</div>}</>
+}
+function MemoryGame({done}:{done:Done}){
+ const [order,setOrder]=useState([0,9,4,7,2,11,6,1,10,3,8,5]),[open,setOpen]=useState<number[]>([]),[matched,setMatched]=useState<number[]>([]),[note,setNote]=useState("")
+ const n=pairs.length
+ function flip(i:number){if(open.includes(i)||matched.includes(i%n)||open.length===2)return;if(!open.length){setOpen([i]);return}const first=open[0];if(first%n===i%n){const next=[...matched,i%n];setMatched(next);setOpen([]);setNote(pairs[i%n].name+" — "+pairs[i%n].ref);if(next.length===n)done("memory")}else{setOpen([first,i]);setNote("Не пара. Запомни карточки и попробуй снова.")}}
+ return <><p className={s.meta}>Найдено пар: {matched.length} из {n}</p><h3>Найди героя и связанный с ним образ</h3><div className={s.memory}>{order.map((i,pos)=>{const found=matched.includes(i%n),visible=found||open.includes(i);return <button key={i} className={found?s.correct:visible?s.revealed:""} disabled={found||open.includes(i)||open.length===2} aria-label={visible?(i<n?pairs[i%n].name:pairs[i%n].symbol):"Закрытая карточка "+(pos+1)} onClick={()=>flip(i)}>{visible?(i<n?pairs[i%n].name:pairs[i%n].symbol):"✦"}</button>})}</div><p role="status">{note||"Открой две карточки."}</p>{open.length===2&&<button onClick={()=>setOpen([])}>Следующая попытка</button>}{matched.length===n&&<div className={s.feedback}><strong>Все пары найдены!</strong><button onClick={()=>{setOrder(shuffle(order));setOpen([]);setMatched([]);setNote("")}}>Играть снова</button></div>}</>
+}
+export default function ActivityHub({initialView,initialGame}:{initialView:"games"|"creative";initialGame?:string}){
+ const [game,setGame]=useState<ActivityId|null>(dailyTasks.find(g=>g.id===initialGame)?.id||null)
+ const [progress,setProgress]=useState<Progress>({games:[],dates:[]}),[today,setToday]=useState(""),[message,setMessage]=useState("")
+ const panel=useRef<HTMLElement>(null)
+ useEffect(()=>{setToday(dateKey());try{setProgress(cleanProgress(JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}")))}catch{}const t=setInterval(()=>setToday(dateKey()),60000);return()=>clearInterval(t)},[])
+ function select(id:ActivityId){setGame(id);setMessage("");requestAnimationFrame(()=>{panel.current?.scrollIntoView({block:"start"});panel.current?.focus({preventScroll:true})})}
+ function done(id:ActivityId){const next=completeProgress(progress,id,dateKey());setProgress(next);setMessage(progress.games.includes(id)?"Отлично! Продолжай исследовать Слово.":"Новый значок за практику!");try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(next))}catch{setMessage("Отлично! В этом браузере не удалось сохранить значок.")}}
+ const task=today?dailyTask(today):null
+ return <main className={s.hub}>
+ <header className={s.hero}><div><a className={s.back} href="/">← На главную</a><h1>{initialView==="creative"?"Творческая мастерская":"Путешествие с Даниилом"}</h1><p>{initialView==="creative"?"Создавай, оформляй и делись добрыми идеями.":"Играй, открывай Писание и исследуй библейские истории вместе со мной."}</p></div><img className={s.heroArt} src="/img/daniil-celebrate.webp" alt="Радостный Даниил с открытой Библией" width={512} height={512}/></header>
+ <nav className={s.tabs} aria-label="Игры и творчество"><a aria-current={initialView==="games"?"page":undefined} href="/activities">✦ Игровая зона</a><a aria-current={initialView==="creative"?"page":undefined} href="/activities?view=creative">✎ Мастерская</a></nav>
+ {initialView==="creative"?<CreativeWorkshop/>:<>
+ {task&&<section className={s.daily}><div><span className={s.meta}>Вызов дня</span><h2>{task.title}</h2><p>{progress.dates.includes(today)?"Сегодня уже выполнено. Можно сыграть снова!":task.text}</p></div><button onClick={()=>select(task.id)}>{progress.dates.includes(today)?"✓ Повторить":"Принять вызов →"}</button></section>}
+ <div className={s.grid}>{dailyTasks.map(g=><button className={s.tile} key={g.id} onClick={()=>select(g.id)} aria-pressed={game===g.id}><span className={s.glyph} aria-hidden="true">{symbols[g.id]}</span><strong>{g.title}</strong><span>{descriptions[g.id]}</span><span className={s.tileLink}>Играть →</span></button>)}</div>
+ {game&&<section className={s.panel} aria-labelledby="activity-game-title" tabIndex={-1} ref={panel}><div className={s.heading}><h2 id="activity-game-title">{dailyTasks.find(g=>g.id===game)?.title}</h2><button onClick={()=>{setGame(null);setMessage("")}}>Закрыть игру</button></div>{game==="person"?<PersonGame done={done}/>:game==="memory"?<MemoryGame done={done}/>:<SequenceGame key={game} mode={game} done={done}/>} {message&&<div className={s.celebrate} role="status"><img src="/img/daniil-celebrate.webp" alt="" width={100} height={100}/><p>{message}</p></div>}</section>}
+ <section className={s.panel}><h2>Моя коллекция достижений</h2><p>Значки отмечают участие в играх, а не духовную ценность человека. Сохраняются на этом устройстве.</p><div className={s.badges}>{dailyTasks.map(g=><div key={g.id} className={progress.games.includes(g.id)?s.earned:s.locked}><span aria-hidden="true">{progress.games.includes(g.id)?"✦":"○"}</span><strong>{g.title}</strong><small>{progress.games.includes(g.id)?"Получен":"Ещё не получен"}</small></div>)}</div></section>
+ <section className={s.panel}><h2>Продолжим путь?</h2><div className={s.actions}><a href="/?quiz=open">Библейская викторина →</a><a href="/bible-journey">Библейское путешествие →</a><a href="/verse-memory">Запоминание стихов →</a><a href="/bible">Открыть Библию →</a></div></section>
+ </>}
+ </main>
+}
