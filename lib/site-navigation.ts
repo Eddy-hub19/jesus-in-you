@@ -19,7 +19,7 @@ export function parseVisits(value:unknown):Visit[] {
 // One catalogue for the header, navigation cards, menu and local suggestions.
 export const navigationGroups = [
   {id:"about",title:"Обо мне и служение",description:"Знакомство, история и мой путь",icon:"person",tone:"coral",links:[
-    {href:"/#about",title:"Обо мне"},{href:"/#story",title:"Моя история"},{href:"/ministry",title:"Моё служение"},{href:"/ministry-hub",title:"Портфолио служения"},{href:"/my-testimonies",title:"Мои свидетельства"},{href:"/ministry-hub#timeline",title:"Хронология служения"},
+    {href:"/#about",title:"Обо мне"},{href:"/faith",title:"Во что я верю"},{href:"/#story",title:"Моя история"},{href:"/ministry",title:"Моё служение"},{href:"/ministry-hub",title:"Портфолио служения"},{href:"/my-testimonies",title:"Мои свидетельства"},{href:"/ministry-hub#timeline",title:"Хронология служения"},
   ]},
   {id:"materials",title:"Библиотека",description:"Статьи, книги и библейские темы",icon:"book",tone:"sky",links:[
     {href:"/blog?view=feed",title:"Новые материалы · общая лента"},{href:"/b/otkroveniya",title:"Откровения от Духа"},{href:"/blog",title:"Блог и статьи"},{href:"/books",title:"Книги"},{href:"/topics",title:"Карта тем и коллекции"},{href:"/sermons",title:"Серии проповедей"},{href:"/archive",title:"Архив служения"},{href:"/word",title:"Слово и молитва дня"},{href:"/saved",title:"Мой путь · личная библиотека"},{href:"/bible-search",title:"Поиск по Библии"},{href:"/bible-lexicon",title:"Библейский словарь"},{href:"/reading-plans",title:"Планы чтения"},
