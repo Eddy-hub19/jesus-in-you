@@ -34,3 +34,39 @@ test("invitation enters from the opposite edge without moving the visitor's guid
  assert.equal(invitationSide(1190,1280),"left")
  assert.equal(invitationSide(20,390),"left")
 })
+
+test("adventure routes contain distinct, safe public destinations and three useful stops",async()=>{
+ const {adventureRoutes,mascotPose}=await import("../components/mascot-journey.mjs")
+ assert.equal(adventureRoutes.length,4)
+ assert.equal(new Set(adventureRoutes.map(r=>r.id)).size,4)
+ for(const route of adventureRoutes){
+  assert.equal(route.stops.length,3)
+  assert.equal(new Set(route.stops.map(s=>s.id)).size,3)
+  for(const stop of route.stops){
+   assert.match(stop.href,/^\/(?!\/)/)
+   assert.ok(!/^\/(account|admin|api|academy)(\/|\?|$)/.test(stop.href))
+   assert.match(mascotPose(stop.image),/^\/(academy\/mentor-[0-5]|img\/daniil-celebrate)\.webp$/)
+  }
+ }
+})
+test("discovery progress is voluntary, validated, resumable and resets only one route",async()=>{
+ const {adventureRoutes,cleanAdventure,selectAdventure,markAdventureStop,resetAdventureRoute,nextAdventureStop}=await import("../components/mascot-journey.mjs")
+ let state=cleanAdventure({route:"unknown",progress:{discover:["about","bogus","about"],word:["daily"],unknown:["x"]}})
+ assert.deepEqual(state,{route:null,progress:{discover:["about"],word:["daily"]}})
+ state=selectAdventure(state,"discover")
+ assert.equal(nextAdventureStop(adventureRoutes[0],state.progress),1)
+ state=markAdventureStop(state,"discover","bad")
+ assert.deepEqual(state.progress.discover,["about"])
+ state=markAdventureStop(state,"discover","faith")
+ state=markAdventureStop(state,"discover","story")
+ state=markAdventureStop(state,"discover","story")
+ assert.equal(nextAdventureStop(adventureRoutes[0],state.progress),-1)
+ assert.deepEqual(state.progress.discover,["about","faith","story"])
+ const restored=cleanAdventure(JSON.parse(JSON.stringify(state)))
+ assert.deepEqual(restored,state)
+ state=resetAdventureRoute(restored,"discover")
+ assert.deepEqual(state.progress.discover,[])
+ assert.deepEqual(state.progress.word,["daily"])
+ assert.equal(nextAdventureStop(adventureRoutes[0],state.progress),0)
+ assert.deepEqual(cleanAdventure(null),{route:null,progress:{}})
+})
