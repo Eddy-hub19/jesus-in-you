@@ -64,6 +64,7 @@ export function Header({ base = "" }: { base?: string }) {
           <a href="/#nav-about">Обо мне</a>
           <a href="/#nav-materials">Библиотека</a>
           <a href="/account?view=bible">Библия</a>
+          <a href="/academy">Школа</a>
           <a href="/#nav-media">Медиа</a>
           <a href="/#nav-community">Сообщество</a>
           <a href="/#nav-contact">Связаться</a>
@@ -96,7 +97,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
           <a href="/account?view=bible">Библия</a>
-          <a href="/account?view=school">Академия</a>
+          <a href="/academy">Школа единения со Христом</a>
           <a href="/media">Медиатека</a>
           <a href="/topics">Карта тем</a>
           <a href="/sermons">Проповеди</a>

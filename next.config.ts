@@ -48,9 +48,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {source:"/bible",destination:"/account?view=bible",permanent:false},
-      {source:"/school",destination:"/account?view=school",permanent:false},
-      {source:"/academy",destination:"/account?view=school",permanent:false},
-      {source:"/faith-foundations",destination:"/account?view=school&course=new",permanent:false},
+      {source:"/school",destination:"/academy",permanent:false},
+      {source:"/account",has:[{type:"query",key:"view",value:"school"}],destination:"/academy?section=programs",permanent:false},
+      {source:"/faith-foundations",destination:"/academy?section=programs&course=new",permanent:false},
     ]
   },
   async headers() {

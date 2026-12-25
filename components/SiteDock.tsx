@@ -147,7 +147,7 @@ export default function SiteDock() {
     addEventListener("ci-dock-back",goBack);addEventListener("ci-dock-sound",changeSound)
     return()=>{removeEventListener("ci-dock-back",goBack);removeEventListener("ci-dock-sound",changeSound)}
   },[pathname,search])
-  if(admin)return null
+  if(admin||pathname==="/academy")return null
   return <nav className={s.dock+" ci-site-dock"} aria-label="Быстрая навигация">
     <button type="button" className={s.action+" ci-dock-utility"} onClick={back} data-no-sound aria-label={canBack?"Назад к предыдущему месту":"На главную"}><Icon path="M19 12H5m7-7-7 7 7 7"/><span>Назад</span></button>
     {tabs.map(t=><Link className="ci-dock-destination" key={t.href} href={t.href} aria-current={t.href==="/"?pathname==="/"? "page":undefined:t.label==="Материалы"&&/^\/(blog|books|topics|sermons|saved|b|archive|word|bible-)/.test(pathname)?"page":t.label==="Общение"&&/^\/(questions|community-testimonies|journal)/.test(pathname)?"page":undefined} onClick={e=>{if(t.href!=="/"||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();tab(t.href)}}><Icon path={t.icon}/><span>{t.label}</span></Link>)}
