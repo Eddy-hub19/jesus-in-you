@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 
-const TABS = [["texts", "Тексты сайта", "/admin"], ["cards", "Блоки", "/admin?s=cards"], ["stories", "Истории", "/admin?s=stories"], ["sections", "Секции", "/admin?s=sections"], ["quizzes", "Викторины", "/admin?s=quizzes"], ["questions", "Вопросы", "/admin?s=questions"], ["community", "Обсуждения", "/admin?s=community"], ["support", "Техподдержка", "/admin?s=community#support-inbox"], ["books", "Книги", "/admin?s=books"], ["greeting", "Приветствие", "/admin?s=greeting"], ["posts", "Посты", "/admin?s=posts"], ["media", "Медиатека", "/media?manage=1"], ["sermons", "Проповеди", "/media?manage=1&mode=sermon"]]
+const TABS = [["texts", "Тексты сайта", "/admin"], ["academy-review","Качество уроков","/admin?s=academy-review"], ["cards", "Блоки", "/admin?s=cards"], ["stories", "Истории", "/admin?s=stories"], ["sections", "Секции", "/admin?s=sections"], ["quizzes", "Викторины", "/admin?s=quizzes"], ["questions", "Вопросы", "/admin?s=questions"], ["community", "Обсуждения", "/admin?s=community"], ["support", "Техподдержка", "/admin?s=community#support-inbox"], ["books", "Книги", "/admin?s=books"], ["greeting", "Приветствие", "/admin?s=greeting"], ["posts", "Посты", "/admin?s=posts"], ["media", "Медиатека", "/media?manage=1"], ["sermons", "Проповеди", "/media?manage=1&mode=sermon"]]
 
 export function AdminTabs({ tab, badges = {} }: { tab: string; badges?: Record<string, number> }) {
   const ref = useRef<HTMLElement>(null)

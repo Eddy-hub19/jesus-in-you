@@ -4,11 +4,14 @@ import {usePathname,useSearchParams} from "next/navigation"
 import {guideFor as baseGuideFor,guideReply,sections,type GuideContext} from "@/lib/guide-context.mjs"
 function guideFor(path:string,section?:string):GuideContext {
   if(path==="/academy")return {title:"Школа единения со Христом",text:"Выбери школу и учись в своём темпе. Здесь есть учебные программы, Библия, тесты и достижения.",label:"Учебные программы",href:"/academy?section=programs",image:2}
+  if(path==="/bible")return {title:"Читаем Слово вместе!",text:"Выбирай книгу и главу, сравнивай переводы, отмечай прочитанное. Регистрация не нужна; избранное аккаунта доступно после входа.",label:"Планы чтения",href:"/reading-plans",image:2}
   return baseGuideFor(path,section)
 }
 
 import s from "./DaniilGuide.module.css"
-import GuideRecording from "./GuideRecording"
+import dynamic from "next/dynamic"
+import {spaceFor} from "./ecosystem.mjs"
+const GuideRecording=dynamic(()=>import("./GuideRecording"),{ssr:false})
 import {SUPPORT_URL,supportReply} from "./support-answers.mjs"
 import {advanceReplay, readReplay, stopReplay, REPLAY_TOPICS, TOUR_EVENT, TOUR_URL, INVITE_COUNT} from "./site-tour-replay.mjs"
 
@@ -17,9 +20,9 @@ const INVITE_KEY="christinyou-guide-invites-v1"
 const invites:GuideContext[]=[
  {title:"Бросаю тебе дружеский вызов!",text:"Давай проверим, как хорошо ты знаешь Библию. Ошибаться можно — главное учиться!",label:"Пройти викторину",href:"/?quiz=open",image:1},
  {title:"Минутка со Словом",text:"Давай прочитаем Слово дня, поразмышляем и вместе помолимся.",label:"Читать Слово дня",href:"/word",image:2},
- {title:"Откроем Библию?",text:"Выбери главу и сохрани стих, который особенно тронет тебя.",label:"Открыть Библию",href:"/account?view=bible",image:2},
+ {title:"Откроем Библию?",text:"Выбери главу и сохрани стих, который особенно тронет тебя.",label:"Открыть Библию",href:"/bible",image:2},
  {title:"Пойдём знакомиться!",text:"В нашем христианском пространстве можно найти размышления, свидетельства и молитвы.",label:"Моё пространство",href:"/account?view=feed",image:0},
- {title:"Первый шаг с Иисусом",text:"Хочешь разобраться в основах? Давай начнём с Евангелия.",label:"Школа для новообращённых",href:"/discipleship",image:0},
+ {title:"Первый шаг с Иисусом",text:"Хочешь разобраться в основах? Давай начнём с Евангелия.",label:"Школа для новообращённых",href:"/academy?section=programs&course=new",image:0},
  {title:"Хочу рассказать историю",text:"Почитай, как Господь вёл меня. Выбирай любую историю.",label:"Мои свидетельства",href:"/my-testimonies",image:1}
 ]
 const replayInvites:Record<string,GuideContext>={
@@ -27,7 +30,7 @@ const replayInvites:Record<string,GuideContext>={
   prayer:{title:"Помолимся друг за друга?",text:"Загляни в молитвенные нужды, чтобы попросить о молитве или поддержать кого-то.",label:"Молитвенные нужды",href:"/questions#prayers",image:3},
   community:invites[3]
 }
-function nextInvite(path:string){const choices=invites.filter(i=>i.href!==path);return choices[Math.floor(Math.random()*choices.length)]??invites[0]}
+function nextInvite(path:string){const area=spaceFor(path);const indices=area==="bible"?[0,1,4]:area==="school"?[0,1,2]:area==="community"?[1,2,5]:[0,1,2,3,4,5];const choices=indices.map(i=>invites[i]).filter(i=>i.href!==path);return choices[Math.floor(Math.random()*choices.length)]??invites[0]}
 function invitationPref(){try{return localStorage.getItem(INVITE_KEY)||"normal"}catch{return "off"}}
 function invitationCount(){try{return Number(sessionStorage.getItem(INVITE_COUNT)||0)}catch{return 99}}
 
@@ -62,7 +65,7 @@ export default function DaniilGuide(){
   useEffect(()=>{
     setInvitation(null)
     let replay=readReplay(sessionStorage)
-    if(management||!ready||(!replay&&invitePref==="off")||!["/","/about","/blog","/guide","/books","/topics","/my-testimonies","/media","/word","/questions","/discipleship","/favorite-verses"].includes(path))return
+    if(management||!ready||(!replay&&invitePref==="off")||!["/","/about","/blog","/guide","/books","/topics","/my-testimonies","/media","/word","/questions","/discipleship","/favorite-verses","/academy"].includes(path))return
     const limit=invitePref==="often"?3:1
     let timeout:number|undefined
     const onInteraction=()=>{lastInteraction.current=Date.now()}
@@ -70,7 +73,7 @@ export default function DaniilGuide(){
       replay=readReplay(sessionStorage)
       if(!replay&&(invitePref==="off"||invitationCount()>=limit))return
       if(replay&&replay.dueAt>Date.now()){timeout=window.setTimeout(offer,replay.dueAt-Date.now());return}
-      if(document.hidden||openRef.current||document.querySelector("dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Date.now()-lastInteraction.current<2500){timeout=window.setTimeout(offer,replay?5000:12000);return}
+      if(document.hidden||openRef.current||document.querySelector("dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)||Date.now()-lastInteraction.current<2500){timeout=window.setTimeout(offer,replay?5000:12000);return}
       if(replay){
         setPeek(false);setReplayInvitation(true);setInvitation(replayInvites[REPLAY_TOPICS[replay.index]])
         const next=advanceReplay(sessionStorage)
@@ -108,7 +111,7 @@ export default function DaniilGuide(){
     let pref="tips";try{pref=localStorage.getItem(PREF)||"tips"}catch{}
     setAuto(pref==="tips");setReady(true);setContext(guideFor(path,location.hash.slice(1)));setReply(null)
     let visited=false;try{visited=sessionStorage.getItem(PREF+path)==="seen";sessionStorage.setItem(PREF+path,"seen")}catch{}
-    setPeek(pref==="tips"&&!visited)
+    setPeek(pref==="tips"&&!visited&&!path.startsWith("/account")&&path!=="/journal"&&path!=="/bible")
     const watched=Object.keys(sections).filter(k=>k.startsWith(path+"#")).map(k=>document.getElementById(k.split("#")[1])).filter((el):el is HTMLElement=>!!el)
     let timer:number|undefined
     const update=()=>{
@@ -130,10 +133,10 @@ export default function DaniilGuide(){
   function toggleTips(){const next=!auto;setAuto(next);setPeek(false);try{localStorage.setItem(PREF,next?"tips":"manual")}catch{}}
   return <><style>{`
 .ci-daniil-invitation{position:fixed;left:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:78;width:min(344px,calc(100vw - 24px));display:grid;grid-template-columns:86px minmax(0,1fr);align-items:end;gap:8px;padding:12px;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 12px 45px #18233036;animation:ci-daniil-slide .48s cubic-bezier(.2,.8,.2,1) both}.ci-daniil-invitation>img{width:86px;height:110px;object-fit:contain;transform-origin:bottom center;animation:ci-daniil-wave .8s ease-in-out 2}.ci-invite-copy{min-width:0;display:grid;gap:5px}.ci-invite-copy strong{font-size:1rem;line-height:1.3}.ci-invite-copy p{font-size:.82rem;margin:0;color:var(--muted-strong);line-height:1.4}.ci-invite-copy>a{display:block;color:var(--ink);background:var(--peach);border:1px solid var(--line);padding:8px 10px;border-radius:12px;font-size:.81rem;font-weight:700;overflow-wrap:anywhere}.ci-invite-actions{display:flex;flex-wrap:wrap;gap:5px}.ci-invite-actions button{background:transparent;color:var(--muted-strong);border:0;text-decoration:underline;padding:4px 2px;font-size:.71rem}.ci-invite-close{position:absolute;top:3px;left:5px;display:grid;place-items:center;min-width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-size:1.2rem}@keyframes ci-daniil-slide{from{transform:translateX(-110%);opacity:0}to{transform:none;opacity:1}}@keyframes ci-daniil-wave{0%,100%{rotate:0deg}50%{rotate:5deg}}html[data-motion=off] .ci-daniil-invitation,html[data-motion=off] .ci-daniil-invitation>img{animation:none!important}@media(prefers-reduced-motion:reduce){.ci-daniil-invitation,.ci-daniil-invitation>img{animation:none!important}}body:has(dialog[open]) .ci-daniil-invitation,body:has(.qz-peek) .ci-daniil-invitation,body:has(.burger__panel:not([hidden])) .ci-daniil-invitation{display:none}@media(max-width:639px){.ci-daniil-invitation{width:min(310px,calc(100vw - 86px));grid-template-columns:57px minmax(0,1fr);bottom:calc(86px + env(safe-area-inset-bottom))}.ci-daniil-invitation>img{width:57px;height:83px}}
-`}</style>{invitation&&!open&&!dragging&&<aside className="ci-daniil-invitation" aria-label="Приглашение Даниила" data-no-sound><button className="ci-invite-close" type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button><img src={"/img/daniil-white-"+invitation.image+".webp"} alt="" width="86" height="110"/><div className="ci-invite-copy"><strong>{invitation.title}</strong><p>{invitation.text}</p><a href={invitation.href} onClick={()=>setInvitation(null)}>{invitation.label} →</a><div className="ci-invite-actions"><button type="button" onClick={()=>setInvitation(null)}>Не сейчас</button><button type="button" onClick={replayInvitation?finishTourInvites:stopInvites}>{replayInvitation?"Закончить подсказки экскурсии":"Не показывать приглашения"}</button></div></div></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
+`}</style>{invitation&&!open&&!dragging&&<aside className="ci-daniil-invitation" aria-label="Приглашение Даниила" data-no-sound><button className="ci-invite-close" type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button><img src={"/academy/mentor-"+(invitation.image===3?5:invitation.image)+".webp"} alt="" width="86" height="110"/><div className="ci-invite-copy"><strong>{invitation.title}</strong><p>{invitation.text}</p><a href={invitation.href} onClick={()=>setInvitation(null)}>{invitation.label} →</a><div className="ci-invite-actions"><button type="button" onClick={()=>setInvitation(null)}>Не сейчас</button><button type="button" onClick={replayInvitation?finishTourInvites:stopInvites}>{replayInvitation?"Закончить подсказки экскурсии":"Не показывать приглашения"}</button></div></div></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
     {!open&&peek&&<button className={s.tip} style={panelStyle} type="button" onClick={()=>{setOpen(true);setPeek(false)}}><strong>{context.title}</strong><span>Показать подсказку Даниила →</span></button>}
     {open&&<section className={s.panel} style={panelStyle} aria-labelledby="daniil-guide-title">
-      <header className={s.head}><img src={"/img/daniil-white-"+current.image+".webp"} alt="" width="72" height="72"/><div><h2 id="daniil-guide-title">Даниил</h2><small>Проводник по сайту</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);trigger.current?.focus()}}>×</button></header>
+      <header className={s.head}><img src={"/academy/mentor-"+(current.image===3?5:current.image)+".webp"} alt="" width="72" height="72"/><div><h2 id="daniil-guide-title">Даниил</h2><small>Твой проводник · 4 пространства</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);trigger.current?.focus()}}>×</button></header>
       <div className={s.content}>
         <div className={s.message} aria-live="polite"><small>{reply?"Подсказка":"Сейчас на сайте"}</small><strong>{current.title}</strong><p>{current.text}</p><a className="btn btn--dark" href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
         {!reply&&<GuideRecording key={audioCategory} category={"Аудиогид: "+audioCategory}/>}
