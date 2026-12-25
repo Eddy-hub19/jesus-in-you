@@ -36,6 +36,7 @@ import GreetingPlayer from "@/components/GreetingPlayer"
 import MinistryShowcase from "@/components/MinistryShowcase"
 import MinistryTimeline from "@/components/MinistryTimeline"
 import SiteIntroduction from "@/components/SiteIntroduction"
+import SectionFlipCard from "@/components/SectionFlipCard"
 import showcaseStyles from "@/components/MinistryShowcase.module.css"
 import VisitorRoutes from "@/components/VisitorRoutes"
 
@@ -176,19 +177,13 @@ export default async function Home() {
       {cards.length > 0 && (
         <section className="home-featured" id="project-sections" aria-labelledby="home-featured-title">
           <div className="container">
-            <div className="home-featured__head"><h2 id="home-featured-title">Разделы и материалы<span className="dot">.</span></h2><p>Выберите тему, которую хотите открыть.</p></div>
-            <div className="home-featured__grid">{cards.slice(0, 6).map((c, i) => (<article className="card" key={c.link + "-" + i}>
+            <div className="home-featured__head"><h2 id="home-featured-title">Разделы и материалы<span className="dot">.</span></h2><p>Нажми на карточку, чтобы узнать, что внутри, или сразу открой раздел.</p></div>
+            <div className="home-featured__grid">{cards.slice(0, 6).map((c, i) => (<SectionFlipCard key={c.link + "-" + i} title={c.title} text={c.text} href={c.link} tone={i}>
               <CardArt kind={c.art} img={c.artImg?.url} />
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-              <a className="go card__link" href={c.link} aria-label={"Перейти: " + c.title}>Открыть <svg aria-hidden="true"><use href="#i-arrow" /></svg></a>
-            </article>))}</div>
-            {cards.length > 6 && <details className="home-featured__more"><summary>Ещё разделы и материалы</summary><div className="home-featured__grid">{cards.slice(6).map((c, i) => (<article className="card" key={c.link + "-" + i}>
+            </SectionFlipCard>))}</div>
+            {cards.length > 6 && <details className="home-featured__more"><summary>Ещё разделы и материалы</summary><div className="home-featured__grid">{cards.slice(6).map((c, i) => (<SectionFlipCard key={c.link + "-" + i} title={c.title} text={c.text} href={c.link} tone={i}>
               <CardArt kind={c.art} img={c.artImg?.url} />
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-              <a className="go card__link" href={c.link} aria-label={"Перейти: " + c.title}>Открыть <svg aria-hidden="true"><use href="#i-arrow" /></svg></a>
-            </article>))}</div></details>}
+            </SectionFlipCard>))}</div></details>}
           </div>
         </section>
       )}
