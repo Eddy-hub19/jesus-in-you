@@ -2,6 +2,7 @@ import Quiz from "./Quiz"
 import ToTop from "./ToTop"
 import BurgerMenu from "./BurgerMenu"
 import Lightbox from "./Lightbox"
+import {SUPPORT_EMAIL,SUPPORT_URL} from "./support-answers.mjs"
 
 export function Sprite() {
   return (
@@ -103,6 +104,8 @@ export function Footer({ base = "" }: { base?: string }) {
           <a href="/worship">Прославление</a>
           <a href="/feeds">RSS-подписки</a>
           <a href="/contact">Связаться</a>
+          <a href={SUPPORT_URL}>Техподдержка</a>
+          <a href={"mailto:"+SUPPORT_EMAIL} style={{overflowWrap:"anywhere"}}>{SUPPORT_EMAIL}</a>
           <a href={`${base}#support`}>Поддержать</a
           >
         </nav>
