@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {LessonMedia} from "@/components/LearningSpace";
 
 const lessons = [
   { title: "Что значит быть учеником Иисуса?", reading: "Мф. 4:18–22; Лк. 9:23–26; Ин. 8:31–36; 13:34–35", text: "Ученичество начинается со встречи со Христом и доверия Ему. Греческое μαθητής означает ученик. Мы учимся у Иисуса, пребываем в Его слове и отвечаем на Его любовь послушанием. Взять крест — значит отказаться от господства собственного эго и следовать Господу, а не искать страданий. Признак ученика — любовь к ближним.", task: "Запиши, чем отличаются знания об Иисусе от личного следования за Ним. Выбери один конкретный поступок любви на сегодня.", question: "В какой сфере жизни мне важно учиться доверять Господу?", prayer: "Господь Иисус, научи меня пребывать в Твоём Слове и любить людей. Аминь." },
@@ -42,11 +43,13 @@ export default function DiscipleshipPage() {
   return (
     <main className="school-page">
       <style>{
-        '.school-page{max-width:1080px;margin:auto;padding:36px 20px 72px;color:#332b20}.school-page a{color:#76501a;text-decoration:underline;text-underline-offset:4px}.school-page h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.13;margin:20px 0 12px}.school-page h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.25;margin:0 0 18px}.school-page h3{margin:24px 0 8px;font-size:1.08rem}.school-page p{line-height:1.75;margin:10px 0}.school-panel{background:#fffcf5;border:1px solid #e8dcc5;border-radius:20px;padding:24px;margin-top:24px;box-shadow:0 8px 26px #49310c0b}.school-grid{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,2fr);gap:20px;align-items:start}.school-nav{display:grid;gap:8px}.school-button{display:block;width:100%;text-align:left;background:#fff;border:1px solid #ddd0b8;padding:12px 14px;border-radius:12px;color:#332b20;cursor:pointer;font:inherit;line-height:1.4}.school-button[aria-current=step]{background:#f4e3bf;border-color:#946a2b;font-weight:600}.school-primary{background:#77501d;color:white;border:1px solid #77501d;font-weight:600;text-align:center}.school-button:focus-visible,.school-page a:focus-visible{outline:3px solid #ad7b31;outline-offset:3px}.school-button:disabled{opacity:.5;cursor:default}.school-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.school-actions button{width:auto;flex:1;min-width:120px}.school-progress{width:100%;height:14px;accent-color:#946a2b}.school-reading{padding:14px;background:#f6edda;border-radius:12px}.school-note{font-size:.9rem;color:#62584b}.school-page blockquote{margin:12px 0;padding-left:14px;border-left:3px solid #bb9457}.school-page ol{margin:0;padding:0;list-style:none}@media(max-width:720px){.school-grid{grid-template-columns:1fr}.school-panel{padding:18px}.school-page{padding:24px 14px 52px}}'
+        '.school-page{max-width:1080px;margin:auto;padding:36px 20px 72px;color:var(--ink)}.school-page a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:4px}.school-page h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.13;margin:20px 0 12px}.school-page h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.25;margin:0 0 18px}.school-page h3{margin:24px 0 8px;font-size:1.08rem}.school-page p{line-height:1.75;margin:10px 0}.school-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:24px;box-shadow:0 8px 26px #49310c0b}.school-grid{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,2fr);gap:20px;align-items:start}.school-nav{display:grid;gap:8px}.school-button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);padding:12px 14px;border-radius:12px;color:var(--ink);cursor:pointer;font:inherit;line-height:1.4}.school-button[aria-current=step]{background:var(--peach);border-color:var(--accent);font-weight:600}.school-primary{background:#77501d;color:white;border:1px solid #77501d;font-weight:600;text-align:center}.school-button:focus-visible,.school-page a:focus-visible{outline:3px solid #ad7b31;outline-offset:3px}.school-button:disabled{opacity:.5;cursor:default}.school-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.school-actions button{width:auto;flex:1;min-width:120px}.school-progress{width:100%;height:14px;accent-color:var(--accent)}.school-reading{padding:14px;background:var(--card);border-radius:12px}.school-note{font-size:.9rem;color:var(--muted)}.school-page blockquote{margin:12px 0;padding-left:14px;border-left:3px solid #bb9457}.school-page ol{margin:0;padding:0;list-style:none}@media(max-width:720px){.school-grid{grid-template-columns:1fr}.school-panel{padding:18px}.school-page{padding:24px 14px 52px}}'
       }</style>
       <Link href="/">← На главную</Link>
-      <h1>Школа ученичества</h1>
+      <h1>Школа для новообращённых</h1>
       <p>Восемь уроков о следовании Иисусу Христу — от Евангелия до жизни в Духе и служения ближним.</p>
+      <p>Начальный путь ученичества. Текстовые конспекты — черновики для знакомства с Писанием; личные видео и аудиоуроки Даниила будут появляться по мере публикации. Богословская проверка всех конспектов пока не подтверждена.</p>
+      <p><Link href="/account?view=school">Продолжить в Академии жизни во Христе →</Link></p>
       <p><Link href="/b/poznakom-sya-s-iisusom">Познакомься с Иисусом: полный учебный материал</Link></p>
       <section className="school-panel" aria-labelledby="progress-title">
         <h2 id="progress-title">Мой прогресс</h2>
@@ -63,6 +66,7 @@ export default function DiscipleshipPage() {
         <article className="school-panel" aria-labelledby="lesson-title">
           <p className="school-note">Урок {active+1} из {lessons.length}</p>
           <h2 id="lesson-title">{lesson.title}</h2>
+          <LessonMedia key={active} lessonId={"academy:discipleship-intro:"+String(active+1)}/>
           <p className="school-reading"><strong>Читать Писание:</strong> {lesson.reading}</p>
           <p>{lesson.text}</p>
           <h3>Практическое задание</h3><p>{lesson.task}</p>

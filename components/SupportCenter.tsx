@@ -8,7 +8,7 @@ export default function SupportCenter(){
  const [query,setQuery]=useState(''),[asked,setAsked]=useState(false),[answer,setAnswer]=useState<SupportAnswer|null>(null)
  const [category,setCategory]=useState('bug'),[email,setEmail]=useState(''),[subject,setSubject]=useState(''),[message,setMessage]=useState(''),[page,setPage]=useState(''),[status,setStatus]=useState<'idle'|'sending'|'sent'|'error'>('idle'),[consent,setConsent]=useState(false)
  const [trap,setTrap]=useState('');const [copied,setCopied]=useState(false);const formRef=useRef<HTMLFormElement>(null);const start=useRef(0)
- useEffect(()=>{start.current=Date.now()},[])
+ useEffect(()=>{start.current=Date.now();const report=new URLSearchParams(location.search).get("report");if(report&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(report)){setCategory("other");setSubject("Жалоба на публикацию сообщества");setMessage("Публикация: "+location.origin+"/account?view=feed&post="+report+"\nПричина: ");setPage("/account?view=feed&post="+report)}},[])
  function ask(value:string){if(!value.trim())return;setQuery(value);setAsked(true);setAnswer(supportReply(value));if(!subject.trim())setSubject(value.slice(0,120))}
  function useForm(){formRef.current?.scrollIntoView({block:'start'});formRef.current?.querySelector<HTMLInputElement>('input[name=email]')?.focus({preventScroll:true})}
  async function send(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(status==='sending'||!consent||trap||Date.now()-start.current<1500)return;setStatus('sending')
