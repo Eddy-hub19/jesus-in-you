@@ -1,0 +1,25 @@
+export type ActivityId="person"|"verse"|"timeline"|"memory"
+export type Style={palette:string;format:string;accent:string;font:string;shape:string;pattern:string;decoration:boolean}
+export type Progress={games:ActivityId[];dates:string[]}
+export const shortcutOptions:{id:string;label:string;href:string}[]
+export const SHORTCUT_KEY:string
+export const PROGRESS_KEY:string
+export const STYLE_KEY:string
+export function cleanShortcuts(raw:unknown):string[]
+export function moveShortcut(raw:unknown,id:string,direction:number):string[]
+export const stylePalettes:string[]
+export function cleanStyle(raw:unknown):Style|null
+export function encodeStyle(raw:unknown):string
+export function parseStyle(input:string):Style|null
+export function dateKey(d?:Date):string
+export const dailyTasks:{id:ActivityId;title:string;text:string}[]
+export function dailyTask(key:string):typeof dailyTasks[number]
+export const people:{question:string;answer:string;choices:string[];ref:string;detail:string}[]
+export const verses:{ref:string;parts:string[];note:string}[]
+export const timelines:{name:string;ref:string}[][]
+export const pairs:{name:string;symbol:string;ref:string}[]
+export function shuffle<T>(items:T[],random?:()=>number):T[]
+export function scrambledIndices(length:number,random?:()=>number):number[]
+export function correctSequence(indices:number[],length:number):boolean
+export function cleanProgress(raw:unknown):Progress
+export function completeProgress(raw:unknown,id:ActivityId,key:string):Progress

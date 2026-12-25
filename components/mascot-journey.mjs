@@ -14,7 +14,10 @@ export const moments=[
   moment("themes","Есть тема, которая тебя волнует?","На карте тем собраны связанные материалы, чтобы было проще начать.","Карта тем","/topics",3,["library","reading","community"]),
   moment("contact","Давай познакомимся лично","Если хочешь написать Даниилу или пригласить на служение, открой контакты.","Связаться","/contact",1,["ministry","community"]),
   moment("timeline","Отправимся в путешествие?","Посмотри хронологию служения и связанные с ней материалы.","История служения","/ministry-hub#timeline",0,["ministry","welcome"]),
-  moment("sermons","Есть время послушать Слово?","Открой проповеди и выбери интересную для тебя тему.","Проповеди","/sermons",4,["library","media","reading"])
+  moment("sermons","Есть время послушать Слово?","Открой проповеди и выбери интересную для тебя тему.","Проповеди","/sermons",4,["library","media","reading"]),
+  moment("games","Отправимся на библейское приключение?","Угадывай героев, собирай стихи и открывай пары. Играй в своём темпе.","Игровая зона","/activities",6,["welcome","library","reading"]),
+  moment("creative","Давай сотворим что-нибудь красивое!","Оформи сайт по-своему, создай открытку или предложи новую идею.","Творческая мастерская","/activities?view=creative",6,["welcome","community","media"]),
+  moment("daily-challenge","Готов к дружескому вызову дня?","Каждый день новая игра из нашей подборки. Значки отмечают участие, а не духовную ценность.","Принять вызов","/activities",6,["welcome","community","library"])
 ]
 const byId=id=>moments.find(m=>m.id===id)
 export const mascotSections={
@@ -47,6 +50,7 @@ const group=(path,section="")=>{
 }
 export function mascotContext(path, section="", source=""){
   const p=clean(path)
+  if(p==="/activities")return source==="creative"?{...byId("creative"),text:"Создавай открытки, выбирай любимые ссылки и делись своим оформлением. Все настройки остаются личными.",label:"Перейти к играм",href:"/activities"}:{...byId("games"),text:"Выбери игру или вызов дня. Прогресс сохраняется только на этом устройстве.",label:"Открыть мастерскую",href:"/activities?view=creative"}
   if(p==="/blog"&&source==="telegram")return {...byId("telegram"),title:"Telegram-блог",text:"Здесь можно прочитать доступные посты Telegram. Для остальных статей открой полный блог.",label:"Все публикации",href:"/blog"}
   if(p==="/media"&&source==="tiktok")return {...byId("video"),title:"Видео TikTok",text:"Здесь доступна встроенная лента профиля и опубликованные видеоматериалы. Если встраивание не работает, можно открыть профиль.",label:"Вся медиатека",href:"/media"}
   return mascotSections[p+"#"+section]

@@ -39,7 +39,7 @@ function nextInvite(path:string,section=""){
   try{sessionStorage.setItem(SEEN_KEY,JSON.stringify(seen.includes(choice.id)?[choice.id]:[...seen,choice.id].slice(-moments.length)))}catch{}
   return choice
 }
-function pose(image:number){return "/academy/mentor-"+Math.max(0,Math.min(5,image))+".webp"}
+function pose(image:number){return image===6?"/img/daniil-celebrate.webp":"/academy/mentor-"+Math.max(0,Math.min(5,image))+".webp"}
 function blocked(){
   return document.hidden||document.querySelector("dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
 }
@@ -54,7 +54,7 @@ function fromRatio(p:Point){const b=bounds();return {x:Math.round(EDGE+clamp(p.x
 function toRatio(p:Point){const b=bounds();return {x:clamp((p.x-EDGE)/b.x,0,1),y:clamp((p.y-EDGE)/b.y,0,1)}}
 function valid(p:unknown):p is Point{return !!p&&typeof p==="object"&&Number.isFinite((p as Point).x)&&Number.isFinite((p as Point).y)}
 export default function DaniilGuide(){
-  const path=usePathname(),params=useSearchParams(),source=params.get("source")||""
+  const path=usePathname(),params=useSearchParams(),source=params.get("source")||params.get("view")||""
   const management=path.startsWith("/admin")||path.startsWith("/api")||(path==="/media"&&params.get("manage")==="1")
   const [context,setContext]=useState<GuideContext>(()=>guideFor(path))
   const [reply,setReply]=useState<GuideContext|null>(null),[question,setQuestion]=useState("")
@@ -124,7 +124,7 @@ export default function DaniilGuide(){
   function keyMove(e:ReactKeyboardEvent<HTMLButtonElement>){const directions:Record<string,Point>={ArrowLeft:{x:-24,y:0},ArrowRight:{x:24,y:0},ArrowUp:{x:0,y:-24},ArrowDown:{x:0,y:24}};if(e.key==="Home"){e.preventDefault();reset();return}const delta=directions[e.key];if(!delta)return;e.preventDefault();const box=e.currentTarget.getBoundingClientRect();move({x:box.left+delta.x,y:box.top+delta.y},true);setPeek(false)}
   function replyFor(value:string){
     const lower=value.toLocaleLowerCase("ru")
-    const target=/telegram|телеграм/.test(lower)?"telegram":/tiktok|тикток|тик ток/.test(lower)?"video":/викторин|тест|игр[ау]/.test(lower)?"quiz":/слово дня|стих дня/.test(lower)?"daily":null
+    const target=/telegram|телеграм/.test(lower)?"telegram":/tiktok|тикток|тик ток/.test(lower)?"video":/творчеств|мастерск|открытк/.test(lower)?"creative":/игров|игр[ау]|приключен/.test(lower)?"games":/вызов дня|ежедневн.*вызов/.test(lower)?"daily-challenge":/викторин|тест/.test(lower)?"quiz":/слово дня|стих дня/.test(lower)?"daily":null
     if(target){const found=moments.find(m=>m.id===target);if(found)return found}
     const result=supportReply(value);return result&&result.id!=="community"?result:guideReply(value,context)
   }
@@ -165,7 +165,7 @@ export default function DaniilGuide(){
         <div className={s.message} aria-live="polite"><div className={s.scene} key={current.title}><img src={pose(current.image)} alt="" width="100" height="108"/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
         {!reply&&<GuideRecording key={audioCategory} category={"Аудиогид: "+audioCategory}/>}
         {reply&&<button className={s.guideChip} onClick={()=>setReply(null)} type="button">Что в этом разделе?</button>}
-        <div className={s.chips}>{["С чего начать?","Найти книги","Попросить о молитве","Викторина","Слово дня","Telegram-блог"].map(t=><button type="button" className={s.guideChip} key={t} onClick={()=>setReply(replyFor(t))}>{t}</button>)}</div>
+        <div className={s.chips}>{["С чего начать?","Найти книги","Попросить о молитве","Викторина","Слово дня","Telegram-блог","Игровая зона","Творческая мастерская"].map(t=><button type="button" className={s.guideChip} key={t} onClick={()=>setReply(replyFor(t))}>{t}</button>)}</div>
         <form className={s.form} onSubmit={e=>{e.preventDefault();if(!question.trim())return;setReply(replyFor(question.trim()));setQuestion("")}}><label htmlFor="daniil-guide-query">Спроси о возможностях сайта</label><div><input id="daniil-guide-query" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={100} placeholder="Где найти проповедь?"/><button type="submit" className="btn btn--accent" aria-label="Найти ответ">→</button></div></form>
         <button type="button" className={s.reset} onClick={()=>setReply(suggestion())}>{reply?"✧ Ещё одна идея":"✧ Даниил, предложи занятие!"}</button>
         <a className={s.support} href={TOUR_URL} onClick={()=>setOpen(false)}>↻ Начать знакомство с сайтом заново</a>
