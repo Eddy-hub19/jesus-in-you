@@ -1,0 +1,67 @@
+// Public navigation suggestions only; no personal information or remote tracking.
+const moment=(id, title,text,label,href,image,scopes)=>({id,title,text,label,href,image,scopes})
+export const moments=[
+  moment("quiz","Бросаю тебе дружеский вызов!","Проверим знания Библии? Ошибаться можно — главное учиться.","Открыть викторину","/?quiz=open",0,["welcome","reading","library"]),
+  moment("daily","Минутка со Словом","Давай прочитаем Слово дня и поразмышляем над ним.","Читать Слово дня","/word",4,["welcome","community","reading","media"]),
+  moment("bible","Откроем Библию вместе?","Выбери главу и отметь стих, к которому захочешь вернуться.","Открыть Библию","/bible",4,["reading","library"]),
+  moment("prayer","Помолимся друг за друга?","Можно оставить молитвенную нужду или поддержать другого человека.","Молитвенные нужды","/questions#prayers",5,["community","welcome","ministry"]),
+  moment("story","У меня есть история для тебя!","Познакомься с личными свидетельствами Даниила. Читай в своём темпе.","Мои свидетельства","/my-testimonies",1,["welcome","ministry","media"]),
+  moment("faith","Хочешь узнать, во что я верю?","Посмотри, на каких основаниях строится учение этого служения.","Во что я верю","/faith",4,["welcome","reading","ministry"]),
+  moment("telegram","Давай заглянем в блог","В отдельной ленте собраны доступные публикации Telegram.","Читать Telegram-блог","/blog?source=telegram",2,["media","welcome","library"]),
+  moment("video","А теперь — немного видео!","Загляни в раздел видео TikTok. Доступность встроенной ленты зависит от браузера.","Смотреть видео","/media?type=video&source=tiktok#tiktok",0,["media","ministry"]),
+  moment("books","Что почитаем сегодня?","Загляни на книжную полку и выбери материал для чтения.","Мои книги","/books",4,["reading","library"]),
+  moment("gallery","Хочешь посмотреть, как проходит служение?","В фотогалерее можно познакомиться с настоящими моментами встреч.","Открыть галерею","/gallery",1,["ministry","media"]),
+  moment("themes","Есть тема, которая тебя волнует?","На карте тем собраны связанные материалы, чтобы было проще начать.","Карта тем","/topics",3,["library","reading","community"]),
+  moment("contact","Давай познакомимся лично","Если хочешь написать Даниилу или пригласить на служение, открой контакты.","Связаться","/contact",1,["ministry","community"]),
+  moment("timeline","Отправимся в путешествие?","Посмотри хронологию служения и связанные с ней материалы.","История служения","/ministry-hub#timeline",0,["ministry","welcome"]),
+  moment("sermons","Есть время послушать Слово?","Открой проповеди и выбери интересную для тебя тему.","Проповеди","/sermons",4,["library","media","reading"])
+]
+const byId=id=>moments.find(m=>m.id===id)
+export const mascotSections={
+  "/#home-start":byId("story"),
+  "/#blog":byId("telegram"),
+  "/#tiktok":byId("video"),
+  "/#daily-word":byId("daily"),
+  "/#connect-ministry":byId("contact"),
+  "/#home-directory":byId("themes"),
+  "/#home-ministry":byId("timeline"),
+  "/#home-community":byId("prayer"),
+  "/#home-library":byId("books"),
+  "/#home-support":byId("contact")
+}
+const clean=path=>path.split(/[?#]/)[0].replace(/\/$/,"")||"/"
+const group=(path,section="")=>{
+  path=clean(path)
+  if(path==="/"){
+    if(["blog","tiktok","daily-word"].includes(section))return "media"
+    if(["home-ministry","connect-ministry","home-support","story","ministry"].includes(section))return "ministry"
+    if(section==="home-library"||section==="home-directory")return "library"
+    if(section==="home-community")return "community"
+    return "welcome"
+  }
+  if(["/blog","/media","/gallery","/audio-journey","/worship","/feeds"].includes(path))return "media"
+  if(["/questions","/community-testimonies","/contact","/invite"].includes(path))return "community"
+  if(["/about","/faith","/my-testimonies","/ministry","/ministry-hub"].includes(path))return "ministry"
+  if(["/word","/bible","/books"].includes(path)||path.startsWith("/read/"))return "reading"
+  return "library"
+}
+export function mascotContext(path, section="", source=""){
+  const p=clean(path)
+  if(p==="/blog"&&source==="telegram")return {...byId("telegram"),title:"Telegram-блог",text:"Здесь можно прочитать доступные посты Telegram. Для остальных статей открой полный блог.",label:"Все публикации",href:"/blog"}
+  if(p==="/media"&&source==="tiktok")return {...byId("video"),title:"Видео TikTok",text:"Здесь доступна встроенная лента профиля и опубликованные видеоматериалы. Если встраивание не работает, можно открыть профиль.",label:"Вся медиатека",href:"/media"}
+  return mascotSections[p+"#"+section]
+}
+// Automatic interruptions are reserved for public overview pages, not articles,
+// readers, private accounts, learning, or administrative work.
+export function autoMomentAllowed(path){
+  return ["/","/about","/faith","/guide","/books","/blog","/topics","/my-testimonies","/media","/word","/questions","/community-testimonies","/ministry","/ministry-hub","/gallery","/sermons","/worship","/audio-journey","/feeds"].includes(clean(path))
+}
+export function chooseMoment(path,section="",seen=[],random=Math.random){
+  const area=group(path,section), here=clean(path)
+  const eligible=moments.filter(m=>clean(m.href)!==here||(here==="/"&&m.id==="quiz"))
+  const fresh=eligible.filter(m=>!seen.includes(m.id))
+  const pool=fresh.length?fresh:eligible.filter(m=>m.id!==seen.at(-1))
+  const nearby=pool.filter(m=>m.scopes.includes(area))
+  const choices=nearby.length?nearby:pool
+  return choices[Math.min(choices.length-1,Math.floor(Math.max(0,random())*choices.length))]
+}

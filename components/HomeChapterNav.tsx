@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
 import s from "./HomeChapterNav.module.css"
+import DaniilMoment from "./DaniilMoment"
 const chapters=[
   {id:"hero",label:"Главная"},
   {id:"home-start",label:"Знакомство"},
@@ -64,7 +65,7 @@ export default function HomeChapterNav() {
     target.scrollIntoView({behavior:document.documentElement.dataset.motion==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})
   }
   if(!available.length)return null
-  return <nav className={s.nav} aria-label="Разделы главной страницы">
+  return <><nav className={s.nav} aria-label="Разделы главной страницы">
     <div className={s.inner}>
       <span className={s.caption}>Разделы</span>
       <div className={s.links}>{available.map(c=><a key={c.id} href={"#"+c.id} aria-current={active===c.id?"location":undefined}>{c.label}</a>)}</div>
@@ -73,5 +74,5 @@ export default function HomeChapterNav() {
       </label>
     </div>
     <div className={s.progress} aria-hidden="true"><span style={{transform:"scaleX("+progress+")"}}/></div>
-  </nav>
+  </nav><DaniilMoment/></>
 }
