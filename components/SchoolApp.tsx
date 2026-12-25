@@ -52,6 +52,7 @@ export default function SchoolApp({summary}:{summary:SchoolSummary}){
          {sections.map(item=><a key={item.id} href={url(item.id)} aria-current={section===item.id?"page":undefined}><Glyph name={item.icon}/><span>{item.name}</span></a>)}
        </nav>
        <div className={s.account}><img src="/academy/mentor-1.webp" width="62" height="62" alt=""/><div><strong>{!ready?"Загрузка…":session?"Учебный аккаунт":"Гостевое обучение"}</strong><p>{!ready?"Проверяем вход":session?"Прогресс связан с твоим аккаунтом.":"Начни без регистрации."}</p></div>{ready&&!session&&<a href="/account?mode=signup">Создать аккаунт →</a>}</div>
+       <a className={s.help} href="/faith">Во что я верю · основы учения →</a>
        <a className={s.help} href="/contact#tech-support">Связаться с поддержкой →</a>
      </aside>
      <main className={s.content} id="school-content">
