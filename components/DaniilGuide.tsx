@@ -1,9 +1,10 @@
 "use client"
 import GuideVoice from "./GuideVoice"
+import LivingDaniil from "./LivingDaniil"
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent as ReactKeyboardEvent} from "react"
 import {usePathname,useSearchParams} from "next/navigation"
 import {guideFor as baseGuideFor,guideReply,sections,type GuideContext} from "@/lib/guide-context.mjs"
-import {mascotContext,mascotSections,autoMomentAllowed,chooseMoment,moments} from "./mascot-journey.mjs"
+import {mascotContext,mascotSections,autoMomentAllowed,chooseMoment,moments,invitationSide} from "./mascot-journey.mjs"
 function guideFor(path:string,section?:string,source?:string):GuideContext {
   const upgraded=mascotContext(path,section,source);if(upgraded)return upgraded
   if(path==="/academy")return {title:"Школа единения со Христом",text:"Выбери школу и учись в своём темпе. Здесь есть учебные программы, Библия, тесты и достижения.",label:"Учебные программы",href:"/academy?section=programs",image:2}
@@ -63,7 +64,7 @@ export default function DaniilGuide(){
   const trigger=useRef<HTMLButtonElement>(null)
   const [invitation,setInvitation]=useState<GuideContext|null>(null),[invitePref,setInvitePref]=useState("normal")
   const [replayRevision,setReplayRevision]=useState(0),[replayInvitation,setReplayInvitation]=useState(false)
-  const openRef=useRef(false),lastInteraction=useRef(0),activeSection=useRef("")
+  const openRef=useRef(false),invitationRef=useRef(false),lastInteraction=useRef(0),activeSection=useRef("")
   const [inviteHeld,setInviteHeld]=useState(false)
   const suggestion=()=>nextInvite(path,activeSection.current)
   useEffect(()=>{openRef.current=open;if(open)setInvitation(null)},[open])
@@ -89,7 +90,7 @@ export default function DaniilGuide(){
       replay=readReplay(sessionStorage)
       if(!replay&&(invitePref==="off"||invitationCount()>=limit))return
       if(replay&&replay.dueAt>Date.now()){timeout=window.setTimeout(offer,replay.dueAt-Date.now());return}
-      if(openRef.current||blocked()||Date.now()-lastInteraction.current<2500){timeout=window.setTimeout(offer,replay?5000:12000);return}
+      if(openRef.current||invitationRef.current||blocked()||Date.now()-lastInteraction.current<2500){timeout=window.setTimeout(offer,replay?5000:12000);return}
       if(replay){
         setPeek(false);setReplayInvitation(true);setInvitation(replayInvites[REPLAY_TOPICS[replay.index]])
         const next=advanceReplay(sessionStorage)
@@ -104,7 +105,7 @@ export default function DaniilGuide(){
     addEventListener("pointerdown",onInteraction,{passive:true});addEventListener("keydown",onInteraction);addEventListener("scroll",onInteraction,{passive:true})
     return()=>{if(timeout!==undefined)clearTimeout(timeout);removeEventListener("pointerdown",onInteraction);removeEventListener("keydown",onInteraction);removeEventListener("scroll",onInteraction)}
   },[path,management,invitePref,ready,replayRevision])
-  useEffect(()=>{setInviteHeld(false)},[invitation])
+  useEffect(()=>{invitationRef.current=!!invitation;setInviteHeld(false)},[invitation])
   useEffect(()=>{if(!invitation||inviteHeld)return;const t=window.setTimeout(()=>setInvitation(null),replayInvitation?22000:18000);return()=>clearTimeout(t)},[invitation,replayInvitation,inviteHeld])
   function finishTourInvites(){stopReplay(sessionStorage);setInvitation(null);window.dispatchEvent(new Event(TOUR_EVENT))}
   function changeInvites(pref:string){try{localStorage.setItem(INVITE_KEY,pref)}catch{}if(pref==="off"){stopReplay(sessionStorage);setInvitation(null);setReplayRevision(n=>n+1)}setInvitePref(pref);window.dispatchEvent(new Event("ci-guide-invites"))}
@@ -155,8 +156,8 @@ export default function DaniilGuide(){
   const panelStyle:CSSProperties|undefined=position?(()=>{const w=Math.min(360,viewport.w-24),left=clamp(position.x+SIZE-w,EDGE,viewport.w-w-EDGE),above=position.y>viewport.h*.49;return above?{left,bottom:viewport.h-position.y+8,top:"auto",maxHeight:Math.max(80,position.y-EDGE-8)}:{left,top:position.y+SIZE+8,bottom:"auto",maxHeight:Math.max(80,viewport.h-position.y-SIZE-EDGE-8)}})():undefined
   const audioCategory=path.startsWith("/account")||path==="/journal"?"Мой аккаунт":path.startsWith("/read/story")||path==="/my-testimonies"?"Истории":path.startsWith("/ministry")||path==="/invite"?"Служение":path==="/questions"||path==="/community-testimonies"||path==="/contact"?"Сообщество":path==="/"||path==="/about"||path==="/guide"?"Знакомство":"Библиотека"
   function toggleTips(){const next=!auto;setAuto(next);setPeek(false);try{localStorage.setItem(PREF,next?"tips":"manual")}catch{}}
-  return <>{invitation&&!open&&!dragging&&<aside className={s.invitation+" ci-daniil-invitation"} aria-label="Приглашение Даниила" data-no-sound onMouseEnter={()=>setInviteHeld(true)} onMouseLeave={e=>{if(!e.currentTarget.contains(document.activeElement))setInviteHeld(false)}} onFocus={()=>setInviteHeld(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setInviteHeld(false)}}>
-    <img className={s.invitationPortrait} src={pose(invitation.image)} alt="" width="110" height="140"/>
+  return <>{invitation&&!open&&!dragging&&<aside className={s.invitation+" ci-daniil-invitation"} aria-label="Приглашение Даниила" data-side={invitationSide(position?.x??null,viewport.w)} data-no-sound onMouseEnter={()=>setInviteHeld(true)} onMouseLeave={e=>{if(!e.currentTarget.contains(document.activeElement))setInviteHeld(false)}} onFocus={()=>setInviteHeld(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setInviteHeld(false)}}>
+    <LivingDaniil key={invitation.title} fallback={pose(invitation.image)} className={s.invitationLiving}/>
     <div className={s.inviteCopy}><small>Даниил предлагает</small><strong>{invitation.title}</strong><p>{invitation.text}</p><a className={s.inviteLink} href={invitation.href} onClick={()=>setInvitation(null)}>{invitation.label} →</a><div className={s.inviteActions}><button type="button" onClick={()=>setInvitation(null)}>Не сейчас</button><button type="button" onClick={replayInvitation?finishTourInvites:stopInvites}>{replayInvitation?"Закончить экскурсию":"Отключить приглашения"}</button></div></div>
     <button className={s.inviteClose} type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
     {!open&&peek&&<button className={s.tip} style={panelStyle} type="button" onClick={()=>{setOpen(true);setPeek(false)}}><strong>{context.title}</strong><span>Показать подсказку Даниила →</span></button>}

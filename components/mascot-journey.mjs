@@ -69,3 +69,14 @@ export function chooseMoment(path,section="",seen=[],random=Math.random){
   const choices=nearby.length?nearby:pool
   return choices[Math.min(choices.length-1,Math.floor(Math.max(0,random())*choices.length))]
 }
+
+// A mascot never animates while the tab/portrait is not visible or motion
+// is disabled by the visitor, system, or primary pointer capability.
+export function canAnimateMascot({enabled,visible,pageVisible}){
+ return Boolean(enabled&&visible&&pageVisible)
+}
+// On large screens, arrive from the edge opposite the movable guide button.
+// Keep the familiar left edge on mobile, away from the floating heart.
+export function invitationSide(x,width){
+ return Number.isFinite(x)&&Number.isFinite(width)&&width>=640&&x<width/2?"right":"left"
+}
