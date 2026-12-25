@@ -1,7 +1,7 @@
 "use client"
 import {useCallback,useEffect,useRef,useState} from "react"
 import {memberClient} from "@/lib/member-client"
-import {chatState,normalizeChatDraft,validChatDraft} from "./chat-state.mjs"
+import {chatState,normalizeChatDraft,validChatDraft,filterChatThreads,shouldRefreshChat} from "./chat-state.mjs"
 import type {ChatThread,Consent} from "./chat-state.mjs"
 import s from "./MemberSpace.module.css"
 import c from "./MemberChat.module.css"
@@ -20,7 +20,8 @@ async function assertUser(id:string){
 export default function MemberChat({userId,to}:{userId:string;to?:string}){
  const [threads,setThreads]=useState<ChatThread[]>([]),[people,setPeople]=useState<Record<string,Person>>({}),[target,setTarget]=useState<Person|null>(null),[targetAvailable,setTargetAvailable]=useState(false),[selected,setSelected]=useState(""),[page,setPage]=useState(0),[more,setMore]=useState(false),[pref,setPref]=useState(false),[prefExists,setPrefExists]=useState(false),[loading,setLoading]=useState(true),[failure,setFailure]=useState(false),[busy,setBusy]=useState(false),[status,setStatus]=useState("")
  const [messages,setMessages]=useState<Message[]>([]),[messageState,setMessageState]=useState(""),[older,setOlder]=useState(false),[messagePage,setMessagePage]=useState(0),[draft,setDraft]=useState("")
- const requests=useRef(0),msgRequests=useRef(0),alive=useRef(false),inFlight=useRef(false)
+ const [search,setSearch]=useState(""),[filter,setFilter]=useState<"all"|"open"|"pending"|"blocked">("all"),[autoRefresh,setAutoRefresh]=useState(true),[refreshNote,setRefreshNote]=useState("")
+ const requests=useRef(0),msgRequests=useRef(0),alive=useRef(false),inFlight=useRef(false),polling=useRef(false)
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;++requests.current;++msgRequests.current}},[])
  const load=useCallback(async()=>{
   const seq=++requests.current
@@ -65,19 +66,49 @@ export default function MemberChat({userId,to}:{userId:string;to?:string}){
  },[userId,to,page])
  useEffect(()=>{void load();return()=>{++requests.current}},[load])
  const thread=threads.find(t=>t.id===selected),state=chatState(thread,userId)
- const loadMessages=useCallback(async()=>{
+ const loadMessages=useCallback(async(quiet=false)=>{
+  if(quiet&&polling.current)return
   const seq=++msgRequests.current
-  setMessageState("loading");setMessages([]);setOlder(false)
-  if(!selected||!uuid(selected)){setMessageState("");return}
+  if(quiet)polling.current=true
+  else {setMessageState("loading");setMessages([]);setOlder(false);setRefreshNote("")}
   try{
+   if(!selected||!uuid(selected)){setMessageState("");return}
    await assertUser(userId)
-   const {data,error}=await memberClient().from("member_chat_messages").select("id,sender_id,body,created_at").eq("thread_id",selected).order("created_at",{ascending:false}).order("id",{ascending:false}).range(messagePage*40,messagePage*40+40)
-   if(error)throw error
-   if(alive.current&&seq===msgRequests.current){setOlder((data??[]).length>40);setMessages((data??[]).slice(0,40).reverse() as Message[]);setMessageState("ready")}
-  }catch{if(alive.current&&seq===msgRequests.current)setMessageState("error")}
+   const db=memberClient()
+   const [result,pair]=await Promise.all([
+    db.from("member_chat_messages").select("id,sender_id,body,created_at").eq("thread_id",selected).order("created_at",{ascending:false}).order("id",{ascending:false}).range(messagePage*40,messagePage*40+40),
+    db.from("member_chat_threads").select(threadFields).eq("id",selected).maybeSingle()
+   ])
+   if(result.error||pair.error)throw Error("load")
+   if(!alive.current||seq!==msgRequests.current||(quiet&&inFlight.current))return
+   if(!pair.data||!chatState(pair.data as ChatThread,userId)){
+    setThreads(prev=>prev.filter(t=>t.id!==selected));setMessages([]);setOlder(false);setMessageState("error");setRefreshNote("");return
+   }
+   setThreads(prev=>prev.map(t=>t.id===selected?pair.data as ChatThread:t))
+   setOlder((result.data??[]).length>40)
+   const next=(result.data??[]).slice(0,40).reverse() as Message[]
+   setMessages(prev=>prev.length===next.length&&prev.every((m,i)=>m.id===next[i].id&&m.body===next[i].body)?prev:next)
+   setMessageState("ready")
+   if(quiet)setRefreshNote("")
+  }catch{
+   if(alive.current&&seq===msgRequests.current){
+    // Avoid retaining private data after an unsuccessful authenticated read.
+    setMessages([]);setOlder(false);setMessageState("error")
+    if(quiet)setRefreshNote("Автообновление недоступно. Проверь подключение или войди заново.")
+   }
+  }finally{if(quiet)polling.current=false}
  },[selected,userId,messagePage])
  useEffect(()=>{void loadMessages();return()=>{++msgRequests.current}},[loadMessages])
- function choose(id:string){setSelected(id);setMessagePage(0);setDraft("");setStatus("");setMessages([])}
+ useEffect(()=>{
+  if(!autoRefresh||!thread||messagePage!==0)return
+  const refresh=()=>{
+   if(shouldRefreshChat({visible:document.visibilityState==="visible",busy:inFlight.current||polling.current||loading||messageState==="loading",selected:!!selected,latest:messagePage===0,enabled:autoRefresh}))void loadMessages(true)
+  }
+  const timer=window.setInterval(refresh,30000)
+  document.addEventListener("visibilitychange",refresh)
+  return ()=>{window.clearInterval(timer);document.removeEventListener("visibilitychange",refresh)}
+ },[autoRefresh,thread?.id,selected,messagePage,loading,messageState,loadMessages])
+ function choose(id:string){if(id===selected&&messagePage===0)return;++msgRequests.current;setRefreshNote("");setSelected(id);setMessagePage(0);setDraft("");setStatus("");setMessages([])}
  async function action(run:()=>Promise<void>){
   if(inFlight.current)return
   inFlight.current=true;setBusy(true);setStatus("")
@@ -118,6 +149,7 @@ export default function MemberChat({userId,to}:{userId:string;to?:string}){
    if(alive.current){setDraft("");setMessagePage(0);setStatus("Сообщение отправлено.");if(messagePage===0)await loadMessages();await load()}
   })
  }
+ const visibleThreads=filterChatThreads(threads,userId,people,search,filter)
  const targetHasThread=target&&threads.some(t=>chatState(t,userId)?.peerId===target.user_id)
  return <div className={c.stack}>
   <section className={s.panel}><div className={c.heading}><div><h2>Личные сообщения</h2><p>Общайся с теми, кто согласился на переписку.</p></div><button className={s.secondary} type="button" disabled={busy||loading} onClick={()=>{void load();if(selected)void loadMessages()}}>Обновить</button></div>
@@ -128,13 +160,17 @@ export default function MemberChat({userId,to}:{userId:string;to?:string}){
   </section>
   {status&&<p role="status" className={s.notice}>{status}</p>}
   {loading?<p role="status">Загружаю диалоги…</p>:!failure&&<div className={c.workspace}>
-   <section className={s.panel}><h3>Диалоги</h3>{!threads.length?<p>Пока нет диалогов. Найди участника и предложи общение.</p>:<ul className={c.inbox}>{threads.map(t=>{const st=chatState(t,userId);if(!st)return null;const p=people[st.peerId];return <li key={t.id}><button type="button" aria-pressed={selected===t.id} disabled={busy} onClick={()=>choose(t.id)}><img src={"/img/daniil-white-"+(p&&[0,1,2].includes(p.avatar)?p.avatar:1)+".webp"} alt="" width="42" height="42"/><span><strong>{p?.display_name??"Закрытый профиль"}</strong><small>{st.label}</small></span></button></li>})}</ul>}
+   <section className={s.panel}><h3>Диалоги</h3>
+    {threads.length>0&&<div className={c.inboxControls}><label>Найти в текущем списке<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Имя или @никнейм"/></label><label>Показать<select value={filter} onChange={e=>setFilter(e.target.value as typeof filter)}><option value="all">Все диалоги</option><option value="open">Открытые</option><option value="pending">Ожидают согласия</option><option value="blocked">Заблокированные</option></select></label></div>}
+    {!threads.length?<p>Пока нет диалогов. Найди участника и предложи общение.</p>:visibleThreads.length===0?<p>Нет совпадений в текущем списке.</p>:<ul className={c.inbox}>{visibleThreads.map(t=>{const st=chatState(t,userId);if(!st)return null;const p=people[st.peerId];return <li key={t.id}><button type="button" aria-pressed={selected===t.id} disabled={busy} onClick={()=>choose(t.id)}><img src={"/img/daniil-white-"+(p&&[0,1,2].includes(p.avatar)?p.avatar:1)+".webp"} alt="" width="42" height="42"/><span><strong>{p?.display_name??"Закрытый профиль"}</strong><small>{st.label}</small></span></button></li>})}</ul>}
     <div className={s.actions}>{page>0&&<button type="button" className={s.secondary} disabled={busy} onClick={()=>{choose("");setPage(p=>p-1)}}>Назад</button>}{more&&<button type="button" className={s.secondary} disabled={busy} onClick={()=>{choose("");setPage(p=>p+1)}}>Дальше</button>}</div>
    </section>
    {thread&&state&&<section className={s.panel}>
     <h3>{people[state.peerId]?.display_name??"Закрытый профиль"}</h3><span className={c.status}>{state.label}</span>
     <div className={s.actions}>{state.mine==="blocked"?<button type="button" className={s.secondary} disabled={busy} onClick={()=>void consent("pending")}>Разблокировать</button>:<>{state.mine==="pending"&&state.other!=="blocked"&&<button type="button" className={s.button} disabled={busy} onClick={()=>void consent("accepted")}>Дать согласие</button>}{state.mine==="accepted"&&<button type="button" className={s.secondary} disabled={busy} onClick={()=>void consent("pending")}>Приостановить</button>}<button type="button" className={s.secondary} disabled={busy} onClick={()=>void consent("blocked")}>Заблокировать переписку</button></>}</div>
     <p className={s.subtle}>Новые сообщения разрешены только при согласии обоих участников.</p>
+    <label className={c.autoRefresh}><input type="checkbox" checked={autoRefresh} onChange={e=>setAutoRefresh(e.target.checked)}/><span>Автообновление переписки<small>Раз в 30 секунд в открытом диалоге, только пока вкладка видима.</small></span></label>
+    {refreshNote&&<p role="status" className={s.notice}>{refreshNote}</p>}
     <div className={s.actions}><a className={s.link} href="/contact#tech-support">Сообщить о проблеме</a><button type="button" className={s.secondary} disabled={busy} onClick={()=>void loadMessages()}>Обновить сообщения</button></div>
     {messageState==="loading"?<p role="status">Загружаю сообщения…</p>:messageState==="error"?<p role="alert">Сообщения недоступны. Попробуй обновить.</p>:<div className={c.timeline}>{older&&<button className={s.secondary} type="button" disabled={busy} onClick={()=>setMessagePage(p=>p+1)}>Более ранние сообщения</button>}{messages.length===0&&<p>Сообщений пока нет.</p>}{messages.map(m=><article key={m.id} data-own={m.sender_id===userId}><small>{m.sender_id===userId?"Ты":people[state.peerId]?.display_name??"Участник"} · {date(m.created_at)}</small><p>{m.body}</p></article>)}{messagePage>0&&<button className={s.secondary} type="button" disabled={busy} onClick={()=>setMessagePage(p=>p-1)}>Более новые сообщения</button>}</div>}
     {state.canSend&&<form className={s.form} onSubmit={e=>{e.preventDefault();void send()}}><label>Сообщение<textarea value={draft} maxLength={4000} onChange={e=>setDraft(e.target.value)} placeholder="Напиши с уважением…" required/><small>{Array.from(draft.trim()).length}/2000</small></label><button className={s.button} disabled={busy||!validChatDraft(draft)} type="submit">Отправить</button></form>}
