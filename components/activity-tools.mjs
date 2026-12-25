@@ -18,13 +18,13 @@ export function moveShortcut(raw,id,direction){
  if(index<0||other<0||other>=list.length||Math.abs(direction)!==1)return list
  ;[list[index],list[other]]=[list[other],list[index]];return list
 }
-export const stylePalettes=["classic","ocean","forest","lilac","rose","amber","mint","indigo","wine","stone","sky","mono"]
+export const stylePalettes=["classic","ocean","forest","lilac","rose","amber","mint","indigo","wine","stone","sky","mono","dawn","berry","lagoon","olive","copper","aurora","plum","sand"]
 export function cleanStyle(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null
  const one=(v,a,d)=>a.includes(v)?v:d
  if(!stylePalettes.includes(raw.palette))return null
  return {palette:raw.palette,format:one(raw.format,["classic","compact","reading","wide"],"classic"),accent:typeof raw.accent==="string"&&/^#[a-f0-9]{6}$/i.test(raw.accent)?raw.accent:"",
-   font:one(raw.font,["normal","large","xlarge"],"normal"),shape:one(raw.shape,["soft","square","round"],"soft"),pattern:one(raw.pattern,["none","dots","grid","glow"],"none"),decoration:raw.decoration!==false}
+   background:typeof raw.background==="string"&&/^#[a-f0-9]{6}$/i.test(raw.background)?raw.background:"",harmony:one(raw.harmony,["analogous","mono","triad"],"analogous"),font:one(raw.font,["normal","large","xlarge"],"normal"),shape:one(raw.shape,["soft","square","round"],"soft"),pattern:one(raw.pattern,["none","dots","grid","glow"],"none"),decoration:raw.decoration!==false}
 }
 export function encodeStyle(raw){const style=cleanStyle(raw);return style?encodeURIComponent(JSON.stringify(style)):""}
 export function parseStyle(input){

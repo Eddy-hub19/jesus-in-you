@@ -1,5 +1,5 @@
 export type ActivityId="person"|"verse"|"timeline"|"memory"
-export type Style={palette:string;format:string;accent:string;font:string;shape:string;pattern:string;decoration:boolean}
+export type Style={palette:string;format:string;accent:string;background:string;harmony:"analogous"|"mono"|"triad";font:string;shape:string;pattern:string;decoration:boolean}
 export type Progress={games:ActivityId[];dates:string[]}
 export const shortcutOptions:{id:string;label:string;href:string}[]
 export const SHORTCUT_KEY:string
