@@ -21,7 +21,8 @@ export function MemberData({userId}:{userId:string}){
    const user=await verifiedUser(userId)
    const result=await exportAccount({userId,email:user.email,includeEmail,includeJournal,fetchPage:async(section,start,end)=>{
     if(!alive.current)throw new Error("cancelled")
-    const {data,error}=await memberClient().from(section.table).select(["user_id",...section.fields].join(",")).eq("user_id",userId).order(section.order,{ascending:true}).range(start,end)
+    const ownerColumn=section.ownerColumn??"user_id"
+    const {data,error}=await memberClient().from(section.table).select([ownerColumn,...section.fields].join(",")).eq(ownerColumn,userId).order(section.order,{ascending:true}).range(start,end)
     if(error)throw new Error("read_failed")
     return (data??[]) as unknown as Record<string,unknown>[]
    }})
@@ -36,7 +37,7 @@ export function MemberData({userId}:{userId:string}){
  }
  return <div className={t.stack}>
   <section className={s.panel}><div className={t.heading}><span aria-hidden="true">↓</span><div><h2>Мои данные</h2><p>Забери копию своей активности из аккаунта в формате JSON.</p></div></div>
-   <div className={t.tiles}>{["Профиль","Публикации и комментарии","Избранное","Мои отметки и подписки","Учебный прогресс"].map(label=><div key={label}><span aria-hidden="true">✓</span> {label}</div>)}</div>
+   <div className={t.tiles}>{["Профиль","Публикации и комментарии","Избранное","Мои отметки и подписки","Учебный прогресс","Мои отправленные сообщения и настройки переписки"].map(label=><div key={label}><span aria-hidden="true">✓</span> {label}</div>)}</div>
    <div className={t.options}><label><input type="checkbox" checked={includeEmail} disabled={busy} onChange={e=>setEmail(e.target.checked)}/> Добавить мой email в файл</label><label><input type="checkbox" checked={includeJournal} disabled={busy} onChange={e=>setJournal(e.target.checked)}/> Добавить зашифрованную копию дневника</label></div>
    <p className={s.subtle}>Дневник остаётся зашифрованным. Ключевая фраза, пароль и ключи входа не выгружаются. Для чтения дневника по-прежнему используй его раздел.</p>
    <div className={s.notice}>Файл может содержать твои непубличные публикации и личные сведения. Скачивай только на доверенном устройстве и не отправляй посторонним.</div>
