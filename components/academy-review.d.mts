@@ -1,0 +1,13 @@
+export type Lesson={id:string;title:string;body:string[];refs:number[][];referenceLabels:string[];practice:string;reflection:string;prayer:string;q:(string|string[]|number)[]};
+export type Course={id:string;title:string;subtitle:string;lessons:Lesson[]};
+export type ReviewStatus="draft"|"review"|"approved";
+export type Review={source:string;status:ReviewStatus;checked:boolean;note:string;lesson:Lesson};
+export type Reviews=Record<string,Review>;
+export const REVIEW_KEY:string;
+export const STATUSES:ReviewStatus[];
+export function fingerprint(lesson:Lesson):string;
+export function normalizeLesson(input:unknown,original:Lesson):Lesson|null;
+export function makeReview(input:unknown,original:Lesson):Review|null;
+export function readReviews(raw:string,catalog:Course[]):{records:Reviews;stale:string[]};
+export function reviewJSON(records:Reviews):string;
+export function approvedCatalogue(catalog:Course[],records:Reviews):Course[];
