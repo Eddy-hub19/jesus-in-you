@@ -20,3 +20,9 @@
 .timeline article small{display:block;color:var(--muted-strong);font-size:.78rem}
 .timeline article p{margin:4px 0!important;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:850px){.workspace{grid-template-columns:minmax(0,1fr)}}
+.inboxControls{display:grid;gap:12px;margin:12px 0}
+.inboxControls label{display:grid;gap:5px;color:var(--ink);font-weight:600;min-width:0}
+.inboxControls input,.inboxControls select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font:inherit}
+.autoRefresh{display:flex;align-items:flex-start;gap:10px;padding:10px 0;cursor:pointer;color:var(--ink)}
+.autoRefresh input{width:20px;height:20px;flex:none;accent-color:var(--accent);margin-top:3px}
+.autoRefresh small{display:block;color:var(--muted-strong);font-size:.82rem;line-height:1.45}

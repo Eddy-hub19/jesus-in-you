@@ -10,3 +10,18 @@ export function chatState(thread,userId){
 }
 export function normalizeChatDraft(value){return typeof value==="string"?value.trim():""}
 export function validChatDraft(value){const length=Array.from(normalizeChatDraft(value)).length;return length>=1&&length<=2000}
+export function filterChatThreads(threads,userId,people,search="",filter="all"){
+ const query=String(search).trim().toLocaleLowerCase("ru-RU").replace(/^@/,"")
+ return threads.filter(thread=>{
+  const st=chatState(thread,userId)
+  if(!st)return false
+  const blocked=st.mine==="blocked"||st.other==="blocked"
+  if(filter==="blocked"&&!blocked||filter==="open"&&!st.canSend||filter==="pending"&&(blocked||st.canSend))return false
+  if(!query)return true
+  const peer=people[st.peerId]
+  return [peer?.display_name??"Закрытый профиль",peer?.username??""].some(value=>value.toLocaleLowerCase("ru-RU").includes(query))
+ })
+}
+export function shouldRefreshChat({visible,busy,selected,latest,enabled}){
+ return Boolean(visible&&!busy&&selected&&latest&&enabled)
+}
