@@ -59,9 +59,10 @@ export function Header({ base = "" }: { base?: string }) {
           <span className="logo__mark" aria-hidden="true"><img src="/img/logo-heart.png" alt="" width="44" height="44" /></span>
           <span>Христос в тебе<span className="dot">.</span></span>
         </a>
-        <nav className="nav" aria-label="Основное меню">
+        <nav className="nav" aria-label="Основное меню" style={{columnGap:"clamp(8px,1.6vw,24px)"}}>
           <a href="/#nav-about">Обо мне</a>
           <a href="/#nav-materials">Библиотека</a>
+          <a href="/account?view=bible">Библия</a>
           <a href="/#nav-media">Медиа</a>
           <a href="/#nav-community">Сообщество</a>
           <a href="/#nav-contact">Связаться</a>
@@ -93,6 +94,8 @@ export function Footer({ base = "" }: { base?: string }) {
 
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
+          <a href="/account?view=bible">Библия</a>
+          <a href="/account?view=school">Академия</a>
           <a href="/media">Медиатека</a>
           <a href="/topics">Карта тем</a>
           <a href="/sermons">Проповеди</a>
