@@ -46,7 +46,12 @@ const tiktokFrameCsp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
-    return ["/academy", "/discipleship", "/faith-foundations"].map(source => ({ source, destination: "/", permanent: false }))
+    return [
+      {source:"/bible",destination:"/account?view=bible",permanent:false},
+      {source:"/school",destination:"/account?view=school",permanent:false},
+      {source:"/academy",destination:"/account?view=school",permanent:false},
+      {source:"/faith-foundations",destination:"/account?view=school&course=new",permanent:false},
+    ]
   },
   async headers() {
     return [
