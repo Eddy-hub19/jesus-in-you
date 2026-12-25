@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
+import {parseReference,bibleHref} from "./bible-navigation.mjs";
 
 type SavedVerse = { reference: string; text: string };
 const KEY = "christinyou-favorite-verses-v1";
@@ -15,8 +16,8 @@ function verseKey(reference: string) {
   return (group ? norm(group[0]) : book) + ":" + Number(match[2]) + ":" + Number(match[3]) + norm(match[4]);
 }
 const sameVerse = (a: SavedVerse, b: SavedVerse) => verseKey(a.reference) === verseKey(b.reference);
-const button: CSSProperties = {font:"inherit", border:"1px solid #d9cbb9", borderRadius:14, padding:"8px 13px", background:"#fffdf9", color:"#855139", cursor:"pointer", fontWeight:600};
-const panel: CSSProperties = {background:"#fffdf9", border:"1px solid #e8dfd3", borderRadius:20, padding:"clamp(16px,4vw,30px)", marginBottom:14};
+const button: CSSProperties = {font:"inherit", border:"1px solid var(--line)", borderRadius:14, padding:"8px 13px", background:"var(--card)", color:"var(--ink)", cursor:"pointer", fontWeight:600};
+const panel: CSSProperties = {background:"var(--card)", border:"1px solid var(--line)", borderRadius:20, padding:"clamp(16px,4vw,30px)", marginBottom:14};
 function read(): SavedVerse[] {
   const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
   if (!Array.isArray(raw)) return [];
@@ -45,7 +46,7 @@ function useFavorites() {
 export function FavoriteVerseButton({reference,text}:SavedVerse) {
   const {items,ready,error,toggle} = useFavorites();
   const selected = items.some(v=>sameVerse(v,{reference,text}));
-  return <span style={{display:"inline-flex",flexDirection:"column",alignItems:"flex-start",gap:4}}><button type="button" disabled={!ready} aria-pressed={selected} style={{...button,background:selected?"#f9e7d8":"#fffdf9"}} onClick={()=>toggle({reference,text})}>{selected?"♥ В избранном":"♡ В избранное"}</button>{error&&<small role="status">{error}</small>}</span>;
+  return <span style={{display:"inline-flex",flexDirection:"column",alignItems:"flex-start",gap:4}}><button type="button" disabled={!ready} aria-pressed={selected} style={{...button,background:selected?"var(--bg)":"var(--card)",borderColor:selected?"var(--accent-ink)":"var(--line)"}} onClick={()=>toggle({reference,text})}>{selected?"♥ В избранном":"♡ В избранное"}</button>{error&&<small role="status">{error}</small>}</span>;
 }
 export function FavoriteVersesPage() {
   const {items,ready,error,toggle} = useFavorites();
@@ -56,11 +57,11 @@ export function FavoriteVersesPage() {
     try { await navigator.clipboard.writeText(v.text+" — "+v.reference+" (Синодальный перевод)"); setStatus("Скопировано: "+v.reference); }
     catch { setStatus("Не удалось скопировать. Выделите текст вручную."); }
   }
-  return <main style={{maxWidth:960,margin:"0 auto",padding:"clamp(16px,4vw,44px)",color:"#332b27",lineHeight:1.55}}>
-    <a href="/#bible-tools" style={{color:"#855139"}}>← Христос в тебе</a>
-    <header style={{...panel,background:"#f9e7d8",marginTop:24}}><p style={{color:"#855139",fontWeight:600,margin:0}}>Моя коллекция Писания</p><h1 style={{fontSize:"clamp(30px,5vw,48px)",margin:"8px 0"}}>Избранные стихи</h1><p>Сохраняй места Писания, к которым хочется возвращаться.</p><a href="/bible-search" style={{...button,display:"inline-block",background:"#855139",color:"white",textDecoration:"none"}}>Найти стих в Библии →</a> <a href="/verse-memory" style={{...button,display:"inline-block",marginTop:8,textDecoration:"none"}}>Запоминать Писание →</a></header>
-    <p style={{fontSize:14,color:"#75665c"}}>Стихи хранятся на этом устройстве в браузере. При очистке данных сайта коллекция может исчезнуть.</p>
-    {!ready?<p role="status">Загрузка…</p>:<><h2 style={{fontSize:22}}>Сохранено: {items.length}</h2>{items.length>0&&<label style={{display:"block",marginBottom:14}}>Поиск по избранному<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Слова или ссылка" style={{...button,display:"block",width:"100%",boxSizing:"border-box",marginTop:6,fontWeight:400,cursor:"text"}} /></label>}{items.length===0&&!error&&<article style={panel}><h3>Здесь появятся твои любимые стихи</h3><p>Открой библейский поиск или стих дня и нажми «В избранное».</p><a href="/bible-search" style={{color:"#855139"}}>Открыть библейский поиск →</a></article>}{items.length>0&&results.length===0&&<p>Ничего не найдено.</p>}{results.map(v=><article key={v.reference+v.text} style={panel}><h3 style={{color:"#855139",margin:"0 0 8px"}}>{v.reference}</h3><p style={{fontSize:19,margin:"0 0 16px"}}>{v.text}</p><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" style={button} onClick={()=>copy(v)}>Копировать стих</button><button type="button" style={button} onClick={()=>toggle(v)}>Удалить из избранного</button></div></article>)}</>}
+  return <main style={{maxWidth:960,margin:"0 auto",padding:"clamp(16px,4vw,44px)",color:"var(--ink)",lineHeight:1.55}}>
+    <a href="/bible" style={{color:"var(--accent-ink)"}}>← Библия</a>
+    <header style={{...panel,background:"var(--card)",marginTop:24}}><p style={{color:"var(--accent-ink)",fontWeight:600,margin:0}}>Моя коллекция Писания</p><h1 style={{fontSize:"clamp(30px,5vw,48px)",margin:"8px 0"}}>Избранные стихи</h1><p>Сохраняй места Писания, к которым хочется возвращаться.</p><a href="/bible-search" style={{...button,display:"inline-block",background:"#855139",color:"white",textDecoration:"none"}}>Найти стих в Библии →</a> <a href="/verse-memory" style={{...button,display:"inline-block",marginTop:8,textDecoration:"none"}}>Запоминать Писание →</a></header>
+    <p style={{fontSize:14,color:"var(--muted-strong)"}}>Стихи хранятся на этом устройстве в браузере. При очистке данных сайта коллекция может исчезнуть.</p>
+    {!ready?<p role="status">Загрузка…</p>:<><h2 style={{fontSize:22}}>Сохранено: {items.length}</h2>{items.length>0&&<label style={{display:"block",marginBottom:14}}>Поиск по избранному<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Слова или ссылка" style={{...button,display:"block",width:"100%",boxSizing:"border-box",marginTop:6,fontWeight:400,cursor:"text"}} /></label>}{items.length===0&&!error&&<article style={panel}><h3>Здесь появятся твои любимые стихи</h3><p>Открой библейский поиск или стих дня и нажми «В избранное».</p><a href="/bible-search" style={{color:"var(--accent-ink)"}}>Открыть библейский поиск →</a></article>}{items.length>0&&results.length===0&&<p>Ничего не найдено.</p>}{results.map(v=><article key={v.reference+v.text} style={panel}><h3 style={{color:"var(--accent-ink)",margin:"0 0 8px"}}>{v.reference}</h3><p style={{fontSize:19,margin:"0 0 16px"}}>{v.text}</p><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{parseReference(v.reference)&&<a style={button} href={bibleHref(parseReference(v.reference)!)}>Открыть в Библии →</a>}<button type="button" style={button} onClick={()=>copy(v)}>Копировать стих</button><button type="button" style={button} onClick={()=>toggle(v)}>Удалить из избранного</button></div></article>)}</>}
     <p role="status">{error||status}</p>
   </main>;
 }
@@ -113,18 +114,18 @@ export function VerseMemoryPage() {
     try{localStorage.setItem(MEMORY_KEY,JSON.stringify(next));setStatus(known?"Стих отмечен как выученный.":"Стих оставлен для повторения.");}catch{setStatus("Не удалось сохранить прогресс; он доступен до закрытия страницы.");}
     reset(onlyPractice&&known?position:position+1);
   }
-  return <main style={{maxWidth:960,margin:"0 auto",padding:"clamp(16px,4vw,44px)",color:"#332b27",lineHeight:1.55}}>
-    <a href="/#bible-tools" style={{color:"#855139"}}>← Изучать Библию</a>
-    <header style={{...panel,background:"#f9e7d8",marginTop:24}}><p style={{margin:0,color:"#855139",fontWeight:600}}>Слово в сердце · Псалом 118:11</p><h1 style={{fontSize:"clamp(30px,5vw,48px)",margin:"8px 0"}}>Запоминание Писания</h1><p>Выбери тему, вспомни стих по его адресу, затем сравни с текстом. Повторяй в своём темпе.</p></header>
+  return <main style={{maxWidth:960,margin:"0 auto",padding:"clamp(16px,4vw,44px)",color:"var(--ink)",lineHeight:1.55}}>
+    <a href="/bible" style={{color:"var(--accent-ink)"}}>← Изучать Библию</a>
+    <header style={{...panel,background:"var(--card)",marginTop:24}}><p style={{margin:0,color:"var(--accent-ink)",fontWeight:600}}>Слово в сердце · Псалом 118:11</p><h1 style={{fontSize:"clamp(30px,5vw,48px)",margin:"8px 0"}}>Запоминание Писания</h1><p>Выбери тему, вспомни стих по его адресу, затем сравни с текстом. Повторяй в своём темпе.</p></header>
     <div style={{...panel}}><label>Тема<select value={topic} onChange={e=>{setTopic(e.target.value);reset();}} style={{...button,display:"block",width:"100%",marginTop:6}}>{[...Object.keys(memoryTopics),"Избранные"].map(t=><option key={t}>{t}</option>)}</select></label>
     <p>Выучено: <strong>{completed} из {source.length}</strong></p><progress value={completed} max={source.length||1} aria-label="Прогресс темы" style={{width:"100%",accentColor:"#66886e"}}/>
     <label style={{display:"flex",alignItems:"center",gap:9,marginTop:12}}><input type="checkbox" checked={onlyPractice} onChange={e=>{setOnlyPractice(e.target.checked);reset();}}/> Только стихи для повторения</label></div>
-    {topic==="Избранные"&&!ready?<p>Загрузка…</p>:!current?<article style={panel}><h2>{source.length?"Все стихи темы отмечены!":"Нет сохранённых стихов"}</h2><p>{source.length?"Можно повторить их снова, отключив фильтр.":"Сохрани любимые места Писания, чтобы учить именно их."}</p><a href="/favorite-verses" style={{color:"#855139"}}>Мои избранные стихи →</a></article>:<article key={memoryId(current)} style={{...panel,background:"#fffdf9",textAlign:"center"}}>
-      <p style={{color:"#75665c"}}>Карточка {position+1} из {deck.length}{learned.includes(memoryId(current))?" · выучено":""}</p>
-      <h2 style={{fontSize:"clamp(24px,5vw,36px)",color:"#855139"}}>{current.reference}</h2>
-      {!revealed?<><label style={{display:"block",textAlign:"left"}}>Вспомни текст (можно произнести вслух или написать)<textarea value={answer} onChange={e=>setAnswer(e.target.value)} rows={4} maxLength={10000} placeholder="Напиши, что помнишь…" style={{...button,width:"100%",boxSizing:"border-box",marginTop:8,fontWeight:400,cursor:"text"}}/></label><button style={{...primary,marginTop:16}} type="button" onClick={()=>setRevealed(true)}>Показать стих</button></>:<><p style={{fontSize:21,whiteSpace:"pre-wrap"}}>{current.text}</p><small>Синодальный перевод</small>{answer.trim()&&<p role="status" style={{background:"#f5eee4",padding:12,borderRadius:12}}>{norm(answer)===norm(current.text)?"Текст совпал!":"Сравни свой ответ с оригиналом и повтори при необходимости."}<br/>{answer}</p>}<div style={{display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center",marginTop:16}}><button type="button" style={button} onClick={()=>mark(false)}>Повторить ещё</button><button type="button" style={{...primary,background:"#51775d"}} onClick={()=>mark(true)}>Запомнил</button></div></>}
+    {topic==="Избранные"&&!ready?<p>Загрузка…</p>:!current?<article style={panel}><h2>{source.length?"Все стихи темы отмечены!":"Нет сохранённых стихов"}</h2><p>{source.length?"Можно повторить их снова, отключив фильтр.":"Сохрани любимые места Писания, чтобы учить именно их."}</p><a href="/favorite-verses" style={{color:"var(--accent-ink)"}}>Мои избранные стихи →</a></article>:<article key={memoryId(current)} style={{...panel,background:"var(--card)",textAlign:"center"}}>
+      <p style={{color:"var(--muted-strong)"}}>Карточка {position+1} из {deck.length}{learned.includes(memoryId(current))?" · выучено":""}</p>
+      <h2 style={{fontSize:"clamp(24px,5vw,36px)",color:"var(--accent-ink)"}}>{current.reference}</h2>
+      {!revealed?<><label style={{display:"block",textAlign:"left"}}>Вспомни текст (можно произнести вслух или написать)<textarea value={answer} onChange={e=>setAnswer(e.target.value)} rows={4} maxLength={10000} placeholder="Напиши, что помнишь…" style={{...button,width:"100%",boxSizing:"border-box",marginTop:8,fontWeight:400,cursor:"text"}}/></label><button style={{...primary,marginTop:16}} type="button" onClick={()=>setRevealed(true)}>Показать стих</button></>:<><p style={{fontSize:21,whiteSpace:"pre-wrap"}}>{current.text}</p><small>Синодальный перевод</small>{answer.trim()&&<p role="status" style={{background:"var(--bg)",padding:12,borderRadius:12}}>{norm(answer)===norm(current.text)?"Текст совпал!":"Сравни свой ответ с оригиналом и повтори при необходимости."}<br/>{answer}</p>}<div style={{display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center",marginTop:16}}><button type="button" style={button} onClick={()=>mark(false)}>Повторить ещё</button><button type="button" style={{...primary,background:"#51775d"}} onClick={()=>mark(true)}>Запомнил</button></div></>}
       <div style={{display:"flex",justifyContent:"space-between",gap:8,marginTop:24}}><button type="button" style={button} onClick={()=>reset((position+deck.length-1)%deck.length)}>← Назад</button><button type="button" style={button} onClick={()=>reset(position+1)}>Дальше →</button></div>
     </article>}
-    <p role="status">{error||status}</p><p style={{fontSize:14,color:"#75665c"}}>Отметки сохраняются только в этом браузере. Это помощник для личного изучения, не оценка твоей веры.</p><a href="/favorite-verses" style={{color:"#855139"}}>♡ Избранные стихи</a>
+    <p role="status">{error||status}</p><p style={{fontSize:14,color:"var(--muted-strong)"}}>Отметки сохраняются только в этом браузере. Это помощник для личного изучения, не оценка твоей веры.</p><a href="/favorite-verses" style={{color:"var(--accent-ink)"}}>♡ Избранные стихи</a>
   </main>;
 }

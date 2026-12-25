@@ -1,46 +1,128 @@
 "use client"
 
-import {useEffect,useState} from "react"
+import {useEffect,useRef,useState,type FormEvent} from "react"
 import {useSearchParams} from "next/navigation"
 import {FavoriteVerseButton} from "./VerseFavorites"
 import {CHAPTERS_KEY,parseReadChapters} from "./ecosystem.mjs"
+import {BOOKS,CODES,PLACE_KEY,RECENT_KEY,READER_PREF_KEY,parseReference,validPlace,bibleHref,parseRecent,rememberPassage,bookProgress,parseReaderPrefs,type Place,type ReaderSize} from "./bible-navigation.mjs"
 import s from "./StudySpace.module.css"
 
-const BOOKS="Бытие|Исход|Левит|Числа|Второзаконие|Иисус Навин|Судьи|Руфь|1 Царств|2 Царств|3 Царств|4 Царств|1 Паралипоменон|2 Паралипоменон|Ездра|Неемия|Есфирь|Иов|Псалтирь|Притчи|Екклесиаст|Песнь песней|Исаия|Иеремия|Плач Иеремии|Иезекииль|Даниил|Осия|Иоиль|Амос|Авдий|Иона|Михей|Наум|Аввакум|Софония|Аггей|Захария|Малахия|Матфея|Марка|Луки|Иоанна|Деяния|Римлянам|1 Коринфянам|2 Коринфянам|Галатам|Ефесянам|Филиппийцам|Колоссянам|1 Фессалоникийцам|2 Фессалоникийцам|1 Тимофею|2 Тимофею|Титу|Филимону|Евреям|Иакова|1 Петра|2 Петра|1 Иоанна|2 Иоанна|3 Иоанна|Иуды|Откровение".split("|")
-const CODES="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ")
 const EDITIONS=[["web","English · World English Bible"],["asv","English · ASV 1901"],["riveduta","Italiano · Riveduta Luzzi 1924"],["rv1909","Español · Reina-Valera 1909"],["leningrad","עברית · Ленинградский кодекс (ВЗ)"]]
-type Place={book:number;chapter:number;verse:number}
 type Verse=Place&{reference:string;text:string}
-const KEY="christinyou:bible-center:v1"
 const defaultPlace:Place={book:43,chapter:1,verse:1}
-function valid(value:unknown):value is Place{if(!value||typeof value!=="object")return false;const a=value as Place;return Number.isInteger(a.book)&&a.book>=1&&a.book<=66&&Number.isInteger(a.chapter)&&a.chapter>=1&&a.chapter<=200&&Number.isInteger(a.verse)&&a.verse>=1&&a.verse<=200}
+const matchesChapter=(a:Place,b:Place)=>a.book===b.book&&a.chapter===b.chapter
+const passageLabel=(p:Place)=>BOOKS[p.book-1]+" "+p.chapter+":"+p.verse
+
 export default function BibleCenter({userId}:{userId?:string}){
  const params=useSearchParams()
- const [place,setPlace]=useState<Place>(defaultPlace),[ready,setReady]=useState(false),[verses,setVerses]=useState<Verse[]>([]),[chapters,setChapters]=useState<number[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[retry,setRetry]=useState(0),[edition,setEdition]=useState("web"),[size,setSize]=useState("normal"),[message,setMessage]=useState(""),[saving,setSaving]=useState(false)
- const [read,setRead]=useState<string[]>([]),[readStorage,setReadStorage]=useState(false)
- useEffect(()=>{const refresh=()=>{try{setRead(parseReadChapters(localStorage.getItem(CHAPTERS_KEY)));setReadStorage(true)}catch{setReadStorage(false)}};refresh();addEventListener("storage",refresh);return()=>removeEventListener("storage",refresh)},[])
+ const [place,setPlace]=useState<Place>(defaultPlace),[ready,setReady]=useState(false),[verses,setVerses]=useState<Verse[]>([]),[chapters,setChapters]=useState<number[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[retry,setRetry]=useState(0)
+ const [edition,setEdition]=useState("web"),[size,setSize]=useState<ReaderSize>("normal"),[message,setMessage]=useState(""),[saving,setSaving]=useState(false),[focus,setFocus]=useState(false)
+ const [read,setRead]=useState<string[]>([]),[recent,setRecent]=useState<Place[]>([]),[storageReady,setStorageReady]=useState(false),[readStorage,setReadStorage]=useState(false),[jump,setJump]=useState(""),[jumpError,setJumpError]=useState("")
+ const [showRecent,setShowRecent]=useState(false),[showChapters,setShowChapters]=useState(false)
+ const scrollTarget=useRef<"chapter"|"verse"|null>(null)
+ const chapterHeading=useRef<HTMLHeadingElement>(null)
+ const requestVerse=useRef(1)
  const chapterKey=place.book+":"+place.chapter,marked=read.includes(chapterKey)
- function toggleRead(){if(loading||!verses.length)return;try{const current=parseReadChapters(localStorage.getItem(CHAPTERS_KEY));const next=current.includes(chapterKey)?current.filter(v=>v!==chapterKey):[...current,chapterKey];localStorage.setItem(CHAPTERS_KEY,JSON.stringify(next));setRead(next)}catch{setReadStorage(false)}}
+ const currentVerses=verses.length>0&&matchesChapter(verses[0],place)
+ const readable=!loading&&currentVerses&&!error
+ const chosen=readable?verses.find(v=>v.verse===place.verse):undefined
+ const idx=chapters.indexOf(place.chapter),nextPlace=readable&&idx>=0?(idx<chapters.length-1?{book:place.book,chapter:chapters[idx+1],verse:1}:place.book<66?{book:place.book+1,chapter:1,verse:1}:null):null
+ const progress=bookProgress(read,place.book,chapters)
+
+ useEffect(()=>{
+  const refresh=()=>{try{setRead(parseReadChapters(localStorage.getItem(CHAPTERS_KEY)));setRecent(parseRecent(localStorage.getItem(RECENT_KEY)));setReadStorage(true)}catch{setReadStorage(false)}}
+  refresh();try{const p=parseReaderPrefs(localStorage.getItem(READER_PREF_KEY));setSize(p.size);setEdition(p.edition)}catch{}setStorageReady(true)
+  addEventListener("storage",refresh);return()=>removeEventListener("storage",refresh)
+ },[])
  const bookParam=params.get("book"),chapterParam=params.get("chapter"),verseParam=params.get("verse")
- useEffect(()=>{const direct={book:Number(bookParam),chapter:Number(chapterParam),verse:Number(verseParam)||1};if(valid(direct))setPlace(direct)
- else try{const saved:unknown=JSON.parse(localStorage.getItem(KEY)||"null");if(valid(saved))setPlace(saved)}catch{}setReady(true)},[bookParam,chapterParam,verseParam])
- useEffect(()=>{if(!ready)return;const controller=new AbortController();setLoading(true);setError("");setVerses([]);setMessage("")
- fetch(`/api/bible-search?mode=chapter&book=${place.book}&chapter=${place.chapter}`,{signal:controller.signal}).then(async res=>{const d=await res.json();if(!res.ok||!Array.isArray(d.results)||!d.results.length||!Array.isArray(d.chapters))throw Error(d.error||"Глава недоступна.");if(controller.signal.aborted)return;setVerses(d.results);setChapters(d.chapters);setPlace(p=>({...p,verse:d.results.some((v:Verse)=>v.verse===p.verse)?p.verse:d.results[0].verse}))}).catch(()=>{if(!controller.signal.aborted)setError("Не удалось загрузить текст главы. Попробуй ещё раз.")}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
- return()=>controller.abort()},[place.book,place.chapter,ready,retry])
- useEffect(()=>{if(ready)try{localStorage.setItem(KEY,JSON.stringify(place))}catch{}},[ready,place])
- useEffect(()=>{if(verseParam&&verses.length&&Number(verseParam)===place.verse){document.getElementById("bible-verse-"+place.verse)?.scrollIntoView({block:"center",behavior:"instant"})}},[verses,verseParam])
- const chosen=verses.find(v=>v.verse===place.verse),idx=chapters.indexOf(place.chapter)
- function navigate(book:number,chapter:number){if(book!==place.book){setChapters([]);if(book>=40&&edition==="leningrad")setEdition("web")}setPlace({book,chapter,verse:1});setMessage("")}
- async function save(){if(!chosen||saving)return;setSaving(true);setMessage("");try{const href=`/account?view=bible&book=${chosen.book}&chapter=${chosen.chapter}&verse=${chosen.verse}`;const {saveAccountBookmark}=await import("@/lib/member-client");const ok=await saveAccountBookmark({href,title:chosen.reference+" · Синодальный перевод"});setMessage(ok?"Стих сохранён в избранном аккаунта.":"Войди в аккаунт или сохрани стих на устройстве.")}catch{setMessage("Не удалось сохранить в аккаунте.")}finally{setSaving(false)}}
- async function copy(){if(!chosen)return;try{await navigator.clipboard.writeText(chosen.text+" — "+chosen.reference+" (Синодальный перевод) "+new URL(`/bible?book=${chosen.book}&chapter=${chosen.chapter}&verse=${chosen.verse}`,location.origin).href);setMessage("Стих и ссылка скопированы.")}catch{setMessage("Не удалось скопировать. Выдели текст вручную.")}}
- return <section className={s.study}>
-  <header className={s.banner}><div><h2>Открой Писание</h2><p>66 книг Ветхого и Нового Заветов · Синодальный перевод. Выбирай главу, отмечай любимые стихи и продолжай с того же места.</p></div><img src="/academy/mentor-4.webp" alt="" width="140" height="140"/></header>
+ useEffect(()=>{
+  const direct={book:Number(bookParam),chapter:Number(chapterParam),verse:Number(verseParam)||1}
+  if(validPlace(direct)){requestVerse.current=direct.verse;scrollTarget.current=verseParam?"verse":null;setPlace(direct)}
+  else try{const saved:unknown=JSON.parse(localStorage.getItem(PLACE_KEY)||"null");if(validPlace(saved)){requestVerse.current=saved.verse;setPlace(saved)}}catch{}
+  setReady(true)
+ },[bookParam,chapterParam,verseParam])
+ useEffect(()=>{
+  if(!ready)return
+  const controller=new AbortController()
+  setLoading(true);setError("");setVerses([]);setChapters([]);setMessage("")
+  fetch(`/api/bible-search?mode=chapter&book=${place.book}&chapter=${place.chapter}`,{signal:controller.signal}).then(async res=>{
+   const d=await res.json()
+   if(!res.ok||!Array.isArray(d.results)||!d.results.length||!Array.isArray(d.chapters))throw Error(d.error||"Глава недоступна.")
+   if(controller.signal.aborted)return
+   const rows:Verse[]=d.results
+   const requested=requestVerse.current
+   const selection=rows.some(v=>v.verse===requested)?requested:rows[0].verse
+   if(selection!==requested)setMessage("Такого номера стиха в этой главе нет. Открыт первый доступный стих.")
+   setVerses(rows);setChapters(d.chapters);setPlace(p=>({...p,verse:selection}))
+  }).catch(()=>{if(!controller.signal.aborted){setError("Не удалось открыть главу. Проверь ссылку или выбери другую книгу и главу.");scrollTarget.current=null}}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
+  return()=>controller.abort()
+ },[place.book,place.chapter,ready,retry])
+ useEffect(()=>{
+  if(!ready||!storageReady||!readable||!chosen)return
+  try{
+   localStorage.setItem(PLACE_KEY,JSON.stringify(place))
+   const list=rememberPassage(parseRecent(localStorage.getItem(RECENT_KEY)),place);localStorage.setItem(RECENT_KEY,JSON.stringify(list));setRecent(list)
+  }catch{setReadStorage(false)}
+ },[ready,storageReady,readable,chosen,place])
+ useEffect(()=>{
+  if(!storageReady)return
+  try{localStorage.setItem(READER_PREF_KEY,JSON.stringify({size,edition}))}catch{}
+ },[size,edition,storageReady])
+ useEffect(()=>{if(edition==="leningrad"&&place.book>=40)setEdition("web")},[place.book,edition])
+ useEffect(()=>{
+  if(!readable||!scrollTarget.current)return
+  const target=scrollTarget.current==="verse"?document.getElementById("bible-verse-"+place.verse):chapterHeading.current
+  scrollTarget.current=null
+  target?.scrollIntoView({block:"start",behavior:"instant"})
+ },[readable,place.verse])
+
+ function openPassage(p:Place,scroll:"chapter"|"verse"|null=null){
+  if(!validPlace(p))return
+  requestVerse.current=p.verse;scrollTarget.current=scroll;setMessage("");setJumpError("")
+  if(matchesChapter(p,place)&&readable){
+   const selected=verses.find(v=>v.verse===p.verse)
+   if(!selected){setJumpError("В этой главе нет стиха с таким номером.");scrollTarget.current=null;return}
+   setPlace({...p})
+   if(p.verse===place.verse&&scroll){scrollTarget.current=null;(scroll==="chapter"?chapterHeading.current:document.getElementById("bible-verse-"+p.verse))?.scrollIntoView({block:"start",behavior:"instant"})}
+  }else{
+   if(matchesChapter(p,place))setRetry(r=>r+1)
+   setLoading(true);setPlace(p)
+  }
+ }
+ function submitJump(e:FormEvent){e.preventDefault();const p=parseReference(jump);if(!p){setJumpError("Введи книгу и главу или стих, например: Ин. 3:16, Рим. 8, 1 Кор. 13:4.");return}openPassage(p,"verse");setJump("")}
+ function setReadMark(next:boolean){
+  if(!readable)return false
+  try{const list=parseReadChapters(localStorage.getItem(CHAPTERS_KEY));const updated=next?[...new Set([...list,chapterKey])]:list.filter(v=>v!==chapterKey);localStorage.setItem(CHAPTERS_KEY,JSON.stringify(updated));setRead(updated);setReadStorage(true);return true}catch{setReadStorage(false);setMessage("Не удалось сохранить отметку на устройстве.");return false}
+ }
+ function clearRecent(){try{localStorage.removeItem(RECENT_KEY);setRecent([])}catch{setReadStorage(false);setMessage("Не удалось очистить историю на устройстве.")}}
+ function finishChapter(){if(marked||setReadMark(true)){if(nextPlace)openPassage(nextPlace,"chapter");else setMessage("Последняя глава отмечена. Слава Богу за этот путь чтения!")}}
+ async function save(){if(!chosen||saving)return;setSaving(true);setMessage("");try{const {saveAccountBookmark}=await import("@/lib/member-client");const ok=await saveAccountBookmark({href:bibleHref(chosen),title:chosen.reference+" · Синодальный перевод"});setMessage(ok?"Стих сохранён в избранном аккаунта.":"Войди в аккаунт или сохрани стих на устройстве.")}catch{setMessage("Не удалось сохранить в аккаунте.")}finally{setSaving(false)}}
+ async function copy(){if(!chosen)return;try{await navigator.clipboard.writeText(chosen.text+" — "+chosen.reference+" (Синодальный перевод) "+new URL(bibleHref(chosen),location.origin).href);setMessage("Стих и ссылка скопированы.")}catch{setMessage("Не удалось скопировать. Выдели текст вручную.")}}
+ return <section className={s.study} data-focus-reading={focus}>
+  {!focus&&<><header className={s.banner}><div><h2>Открой Писание</h2><p>66 книг Ветхого и Нового Заветов · Синодальный перевод. Выбирай место, размышляй и возвращайся к прочитанному.</p></div><img src="/academy/mentor-4.webp" alt="" width="140" height="140"/></header>
   <div className={s.quick}><a href="/audio-bible">▶ Аудио-Библия</a><a href="/favorite-verses">♡ Избранные стихи</a><a href="/bible-search">Поиск по Писанию</a><a href="/verse-memory">Учить стихи</a><a href="/reading-plans">Планы чтения</a><a href="/bible-lexicon">Словарь</a></div>
-  <div className={s.panel}><div className={s.actions}><button type="button" aria-pressed={marked} disabled={!readStorage||loading||!verses.length} onClick={toggleRead}>{marked?"✓ Глава прочитана · отменить":"Отметить главу прочитанной"}</button><strong>Прочитано глав: {read.length}</strong></div><small>Отметки чтения хранятся только в этом браузере, не в публичном профиле.{!readStorage?" Хранилище браузера недоступно.":""}</small><div className={s.fields}><label>Книга<select value={place.book} onChange={e=>navigate(Number(e.target.value),1)}><optgroup label="Ветхий Завет">{BOOKS.slice(0,39).map((b,i)=><option value={i+1} key={b}>{b}</option>)}</optgroup><optgroup label="Новый Завет">{BOOKS.slice(39).map((b,i)=><option value={i+40} key={b}>{b}</option>)}</optgroup></select></label><label>Глава<select disabled={loading||!chapters.length} value={place.chapter} onChange={e=>navigate(place.book,Number(e.target.value))}>{(chapters.length?chapters:[place.chapter]).map(v=><option key={v}>{v}</option>)}</select></label><label>Размер текста<select value={size} onChange={e=>setSize(e.target.value)}><option value="normal">Обычный</option><option value="large">Крупный</option></select></label></div>
-  <div className={s.actions}><button disabled={loading||idx<=0} onClick={()=>navigate(place.book,chapters[idx-1])}>← Предыдущая глава</button><button disabled={loading||idx<0||(idx===chapters.length-1&&place.book===66)} onClick={()=>idx<chapters.length-1?navigate(place.book,chapters[idx+1]):navigate(place.book+1,1)}>Следующая глава →</button></div>
-  <div className={s.comparison}><label>Сравнить с другим переводом<select value={edition} onChange={e=>setEdition(e.target.value)}>{EDITIONS.filter(e=>e[0]!=="leningrad"||place.book<=39).map(([v,t])=><option value={v} key={v}>{t}</option>)}</select></label><a className={s.primary} href={`/bible-parallel?read=1&book=${CODES[place.book-1]}&chapter=${place.chapter}&edition=${edition}&mode=chapter`}>Открыть параллельную главу →</a></div><small>Другие языки сайта: <a href="/language/uk">Українська</a> · <a href="/language/it">Italiano</a> · <a href="/language/en">English</a></small></div>
-  <article className={s.panel}><h2>{BOOKS[place.book-1]} {place.chapter}</h2><p className={s.muted}>Нажми на стих, чтобы открыть действия. Место чтения сохраняется в этом браузере.</p>
-  {loading?<p role="status">Загрузка главы…</p>:error?<div role="alert"><p>{error}</p><button onClick={()=>setRetry(r=>r+1)}>Повторить</button><button onClick={()=>navigate(place.book,1)}>К первой главе</button></div>:<div className={s.verses} data-size={size}>{verses.map(v=><div key={v.verse} className={s.verse} data-selected={chosen?.verse===v.verse} id={"bible-verse-"+v.verse}><button className={s.verseText} type="button" aria-pressed={chosen?.verse===v.verse} onClick={()=>{setPlace(p=>({...p,verse:v.verse}));setMessage("")}}><b>{v.verse}</b><span>{v.text}</span></button>{chosen?.verse===v.verse&&<div className={s.verseActions}><FavoriteVerseButton reference={v.reference} text={v.text}/>{userId?<button disabled={saving} onClick={save}>В аккаунт</button>:<a href="/account?mode=signup">Создать аккаунт</a>}<button onClick={copy}>Копировать стих</button>{message&&<small role="status">{message}</small>}</div>}</div>)}</div>}
-  </article><p className={s.muted}>Источник русского текста: <a href="https://github.com/seven1m/open-bibles" target="_blank" rel="noreferrer">Open Bibles · Синодальный перевод</a>. Аудио-Библия озвучивает текст средствами браузера и позволяет менять скорость; доступность голосов зависит от устройства.</p>
+  <div className={s.panel}>
+   <form onSubmit={submitJump} className={s.bibleJump}><label htmlFor="bible-jump">Перейти к месту Писания<input id="bible-jump" value={jump} onChange={e=>{setJump(e.target.value);setJumpError("")}} placeholder="Например, Ин. 3:16 или Рим. 8" maxLength={100} autoComplete="off" aria-invalid={!!jumpError}/></label><button className={s.primary} type="submit">Открыть →</button></form>
+   {jumpError&&<p role="alert" className={s.bibleError}>{jumpError}</p>}
+   <div className={s.bibleOverview}><div><small>Мой путь чтения</small><strong>{read.length} <span>глав отмечено</span></strong></div><div><small>Текущая книга</small><strong>{progress.completed} / {progress.total||"—"} <span>глав</span></strong>{progress.total>0&&<progress value={progress.completed} max={progress.total} aria-label="Прочитано глав текущей книги"/>}</div></div>
+   <div className={s.bibleDisclosure}>
+    <button type="button" aria-expanded={showRecent} onClick={()=>setShowRecent(v=>!v)}>Недавние места {recent.length?"("+recent.length+")":""} {showRecent?"↑":"↓"}</button>
+    <button type="button" aria-expanded={showChapters} onClick={()=>setShowChapters(v=>!v)}>Карта глав {showChapters?"↑":"↓"}</button>
+   </div>
+   {showRecent&&<div className={s.bibleRecent}>{recent.length?recent.map(p=><button type="button" key={p.book+":"+p.chapter} onClick={()=>openPassage(p,"verse")}>{passageLabel(p)} →</button>):<small>Открой главу — здесь появится место чтения.</small>}{recent.length>0&&<button type="button" onClick={clearRecent}>Очистить недавние</button>}</div>}
+   {showChapters&&<><p className={s.muted}>{BOOKS[place.book-1]} · ✓ означает прочитанную главу</p><div className={s.bibleChapters}>{chapters.length?chapters.map(n=><button type="button" key={n} aria-label={"Глава "+n+(read.includes(place.book+":"+n)?", прочитана":"")} aria-current={n===place.chapter?"location":undefined} data-read={read.includes(place.book+":"+n)} onClick={()=>openPassage({book:place.book,chapter:n,verse:1},"chapter")}>{n}{read.includes(place.book+":"+n)&&<span aria-hidden="true">✓</span>}</button>):<small>Карта станет доступна после загрузки главы.</small>}</div></>}
+   <small className={s.muted}>История и отметки сохраняются только в этом браузере, доступны на общем устройстве и не публикуются.{storageReady&&!readStorage?" Хранилище недоступно.":""}</small>
+   <div className={s.fields}><label>Книга<select value={place.book} onChange={e=>openPassage({book:Number(e.target.value),chapter:1,verse:1})}><optgroup label="Ветхий Завет">{BOOKS.slice(0,39).map((b,i)=><option value={i+1} key={b}>{b}</option>)}</optgroup><optgroup label="Новый Завет">{BOOKS.slice(39).map((b,i)=><option value={i+40} key={b}>{b}</option>)}</optgroup></select></label><label>Глава<select disabled={!readable} value={place.chapter} onChange={e=>openPassage({book:place.book,chapter:Number(e.target.value),verse:1})}>{(chapters.length?chapters:[place.chapter]).map(v=><option key={v}>{v}</option>)}</select></label><label>Стих<select disabled={!readable} value={place.verse} onChange={e=>openPassage({...place,verse:Number(e.target.value)},"verse")}>{(readable?verses.map(v=>v.verse):[place.verse]).map(v=><option key={v}>{v}</option>)}</select></label></div>
+   <div className={s.actions}><button disabled={!readable||idx<=0} onClick={()=>openPassage({book:place.book,chapter:chapters[idx-1],verse:1})}>← Предыдущая глава</button><button disabled={!nextPlace} onClick={()=>nextPlace&&openPassage(nextPlace)}>Следующая глава →</button><button type="button" aria-pressed={marked} disabled={!readStorage||!readable} onClick={()=>setReadMark(!marked)}>{marked?"✓ Глава прочитана · отменить":"Отметить главу прочитанной"}</button></div>
+   <div className={s.comparison}><label>Сравнить с другим переводом<select value={edition} onChange={e=>setEdition(e.target.value)}>{EDITIONS.filter(e=>e[0]!=="leningrad"||place.book<=39).map(([v,t])=><option value={v} key={v}>{t}</option>)}</select></label><a className={s.primary} href={`/bible-parallel?read=1&book=${CODES[place.book-1]}&chapter=${place.chapter}&edition=${edition}&mode=chapter`}>Открыть параллельную главу →</a></div><small>Другие языки сайта: <a href="/language/uk">Українська</a> · <a href="/language/it">Italiano</a> · <a href="/language/en">English</a></small>
+  </div></>}
+  <article className={s.panel} data-bible-reader>
+   <div className={s.bibleReaderHead}><div><small>Синодальный перевод</small><h2 ref={chapterHeading} tabIndex={-1}>{BOOKS[place.book-1]} {place.chapter}</h2></div><button type="button" aria-pressed={focus} onClick={()=>setFocus(v=>!v)}>{focus?"← Все инструменты":"Режим чтения"}</button></div>
+   <div className={s.bibleTextSizes} aria-label="Размер текста"><span>Размер текста</span>{([["normal","А"],["large","А+"],["extra","А++"]] as const).map(([id,label])=><button key={id} type="button" aria-pressed={size===id} aria-label={id==="normal"?"Обычный размер":id==="large"?"Крупный размер":"Очень крупный размер"} onClick={()=>setSize(id)}>{label}</button>)}</div>
+   <p className={s.muted}>Нажми на стих, чтобы сохранить или скопировать его со ссылкой.</p>
+   {loading?<p role="status">Загрузка главы…</p>:error?<div role="alert"><p>{error}</p><div className={s.actions}><button onClick={()=>setRetry(r=>r+1)}>Повторить</button><button onClick={()=>{setFocus(false);openPassage({book:place.book,chapter:1,verse:1})}}>К первой главе</button></div></div>:<div className={s.verses} data-size={size}>{verses.map(v=><div key={v.verse} className={s.verse} data-selected={chosen?.verse===v.verse} id={"bible-verse-"+v.verse}><button className={s.verseText} type="button" aria-pressed={chosen?.verse===v.verse} onClick={()=>{requestVerse.current=v.verse;setPlace(p=>({...p,verse:v.verse}));setMessage("")}}><b>{v.verse}</b><span>{v.text}</span></button>{chosen?.verse===v.verse&&<div className={s.verseActions}><FavoriteVerseButton reference={v.reference} text={v.text}/>{userId?<button disabled={saving} onClick={save}>В аккаунт</button>:<a href="/account?mode=signup">Создать аккаунт</a>}<button onClick={copy}>Копировать стих</button>{message&&<small role="status">{message}</small>}</div>}</div>)}</div>}
+   {readable&&<div className={s.bibleFinish}><div><strong>{marked?"✓ Глава отмечена":"Прочитал эту главу?"}</strong><p>Продолжай в своём темпе.</p></div><div className={s.actions}><button type="button" className={s.primary} disabled={!readStorage&&!marked} onClick={finishChapter}>{nextPlace?(marked?"Продолжить чтение →":"Отметить и читать дальше →"):(marked?"Глава прочитана":"Отметить прочитанной")}</button>{idx>0&&<button type="button" onClick={()=>openPassage({book:place.book,chapter:chapters[idx-1],verse:1},"chapter")}>← Назад</button>}{nextPlace&&<button type="button" onClick={()=>openPassage(nextPlace,"chapter")}>Дальше без отметки →</button>}</div></div>}
+  </article>
+  <p className={s.muted}>Источник текста: <a href="https://github.com/seven1m/open-bibles" target="_blank" rel="noreferrer">Open Bibles · Синодальный перевод</a>.</p>
  </section>
 }
