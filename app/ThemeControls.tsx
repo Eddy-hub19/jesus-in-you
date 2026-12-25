@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
+import {createHarmony, type HarmonyMode} from "./theme-harmony.mjs";
 import {cleanStyle} from "@/components/activity-tools.mjs";
 import SeasonalCelebration,{HOLIDAY_PREF} from "@/components/SeasonalCelebration";
 const KEY="christinyou-theme-v1";
@@ -46,7 +47,8 @@ html[data-ci-theme=night] :focus-visible{outline-color:#f2bc9c}
 const PALETTE_KEY="christinyou-palette-v1", FORMAT_KEY="christinyou-format-v1", STUDIO="christinyou-studio-v2", SOUND="christinyou-interface-sound-v1", GUIDE="christinyou-guide-invites-v1"
 const palettes=[
  ["classic","Персик","#d9714e","#fdf9f3","#181714"],["ocean","Океан","#3b769f","#f0f6fa","#17242f"],["forest","Шалфей","#4d795f","#f2f7f1","#18261e"],["lilac","Лаванда","#8965a7","#f7f3fc","#211b2c"],
- ["rose","Розовый сад","#b44971","#fff1f6","#321d29"],["amber","Медовый свет","#a16a18","#fff6e3","#31261a"],["mint","Мята","#247b70","#effaf6","#132d29"],["indigo","Звёздное небо","#5554a5","#f2f2ff","#191b35"],["wine","Гранат","#a43c47","#fff1ef","#321d25"],["stone","Лён","#79664f","#f5f2eb","#292621"],["sky","Утреннее небо","#247eaf","#eff9ff","#142a3b"],["mono","Графит","#565c68","#f5f6f7","#1d2027"]
+ ["rose","Розовый сад","#b44971","#fff1f6","#321d29"],["amber","Медовый свет","#a16a18","#fff6e3","#31261a"],["mint","Мята","#247b70","#effaf6","#132d29"],["indigo","Звёздное небо","#5554a5","#f2f2ff","#191b35"],["wine","Гранат","#a43c47","#fff1ef","#321d25"],["stone","Лён","#79664f","#f5f2eb","#292621"],["sky","Утреннее небо","#247eaf","#eff9ff","#142a3b"],["mono","Графит","#565c68","#f5f6f7","#1d2027"],
+ ["dawn","Рассвет","#d78748","#fff5e8","#30251f"],["berry","Ягодный","#a83f80","#fff0fa","#2d1f31"],["lagoon","Лагуна","#197f91","#eefbfc","#122b34"],["olive","Оливковая ветвь","#737e39","#f7fae6","#252c1b"],["copper","Медь","#ae6144","#fff0e8","#30201e"],["aurora","Северное сияние","#7376bd","#eff3ff","#20233e"],["plum","Черника","#7951a0","#f9f0ff","#251d34"],["sand","Песчаный берег","#b18853","#faf5e8","#312a22"]
 ] as const
 const formats=[["classic","Обычный"],["compact","Компактный"],["reading","Для чтения"],["wide","Просторный"]] as const
 const fonts=[["normal","Обычный"],["large","Крупный"],["xlarge","Очень крупный"]] as const
@@ -55,13 +57,13 @@ const patterns=[["none","Чистый фон"],["dots","Точки"],["grid","К
 const inviteOptions=[["normal","Иногда"],["often","Чаще"],["off","Выключить"]] as const
 type Palette=typeof palettes[number][0]
 type Format=typeof formats[number][0]
-type Studio={palette:Palette;format:Format;accent:string;font:string;shape:string;pattern:string;decoration:boolean;invite:string}
-const DEFAULT:Studio={palette:"classic",format:"classic",accent:"",font:"normal",shape:"soft",pattern:"none",decoration:true,invite:"normal"}
+type Studio={palette:Palette;format:Format;accent:string;background:string;harmony:HarmonyMode;font:string;shape:string;pattern:string;decoration:boolean;invite:string}
+const DEFAULT:Studio={palette:"classic",format:"classic",accent:"",background:"",harmony:"analogous",font:"normal",shape:"soft",pattern:"none",decoration:true,invite:"normal"}
 const evening=()=>{const hour=new Date().getHours();return hour>=19||hour<7}
 function option<T extends readonly (readonly [string,...unknown[]])[]>(items:T,value:unknown,fallback:T[number][0]):T[number][0]{return items.find(item=>item[0]===value)?.[0]??fallback}
 function validate(raw:unknown):Studio{
  const r=(raw&&typeof raw==="object"?raw:{}) as Partial<Studio>
- return {palette:option(palettes,r.palette,"classic"),format:option(formats,r.format,"classic"),accent:typeof r.accent==="string"&&/^#[a-f0-9]{6}$/i.test(r.accent)?r.accent:"",font:option(fonts,r.font,"normal"),shape:option(shapes,r.shape,"soft"),pattern:option(patterns,r.pattern,"none"),decoration:r.decoration!==false,invite:option(inviteOptions,r.invite,"normal")}
+ return {palette:option(palettes,r.palette,"classic"),format:option(formats,r.format,"classic"),accent:typeof r.accent==="string"&&/^#[a-f0-9]{6}$/i.test(r.accent)?r.accent:"",background:typeof r.background==="string"&&/^#[a-f0-9]{6}$/i.test(r.background)?r.background:"",harmony:r.harmony==="mono"||r.harmony==="triad"?r.harmony:"analogous",font:option(fonts,r.font,"normal"),shape:option(shapes,r.shape,"soft"),pattern:option(patterns,r.pattern,"none"),decoration:r.decoration!==false,invite:option(inviteOptions,r.invite,"normal")}
 }
 const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))
 const mix=(a:string,b:string,t:number)=>"#"+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,"0")).join("")
@@ -72,13 +74,16 @@ function applyStudio(p:Studio,night:boolean,management:boolean){
  const root=document.documentElement,d=root.dataset
  const settings=management?DEFAULT:p
  d.ciPalette=settings.palette;d.ciFormat=settings.format;d.ciFont=settings.font;d.ciShape=settings.shape;d.ciPattern=settings.pattern;d.ciDecor=settings.decoration?"on":"off"
- for(const prop of ["--studio-accent","--studio-link","--studio-button"])root.style.removeProperty(prop)
- if(settings.accent){
-  const bg=getComputedStyle(root).getPropertyValue("--bg").trim(),card=getComputedStyle(root).getPropertyValue("--card").trim()
-  const bases=[bg,card].filter(v=>/^#[0-9a-f]{6}$/i.test(v))
-  root.style.setProperty("--studio-accent",settings.accent)
-  root.style.setProperty("--studio-link",readable(settings.accent,bases,night?"#ffffff":"#000000"))
-  root.style.setProperty("--studio-button",readable(settings.accent,["#ffffff"],"#000000"))
+ const palette=palettes.find(v=>v[0]===settings.palette)||palettes[0]
+ const active=!management&&(settings.palette!=="classic"||!!settings.accent||!!settings.background||settings.harmony!=="analogous")
+ const props=["--bg","--card","--ink","--muted","--muted-strong","--accent","--accent-ink","--line","--peach","--peach-2","--studio-button","--studio-focus",...Array.from({length:5},(_,i)=>["--tone-"+i,"--tone-"+i+"-ink","--tone-"+i+"-edge","--tone-"+i+"-link"]).flat()]
+ props.forEach(prop=>root.style.removeProperty(prop))
+ d.ciHarmony=active?"on":"off"
+ if(active){
+  const c=createHarmony({accent:settings.accent||palette[2],background:settings.background,light:palette[3],dark:palette[4],night,scheme:settings.harmony})
+  const tokens:Record<string,string>={"--bg":c.page,"--card":c.card,"--ink":c.ink,"--muted":c.muted,"--muted-strong":c.muted,"--accent":c.focus,"--accent-ink":c.link,"--line":c.edge,"--peach":c.tones[0].surface,"--peach-2":c.tones[1].surface,"--studio-button":c.button,"--studio-focus":c.focus}
+  c.tones.forEach((v,i)=>{tokens["--tone-"+i]=v.surface;tokens["--tone-"+i+"-ink"]=v.ink;tokens["--tone-"+i+"-edge"]=v.edge;tokens["--tone-"+i+"-link"]=v.link})
+  Object.entries(tokens).forEach(([prop,value])=>root.style.setProperty(prop,value))
  }
 }
 const extraRules=palettes.slice(4).map(([id,,accent,light,dark])=>{
@@ -86,8 +91,37 @@ const extraRules=palettes.slice(4).map(([id,,accent,light,dark])=>{
  return `html[data-ci-theme=light][data-ci-palette=${id}]{--bg:${light};--card:${lcard};--line:${mix(light,accent,.19)};--peach:${mix(light,accent,.12)};--peach-2:${mix(light,accent,.24)};--accent:${accent};--accent-ink:${readable(accent,[light,lcard],"#000000")};--ink:${mix(dark,"#000000",.2)};--muted-strong:${mix(dark,"#ffffff",.25)}}html[data-ci-theme=night][data-ci-palette=${id}]{--bg:${dark};--card:${dcard};--line:${mix(dark,"#ffffff",.23)};--peach:${mix(dark,accent,.27)};--peach-2:${mix(dark,accent,.42)};--accent:${mix(accent,"#ffffff",.45)};--accent-ink:${readable(mix(accent,"#ffffff",.4),[dark,dcard],"#ffffff")};--ink:#f7f4fa;--muted:#c9c4c9;--muted-strong:#e1dce4}`
 }).join("\n")
 const studioRules=extraRules+`
-html[style*="--studio-accent"] body{--accent:var(--studio-accent);--accent-ink:var(--studio-link)}
-html[style*="--studio-accent"] .btn--accent{background:var(--studio-button);color:white;box-shadow:none}
+html[data-ci-harmony=on] .header{background:var(--bg)!important}
+html[data-ci-harmony=on] :is(.btn--accent,.qz-fab,.header__write,.homepage .home-featured__grid .card .card__link){background:var(--studio-button)!important;color:#fff!important;border-color:var(--studio-button);box-shadow:none}
+html[data-ci-harmony=on] :is(.btn--dark,.chatbar,.card:hover .go){background:var(--ink)!important;color:var(--bg)!important}
+html[data-ci-harmony=on] .chatbar__t span{color:var(--bg)}
+html[data-ci-harmony=on] :is(.btn--outline,.tag,.more){background:var(--card);color:var(--accent-ink);border-color:var(--line)}
+html[data-ci-harmony=on] :is(.float,.testimonies>.container>div,.testimonies article){background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-ci-harmony=on] :is(.burger__welcome,.ci-studio-preview){background:linear-gradient(135deg,var(--tone-1),var(--tone-2));color:var(--ink);border-color:var(--line)}
+html[data-ci-harmony=on] :is(.burger__welcome,.ci-studio-preview) :is(p,small,strong,a){color:inherit}
+html[data-ci-harmony=on] :is(.ci-nav-card,.ci-menu-group){--nav-fill:var(--tone-0);--nav-ink:var(--tone-0-ink);--nav-edge:var(--tone-0-edge)}
+html[data-ci-harmony=on] :is(.ci-nav-card,.ci-menu-group)[data-tone=coral]{--nav-fill:var(--tone-1);--nav-ink:var(--tone-1-ink);--nav-edge:var(--tone-1-edge)}
+html[data-ci-harmony=on] :is(.ci-nav-card,.ci-menu-group)[data-tone=sage]{--nav-fill:var(--tone-2);--nav-ink:var(--tone-2-ink);--nav-edge:var(--tone-2-edge)}
+html[data-ci-harmony=on] :is(.ci-nav-card,.ci-menu-group)[data-tone=plum]{--nav-fill:var(--tone-3);--nav-ink:var(--tone-3-ink);--nav-edge:var(--tone-3-edge)}
+html[data-ci-harmony=on] :is(.ci-nav-card,.ci-menu-group)[data-tone=gold]{--nav-fill:var(--tone-4);--nav-ink:var(--tone-4-ink);--nav-edge:var(--tone-4-edge)}
+html[data-ci-harmony=on] :is(.ci-nav-card,.ci-menu-group) .ci-nav-icon{background:var(--nav-fill);color:var(--nav-ink)}
+html[data-ci-harmony=on] .homepage .story__card[data-palette]{--story-start:var(--tone-0);--story-end:var(--tone-1);--story-ink:var(--ink);--story-accent:var(--accent-ink);--story-glow:var(--tone-0-edge);background:linear-gradient(120deg,var(--story-start),var(--story-end));color:var(--story-ink);border-color:var(--story-glow)}
+html[data-ci-harmony=on] .homepage .story__card:is([data-palette="blue"],[data-palette="sky"],[data-palette="lilac"],[data-palette="plum"]){--story-start:var(--tone-2);--story-end:var(--tone-3)}
+html[data-ci-harmony=on] .homepage .story__card[data-palette] :is(h2,.preview,.prose,.prose blockquote){color:var(--story-ink)}
+html[data-ci-harmony=on] .homepage .story__card[data-palette] :is(.label,.note,.prose a,.prose cite){color:var(--story-accent)}
+html[data-ci-harmony=on] .homepage .home-featured__grid .card{background:var(--tone-0);color:var(--tone-0-ink);border-color:var(--tone-0-edge)}
+html[data-ci-harmony=on] .homepage .home-featured__grid .card:nth-child(3n+2){background:var(--tone-1);color:var(--tone-1-ink);border-color:var(--tone-1-edge)}
+html[data-ci-harmony=on] .homepage .home-featured__grid .card:nth-child(3n){background:var(--tone-2);color:var(--tone-2-ink);border-color:var(--tone-2-edge)}
+html[data-ci-harmony=on] .homepage .home-featured__grid .card :is(h3,p){color:inherit}
+html[data-ci-harmony=on] .chip{--chip-fill:var(--tone-0);--chip-ink:var(--tone-0-ink);--chip-edge:var(--tone-0-edge);--chip-hover:var(--tone-1);--chip-shadow:none}
+html[data-ci-harmony=on] .chip:is(.chip--sky,.chip--sage){--chip-fill:var(--tone-2);--chip-ink:var(--tone-2-ink);--chip-edge:var(--tone-2-edge)}
+html[data-ci-harmony=on] .chip:is(.chip--plum,.chip--gold,.chip--coral,.chip--cocoa){--chip-fill:var(--tone-3);--chip-ink:var(--tone-3-ink);--chip-edge:var(--tone-3-edge)}
+html[data-ci-harmony=on] :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-ci-harmony=on] :is(input,textarea)::placeholder{color:var(--muted-strong);opacity:1}
+html[data-ci-harmony=on] :focus-visible{outline-color:var(--studio-focus)}
+.ci-harmony-samples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.ci-harmony-samples span{min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;font-weight:700;font-size:.81rem}
+
 html[data-ci-theme][data-ci-palette]:not([data-ci-palette=classic]) .header{background:var(--bg)}
 html[data-ci-format=wide] main .container{max-width:1440px}html[data-ci-format=wide] .homepage>section .container{max-width:1440px}
 html[data-ci-font=large] main :is(p,li,blockquote,.prose,.article__prose){font-size:clamp(18px,1.4vw,20px);line-height:1.75}
@@ -129,15 +163,15 @@ export default function ThemeControls(){
  function toggleMotion(){const off=!motionOff;setMotionOff(off);document.documentElement.dataset.motion=off?"off":"on";try{localStorage.setItem(MOTION_KEY,off?"off":"on")}catch{}}
  function syncSound(){try{setSound(localStorage.getItem(SOUND)==="on")}catch{}}
  function toggleSound(){window.dispatchEvent(new Event("ci-dock-sound"));syncSound()}
- function shuffle(){const item=palettes[Math.floor(Math.random()*palettes.length)];const accent=palettes[Math.floor(Math.random()*palettes.length)][2];commit({...settings,palette:item[0],accent,pattern:patterns[Math.floor(Math.random()*patterns.length)][0]})}
+ function shuffle(){const item=palettes[Math.floor(Math.random()*palettes.length)];const accent=palettes[Math.floor(Math.random()*palettes.length)][2];commit({...settings,palette:item[0],accent,background:"",harmony:(["analogous","mono","triad"] as const)[Math.floor(Math.random()*3)],pattern:patterns[Math.floor(Math.random()*patterns.length)][0]})}
  function savePreset(){try{localStorage.setItem(STUDIO+"-favorite",JSON.stringify(settings));setMessage("Твоя комбинация сохранена. Её можно вернуть в любой момент.")}catch{setMessage("Не удалось сохранить комбинацию.")}}
  function restorePreset(){try{const raw=localStorage.getItem(STUDIO+"-favorite");if(raw)commit(validate(JSON.parse(raw)));else setMessage("Сначала сохрани любимую комбинацию.")}catch{setMessage("Не удалось прочитать сохранённую комбинацию.")}}
  const field=(label:string,items:readonly (readonly [string,string])[],key:"font"|"shape"|"pattern"|"invite"|"format")=><fieldset><legend>{label}</legend><div className="ci-appearance-options">{items.map(([id,name])=><button type="button" className="ci-theme-toggle" aria-pressed={settings[key]===id} key={id} onClick={()=>commit({...settings,[key]:id})}>{name}</button>)}</div></fieldset>
  return <><style>{rules+studioRules}</style>{ready&&!admin&&<div className="ci-theme-bar ci-appearance-bar"><details className="ci-appearance" onToggle={syncSound}><summary><span aria-hidden="true" className="ci-appearance-dots"><i/><i/><i/></span> Студия оформления <span aria-hidden="true">⌄</span></summary><div className="ci-appearance-panel"><div className="ci-workshop">
- <div className="ci-studio-preview"><img src="/img/daniil-white-1.webp" width="64" height="64" alt=""/><div><strong>Создай свой стиль!</strong><p>Даниил: выбирай фон и акцент, а я помогу сделать сайт уютным. Это только твоё оформление.</p><span>Предпросмотр цветов</span></div></div>
- <fieldset><legend>Палитра · {palettes.length} вариантов</legend><div className="ci-appearance-options">{palettes.map(([id,name,color])=><button key={id} style={{"--swatch":color} as React.CSSProperties} type="button" className="ci-theme-toggle ci-palette-choice" aria-pressed={settings.palette===id} onClick={()=>commit({...settings,palette:id})}><i aria-hidden="true"/>{name}</button>)}</div></fieldset>
- <div className="ci-studio"><fieldset><legend>Собственный акцент</legend><label className="ci-color-label"><input aria-label="Цвет акцента" type="color" value={settings.accent||palettes.find(p=>p[0]===settings.palette)![2]} onChange={e=>commit({...settings,accent:e.target.value})}/> Выбрать любой цвет</label><button type="button" className="ci-theme-toggle" onClick={()=>commit({...settings,accent:""})}>Акцент палитры</button></fieldset><fieldset><legend>Свет и эффекты</legend><div className="ci-appearance-options"><button type="button" className="ci-theme-toggle" aria-pressed={night&&!automatic} onClick={toggle}>{night?"☀ Светлый режим":"☾ Ночной режим"}</button><button type="button" className="ci-theme-toggle" aria-pressed={automatic} onClick={toggleAutomatic}>◐ По времени</button><button type="button" className="ci-theme-toggle" aria-pressed={!motionOff} onClick={toggleMotion}>{motionOff?"Анимация выключена":"Анимация включена"}</button><button type="button" className="ci-theme-toggle" aria-pressed={sound} onClick={toggleSound}>{sound?"Звуки включены":"Звуки выключены"}</button><button type="button" className="ci-theme-toggle" aria-pressed={settings.decoration} onClick={()=>commit({...settings,decoration:!settings.decoration})}>Узоры и украшения</button><button type="button" className="ci-theme-toggle" aria-pressed={holidayEnabled} onClick={toggleHoliday}>Праздничное оформление</button></div></fieldset>
+ <div className="ci-studio-preview"><img src="/img/daniil-white-1.webp" width="64" height="64" alt=""/><div><strong>Создай свой стиль!</strong><p>Даниил: выбирай фон и акцент, а я помогу сделать сайт уютным. Это только твоё оформление.</p><span>Предпросмотр цветов</span></div></div><div className="ci-harmony-samples" aria-label="Согласованные цветовые пары">{[0,1,2,3,4].map(i=><span key={i} style={{background:`var(--tone-${i},var(--card))`,color:`var(--tone-${i}-ink,var(--ink))`}}>Аа</span>)}</div>
+ <fieldset><legend>Палитра · {palettes.length} вариантов</legend><div className="ci-appearance-options">{palettes.map(([id,name,color])=><button key={id} style={{"--swatch":color} as React.CSSProperties} type="button" className="ci-theme-toggle ci-palette-choice" aria-pressed={settings.palette===id} onClick={()=>commit({...settings,palette:id,accent:"",background:""})}><i aria-hidden="true"/>{name}</button>)}</div></fieldset>
+ <div className="ci-studio"><fieldset><legend>Собственный акцент</legend><label className="ci-color-label"><input aria-label="Цвет акцента" type="color" value={settings.accent||palettes.find(p=>p[0]===settings.palette)![2]} onChange={e=>commit({...settings,accent:e.target.value})}/> Выбрать любой цвет</label><button type="button" className="ci-theme-toggle" onClick={()=>commit({...settings,accent:""})}>Акцент палитры</button><label className="ci-color-label"><input aria-label="Оттенок фона" type="color" value={settings.background||palettes.find(p=>p[0]===settings.palette)![night?4:3]} onChange={e=>commit({...settings,background:e.target.value})}/> Оттенок фона</label><button type="button" className="ci-theme-toggle" onClick={()=>commit({...settings,background:""})}>Фон палитры</button></fieldset><fieldset><legend>Сочетание оттенков</legend><div className="ci-appearance-options">{([["analogous","Родственные"],["mono","Одноцветные"],["triad","Три цвета"]] as const).map(([v,label])=><button type="button" key={v} className="ci-theme-toggle" aria-pressed={settings.harmony===v} onClick={()=>commit({...settings,harmony:v})}>{label}</button>)}</div><p className="ci-studio-note">Фон, карточки, акценты и текст рассчитываются вместе. Оттенок фона автоматически осветляется или затемняется под выбранный режим.</p></fieldset><fieldset><legend>Свет и эффекты</legend><div className="ci-appearance-options"><button type="button" className="ci-theme-toggle" aria-pressed={night&&!automatic} onClick={toggle}>{night?"☀ Светлый режим":"☾ Ночной режим"}</button><button type="button" className="ci-theme-toggle" aria-pressed={automatic} onClick={toggleAutomatic}>◐ По времени</button><button type="button" className="ci-theme-toggle" aria-pressed={!motionOff} onClick={toggleMotion}>{motionOff?"Анимация выключена":"Анимация включена"}</button><button type="button" className="ci-theme-toggle" aria-pressed={sound} onClick={toggleSound}>{sound?"Звуки включены":"Звуки выключены"}</button><button type="button" className="ci-theme-toggle" aria-pressed={settings.decoration} onClick={()=>commit({...settings,decoration:!settings.decoration})}>Узоры и украшения</button><button type="button" className="ci-theme-toggle" aria-pressed={holidayEnabled} onClick={toggleHoliday}>Праздничное оформление</button></div></fieldset>
  {field("Формат",formats,"format")}{field("Размер текста",fonts,"font")}{field("Формы карточек",shapes,"shape")}{field("Фактура фона",patterns,"pattern")}{field("Приглашения Даниила",inviteOptions,"invite")}</div>
- <div className="ci-studio-actions"><button type="button" className="ci-theme-toggle" onClick={shuffle}>✧ Удиви меня</button><button type="button" className="ci-theme-toggle" onClick={savePreset}>♡ Сохранить стиль</button><button type="button" className="ci-theme-toggle" onClick={restorePreset}>Вернуть мой стиль</button><button type="button" className="ci-theme-toggle" onClick={()=>commit(DEFAULT)}>Стандартный стиль</button></div><p className="ci-studio-note" role="status">{message||"Твой выбор не влияет на других посетителей, админку и содержимое сайта."} Акцент текста автоматически корректируется для читаемости.</p>
+ <div className="ci-studio-actions"><button type="button" className="ci-theme-toggle" onClick={shuffle}>✧ Удиви меня</button><button type="button" className="ci-theme-toggle" onClick={savePreset}>♡ Сохранить стиль</button><button type="button" className="ci-theme-toggle" onClick={restorePreset}>Вернуть мой стиль</button><button type="button" className="ci-theme-toggle" onClick={()=>commit(DEFAULT)}>Стандартный стиль</button></div><p className="ci-studio-note" role="status">{message||"Твой выбор не влияет на других посетителей, админку и содержимое сайта."} Цветовые пары рассчитываются с контрастом не ниже 4,5:1 для текста; исходные иллюстрации и смысловые цвета статусов сохраняются.</p>
  </div></div></details></div>}{ready&&<SeasonalCelebration enabled={holidayEnabled} management={admin} home={pathname==="/"}/>}</>
 }

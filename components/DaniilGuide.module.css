@@ -72,3 +72,25 @@
 @media(max-width:360px){.invitation{grid-template-columns:minmax(0,1fr)}.invitationPortrait{display:none}.scene{grid-template-columns:60px minmax(0,1fr)}.scene img{width:60px;height:72px}}
 :global(html[data-motion=off]) .invitation,:global(html[data-motion=off]) .invitationPortrait,:global(html[data-motion=off]) .scene{animation:none!important}
 @media(prefers-reduced-motion:reduce),(pointer:coarse){.invitation,.invitationPortrait,.scene{animation:none!important}}
+
+/* The character shares the visitor's colour roles but retains his original artwork. */
+:global(html[data-ci-harmony=on]) .head{background:linear-gradient(135deg,var(--tone-1),var(--tone-3));color:var(--ink)}
+:global(html[data-ci-harmony=on]) .launch img{background:linear-gradient(135deg,var(--tone-1),var(--tone-3))}
+:global(html[data-ci-harmony=on]) .invitation{background:linear-gradient(135deg,var(--card),var(--tone-0));color:var(--ink)}
+:global(html[data-ci-harmony=on]) .scene img{background:var(--tone-2)}
+@keyframes mascot-greet-alive{
+  0%{transform:translateY(4px) scale(.96) rotate(-3deg)}
+  30%{transform:translateY(-5px) scale(1.025) rotate(4deg)}
+  62%{transform:translateY(-2px) scale(1.01) rotate(-2deg)}
+  100%{transform:none}
+}
+@keyframes mascot-breathe-alive{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-3px) scale(1.025)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :global(html:not([data-motion=off])) .scene img{transform-origin:50% 100%;animation:mascot-greet-alive .82s cubic-bezier(.22,.75,.22,1) both,mascot-breathe-alive 2.7s ease-in-out .9s 2}
+  :global(html:not([data-motion=off])) .launch:hover img,:global(html:not([data-motion=off])) .launch:focus-visible img{transform-origin:50% 90%;animation:mascot-greet-alive .82s ease-in-out both}
+  :global(html:not([data-motion=off])) .invitationPortrait{animation:mascot-greet-alive .85s ease-in-out both,mascot-breathe-alive 2.8s ease-in-out .9s 2}
+  :global(html[data-motion=off]) .scene img,:global(html[data-motion=off]) .launch img,:global(html[data-motion=off]) .invitationPortrait{animation:none}
+}
