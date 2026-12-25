@@ -21,11 +21,11 @@ export function useRussianVoices(){
 let owner:symbol|null=null,interrupted:(()=>void)|null=null,active:SpeechSynthesisUtterance|null=null
 export function claimSpeech(next:symbol,onInterrupt:()=>void){
  const previous=interrupted;owner=next;interrupted=onInterrupt;active=null
- previous?.();window.speechSynthesis.cancel()
+ previous?.();window.speechSynthesis?.cancel()
 }
 export function stopSpeech(who:symbol){
  if(owner!==who)return
- owner=null;interrupted=null;active=null;window.speechSynthesis.cancel()
+ owner=null;interrupted=null;active=null;window.speechSynthesis?.cancel()
 }
 export function speakOwned(who:symbol,text:string,prefs:VoicePrefs,voices:SpeechSynthesisVoice[],onDone:()=>void,onError:()=>void){
  if(owner!==who)return

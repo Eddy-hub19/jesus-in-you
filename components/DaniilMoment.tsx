@@ -1,6 +1,7 @@
 "use client"
 import {useEffect,useState} from "react"
 import LivingDaniil from "./LivingDaniil"
+import MascotGreeting from "./MascotGreeting"
 import {cleanShortcuts,shortcutOptions,SHORTCUT_KEY} from "./activity-tools.mjs"
 import s from "./DaniilGuide.module.css"
 export default function DaniilMoment(){
@@ -11,6 +12,7 @@ export default function DaniilMoment(){
     <div><h2 id="daniil-moment-title">Проведём время вместе?</h2>
       <p>Привет! Давай выберем маленький шаг на сегодня.</p>
       <div className={s.momentActions}><a href="/word">Слово дня</a><a href="/?quiz=open">Викторина</a><a href="/activities">Игровая зона</a><a href="/activities?view=creative">Мастерская</a><a href="/questions#prayers">Помолиться</a><button type="button" onClick={()=>window.dispatchEvent(new Event("ci-daniil-open"))}>Даниил, предложи идею →</button></div>
+      <MascotGreeting/>
       {shortcuts.length>0&&<details style={{marginTop:10}}><summary>Мои быстрые ссылки</summary><div className={s.momentActions}>{shortcuts.map(id=>{const link=shortcutOptions.find(o=>o.id===id);return link?<a key={id} href={link.href}>{link.label}</a>:null})}<a href="/activities?view=creative">Настроить</a></div></details>}
     </div>
   </section>
