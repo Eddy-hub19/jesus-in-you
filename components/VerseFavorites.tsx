@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import {parseReference,bibleHref} from "./bible-navigation.mjs";
+import {savedReference,editionInfo,passageHref} from "./bible-editions.mjs";
 
 type SavedVerse = { reference: string; text: string };
 const KEY = "christinyou-favorite-verses-v1";
@@ -54,14 +55,14 @@ export function FavoriteVersesPage() {
   const [status,setStatus] = useState("");
   const results = items.filter(v=>!query.trim()||norm(v.reference+" "+v.text).includes(norm(query)));
   async function copy(v:SavedVerse) {
-    try { await navigator.clipboard.writeText(v.text+" — "+v.reference+" (Синодальный перевод)"); setStatus("Скопировано: "+v.reference); }
+    try { await navigator.clipboard.writeText(v.text+" — "+savedReference(v.reference).reference+" ("+editionInfo(savedReference(v.reference).translation).name+")"); setStatus("Скопировано: "+v.reference); }
     catch { setStatus("Не удалось скопировать. Выделите текст вручную."); }
   }
   return <main style={{maxWidth:960,margin:"0 auto",padding:"clamp(16px,4vw,44px)",color:"var(--ink)",lineHeight:1.55}}>
     <a href="/bible" style={{color:"var(--accent-ink)"}}>← Библия</a>
     <header style={{...panel,background:"var(--card)",marginTop:24}}><p style={{color:"var(--accent-ink)",fontWeight:600,margin:0}}>Моя коллекция Писания</p><h1 style={{fontSize:"clamp(30px,5vw,48px)",margin:"8px 0"}}>Избранные стихи</h1><p>Сохраняй места Писания, к которым хочется возвращаться.</p><a href="/bible-search" style={{...button,display:"inline-block",background:"#855139",color:"white",textDecoration:"none"}}>Найти стих в Библии →</a> <a href="/verse-memory" style={{...button,display:"inline-block",marginTop:8,textDecoration:"none"}}>Запоминать Писание →</a></header>
     <p style={{fontSize:14,color:"var(--muted-strong)"}}>Стихи хранятся на этом устройстве в браузере. При очистке данных сайта коллекция может исчезнуть.</p>
-    {!ready?<p role="status">Загрузка…</p>:<><h2 style={{fontSize:22}}>Сохранено: {items.length}</h2>{items.length>0&&<label style={{display:"block",marginBottom:14}}>Поиск по избранному<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Слова или ссылка" style={{...button,display:"block",width:"100%",boxSizing:"border-box",marginTop:6,fontWeight:400,cursor:"text"}} /></label>}{items.length===0&&!error&&<article style={panel}><h3>Здесь появятся твои любимые стихи</h3><p>Открой библейский поиск или стих дня и нажми «В избранное».</p><a href="/bible-search" style={{color:"var(--accent-ink)"}}>Открыть библейский поиск →</a></article>}{items.length>0&&results.length===0&&<p>Ничего не найдено.</p>}{results.map(v=><article key={v.reference+v.text} style={panel}><h3 style={{color:"var(--accent-ink)",margin:"0 0 8px"}}>{v.reference}</h3><p style={{fontSize:19,margin:"0 0 16px"}}>{v.text}</p><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{parseReference(v.reference)&&<a style={button} href={bibleHref(parseReference(v.reference)!)}>Открыть в Библии →</a>}<button type="button" style={button} onClick={()=>copy(v)}>Копировать стих</button><button type="button" style={button} onClick={()=>toggle(v)}>Удалить из избранного</button></div></article>)}</>}
+    {!ready?<p role="status">Загрузка…</p>:<><h2 style={{fontSize:22}}>Сохранено: {items.length}</h2>{items.length>0&&<label style={{display:"block",marginBottom:14}}>Поиск по избранному<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Слова или ссылка" style={{...button,display:"block",width:"100%",boxSizing:"border-box",marginTop:6,fontWeight:400,cursor:"text"}} /></label>}{items.length===0&&!error&&<article style={panel}><h3>Здесь появятся твои любимые стихи</h3><p>Открой библейский поиск или стих дня и нажми «В избранное».</p><a href="/bible-search" style={{color:"var(--accent-ink)"}}>Открыть библейский поиск →</a></article>}{items.length>0&&results.length===0&&<p>Ничего не найдено.</p>}{results.map(v=><article key={v.reference+v.text} style={panel}><h3 style={{color:"var(--accent-ink)",margin:"0 0 8px"}}>{v.reference}</h3><p style={{fontSize:19,margin:"0 0 16px"}}>{v.text}</p><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{parseReference(savedReference(v.reference).reference)&&<a style={button} href={passageHref(parseReference(savedReference(v.reference).reference)!,savedReference(v.reference).translation)}>Открыть в Библии →</a>}<button type="button" style={button} onClick={()=>copy(v)}>Копировать стих</button><button type="button" style={button} onClick={()=>toggle(v)}>Удалить из избранного</button></div></article>)}</>}
     <p role="status">{error||status}</p>
   </main>;
 }

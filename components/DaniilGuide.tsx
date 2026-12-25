@@ -1,4 +1,5 @@
 "use client"
+import GuideVoice from "./GuideVoice"
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent as ReactKeyboardEvent} from "react"
 import {usePathname,useSearchParams} from "next/navigation"
 import {guideFor as baseGuideFor,guideReply,sections,type GuideContext} from "@/lib/guide-context.mjs"
@@ -163,6 +164,7 @@ export default function DaniilGuide(){
       <header className={s.head}><img src="/img/daniil-white-1.webp" alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>Твой проводник по сайту</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);trigger.current?.focus()}}>×</button></header>
       <div className={s.content}>
         <div className={s.message} aria-live="polite"><div className={s.scene} key={current.title}><img src={pose(current.image)} alt="" width="100" height="108"/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
+        <GuideVoice text={current.title+". "+current.text}/>
         {!reply&&<GuideRecording key={audioCategory} category={"Аудиогид: "+audioCategory}/>}
         {reply&&<button className={s.guideChip} onClick={()=>setReply(null)} type="button">Что в этом разделе?</button>}
         <div className={s.chips}>{["С чего начать?","Найти книги","Попросить о молитве","Викторина","Слово дня","Telegram-блог","Игровая зона","Творческая мастерская"].map(t=><button type="button" className={s.guideChip} key={t} onClick={()=>setReply(replyFor(t))}>{t}</button>)}</div>

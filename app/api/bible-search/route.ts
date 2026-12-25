@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { CODES } from "@/components/bible-navigation.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,12 +48,23 @@ export async function GET(request:NextRequest) {
   if(p.get("mode")==="chapter") {
     const chapter=Number(p.get("chapter"));
     if(!Number.isInteger(b)||b<1||b>BOOKS.length||!Number.isInteger(chapter)||chapter<1||chapter>200) return NextResponse.json({error:"Некорректная книга или глава."},{status:400});
+    const translation=p.get("translation")||"synodal";
+    if(translation!=="synodal"&&translation!=="rob")return NextResponse.json({error:"Неизвестный перевод."},{status:400});
     try {
+      if(translation==="rob"){
+        const {default:dataset}=await import("@/data/russian-open-bible.json");
+        const book=(dataset as Record<string,Record<string,Record<string,string>>>)[CODES[b-1]];
+        const chapters=Object.keys(book).map(Number).sort((a,b)=>a-b);
+        const data=book[String(chapter)];
+        if(!data)return NextResponse.json({error:"Глава не найдена в этом переводе."},{status:404});
+        const results=Object.entries(data).map(([v,text])=>({book:b,chapter,verse:Number(v),reference:BOOKS[b-1].split("|")[1]+". "+chapter+":"+v,text})).sort((a,b)=>a.verse-b.verse);
+        return NextResponse.json({book:b,chapter,chapters,results,translation},{headers:{"Cache-Control":"public, max-age=3600, s-maxage=86400"}});
+      }
       const verses=(await load()).filter(v=>v.book===b);
       const chapters=Array.from(new Set(verses.map(v=>v.chapter))).sort((a,b)=>a-b);
       const rows=verses.filter(v=>v.chapter===chapter).sort((a,b)=>a.verse-b.verse);
       if(!rows.length) return NextResponse.json({error:"Глава не найдена."},{status:404});
-      return NextResponse.json({book:b,chapter,chapters,results:rows});
+      return NextResponse.json({book:b,chapter,chapters,results:rows,translation});
     } catch { return NextResponse.json({error:"Не удалось загрузить текст главы. Попробуйте чуть позже."},{status:503}); }
   }
   if(!q && !Object.hasOwn(TOPICS,t)) return NextResponse.json({results:[],total:0});
