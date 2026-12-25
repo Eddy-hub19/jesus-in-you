@@ -27,11 +27,12 @@ export function stopSpeech(who:symbol){
  if(owner!==who)return
  owner=null;interrupted=null;active=null;window.speechSynthesis?.cancel()
 }
-export function speakOwned(who:symbol,text:string,prefs:VoicePrefs,voices:SpeechSynthesisVoice[],onDone:()=>void,onError:()=>void){
+export function speakOwned(who:symbol,text:string,prefs:VoicePrefs,voices:SpeechSynthesisVoice[],onDone:()=>void,onError:()=>void,onStart?:()=>void){
  if(owner!==who)return
  const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";u.rate=prefs.rate;u.pitch=prefs.pitch
  const selected=voices.find(v=>v.voiceURI===prefs.uri)||voices[0];if(selected){u.voice=selected;u.lang=selected.lang}
  active=u
+ u.onstart=()=>{if(owner===who&&active===u)onStart?.()}
  u.onend=()=>{if(owner!==who||active!==u)return;active=null;onDone()}
  u.onerror=()=>{if(owner!==who||active!==u)return;active=null;onError()}
  try{window.speechSynthesis.speak(u)}catch{if(owner===who&&active===u){active=null;onError()}}

@@ -1,17 +1,21 @@
 "use client"
 import {useEffect,useRef,useState} from "react"
 import {claimSpeech,stopSpeech,speakOwned,useRussianVoices,useVoicePrefs,DEFAULT_GUIDE_VOICE,voiceLabel} from "./speech-tools"
-export default function GuideVoice({text}:{text:string}){
+import {companionMood,type Companion} from "./mascot-daily.mjs"
+export default function GuideVoice({text,onSpeakingChange,styleMood}:{text:string;onSpeakingChange?:(value:boolean)=>void;styleMood?:Companion["mood"]}){
  const {supported,voices}=useRussianVoices()
  const [prefs,setPrefs]=useVoicePrefs("christinyou:guide-voice:v1",DEFAULT_GUIDE_VOICE)
- const [playing,setPlaying]=useState(false),[status,setStatus]=useState("")
+ const [playing,setPlaying]=useState(false),[audible,setAudible]=useState(false),[status,setStatus]=useState("")
  const owner=useRef(Symbol("guide")).current
- useEffect(()=>{setPlaying(false);setStatus("");return()=>stopSpeech(owner)},[text,owner])
- function stop(){stopSpeech(owner);setPlaying(false)}
+ useEffect(()=>{onSpeakingChange?.(audible);return()=>onSpeakingChange?.(false)},[audible,onSpeakingChange])
+ useEffect(()=>{setPlaying(false);setAudible(false);setStatus("");return()=>stopSpeech(owner)},[text,owner,styleMood])
+ useEffect(()=>{const hush=()=>{if(document.hidden){stopSpeech(owner);setPlaying(false);setAudible(false)}};document.addEventListener("visibilitychange",hush);return()=>document.removeEventListener("visibilitychange",hush)},[owner])
+ function stop(){stopSpeech(owner);setPlaying(false);setAudible(false)}
  function play(){
-  claimSpeech(owner,()=>{setPlaying(false);setStatus("Озвучка остановлена другим плеером.")})
+  claimSpeech(owner,()=>{setPlaying(false);setAudible(false);setStatus("Озвучка остановлена другим плеером.")})
   setPlaying(true);setStatus("")
-  speakOwned(owner,text,prefs,voices,()=>{stop();setStatus("Подсказка прочитана.")},()=>{stop();setStatus("Не удалось озвучить. Проверь русский голос в настройках устройства.")})
+  const mood=companionMood({mood:styleMood})
+  speakOwned(owner,text,styleMood?{...prefs,rate:mood.rate,pitch:mood.pitch}:prefs,voices,()=>{stop();setStatus("Подсказка прочитана.")},()=>{stop();setStatus("Не удалось озвучить. Проверь русский голос в настройках устройства.")},()=>setAudible(true))
  }
  return <div style={{border:"1px solid var(--line)",borderRadius:13,padding:12,display:"grid",gap:8,color:"var(--ink)",background:"var(--card)"}} data-no-sound>
   <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:8}}>

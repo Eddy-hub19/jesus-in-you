@@ -4,7 +4,7 @@ export const moments:MascotMoment[]
 export const mascotSections:Record<string,MascotMoment>
 export function mascotContext(path:string,section?:string,source?:string):GuideContext|undefined
 export function autoMomentAllowed(path:string):boolean
-export function chooseMoment(path:string,section?:string,seen?:string[],random?:()=>number):MascotMoment
+export function chooseMoment(path:string,section?:string,seen?:string[],random?:()=>number,preferred?:string[]):MascotMoment
 export function canAnimateMascot(options:{enabled:boolean;visible:boolean;pageVisible:boolean}):boolean
 export function invitationSide(x:number|null,width:number):"left"|"right"
 export type AdventureStop={id:string;title:string;text:string;label:string;href:string;image:number}

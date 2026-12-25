@@ -180,3 +180,34 @@
  .adventureNav{gap:6px}.adventureNav button{flex:1 1 auto}
 }
 @media(max-width:360px){.adventureStage{grid-template-columns:minmax(0,1fr)}.adventureStage img{max-width:85px;justify-self:center}}
+
+/* A compact daily space, with the same accessible theme roles as the rest of the site. */
+.today{background:var(--card)}
+.todayScene{display:grid;grid-template-columns:clamp(72px,19vw,154px) minmax(0,1fr);align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);overflow-wrap:anywhere}
+.todayScene>div:first-child{max-width:154px}
+.todayScene h3,.todayQuiz h3{line-height:1.28;margin:0 0 7px;font-size:clamp(1rem,2.4vw,1.22rem)}
+.todayScene p,.todayQuiz p{margin:0 0 8px;color:var(--ink);font-size:.88rem;line-height:1.5}
+.todayTasks{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.todayTask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:9px;min-width:0}
+.todayTask a{display:flex;align-items:center;gap:7px;min-width:0;color:var(--accent-ink);text-decoration:none;font-size:.86rem;font-weight:650;overflow-wrap:anywhere}
+.todayTask img{width:44px;height:44px;object-fit:contain;flex:none;border-radius:10px;background:var(--tone-2,var(--card))}
+.todayTask label{display:flex;align-items:center;gap:6px;min-height:44px;font-size:.78rem;color:var(--ink);cursor:pointer}
+.todayTask input{width:19px;height:19px;accent-color:var(--accent-ink)}
+.todayQuiz{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px}
+.todayQuiz>small{display:block;color:var(--muted-strong);font-size:.76rem;margin-bottom:5px}
+.todayQuiz>a{display:inline-block;color:var(--accent-ink);font-size:.83rem;margin-top:8px}
+.todayAnswers,.todayMoods{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+.todayAnswers button[aria-pressed=true],.todayMoods button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.todayAnswers button:disabled:not([aria-pressed=true]){opacity:.75}
+.todayMoods button{text-align:left;flex:1 1 124px}
+.todayMoods small,.todayMoods strong{display:block;color:inherit}
+.todayMoods small{font-weight:400;margin-top:4px}
+.today .settings>small{display:block;font-size:.74rem;line-height:1.45;color:var(--muted-strong)}
+.scene .livingPortrait{max-width:90px;aspect-ratio:9/10}
+.scene .livingStill{width:100%;height:100%;object-fit:contain}
+@media(max-width:639px){.todayScene{grid-template-columns:64px minmax(0,1fr);gap:8px;padding:10px}.todayTasks{grid-template-columns:minmax(0,1fr)}.todayQuiz{padding:10px}.scene .livingPortrait{max-width:72px}}
+@media(max-width:359px){.todayScene{grid-template-columns:minmax(0,1fr)}.todayScene>div:first-child{max-width:92px;margin:auto}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ :global(html[data-motion=on]) .todayScene[data-mood=calm] .livingStill{animation-duration:2.5s}
+ :global(html[data-motion=on]) .todayScene[data-mood=energetic] .livingStill{animation-duration:1.15s}
+}

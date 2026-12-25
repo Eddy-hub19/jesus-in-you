@@ -3,6 +3,7 @@ import {useEffect,useState} from "react"
 import LivingDaniil from "./LivingDaniil"
 import MascotGreeting from "./MascotGreeting"
 import DaniilAdventure from "./DaniilAdventure"
+import DaniilToday from "./DaniilToday"
 import {cleanShortcuts,shortcutOptions,SHORTCUT_KEY} from "./activity-tools.mjs"
 import s from "./DaniilGuide.module.css"
 export default function DaniilMoment(){
@@ -17,6 +18,7 @@ export default function DaniilMoment(){
       <MascotGreeting onSpeakingChange={setSpeaking}/>
       {shortcuts.length>0&&<details style={{marginTop:10}}><summary>Мои быстрые ссылки</summary><div className={s.momentActions}>{shortcuts.map(id=>{const link=shortcutOptions.find(o=>o.id===id);return link?<a key={id} href={link.href}>{link.label}</a>:null})}<a href="/activities?view=creative">Настроить</a></div></details>}
     </div>
+    <DaniilToday/>
     <DaniilAdventure/>
   </section>
 }
