@@ -1,3 +1,4 @@
+import {spaces} from "./ecosystem.mjs"
 import Quiz from "./Quiz"
 import ToTop from "./ToTop"
 import BurgerMenu from "./BurgerMenu"
@@ -61,13 +62,7 @@ export function Header({ base = "" }: { base?: string }) {
           <span>Христос в тебе<span className="dot">.</span></span>
         </a>
         <nav className="nav" aria-label="Основное меню" style={{columnGap:"clamp(8px,1.6vw,24px)"}}>
-          <a href="/#nav-about">Обо мне</a>
-          <a href="/#nav-materials">Библиотека</a>
-          <a href="/account?view=bible">Библия</a>
-          <a href="/academy">Школа</a>
-          <a href="/#nav-media">Медиа</a>
-          <a href="/#nav-community">Сообщество</a>
-          <a href="/#nav-contact">Связаться</a>
+          {spaces.map(space=><a key={space.id} href={space.href}>{space.label}</a>)}
         </nav>
         <a className="btn btn--dark header__write" href="https://t.me/daniilbielikov" aria-label="Написать мне в Telegram"
           >Написать мне <svg className="arr" aria-hidden="true"><use href="#i-up" /></svg
@@ -96,7 +91,8 @@ export function Footer({ base = "" }: { base?: string }) {
 
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
-          <a href="/account?view=bible">Библия</a>
+          <a href="/bible">Библия</a>
+          <a href="/account">Моё пространство</a>
           <a href="/academy">Школа единения со Христом</a>
           <a href="/media">Медиатека</a>
           <a href="/topics">Карта тем</a>
@@ -104,6 +100,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <a href="/saved">Моя библиотека</a>
           <a href="/worship">Прославление</a>
           <a href="/feeds">RSS-подписки</a>
+          <a href="/language/uk" lang="uk">Українська</a><a href="/language/it" lang="it">Italiano</a><a href="/language/en" lang="en">English</a>
           <a href="/contact">Связаться</a>
           <a href={SUPPORT_URL}>Техподдержка</a>
           <a href={"mailto:"+SUPPORT_EMAIL} style={{overflowWrap:"anywhere"}}>{SUPPORT_EMAIL}</a>

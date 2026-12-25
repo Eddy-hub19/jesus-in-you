@@ -43,7 +43,7 @@ export default function SchoolApp({summary}:{summary:SchoolSummary}){
    <header className={s.top}>
      <div className={s.topInner}>
        <a className={s.brand} href="/academy"><img src="/img/logo-heart.png" width="46" height="46" alt=""/><span><strong>Христос в тебе</strong><small>Школа единения со Христом</small></span></a>
-       <div className={s.topActions}><a href="/">← Сайт служения</a><a href="/account">{session?"Мой профиль":"Войти"}</a></div>
+       <div className={s.topActions}><a href="/">← Сайт служения</a><a href="/account">{session?"Моё пространство":"Моё пространство · вход"}</a><a href="/bible">Библия</a></div>
      </div>
    </header>
    <div className={s.layout}>

@@ -37,6 +37,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (s === "posts") body = <AdminPosts posts={await loadPosts(true)} theme={await getBlogTheme()} />
   else if (s === "cards") body = <CardsEditor initial={await getCards()} />
   else if (s === "questions") { const qs = await getAllQuestions(); body = <QuestionsAdmin initial={qs.items} available={qs.available} sql={QUESTIONS_SQL} /> }
+  else if (s === "academy-review") { const [{default: Review},{default:catalog}] = await Promise.all([import("@/components/AdminAcademyReview"),import("@/data/academy-catalog.json")]); body = <Review catalog={catalog} course={id}/> }
   else if (s === "community") body = <AdminCommunity/>
   else if (s === "quizzes") body = <QuizzesEditor initial={await getQuizzes()} />
   else if (s === "stories") body = <StoriesEditor initial={await getStories()} />
@@ -48,7 +49,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     const { data } = /^\d{1,15}$/.test(id ?? "") ? await db().from("posts").select("id,title,posted_at,blocks").eq("id", Number(id)).eq("source", "manual").maybeSingle() : { data: null }
     body = data ? <PostEditor initial={{ id: data.id, title: data.title ?? "", at: data.posted_at, blocks: (data.blocks ?? []) as Block[] }} /> : <p>Пост не найден.</p>
   } else body = <TextsForm fields={FIELDS} values={await getTexts()} photos={(await getMinistryPhotos()) ?? []} />
-  const tab = ["cards", "quizzes", "stories", "sections", "questions", "community", "books", "greeting"].includes(s) ? s : ["posts", "new", "edit"].includes(s) ? "posts" : "texts"
+  const tab = ["academy-review", "cards", "quizzes", "stories", "sections", "questions", "community", "books", "greeting"].includes(s) ? s : ["posts", "new", "edit"].includes(s) ? "posts" : "texts"
   return (
     <main className="container adm-wrap">
       <header className="adm-bar">

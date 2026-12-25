@@ -6,13 +6,10 @@ import QuickSearch from "./QuickSearch"
 import { useEffect, useRef, useState } from "react"
 import { appendVisit, localSiteUrl, parseVisits, visitOnPop, type Visit } from "@/lib/site-navigation"
 import s from "./SiteDock.module.css"
+import {spaces,spaceFor} from "./ecosystem.mjs"
 
 const TRAIL="christinyou-navigation-trail-v1", POS="christinyou-navigation-positions-v1", SOUND="christinyou-interface-sound-v1"
-const tabs=[
-  {href:"/",label:"Главная",icon:"M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"},
-  {href:"/#nav-materials",label:"Материалы",icon:"M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"},
-  {href:"/#nav-community",label:"Общение",icon:"M4 5h16v12H9l-5 4zm4 5h8m-8 3h5"},
-]
+const tabs=spaces
 
 function current(){return location.pathname+location.search+location.hash}
 function readTrail():Visit[]{try{return parseVisits(JSON.parse(sessionStorage.getItem(TRAIL)||"[]"))}catch{return []}}
@@ -147,10 +144,10 @@ export default function SiteDock() {
     addEventListener("ci-dock-back",goBack);addEventListener("ci-dock-sound",changeSound)
     return()=>{removeEventListener("ci-dock-back",goBack);removeEventListener("ci-dock-sound",changeSound)}
   },[pathname,search])
-  if(admin||pathname==="/academy")return null
+  if(admin)return null
   return <nav className={s.dock+" ci-site-dock"} aria-label="Быстрая навигация">
     <button type="button" className={s.action+" ci-dock-utility"} onClick={back} data-no-sound aria-label={canBack?"Назад к предыдущему месту":"На главную"}><Icon path="M19 12H5m7-7-7 7 7 7"/><span>Назад</span></button>
-    {tabs.map(t=><Link className="ci-dock-destination" key={t.href} href={t.href} aria-current={t.href==="/"?pathname==="/"? "page":undefined:t.label==="Материалы"&&/^\/(blog|books|topics|sermons|saved|b|archive|word|bible-)/.test(pathname)?"page":t.label==="Общение"&&/^\/(questions|community-testimonies|journal)/.test(pathname)?"page":undefined} onClick={e=>{if(t.href!=="/"||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();tab(t.href)}}><Icon path={t.icon}/><span>{t.label}</span></Link>)}
+    {tabs.map(t=><Link className="ci-dock-destination" key={t.href} href={t.href} prefetch={false} aria-label={t.label} aria-current={spaceFor(pathname,search)===t.id?"page":undefined} onClick={e=>{if(t.href!=="/"||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();tab(t.href)}}><Icon path={t.icon}/><span>{t.short}</span></Link>)}
     <QuickSearch navigate={href=>{save();navigateWithTransition(router,href)}}/>
     <button type="button" className={s.action+" ci-dock-menu"} aria-label="Все разделы" aria-controls="burger-panel" onClick={()=>{if(document.getElementById("burger-panel"))dispatchEvent(new Event("ci-open-menu"));else router.push("/#site-navigation")}}><Icon path="M4 6h16M4 12h16M4 18h16"/><span>Меню</span></button>
     <button type="button" className={s.action+" ci-dock-utility"} onClick={toggleSound} data-no-sound aria-pressed={sound} aria-label={sound?"Выключить звуки интерфейса":"Включить звуки интерфейса"}>

@@ -1625,11 +1625,11 @@ html[data-ci-theme=night] .ci-nav-icon{background:var(--nav-fill)}
 @media(max-width:639px){
   .ci-navigation-groups{grid-template-columns:1fr;gap:8px}
   .ci-nav-card summary{min-height:68px;padding:10px 13px}
-  .ci-site-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .ci-site-dock{grid-template-columns:repeat(6,minmax(0,1fr))!important}
   .ci-site-dock .ci-dock-menu{display:flex}
   .ci-site-dock .ci-dock-utility{display:none}
   .ci-site-dock .ci-dock-destination{display:flex}
-  .ci-site-dock a,.ci-site-dock button{font-size:11px}
+  .ci-site-dock a,.ci-site-dock button{font-size:clamp(9px,2.7vw,11px);text-align:center;overflow-wrap:anywhere}
   body:has(.burger__panel:not([hidden])) .ci-site-dock{visibility:hidden}
   .ci-navigation-search .btn{padding:11px 13px}
   .burger__panel .ci-menu-links a{font-size:13px}
