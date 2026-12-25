@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import styles from "./SiteIntroduction.module.css"
+import GuideRecording from "./GuideRecording"
 
 const key = "christinyou-site-introduction-v1"
 const steps = [
@@ -56,6 +57,8 @@ export default function SiteIntroduction() {
         <h2 id="tour-title" ref={heading} tabIndex={-1}>{current.title}</h2>
         <p id="tour-description">{current.text}</p>
       </div>
+      {open&&step===0&&<GuideRecording category="Видеоприветствие" video/>}
+      {open&&<GuideRecording key={step} category={["Аудиогид: Знакомство","Аудиогид: Истории","Аудиогид: Библиотека","Аудиогид: Сообщество"][step]}/>}
       <div className={styles.dots} aria-hidden="true">{steps.map((_, i) => <span key={i} data-active={i === step}/>)}</div>
       <div className={styles.actions}>
         <button type="button" className={styles.skip} onClick={finish}>Пропустить</button>
