@@ -1,7 +1,12 @@
 "use client"
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent as ReactKeyboardEvent} from "react"
 import {usePathname,useSearchParams} from "next/navigation"
-import {guideFor,guideReply,sections,type GuideContext} from "@/lib/guide-context.mjs"
+import {guideFor as baseGuideFor,guideReply,sections,type GuideContext} from "@/lib/guide-context.mjs"
+function guideFor(path:string,section?:string):GuideContext {
+  if(path==="/academy")return {title:"Школа единения со Христом",text:"Выбери школу и учись в своём темпе. Здесь есть учебные программы, Библия, тесты и достижения.",label:"Учебные программы",href:"/academy?section=programs",image:2}
+  return baseGuideFor(path,section)
+}
+
 import s from "./DaniilGuide.module.css"
 import GuideRecording from "./GuideRecording"
 import {SUPPORT_URL,supportReply} from "./support-answers.mjs"
