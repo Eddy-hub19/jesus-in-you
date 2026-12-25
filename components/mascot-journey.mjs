@@ -60,13 +60,15 @@ export function mascotContext(path, section="", source=""){
 export function autoMomentAllowed(path){
   return ["/","/about","/faith","/guide","/books","/blog","/topics","/my-testimonies","/media","/word","/questions","/community-testimonies","/ministry","/ministry-hub","/gallery","/sermons","/worship","/audio-journey","/feeds"].includes(clean(path))
 }
-export function chooseMoment(path,section="",seen=[],random=Math.random){
+export function chooseMoment(path,section="",seen=[],random=Math.random,preferred=[]){
   const area=group(path,section), here=clean(path)
   const eligible=moments.filter(m=>clean(m.href)!==here||(here==="/"&&m.id==="quiz"))
   const fresh=eligible.filter(m=>!seen.includes(m.id))
   const pool=fresh.length?fresh:eligible.filter(m=>m.id!==seen.at(-1))
-  const nearby=pool.filter(m=>m.scopes.includes(area))
-  const choices=nearby.length?nearby:pool
+  const personal=pool.filter(m=>preferred.includes(m.id))
+  const relevant=personal.length?personal:pool
+  const nearby=relevant.filter(m=>m.scopes.includes(area))
+  const choices=nearby.length?nearby:relevant
   return choices[Math.min(choices.length-1,Math.floor(Math.max(0,random())*choices.length))]
 }
 
