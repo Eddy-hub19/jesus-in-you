@@ -131,3 +131,52 @@
 @media(max-width:360px){.invitation{grid-template-columns:minmax(0,1fr)}.invitationLiving{display:none}.moment{grid-template-columns:64px minmax(0,1fr);gap:8px}}
 :global(html[data-motion=off]) .invitationLiving{animation:none!important}
 @media(prefers-reduced-motion:reduce),(pointer:coarse){.invitationLiving{animation:none!important}.livingWave{display:none!important}.livingStill{opacity:1!important}}
+
+/* Daniil 4.0: personal discovery routes stay compact until the visitor opens them. */
+.adventure{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);scroll-margin-top:100px;overflow:hidden}
+.adventureSummary{display:flex;list-style:none;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;min-height:54px}
+.adventureSummary::-webkit-details-marker{display:none}
+.adventureSummary strong,.adventureSummary small{display:block;overflow-wrap:anywhere}
+.adventureSummary small{margin-top:3px;color:var(--muted-strong);font-size:.77rem}
+.adventureChevron{flex:none;font-size:1.35rem;line-height:1;transform-origin:center}
+.adventure[open] .adventureChevron{transform:rotate(180deg)}
+.adventureBody{border-top:1px solid var(--line);padding:14px;display:grid;gap:12px;min-width:0}
+.adventureBody>small{font-size:.73rem;color:var(--muted-strong);line-height:1.45}
+.adventureRoutes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.adventureRoute{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:10px;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.adventureRoute img{display:block;width:54px;height:54px;object-fit:contain;border-radius:12px;background:var(--tone-1,var(--bg))}
+.adventureRoute strong,.adventureRoute small{display:block}
+.adventureRoute strong{font-size:.85rem;line-height:1.25}
+.adventureRoute small{font-size:.72rem;color:var(--muted-strong);margin-top:3px;line-height:1.4}
+.adventureTop,.adventureNav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adventureTop strong{font-size:.86rem}
+.adventureProgress{display:flex;align-items:center;gap:10px;font-size:.81rem;font-weight:650;color:var(--ink)}
+.adventureProgress progress{flex:1;min-width:0;width:100%;height:10px;border:0;border-radius:999px;accent-color:var(--accent-ink);overflow:hidden}
+.adventureStage{display:grid;grid-template-columns:minmax(90px,136px) minmax(0,1fr);align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.adventureStage img{display:block;width:100%;height:auto;max-width:136px;aspect-ratio:1;object-fit:contain;border-radius:18px;background:var(--tone-2,var(--bg))}
+.adventureStage h3{font-size:clamp(1rem,2.4vw,1.3rem);color:var(--ink);line-height:1.25;margin:3px 0 6px}
+.adventureStage small{font-size:.74rem;color:var(--muted-strong)}
+.adventureStage p{font-size:.88rem;margin:0 0 9px}
+.adventureStage a{max-width:100%}
+.adventurePrimary{min-height:44px;background:var(--ink);color:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font:inherit;font-weight:700;font-size:.8rem;cursor:pointer;overflow-wrap:anywhere}
+.adventureNav button:disabled{opacity:.5;cursor:default}
+.adventureStops{display:flex;gap:6px;flex-wrap:wrap}
+.adventureStops button{border:1px solid var(--line);border-radius:50%;min-width:44px;height:44px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;font-weight:700}
+.adventureStops button[aria-current=step]{background:var(--ink);color:var(--bg)}
+.adventure summary:focus-visible,.adventure button:focus-visible,.adventure a:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+@keyframes adventure-joy{0%{transform:scale(.94) translateY(3px)}45%{transform:scale(1.035) translateY(-2px)}100%{transform:none}}
+@keyframes adventure-calm{0%{opacity:.72;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@keyframes greeting-gesture{0%,100%{transform:none}30%{transform:translateY(-3px) rotate(2deg)}65%{transform:translateY(-1px) rotate(-2deg)}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ :global(html[data-motion=on]) .adventureStage img{animation:adventure-calm .5s ease-out both}
+ :global(html[data-motion=on]) .adventureStage[data-mood="2"] img,:global(html[data-motion=on]) .adventureStage[data-mood="5"] img,:global(html[data-motion=on]) .adventureStage[data-mood="6"] img{animation:adventure-joy .65s ease-out both}
+ :global(html[data-motion=on]) .adventureRoute:hover img{animation:adventure-joy .5s ease-out both}
+ :global(html[data-motion=on]) .livingPortrait[data-speaking=true] .livingStill{transform-origin:50% 90%;animation:greeting-gesture 1.65s ease-in-out infinite}
+}
+@media(max-width:639px){
+ .adventureSummary{padding:10px 12px}.adventureBody{padding:10px;gap:10px}
+ .adventureRoutes{grid-template-columns:minmax(0,1fr)}.adventureStage{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px}
+ .adventureStage .inviteLink{font-size:.78rem}
+ .adventureNav{gap:6px}.adventureNav button{flex:1 1 auto}
+}
+@media(max-width:360px){.adventureStage{grid-template-columns:minmax(0,1fr)}.adventureStage img{max-width:85px;justify-self:center}}

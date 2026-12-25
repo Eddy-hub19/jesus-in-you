@@ -1,10 +1,10 @@
 // Public navigation suggestions only; no personal information or remote tracking.
 const moment=(id, title,text,label,href,image,scopes)=>({id,title,text,label,href,image,scopes})
 export const moments=[
-  moment("quiz","Бросаю тебе дружеский вызов!","Проверим знания Библии? Ошибаться можно — главное учиться.","Открыть викторину","/?quiz=open",0,["welcome","reading","library"]),
+  moment("quiz","Бросаю тебе дружеский вызов!","Проверим знания Библии? Ошибаться можно — главное учиться.","Открыть викторину","/?quiz=open",6,["welcome","reading","library"]),
   moment("daily","Минутка со Словом","Давай прочитаем Слово дня и поразмышляем над ним.","Читать Слово дня","/word",4,["welcome","community","reading","media"]),
   moment("bible","Откроем Библию вместе?","Выбери главу и отметь стих, к которому захочешь вернуться.","Открыть Библию","/bible",4,["reading","library"]),
-  moment("prayer","Помолимся друг за друга?","Можно оставить молитвенную нужду или поддержать другого человека.","Молитвенные нужды","/questions#prayers",5,["community","welcome","ministry"]),
+  moment("prayer","Помолимся друг за друга?","Можно оставить молитвенную нужду или поддержать другого человека.","Молитвенные нужды","/questions#prayers",3,["community","welcome","ministry"]),
   moment("story","У меня есть история для тебя!","Познакомься с личными свидетельствами Даниила. Читай в своём темпе.","Мои свидетельства","/my-testimonies",1,["welcome","ministry","media"]),
   moment("faith","Хочешь узнать, во что я верю?","Посмотри, на каких основаниях строится учение этого служения.","Во что я верю","/faith",4,["welcome","reading","ministry"]),
   moment("telegram","Давай заглянем в блог","В отдельной ленте собраны доступные публикации Telegram.","Читать Telegram-блог","/blog?source=telegram",2,["media","welcome","library"]),
@@ -79,4 +79,58 @@ export function canAnimateMascot({enabled,visible,pageVisible}){
 // Keep the familiar left edge on mobile, away from the floating heart.
 export function invitationSide(x,width){
  return Number.isFinite(x)&&Number.isFinite(width)&&width>=640&&x<width/2?"right":"left"
+}
+
+// Voluntary, private discovery routes. The visitor marks familiarity themselves;
+// this is not a measurement of faith, prayer, or spiritual growth.
+export const ADVENTURE_KEY="christinyou-daniil-adventure-v1"
+export const ADVENTURE_URL="/#daniil-adventure"
+const stop=(id,title,text,label,href,image)=>({id,title,text,label,href,image})
+export const adventureRoutes=[
+ {id:"discover",title:"Первое знакомство",description:"Даниил, вера и служение",image:0,stops:[
+  stop("about","Давай познакомимся!","Начни с истории Даниила: узнай, кто он и чем живёт.","Познакомиться","/about",0),
+  stop("faith","Во что я верю","Узнай, на чём основано учение служения и какую роль в нём занимает Христос.","Открыть основания веры","/faith",4),
+  stop("story","Истории Божьей благости","Выбери одно свидетельство и почитай его в своём темпе.","Мои свидетельства","/my-testimonies",3)]},
+ {id:"word",title:"Слово и молитва",description:"Спокойное время со Словом",image:4,stops:[
+  stop("daily","Минутка со Словом","Прочитай стих дня и подумай, о чём он говорит тебе.","Читать Слово дня","/word",4),
+  stop("bible","Откроем Библию вместе?","Выбери книгу и главу. Можно отметить стих, к которому захочешь вернуться.","Открыть Библию","/bible",4),
+  stop("prayer","Помолимся друг за друга?","Здесь можно попросить о молитве или поддержать кого-то. Делись только тем, чем хочешь поделиться.","Молитвенные нужды","/questions#prayers",3)]},
+ {id:"play",title:"Библейское приключение",description:"Викторины, игры и вызовы",image:6,stops:[
+  stop("quiz","Бросаю тебе дружеский вызов!","Проверим знания Библии? Ошибаться можно, главное — учиться.","Открыть викторину","/?quiz=open",6),
+  stop("games","Герои и события","Попробуй одну из библейских игр: собери стих или угадай героя.","Игровая зона","/activities",5),
+  stop("themes","Откроем новую тему","Выбери на карте тем то, что хочется узнать глубже.","Карта тем","/topics",4)]},
+ {id:"create",title:"Творческая прогулка",description:"Твори, выбирай и делись",image:5,stops:[
+  stop("workshop","Давай сотворим что-нибудь красивое!","В мастерской можно оформить открытку и настроить собственное пространство.","Творческая мастерская","/activities?view=creative",5),
+  stop("gallery","Галерея служения","Посмотри фотографии настоящих встреч и моментов служения.","Открыть галерею","/gallery",1),
+  stop("community","Слово ободрения","Почитай свидетельства сообщества. Если хочешь, поделись своим — публикации проверяются.","Свидетельства сообщества","/community-testimonies",3)]}
+]
+const routeById=id=>adventureRoutes.find(r=>r.id===id)
+export function cleanAdventure(raw){
+ const value=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{}
+ const progress={}
+ for(const route of adventureRoutes){
+  const entries=value.progress?.[route.id]
+  if(Array.isArray(entries))progress[route.id]=route.stops.map(s=>s.id).filter(id=>entries.includes(id))
+ }
+ return {route:routeById(value.route)?.id??null,progress}
+}
+export function selectAdventure(raw,id){
+ const value=cleanAdventure(raw)
+ return {...value,route:routeById(id)?.id??null}
+}
+export function markAdventureStop(raw,routeId,stopId){
+ const value=cleanAdventure(raw),route=routeById(routeId)
+ if(!route||!route.stops.some(s=>s.id===stopId))return value
+ return cleanAdventure({...value,progress:{...value.progress,[routeId]:[...(value.progress[routeId]||[]),stopId]}})
+}
+export function resetAdventureRoute(raw,routeId){
+ const value=cleanAdventure(raw)
+ if(!routeById(routeId))return value
+ return {...value,progress:{...value.progress,[routeId]:[]}}
+}
+export function nextAdventureStop(route,progress){
+ return route.stops.findIndex(s=>!(progress[route.id]||[]).includes(s.id))
+}
+export function mascotPose(image){
+ return image===6?"/img/daniil-celebrate.webp":"/academy/mentor-"+Math.max(0,Math.min(5,image))+".webp"
 }

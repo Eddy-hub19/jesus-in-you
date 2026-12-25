@@ -4,7 +4,7 @@ import LivingDaniil from "./LivingDaniil"
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent as ReactKeyboardEvent} from "react"
 import {usePathname,useSearchParams} from "next/navigation"
 import {guideFor as baseGuideFor,guideReply,sections,type GuideContext} from "@/lib/guide-context.mjs"
-import {mascotContext,mascotSections,autoMomentAllowed,chooseMoment,moments,invitationSide} from "./mascot-journey.mjs"
+import {mascotContext,mascotSections,autoMomentAllowed,chooseMoment,moments,invitationSide,ADVENTURE_URL,mascotPose} from "./mascot-journey.mjs"
 function guideFor(path:string,section?:string,source?:string):GuideContext {
   const upgraded=mascotContext(path,section,source);if(upgraded)return upgraded
   if(path==="/academy")return {title:"Школа единения со Христом",text:"Выбери школу и учись в своём темпе. Здесь есть учебные программы, Библия, тесты и достижения.",label:"Учебные программы",href:"/academy?section=programs",image:2}
@@ -41,9 +41,9 @@ function nextInvite(path:string,section=""){
   try{sessionStorage.setItem(SEEN_KEY,JSON.stringify(seen.includes(choice.id)?[choice.id]:[...seen,choice.id].slice(-moments.length)))}catch{}
   return choice
 }
-function pose(image:number){return image===6?"/img/daniil-celebrate.webp":"/academy/mentor-"+Math.max(0,Math.min(5,image))+".webp"}
+const pose=mascotPose
 function blocked(){
-  return document.hidden||document.querySelector("dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
+  return document.hidden||document.querySelector("#daniil-adventure[open],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
 }
 function invitationPref(){try{return localStorage.getItem(INVITE_KEY)||"normal"}catch{return "off"}}
 function invitationCount(){try{return Number(sessionStorage.getItem(INVITE_COUNT)||0)}catch{return 99}}
@@ -148,7 +148,7 @@ export default function DaniilGuide(){
     const hideTip=window.setTimeout(()=>setPeek(false),10000)
     return()=>{removeEventListener("scroll",onScroll);removeEventListener("hashchange",update);document.removeEventListener("toggle",onScroll,true);if(timer!==undefined)clearTimeout(timer);clearTimeout(hideTip)}
   },[path,source,management])
-  useEffect(()=>{if(!invitation&&!peek)return;const hush=()=>{if(blocked()){setInvitation(null);setPeek(false)}};document.addEventListener("focusin",hush);document.addEventListener("play",hush,true);document.addEventListener("visibilitychange",hush);return()=>{document.removeEventListener("focusin",hush);document.removeEventListener("play",hush,true);document.removeEventListener("visibilitychange",hush)}},[invitation,peek])
+  useEffect(()=>{if(!invitation&&!peek)return;const hush=()=>{if(blocked()){setInvitation(null);setPeek(false)}};document.addEventListener("focusin",hush);document.addEventListener("play",hush,true);document.addEventListener("visibilitychange",hush);document.addEventListener("toggle",hush,true);return()=>{document.removeEventListener("focusin",hush);document.removeEventListener("play",hush,true);document.removeEventListener("visibilitychange",hush);document.removeEventListener("toggle",hush,true)}},[invitation,peek])
   useEffect(()=>{if(!open)return;const close=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);trigger.current?.focus()}};addEventListener("keydown",close);return()=>removeEventListener("keydown",close)},[open])
   if(!ready||management)return null
   const current=reply||context
@@ -157,7 +157,7 @@ export default function DaniilGuide(){
   const audioCategory=path.startsWith("/account")||path==="/journal"?"Мой аккаунт":path.startsWith("/read/story")||path==="/my-testimonies"?"Истории":path.startsWith("/ministry")||path==="/invite"?"Служение":path==="/questions"||path==="/community-testimonies"||path==="/contact"?"Сообщество":path==="/"||path==="/about"||path==="/guide"?"Знакомство":"Библиотека"
   function toggleTips(){const next=!auto;setAuto(next);setPeek(false);try{localStorage.setItem(PREF,next?"tips":"manual")}catch{}}
   return <>{invitation&&!open&&!dragging&&<aside className={s.invitation+" ci-daniil-invitation"} aria-label="Приглашение Даниила" data-side={invitationSide(position?.x??null,viewport.w)} data-no-sound onMouseEnter={()=>setInviteHeld(true)} onMouseLeave={e=>{if(!e.currentTarget.contains(document.activeElement))setInviteHeld(false)}} onFocus={()=>setInviteHeld(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setInviteHeld(false)}}>
-    <LivingDaniil key={invitation.title} fallback={pose(invitation.image)} className={s.invitationLiving}/>
+    <LivingDaniil key={invitation.title} fallback={pose(invitation.image)} waveOnView={false} className={s.invitationLiving}/>
     <div className={s.inviteCopy}><small>Даниил предлагает</small><strong>{invitation.title}</strong><p>{invitation.text}</p><a className={s.inviteLink} href={invitation.href} onClick={()=>setInvitation(null)}>{invitation.label} →</a><div className={s.inviteActions}><button type="button" onClick={()=>setInvitation(null)}>Не сейчас</button><button type="button" onClick={replayInvitation?finishTourInvites:stopInvites}>{replayInvitation?"Закончить экскурсию":"Отключить приглашения"}</button></div></div>
     <button className={s.inviteClose} type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
     {!open&&peek&&<button className={s.tip} style={panelStyle} type="button" onClick={()=>{setOpen(true);setPeek(false)}}><strong>{context.title}</strong><span>Показать подсказку Даниила →</span></button>}
@@ -171,6 +171,7 @@ export default function DaniilGuide(){
         <div className={s.chips}>{["С чего начать?","Найти книги","Попросить о молитве","Викторина","Слово дня","Telegram-блог","Игровая зона","Творческая мастерская"].map(t=><button type="button" className={s.guideChip} key={t} onClick={()=>setReply(replyFor(t))}>{t}</button>)}</div>
         <form className={s.form} onSubmit={e=>{e.preventDefault();if(!question.trim())return;setReply(replyFor(question.trim()));setQuestion("")}}><label htmlFor="daniil-guide-query">Спроси о возможностях сайта</label><div><input id="daniil-guide-query" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={100} placeholder="Где найти проповедь?"/><button type="submit" className="btn btn--accent" aria-label="Найти ответ">→</button></div></form>
         <button type="button" className={s.reset} onClick={()=>setReply(suggestion())}>{reply?"✧ Ещё одна идея":"✧ Даниил, предложи занятие!"}</button>
+        <a className={s.support} href={ADVENTURE_URL} onClick={()=>setOpen(false)}>✧ Путешествия с Даниилом →</a>
         <a className={s.support} href={TOUR_URL} onClick={()=>setOpen(false)}>↻ Начать знакомство с сайтом заново</a>
         <a className={s.support} href={SUPPORT_URL} onClick={()=>setOpen(false)}>🛟 Техподдержка · написать Даниилу →</a>
         <small>Автоматический путеводитель по сайту, не живой чат и не генеративный ИИ. Вопрос обрабатывается в браузере; запрос поиска передаётся только при переходе в поиск.</small>
