@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
+import {cleanStyle} from "@/components/activity-tools.mjs";
 import SeasonalCelebration,{HOLIDAY_PREF} from "@/components/SeasonalCelebration";
 const KEY="christinyou-theme-v1";
 const MOTION_KEY="christinyou-motion-v1";
@@ -116,6 +117,13 @@ export default function ThemeControls(){
  useEffect(()=>{function sync(){try{const invite=localStorage.getItem(GUIDE);if(invite==="off"||invite==="normal"||invite==="often")setSettings(old=>old.invite===invite?old:{...old,invite})}catch{}}addEventListener("ci-guide-invites",sync);return()=>removeEventListener("ci-guide-invites",sync)},[])
  useEffect(()=>{if(!ready||admin||!automatic)return;const t=setInterval(()=>{const n=evening();setNight(n);document.documentElement.dataset.ciTheme=n?"night":"light"},60_000);return()=>clearInterval(t)},[ready,admin,automatic])
  function commit(p:Studio){const next=validate(p);setSettings(next);try{localStorage.setItem(STUDIO,JSON.stringify(next));localStorage.setItem(PALETTE_KEY,next.palette);localStorage.setItem(FORMAT_KEY,next.format);localStorage.setItem(GUIDE,next.invite);setMessage("Настройки сохранены на этом устройстве.")}catch{setMessage("Настройки действуют сейчас, но не удалось сохранить их в браузере.")}window.dispatchEvent(new Event("ci-guide-invites"))}
+ useEffect(()=>{
+  if(!ready||admin)return
+  function openStudio(){const el=document.querySelector<HTMLDetailsElement>(".ci-appearance");if(el){el.open=true;el.scrollIntoView({block:"start"});el.querySelector("summary")?.focus({preventScroll:true})}}
+  function applyShared(e:Event){const safe=cleanStyle((e as CustomEvent).detail);if(safe)commit(validate({...settings,...safe}))}
+  addEventListener("ci-studio-open",openStudio);addEventListener("ci-studio-apply-style",applyShared)
+  return()=>{removeEventListener("ci-studio-open",openStudio);removeEventListener("ci-studio-apply-style",applyShared)}
+ },[ready,admin,settings])
  function toggle(){const next=!night;setNight(next);setAutomatic(false);document.documentElement.dataset.ciTheme=next?"night":"light";try{localStorage.setItem(KEY,next?"night":"light")}catch{}}
  function toggleAutomatic(){const next=!automatic;setAutomatic(next);if(next){const n=evening();setNight(n);document.documentElement.dataset.ciTheme=n?"night":"light"}try{localStorage.setItem(KEY,next?"auto":night?"night":"light")}catch{}}
  function toggleMotion(){const off=!motionOff;setMotionOff(off);document.documentElement.dataset.motion=off?"off":"on";try{localStorage.setItem(MOTION_KEY,off?"off":"on")}catch{}}
