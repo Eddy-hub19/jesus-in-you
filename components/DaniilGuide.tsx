@@ -1,5 +1,6 @@
 "use client"
 import GuideVoice from "./GuideVoice"
+import AdventureCheckpoint from "./AdventureCheckpoint"
 import LivingDaniil from "./LivingDaniil"
 import {COMPANION_KEY,COMPANION_EVENT,DAILY_URL,cleanCompanion,companionMood,preferredMoments,type Companion} from "./mascot-daily.mjs"
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent as ReactKeyboardEvent} from "react"
@@ -48,7 +49,7 @@ function nextInvite(path:string,section=""){
 }
 const pose=mascotPose
 function blocked(){
-  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
+  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],[data-adventure-checkpoint],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
 }
 function invitationPref(){try{return localStorage.getItem(INVITE_KEY)||"normal"}catch{return "off"}}
 function invitationCount(){try{return Number(sessionStorage.getItem(INVITE_COUNT)||0)}catch{return 99}}
@@ -175,6 +176,7 @@ export default function DaniilGuide(){
       <header className={s.head}><img src="/img/daniil-white-1.webp" alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>Твой проводник по сайту · {mood.label.toLowerCase()}</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);trigger.current?.focus()}}>×</button></header>
       <div className={s.content}>
         {dialogue?<DaniilDialogue mood={companion.mood} onClose={()=>setDialogue(false)} onSuggestion={()=>{setDialogue(false);setReply(suggestion())}} onNavigate={()=>{setDialogue(false);setOpen(false)}}/>:<>
+        <AdventureCheckpoint compact onNavigate={()=>setOpen(false)}/>
         <button type="button" className={s.dialogueLaunch} onClick={()=>setDialogue(true)}><span>Поговорим?</span><small>Выбери тему · Даниил поможет найти занятие</small></button>
         <div className={s.message} aria-live="polite"><div className={s.scene} key={current.title}><LivingDaniil fallback={pose(current.image)} waveOnView={false} speaking={speaking}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
         <GuideVoice text={current.title+". "+current.text} styleMood={companion.mood} onSpeakingChange={setSpeaking}/>
