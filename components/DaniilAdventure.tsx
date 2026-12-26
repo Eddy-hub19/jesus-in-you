@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from "react"
 import {adventureRoutes,adventureCatalog,getAdventureRoute,selectAdventure,markAdventureStop,resetAdventureRoute,nextAdventureStop,mascotPose,recommendAdventure,personalDraft,togglePersonal,savePersonal,PERSONAL_ROUTE_ID,MAX_PERSONAL_STOPS} from "./mascot-journey.mjs"
 import {COMPANION_KEY,COMPANION_EVENT,cleanCompanion,companionMood,type Companion} from "./mascot-daily.mjs"
 import {useAdventure} from "./useAdventure"
+import {expressionForProgress} from "./mascot-expressions.mjs"
 import LivingDaniil from "./LivingDaniil"
 import GuideVoice from "./GuideVoice"
 import s from "./DaniilGuide.module.css"
@@ -64,7 +65,7 @@ export default function DaniilAdventure(){
     <div className={s.adventureProgress}><progress value={done.length} max={route.stops.length} aria-label="Знакомые разделы"/><span>{done.length}/{route.stops.length}</span></div>
     {reaction&&<p className={s.routeReaction} role="status">{reaction}</p>}
     <div className={s.adventureStage} key={"active-"+(current?.id||"complete")} data-mood={current?.image??6}>
-      <LivingDaniil fallback={mascotPose(current?.image??6)} waveOnView={false} speaking={speaking}/>
+      <LivingDaniil fallback={mascotPose(current?.image??6)} waveOnView={false} speaking={speaking} gesture={reaction?expressionForProgress(complete):undefined}/>
       <div aria-live="polite">
        <small>{complete?"Маршрут завершён":"Остановка "+(currentIndex+1)+" из "+route.stops.length}</small>
        <h3>{complete?"Вот и познакомились!":current?.title}</h3>

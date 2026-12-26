@@ -1,0 +1,9 @@
+export type ExpressionId="hello"|"think"|"encourage"|"celebrate"|"quiet"
+export type Expression={id:ExpressionId;label:string;title:string;text:string;image:number;duration:number;asset:string|null}
+export const expressions:Expression[]
+export function expressionFor(id:unknown):Expression
+export function expressionForMood(mood:unknown):ExpressionId
+export function expressionForPose(pose:unknown):ExpressionId
+export function expressionForAnswer(correct:boolean):ExpressionId
+export function expressionForProgress(completed:boolean):ExpressionId
+export function shouldPlayExpression(input:{permitted:boolean;speaking:boolean;token:string|null;seen:string|null}):boolean

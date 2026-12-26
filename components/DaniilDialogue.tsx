@@ -1,5 +1,6 @@
 "use client"
 import {useState,useRef,useEffect} from "react"
+import {expressionForMood,expressionForPose} from "./mascot-expressions.mjs"
 import LivingDaniil from "./LivingDaniil"
 import GuideVoice from "./GuideVoice"
 import {dialogueScene,dialogueChoose} from "./mascot-dialogue.mjs"
@@ -16,7 +17,7 @@ export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{m
  return <section className={s.dialogue} aria-labelledby="daniil-dialogue-title">
   <div className={s.dialogueToolbar}><button type="button" className={s.guideChip} onClick={onClose}>← Все подсказки</button><button type="button" className={s.guideChip} disabled={step===0} onClick={()=>setHistory(["start"])}>Сначала ↻</button></div>
   <div className={s.dialogueScene} key={id} data-mood={portrait}>
-   <LivingDaniil fallback={mascotPose(portrait)} waveOnView={false} speaking={speaking}/>
+   <LivingDaniil fallback={mascotPose(portrait)} waveOnView={false} speaking={speaking} gesture={step===0?expressionForMood(mood):expressionForPose(portrait)}/>
    <div><small>Даниил</small><h3 id="daniil-dialogue-title" ref={title} tabIndex={-1}>{scene.title}</h3><p>{text}</p></div>
   </div>
   {step>0&&<div className={s.dialogueChoiceBubble}>Ты: {dialogueScene(history[history.length-2]).choices?.find(c=>c.next===id)?.label}</div>}
