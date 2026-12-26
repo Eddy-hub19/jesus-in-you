@@ -1,0 +1,14 @@
+export type QuestOption={id:string;label:string;feedback?:string}
+export type QuestStep={id:string;title:string;kind:"quiz"|"task"|"choice";prompt:string;options?:QuestOption[];correct?:string;hint?:string;feedback?:string;ref?:string;href?:string;linkLabel?:string}
+export type Quest={id:string;title:string;description:string;image:number;steps:QuestStep[]}
+export type QuestState={active:string|null;progress:Record<string,number>}
+export const QUEST_KEY:string
+export const QUEST_URL:string
+export const quests:Quest[]
+export function questById(id:unknown):Quest|null
+export function cleanQuests(raw:unknown):QuestState
+export function startQuest(raw:unknown,id:string):QuestState
+export function pauseQuest(raw:unknown):QuestState
+export function resetQuest(raw:unknown,id:string):QuestState
+export function completedQuestCount(raw:unknown):number
+export function answerQuest(raw:unknown,id:string,stepId:string,answer:string):{state:QuestState;kind:"invalid"|"wrong"|"success";feedback:string}

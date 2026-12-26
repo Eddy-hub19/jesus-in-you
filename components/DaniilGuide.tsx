@@ -7,6 +7,7 @@ import {COMPANION_KEY,COMPANION_EVENT,DAILY_URL,cleanCompanion,companionMood,pre
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent as ReactKeyboardEvent} from "react"
 import {usePathname,useSearchParams} from "next/navigation"
 import {guideFor as baseGuideFor,guideReply,sections,type GuideContext} from "@/lib/guide-context.mjs"
+import {QUEST_URL} from "./mascot-quests.mjs"
 import {mascotContext,mascotSections,autoMomentAllowed,chooseMoment,moments,invitationSide,ADVENTURE_URL,mascotPose} from "./mascot-journey.mjs"
 function guideFor(path:string,section?:string,source?:string):GuideContext {
   const upgraded=mascotContext(path,section,source);if(upgraded)return upgraded
@@ -50,7 +51,7 @@ function nextInvite(path:string,section=""){
 }
 const pose=mascotPose
 function blocked(){
-  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],#daniil-expressions[open],[data-adventure-checkpoint],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
+  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],#daniil-expressions[open],#daniil-quests[open],[data-adventure-checkpoint],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
 }
 function invitationPref(){try{return localStorage.getItem(INVITE_KEY)||"normal"}catch{return "off"}}
 function invitationCount(){try{return Number(sessionStorage.getItem(INVITE_COUNT)||0)}catch{return 99}}
@@ -188,6 +189,7 @@ export default function DaniilGuide(){
         <button type="button" className={s.reset} onClick={()=>setReply(suggestion())}>{reply?"✧ Ещё одна идея":"✧ Даниил, предложи занятие!"}</button>
         <a className={s.support} href={DAILY_URL} onClick={()=>setOpen(false)}>☀ Сегодня с Даниилом · настроить проводника →</a>
         <a className={s.support} href={ADVENTURE_URL} onClick={()=>setOpen(false)}>✧ Путешествия с Даниилом →</a>
+        <a className={s.support} href={QUEST_URL} onClick={()=>setOpen(false)}>Мини-квесты с Даниилом →</a>
         <a className={s.support} href="/#daniil-expressions" onClick={()=>setOpen(false)}>Живой Даниил · попробовать жесты →</a>
         <a className={s.support} href={TOUR_URL} onClick={()=>setOpen(false)}>↻ Начать знакомство с сайтом заново</a>
         <a className={s.support} href={SUPPORT_URL} onClick={()=>setOpen(false)}>🛟 Техподдержка · написать Даниилу →</a>

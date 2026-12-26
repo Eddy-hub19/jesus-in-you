@@ -5,6 +5,7 @@ import MascotGreeting from "./MascotGreeting"
 import DaniilAdventure from "./DaniilAdventure"
 import DaniilToday from "./DaniilToday"
 import DaniilExpressions from "./DaniilExpressions"
+import DaniilQuests from "./DaniilQuests"
 import {DIALOGUE_EVENT} from "./mascot-dialogue.mjs"
 import {cleanShortcuts,shortcutOptions,SHORTCUT_KEY} from "./activity-tools.mjs"
 import s from "./DaniilGuide.module.css"
@@ -21,6 +22,7 @@ export default function DaniilMoment(){
       {shortcuts.length>0&&<details style={{marginTop:10}}><summary>Мои быстрые ссылки</summary><div className={s.momentActions}>{shortcuts.map(id=>{const link=shortcutOptions.find(o=>o.id===id);return link?<a key={id} href={link.href}>{link.label}</a>:null})}<a href="/activities?view=creative">Настроить</a></div></details>}
     </div>
     <DaniilToday/>
+    <DaniilQuests/>
     <DaniilAdventure/>
     <DaniilExpressions/>
   </section>
