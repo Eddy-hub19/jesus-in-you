@@ -5,6 +5,7 @@ import ScriptureChallenge from "./ScriptureChallenge"
 import CreativeWorkshop from "./CreativeWorkshop"
 import DaniilPlay from "./DaniilPlay"
 import DaniilGarden from "./DaniilGarden"
+import LanternGame from "./LanternGame"
 import ParableGame from "./ParableGame"
 import LivingDaniil from "./LivingDaniil"
 import {gameHints,GARDEN_URL} from "./play-world.mjs"
@@ -32,11 +33,11 @@ function MemoryGame({done}:{done:Done}){
  return <><p className={s.meta}>Найдено пар: {matched.length} из {n}</p><h3>Найди героя и связанный с ним образ</h3><div className={s.memory}>{order.map((i,pos)=>{const found=matched.includes(i%n),visible=found||open.includes(i);return <button key={i} className={found?s.correct:visible?s.revealed:""} disabled={found||open.includes(i)||open.length===2} aria-label={visible?(i<n?pairs[i%n].name:pairs[i%n].symbol):"Закрытая карточка "+(pos+1)} onClick={()=>flip(i)}>{visible?(i<n?pairs[i%n].name:pairs[i%n].symbol):"✦"}</button>})}</div><p role="status">{note||"Открой две карточки."}</p>{open.length===2&&<button onClick={()=>setOpen([])}>Следующая попытка</button>}{matched.length===n&&<div className={s.feedback}><strong>Все пары найдены!</strong><button onClick={()=>{setOrder(shuffle(order));setOpen([]);setMatched([]);setNote("")}}>Играть снова</button></div>}</>
 }
 export default function ActivityHub({initialView,initialGame}:{initialView:"games"|"creative"|"garden";initialGame?:string}){
- const [game,setGame]=useState<ActivityId|null>(allTasks.find(g=>g.id===initialGame)?.id||null)
+ const [game,setGame]=useState<ActivityId|"lanterns"|null>(initialGame==="lanterns"?"lanterns":allTasks.find(g=>g.id===initialGame)?.id||null)
  const [progress,setProgress]=useState<Progress>({games:[],dates:[]}),[today,setToday]=useState(""),[message,setMessage]=useState(""),[hint,setHint]=useState(false),[reaction,setReaction]=useState(0)
  const panel=useRef<HTMLElement>(null)
  useEffect(()=>{
-  if(initialGame&&allTasks.some(g=>g.id===initialGame))requestAnimationFrame(()=>panel.current?.scrollIntoView({block:"start"}))
+  if(initialGame==="lanterns"||initialGame&&allTasks.some(g=>g.id===initialGame))requestAnimationFrame(()=>panel.current?.scrollIntoView({block:"start"}))
   setToday(dateKey())
   function read(){try{setProgress(cleanProgress(JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}")))}catch{}}
   function sync(e:StorageEvent){if(e.key===PROGRESS_KEY||e.key===null)read()}
@@ -44,7 +45,7 @@ export default function ActivityHub({initialView,initialGame}:{initialView:"game
   const t=setInterval(()=>setToday(dateKey()),60000)
   return()=>{clearInterval(t);removeEventListener("storage",sync)}
  },[])
- function select(id:ActivityId){setGame(id);setMessage("");setHint(false);requestAnimationFrame(()=>{panel.current?.scrollIntoView({block:"start"});panel.current?.focus({preventScroll:true})})}
+ function select(id:ActivityId|"lanterns"){setGame(id);setMessage("");setHint(false);requestAnimationFrame(()=>{panel.current?.scrollIntoView({block:"start"});panel.current?.focus({preventScroll:true})})}
  function done(id:ActivityId){
   let base=progress
   try{const saved=cleanProgress(JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}"));base=cleanProgress({games:[...base.games,...saved.games],dates:[...base.dates,...saved.dates]})}catch{}
@@ -59,8 +60,16 @@ export default function ActivityHub({initialView,initialGame}:{initialView:"game
  {initialView==="creative"?<CreativeWorkshop/>:initialView==="garden"?<DaniilGarden/>:<>
  <DaniilPlay progress={progress} onPlay={select}/>
  {task&&<section className={s.daily}><div><span className={s.meta}>Вызов дня</span><h2>{task.title}</h2><p>{progress.dates.includes(today)?"Сегодня уже выполнено. Можно сыграть снова!":task.text}</p></div><button onClick={()=>select(task.id)}>{progress.dates.includes(today)?"✓ Повторить":"Принять вызов →"}</button></section>}
- <div className={s.grid}>{allTasks.map(g=><button className={s.tile} key={g.id} onClick={()=>select(g.id)} aria-pressed={game===g.id}><span className={s.glyph} aria-hidden="true">{symbols[g.id]}</span><strong>{g.title}</strong><span>{descriptions[g.id]}</span><span className={s.tileLink}>Играть →</span></button>)}</div>
- {game&&<section className={s.panel} aria-labelledby="activity-game-title" tabIndex={-1} ref={panel} data-play-focused><div className={s.heading}><h2 id="activity-game-title">{allTasks.find(g=>g.id===game)?.title}</h2><button onClick={()=>{setGame(null);setMessage("");setHint(false)}}>Закрыть игру</button></div><div className={s.gameCompanion}><LivingDaniil fallback="/img/daniil-wave-still.webp" gesture="hello" gestureKey={game} waveOnView={false}/><div><button type="button" aria-expanded={hint} onClick={()=>setHint(x=>!x)}>{hint?"Скрыть подсказку":"Даниил, помоги с игрой"}</button>{hint&&<p role="status">{gameHints[game]}</p>}</div></div>{game==="person"?<PersonGame done={done}/>:game==="memory"?<MemoryGame done={done}/>:game==="parable"?<ParableGame done={done}/>:game==="reference"||game==="speaker"?<ScriptureChallenge key={game} mode={game} done={done}/>:<SequenceGame key={game} mode={game} done={done}/>} {message&&<div className={s.celebrate} role="status"><LivingDaniil fallback="/img/daniil-celebrate.webp" gesture="celebrate" gestureKey={reaction} waveOnView={false}/><p>{message}</p></div>}</section>}
+ <div className={s.grid}>
+ <button type="button" className={s.tile} onClick={()=>select("lanterns")} aria-pressed={game==="lanterns"}>
+   <span className={s.glyph} aria-hidden="true">☾</span><strong>Фонарики Даниила</strong>
+   <span>Повтори узор огней по памяти</span><span className={s.tileLink}>Играть →</span>
+ </button>
+ {allTasks.map(g=><button className={s.tile} key={g.id} onClick={()=>select(g.id)} aria-pressed={game===g.id}><span className={s.glyph} aria-hidden="true">{symbols[g.id]}</span><strong>{g.title}</strong><span>{descriptions[g.id]}</span><span className={s.tileLink}>Играть →</span></button>)}</div>
+ {game&&<section className={s.panel} aria-labelledby="activity-game-title" tabIndex={-1} ref={panel} data-play-focused><div className={s.heading}><h2 id="activity-game-title">{game==="lanterns"?"Фонарики Даниила":allTasks.find(g=>g.id===game)?.title}</h2><button onClick={()=>{setGame(null);setMessage("");setHint(false)}}>Закрыть игру</button></div>
+ {game==="lanterns"?<LanternGame/>:<>
+ <div className={s.gameCompanion}><LivingDaniil fallback="/img/daniil-wave-still.webp" gesture="hello" gestureKey={game} waveOnView={false}/><div><button type="button" aria-expanded={hint} onClick={()=>setHint(x=>!x)}>{hint?"Скрыть подсказку":"Даниил, помоги с игрой"}</button>{hint&&<p role="status">{gameHints[game]}</p>}</div></div>{game==="person"?<PersonGame done={done}/>:game==="memory"?<MemoryGame done={done}/>:game==="parable"?<ParableGame done={done}/>:game==="reference"||game==="speaker"?<ScriptureChallenge key={game} mode={game} done={done}/>:<SequenceGame key={game} mode={game} done={done}/>}
+ </>} {message&&<div className={s.celebrate} role="status"><LivingDaniil fallback="/img/daniil-celebrate.webp" gesture="celebrate" gestureKey={reaction} waveOnView={false}/><p>{message}</p></div>}</section>}
  <section className={s.panel}><h2>Моя коллекция достижений</h2><p>Значки отмечают участие в играх, а не духовную ценность человека. Сохраняются на этом устройстве.</p><div className={s.badges}>{allTasks.map(g=><div key={g.id} className={progress.games.includes(g.id)?s.earned:s.locked}><span aria-hidden="true">{progress.games.includes(g.id)?"✦":"○"}</span><strong>{g.title}</strong><small>{progress.games.includes(g.id)?"Получен":"Ещё не получен"}</small></div>)}</div></section>
  <section className={s.panel}><h2>Продолжим путь?</h2><div className={s.actions}><a href={GARDEN_URL}>Сад добра →</a><a href="/#daniil-quests">Мини-квесты →</a><a href="/?quiz=open">Библейская викторина →</a><a href="/bible-journey">Библейское путешествие →</a><a href="/verse-memory">Запоминание стихов →</a><a href="/bible">Открыть Библию →</a></div></section>
  </>}
