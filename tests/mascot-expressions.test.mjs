@@ -1,0 +1,23 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {expressions,expressionFor,expressionForMood,expressionForPose,expressionForAnswer,expressionForProgress,shouldPlayExpression} from "../components/mascot-expressions.mjs"
+test("Daniil expressions are distinct local, finite gestures with original poses",()=>{
+ assert.equal(expressions.length,5)
+ assert.equal(new Set(expressions.map(e=>e.id)).size,5)
+ assert.equal(new Set(expressions.map(e=>e.image)).size,5)
+ for(const e of expressions){assert.ok(e.duration>0&&e.duration<=2500);assert.ok(e.title&&e.label&&e.text);assert.ok(e.asset===null||e.asset.startsWith("/img/"))}
+ assert.equal(expressionFor("unknown").id,"hello")
+ assert.equal(expressionForMood("calm"),"quiet");assert.equal(expressionForMood("friendly"),"hello");assert.equal(expressionForMood("energetic"),"celebrate")
+ assert.equal(expressionForPose(4),"think");assert.equal(expressionForPose(3),"encourage")
+ assert.equal(expressionForAnswer(false),"encourage");assert.equal(expressionForAnswer(true),"celebrate")
+ assert.equal(expressionForProgress(false),"encourage");assert.equal(expressionForProgress(true),"celebrate")
+})
+test("gesture needs motion permission and a new explicit token; speech prevents competition",()=>{
+ const base={permitted:true,speaking:false,token:"hello:1",seen:null}
+ assert.equal(shouldPlayExpression(base),true)
+ assert.equal(shouldPlayExpression({...base,permitted:false}),false)
+ assert.equal(shouldPlayExpression({...base,speaking:true}),false)
+ assert.equal(shouldPlayExpression({...base,token:null}),false)
+ assert.equal(shouldPlayExpression({...base,seen:"hello:1"}),false)
+ assert.equal(shouldPlayExpression({...base,seen:"hello:1",token:"hello:2"}),true)
+})
