@@ -106,32 +106,75 @@ export const adventureRoutes=[
   stop("gallery","Галерея служения","Посмотри фотографии настоящих встреч и моментов служения.","Открыть галерею","/gallery",1),
   stop("community","Слово ободрения","Почитай свидетельства сообщества. Если хочешь, поделись своим — публикации проверяются.","Свидетельства сообщества","/community-testimonies",3)]}
 ]
-const routeById=id=>adventureRoutes.find(r=>r.id===id)
+// A personal walk uses public destinations only. Existing route IDs and progress
+// remain compatible with v5/v6; personal progress is isolated from built-in routes.
+export const ADVENTURE_EVENT="ci-daniil-adventure-change"
+export const PERSONAL_ROUTE_ID="personal"
+export const adventureCatalog=[...adventureRoutes.flatMap(r=>r.stops),
+ stop("audio","Послушаем Слово","Открой аудио-Библию и выбери удобный темп. Без обязательной озвучки.","Аудио-Библия","/audio-bible",2),
+ stop("sermons","Время послушать Слово","Познакомься с доступными проповедями и выбери подходящую тему.","Проповеди","/sermons",4),
+ stop("books","На книжной полке","Открой доступные книги и сохрани то, к чему хочется вернуться.","Книги","/books",4),
+ stop("timeline","История служения","Познакомься с хронологией и материалами о служении.","История служения","/ministry-hub#timeline",1),
+ stop("blog","Читаем новые материалы","Выбери публикацию в блоге или открой Telegram-ленту.","Блог","/blog",2),
+ stop("contact","Связаться с Даниилом","Здесь можно написать служителю или обратиться за помощью по сайту.","Контакты","/contact",0)
+]
+export const MAX_PERSONAL_STOPS=4
+export function cleanPersonal(raw){
+ return Array.isArray(raw)?[...new Set(raw.filter(id=>typeof id==="string"&&adventureCatalog.some(s=>s.id===id)))].slice(0,MAX_PERSONAL_STOPS):[]
+}
+function personalRoute(ids){return {id:PERSONAL_ROUTE_ID,title:"Моё путешествие",description:"Твои выбранные остановки",image:5,stops:cleanPersonal(ids).map(id=>adventureCatalog.find(s=>s.id===id))}}
+function routeById(id,custom=[]){return id===PERSONAL_ROUTE_ID&&custom.length?personalRoute(custom):adventureRoutes.find(r=>r.id===id)}
 export function cleanAdventure(raw){
  const value=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{}
+ const custom=cleanPersonal(value.custom),routes=custom.length?[...adventureRoutes,personalRoute(custom)]:adventureRoutes
  const progress={}
- for(const route of adventureRoutes){
+ for(const route of routes){
   const entries=value.progress?.[route.id]
   if(Array.isArray(entries))progress[route.id]=route.stops.map(s=>s.id).filter(id=>entries.includes(id))
  }
- return {route:routeById(value.route)?.id??null,progress}
+ return {route:routeById(value.route,custom)?.id??null,progress,...(custom.length?{custom}:{})}
+}
+export function getAdventureRoute(raw,id){const value=cleanAdventure(raw);return routeById(id===undefined?value.route:id,value.custom||[])||null}
+export function recommendAdventure(interest){return interest==="word"||interest==="learning"?"word":interest==="play"?"play":interest==="community"?"create":"discover"}
+export function personalDraft(raw,interest){
+ const value=cleanAdventure(raw)
+ const suggestions=interest==="word"?["daily","bible","audio","prayer"]:interest==="learning"?["bible","books","sermons","themes"]:interest==="play"?["quiz","games","workshop"]:interest==="community"?["community","prayer","story"]:["about","faith","story"]
+ return value.custom||cleanPersonal(suggestions)
+}
+export function togglePersonal(raw,id){const current=cleanPersonal(raw);if(!adventureCatalog.some(s=>s.id===id))return current;return current.includes(id)?current.filter(x=>x!==id):current.length<MAX_PERSONAL_STOPS?[...current,id]:current}
+export function savePersonal(raw,ids){
+ const value=cleanAdventure(raw),custom=cleanPersonal(ids)
+ if(!custom.length)return value
+ return cleanAdventure({...value,custom,route:PERSONAL_ROUTE_ID})
 }
 export function selectAdventure(raw,id){
  const value=cleanAdventure(raw)
- return {...value,route:routeById(id)?.id??null}
+ return {...value,route:routeById(id,value.custom||[])?.id??null}
 }
 export function markAdventureStop(raw,routeId,stopId){
- const value=cleanAdventure(raw),route=routeById(routeId)
+ const value=cleanAdventure(raw),route=routeById(routeId,value.custom||[])
  if(!route||!route.stops.some(s=>s.id===stopId))return value
  return cleanAdventure({...value,progress:{...value.progress,[routeId]:[...(value.progress[routeId]||[]),stopId]}})
 }
 export function resetAdventureRoute(raw,routeId){
  const value=cleanAdventure(raw)
- if(!routeById(routeId))return value
+ if(!routeById(routeId,value.custom||[]))return value
  return {...value,progress:{...value.progress,[routeId]:[]}}
 }
-export function nextAdventureStop(route,progress){
- return route.stops.findIndex(s=>!(progress[route.id]||[]).includes(s.id))
+export function nextAdventureStop(route,progress){return route.stops.findIndex(s=>!(progress[route.id]||[]).includes(s.id))}
+// Match only the actual route destinations; queries identify specific activities.
+// This does not read page content, record visits, or automatically mark progress.
+export function matchAdventureStop(route,location){
+ if(!route||typeof location!=="string"||!location.startsWith("/")||location.startsWith("//"))return null
+ let here;try{here=new URL(location,"https://local.invalid")}catch{return null}
+ return route.stops.find(s=>{
+  const target=new URL(s.href,"https://local.invalid")
+  if(target.pathname!==here.pathname)return false
+  if([...target.searchParams].some(([k,v])=>here.searchParams.get(k)!==v))return false
+  if(target.pathname==="/activities"&&!target.searchParams.has("view")&&here.searchParams.get("view")==="creative")return false
+  if(target.hash&&target.hash!==here.hash)return false
+  return true
+ })||null
 }
 export function mascotPose(image){
  return image===6?"/img/daniil-celebrate.webp":"/academy/mentor-"+Math.max(0,Math.min(5,image))+".webp"
