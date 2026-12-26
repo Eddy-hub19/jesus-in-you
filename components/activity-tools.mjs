@@ -43,7 +43,7 @@ export const dailyTasks=[
  {id:"timeline",title:"Порядок событий",text:"Пройдись по библейской истории."},
  {id:"memory",title:"Найди пару",text:"Запомни людей и их образы."}
 ]
-export const extraTasks=[{id:"reference",title:"Где написано?",text:"Узнай книгу по фрагменту Писания."},{id:"speaker",title:"Кто сказал?",text:"Угадай, кому принадлежат слова."}]
+export const extraTasks=[{id:"reference",title:"Где написано?",text:"Узнай книгу по фрагменту Писания."},{id:"speaker",title:"Кто сказал?",text:"Угадай, кому принадлежат слова."},{id:"parable",title:"Узнай притчу",text:"Вспомни истории, которые рассказывал Иисус."}]
 export const allTasks=[...dailyTasks,...extraTasks]
 export function dailyTask(key){
  const sum=[...key].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0)|0,0)>>>0

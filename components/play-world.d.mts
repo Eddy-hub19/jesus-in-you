@@ -1,0 +1,22 @@
+import type {ActivityId} from "./activity-tools.mjs"
+export type PlayStyle="detective"|"memory"|"journey"|"creative"
+export type PlayPrefs={style:PlayStyle}
+export const PLAY_KEY:string
+export const GARDEN_KEY:string
+export const GARDEN_URL:string
+export const PLAY_URL:string
+export const playStyles:{id:PlayStyle;label:string;description:string;image:number;games:ActivityId[]}[]
+export function cleanPlay(raw:unknown):PlayPrefs
+export function playRecommendation(raw:unknown,progress:unknown):{id:ActivityId|null;title:string;text:string;href:string;image:number}
+export const gameHints:Record<ActivityId,string>
+export const parables:{id:string;question:string;choices:string[];answer:string;hint:string;detail:string;ref:string;href:string}[]
+export function parableAnswer(id:string,answer:string):{correct:boolean;answer:string;detail:string;href:string;ref:string}|null
+export type Plant={id:string;label:string;icon:string;idea:string;unlock?:"game"|"quest"}
+export type Plot={id:string;stage:0|1|2}
+export type GardenState={plots:(Plot|null)[]}
+export const plants:Plant[]
+export const PLOT_COUNT:number
+export function availablePlants(progress:unknown,questState:unknown):Plant[]
+export function cleanGarden(raw:unknown):GardenState
+export function gardenAction(raw:unknown,index:number,action:"plant"|"water",seedId?:string,allowedIds?:string[]):{state:GardenState;kind:"invalid"|"planted"|"sprout"|"bloom"}
+export function gardenCounts(raw:unknown):{planted:number;blooming:number}
