@@ -1,0 +1,22 @@
+.game{display:grid;gap:12px;min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.95rem}
+.game .row button:first-child{background:var(--peach);border-color:var(--accent);color:var(--ink)}
+.sky{isolation:isolate;position:relative;overflow:hidden;padding:14px clamp(8px,3vw,26px) 18px;border-radius:22px;background:radial-gradient(ellipse at 75% 100%,#e89279,transparent 58%),linear-gradient(#121b42,#464683 68%,#af7899);display:grid;gap:14px;color:#fff}
+.hills{position:absolute;inset:auto 0 0;width:100%;height:50%;z-index:-1}
+.stars,.sequence,.lights{display:flex;justify-content:center;align-items:center;gap:clamp(4px,1vw,12px)}
+.stars{color:#858fb6;gap:20px;font-size:1.28rem;line-height:1}
+.stars [data-lit=true]{color:#ffdc79;text-shadow:0 0 12px #ffd276}
+.host{display:grid;grid-template-columns:clamp(70px,19vw,134px) 1fr;gap:10px;align-items:center;max-width:530px;margin:auto;width:100%}
+.host>div:first-child{background:#ffdfaf;border:3px solid #fff4d8;border-radius:50%;overflow:hidden}
+.bubble{font-weight:600;line-height:1.4;font-size:clamp(.88rem,2.4vw,1.08rem);color:#182045;background:#fff9eb;padding:12px 14px;border-radius:18px 18px 18px 4px;overflow-wrap:anywhere}
+.sequence span{border:2px solid #929ac4;background:#151e41;color:#b9c3e6;border-radius:12px;display:grid;place-items:center;aspect-ratio:1;width:min(14%,52px);font-size:clamp(1.25rem,5vw,2rem);line-height:1}
+.sequence [data-current=true]{border-color:#ffdc79;box-shadow:0 3px #ffdc79}
+.lights{width:min(100%,520px);margin:auto;align-items:stretch}
+.game .sky .lights button{display:grid;justify-items:center;gap:6px;flex:1;min-width:0;padding:10px 0 7px;background:#111b3ee8;border:2px solid #8791b5;color:white;opacity:1;font-size:clamp(.7rem,2vw,.95rem);overflow-wrap:anywhere;touch-action:manipulation}
+.glass{width:min(70%,65px);aspect-ratio:1/1.12;display:grid;place-items:center;color:#182344;font-size:clamp(1.4rem,6vw,2.4rem);line-height:1;border:2px solid #ffefd2;border-radius:48% 48% 32% 32%;box-shadow:0 0 16px #ffdf8944,inset 0 -7px #3d203821}
+.game .lights button:disabled .glass{box-shadow:none;filter:saturate(.6)}
+.game .sky .lights button[data-wrong=true]{border-style:dashed;border-color:#ff9e92}
+.game .sky .lights button:is([data-hint=true],:focus-visible,:enabled:hover){border-color:#ffdc79;background:#35345e}
+.game .sky .lights button:focus-visible{outline:2px solid white;outline-offset:1px}
+.game a{color:var(--accent-ink)}
+@media(max-width:480px){.row{font-size:.84rem}.bubble{padding:10px}.sky{gap:10px}.row button{flex:auto}}
