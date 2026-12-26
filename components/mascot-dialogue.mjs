@@ -11,7 +11,7 @@ export const scenes={
  community:{title:"Мы можем поддерживать друг друга",text:"Хочешь почитать свидетельство, попросить молитвы или познакомиться с сообществом?",image:3,choices:[
   {label:"Молитва",next:"prayer"},{label:"Свидетельства",next:"testimonies"},{label:"Общение в сообществе",next:"space"}]},
  play:{title:"Принимаешь дружеский вызов?",text:"Давай потренируем память, откроем новую главу или создадим что-нибудь красивое.",image:6,choices:[
-  {label:"Найти, где написано",next:"reference"},{label:"Угадать, кто сказал",next:"speaker"},{label:"Создать открытку",next:"creative"},{label:"Мини-квесты с Даниилом",next:"quests"},{label:"Все игры",next:"games"}]},
+  {label:"Найти, где написано",next:"reference"},{label:"Угадать, кто сказал",next:"speaker"},{label:"Создать открытку",next:"creative"},{label:"Мини-квесты с Даниилом",next:"quests"},{label:"Узнать притчу",next:"parable"},{label:"Вырастить сад",next:"garden"},{label:"Все игры",next:"games"}]},
  help:{title:"Давай разберёмся",text:"Выбирай: найти материал, настроить внешний вид или обратиться за личной помощью.",image:2,choices:[
   {label:"Не могу найти материал",next:"search"},{label:"Настроить оформление",next:"design"},{label:"Сообщить о проблеме",next:"support"}]},
  story:{title:"Познакомимся поближе",text:"Здесь собраны личные свидетельства Даниила. Читай в удобном темпе.",image:1,link:{label:"Мои свидетельства",href:"/my-testimonies"}},
@@ -27,6 +27,8 @@ export const scenes={
  speaker:{title:"Чей это голос в Писании?",text:"Угадай, кому принадлежат слова, и прочитай их в контексте.",image:5,link:{label:"Играть: кто сказал?",href:"/activities?game=speaker"}},
  creative:{title:"Давай сотворим красоту",text:"В мастерской можно оформить открытку и поэкспериментировать с оформлением.",image:5,link:{label:"Открыть мастерскую",href:"/activities?view=creative"}},
  quests:{title:"Пройдём квест вместе!",text:"Выбери библейские вопросы, знакомство с разделами или маленькие дела любви. Можно продолжить позже.",image:6,link:{label:"Мини-квесты",href:"/#daniil-quests"}},
+ parable:{title:"Вспомним истории Иисуса",text:"Отвечай на вопросы о притчах, пользуйся подсказками и открывай отрывки Писания.",image:4,link:{label:"Узнай притчу",href:"/activities?game=parable"}},
+ garden:{title:"Посадим цветок?",text:"В саду можно выращивать растения в своём темпе. Они не вянут, а выбор сохраняется в браузере.",image:3,link:{label:"Открыть сад добра",href:"/activities?view=garden"}},
  games:{title:"Пора поиграть!",text:"Выбери любую библейскую игру. Ошибаться можно, здесь ценится практика.",image:6,link:{label:"Игровая зона",href:"/activities"}},
  search:{title:"Найдём нужный материал",text:"Поиск помогает найти статьи, книги, темы и другие разделы сайта.",image:2,link:{label:"Поиск по сайту",href:"/search"}},
  design:{title:"Твой сайт, твои цвета",text:"Меняй личное оформление без изменения сайта для других людей.",image:5,link:{label:"Творческая мастерская",href:"/activities?view=creative"}},

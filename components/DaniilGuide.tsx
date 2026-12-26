@@ -51,7 +51,7 @@ function nextInvite(path:string,section=""){
 }
 const pose=mascotPose
 function blocked(){
-  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],#daniil-expressions[open],#daniil-quests[open],[data-adventure-checkpoint],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
+  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],#daniil-expressions[open],#daniil-quests[open],[data-play-focused],[data-adventure-checkpoint],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
 }
 function invitationPref(){try{return localStorage.getItem(INVITE_KEY)||"normal"}catch{return "off"}}
 function invitationCount(){try{return Number(sessionStorage.getItem(INVITE_COUNT)||0)}catch{return 99}}
@@ -190,6 +190,8 @@ export default function DaniilGuide(){
         <a className={s.support} href={DAILY_URL} onClick={()=>setOpen(false)}>☀ Сегодня с Даниилом · настроить проводника →</a>
         <a className={s.support} href={ADVENTURE_URL} onClick={()=>setOpen(false)}>✧ Путешествия с Даниилом →</a>
         <a className={s.support} href={QUEST_URL} onClick={()=>setOpen(false)}>Мини-квесты с Даниилом →</a>
+        <a className={s.support} href="/activities#daniil-play" onClick={()=>setOpen(false)}>Играть с Даниилом →</a>
+        <a className={s.support} href="/activities?view=garden" onClick={()=>setOpen(false)}>Сад добра →</a>
         <a className={s.support} href="/#daniil-expressions" onClick={()=>setOpen(false)}>Живой Даниил · попробовать жесты →</a>
         <a className={s.support} href={TOUR_URL} onClick={()=>setOpen(false)}>↻ Начать знакомство с сайтом заново</a>
         <a className={s.support} href={SUPPORT_URL} onClick={()=>setOpen(false)}>🛟 Техподдержка · написать Даниилу →</a>

@@ -28,7 +28,7 @@ test("all game quotations are exact excerpts from the licensed Bible and answer 
  assert.equal(ids.size,10)
 })
 test("two new achievements do not alter the existing daily challenge rotation or past badges",()=>{
- assert.equal(allTasks.length,6);assert.equal(dailyTasks.length,4)
+ assert.equal(allTasks.length,7);assert.equal(dailyTasks.length,4)
  let p=cleanProgress({games:["person","memory"],dates:["2026-12-25"]})
  p=completeProgress(p,"reference","2026-12-26")
  p=completeProgress(p,"speaker","2026-12-26")
