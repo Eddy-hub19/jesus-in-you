@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
+import PersonalAlbumPreview from "@/components/PersonalPhotoAlbums"
 import Story from "@/components/Story"
 import ReadingHeading from "@/components/ReadingHeading"
 import { getTexts } from "@/lib/texts"
@@ -15,5 +16,6 @@ export default async function AboutPage() {
       <Story text={about || ""}/>
       <a className="textlink" href="/ministry">Моё служение →</a>
     </article>
+    <PersonalAlbumPreview context="about"/>
   </div></section></main><Footer base="/"/><MainScript/></>
 }
