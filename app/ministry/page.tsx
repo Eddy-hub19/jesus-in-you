@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Footer, Header, Sprite } from "@/components/Chrome"
+import PersonalAlbumPreview from "@/components/PersonalPhotoAlbums"
 import Story from "@/components/Story"
 import ReadingHeading from "@/components/ReadingHeading"
 import { getMinistryPhotos } from "@/lib/cards"
@@ -32,6 +33,7 @@ export default async function MinistryPage() {
           <ReadingHeading title={texts.ministry_title} label="Христос в тебе · Служение" back="/#ministry" backLabel="На главную"/>
           <Story text={texts.ministry_text} />
         </section>
+        <PersonalAlbumPreview context="ministry"/>
         {photos && photos.length > 0 && <section aria-labelledby="gallery-title" className="ministry-page__section">
           <h2 id="gallery-title">Фотографии служения</h2>
           <div className="ministry-page__gallery">{photos.map((p, index) =>

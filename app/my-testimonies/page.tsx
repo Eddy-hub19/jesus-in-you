@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import PersonalAlbumPreview from "@/components/PersonalPhotoAlbums"
 import PersonalTestimonyLibrary from "@/components/PersonalTestimonyLibrary"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 
@@ -31,5 +32,6 @@ export default function MyTestimonies() {
     <a className="textlink" href="/#daniels-testimonies">← На главную</a>
     <div className="sec-head"><div><h1>Мои свидетельства<span className="dot">.</span></h1><p>Истории о жизни с Богом</p></div></div>
     <PersonalTestimonyLibrary entries={personalTestimonies}/>
+    <PersonalAlbumPreview context="testimonies"/>
   </div></section></main><Footer base="/"/><MainScript/></>
 }

@@ -10,6 +10,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { MaterialActions, SavedMaterials } from "@/components/MinistryTools"
+import PersonalAlbumPreview from "@/components/PersonalPhotoAlbums"
 import MinistryGallery from "@/components/MinistryGallery"
 import MinistryLibrary, { type LibraryItem } from "@/components/MinistryLibrary"
 import { getMinistryPhotos } from "@/lib/cards"
@@ -138,7 +139,7 @@ export default async function MinistryHub({ searchParams }: { searchParams: Prom
       <p><a className="textlink" href="/media?category=Проповеди">{t.all} →</a></p>
     </section>
     <section id="timeline" className="hub-section"><MinistryTimeline lang={lang}/></section>
-    <section id="gallery" className="hub-section"><h2>{t.gallery}</h2>{photos?.length ? <MinistryGallery photos={photos.map((p,i) => ({src:p.url,alt:t.gallery + " " + (i+1),download:"/api/download/gallery/"+i}))} lang={lang}/> : <p>{t.empty}</p>}</section>
+    <section id="gallery" className="hub-section"><h2>{t.gallery}</h2>{lang === "ru" ? <PersonalAlbumPreview context="ministry"/> : <a className="textlink" href="/gallery">{t.gallery} →</a>}{photos?.length ? <MinistryGallery photos={photos.map((p,i) => ({src:p.url,alt:t.gallery + " " + (i+1),download:"/api/download/gallery/"+i}))} lang={lang}/> : <p>{t.empty}</p>}</section>
     <section id="events" className="hub-section"><h2>{t.events}</h2>
       {query.notice && <p role="status">{query.notice === "saved" ? "Событие сохранено." : query.notice === "invalid" ? "Проверьте поля и HTTPS-ссылку." : "Не удалось сохранить событие."}</p>}
       {upcoming.length ? <ul className="hub-list">{upcoming.map(e=><li key={e.id}><h3>{e.title}</h3><p>{dateText(e.date,lang)} {e.time && "· " + e.time} {e.place && "· " + e.place}</p>{e.description && <p>{e.description}</p>}<CalendarButton event={e} lang={lang}/>{safeUrl(e.url) && <a className="textlink" href={safeUrl(e.url)} rel="noopener noreferrer" target="_blank">{t.open} ↗</a>}</li>)}</ul> : <p>{t.empty}</p>}
