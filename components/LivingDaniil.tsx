@@ -2,20 +2,18 @@
 
 import {useCallback,useEffect,useRef,useState} from "react"
 import {canAnimateMascot} from "./mascot-journey.mjs"
+import {expressionFor,shouldPlayExpression,type ExpressionId} from "./mascot-expressions.mjs"
 import s from "./DaniilGuide.module.css"
 
 const MOTION_QUERY="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
-const STILL="/img/daniil-wave-still.webp"
-const WAVE="/img/daniil-wave.gif"
-
-// The animated image is requested only after this portrait is actually visible
-// and the visitor's device and settings permit motion. No autoplay audio.
-export default function LivingDaniil({fallback,interactive=false,speaking=false,waveOnView=true,className=""}:{fallback:string;interactive?:boolean;speaking?:boolean;waveOnView?:boolean;className?:string}){
+// GIF assets are requested only after the portrait is visible and motion is allowed.
+// Every gesture is finite; text and the selected original pose also work without motion.
+export default function LivingDaniil({fallback,interactive=false,speaking=false,waveOnView=true,className="",gesture,gestureKey=0}:{fallback:string;interactive?:boolean;speaking?:boolean;waveOnView?:boolean;className?:string;gesture?:ExpressionId;gestureKey?:number|string}){
  const element=useRef<HTMLDivElement>(null)
  const [enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[pageVisible,setPageVisible]=useState(false)
- const [playing,setPlaying]=useState(false),[loaded,setLoaded]=useState(false)
- const seen=useRef(false),timer=useRef<number|undefined>(undefined)
- const stop=useCallback(()=>{if(timer.current!==undefined)window.clearTimeout(timer.current);timer.current=undefined;setPlaying(false);setLoaded(false)},[])
+ const [motion,setMotion]=useState<{id:ExpressionId;sequence:number}|null>(null),[loaded,setLoaded]=useState(false)
+ const seen=useRef<string|null>(null),timer=useRef<number|undefined>(undefined),sequence=useRef(0)
+ const stop=useCallback(()=>{if(timer.current!==undefined)window.clearTimeout(timer.current);timer.current=undefined;setMotion(null);setLoaded(false)},[])
  useEffect(()=>{
   const media=window.matchMedia(MOTION_QUERY)
   const update=()=>{setEnabled(media.matches&&document.documentElement.dataset.motion==="on");setPageVisible(!document.hidden)}
@@ -27,27 +25,33 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   return()=>{observer.disconnect();intersection?.disconnect();media.removeEventListener("change",update);document.removeEventListener("visibilitychange",update)}
  },[])
  const permitted=canAnimateMascot({enabled,visible,pageVisible})
- const play=useCallback(()=>{
-  if(!permitted||playing)return
-  setPlaying(true);setLoaded(false)
-  // If the image fails or the network is slow, return to the still.
-  timer.current=window.setTimeout(stop,6500)
- },[permitted,playing,stop])
+ const active=permitted&&!speaking?motion:null
+ const data=active?expressionFor(active.id):null
+ const play=useCallback((id:ExpressionId)=>{
+  if(!permitted||speaking)return
+  if(timer.current!==undefined)window.clearTimeout(timer.current)
+  setLoaded(false);setMotion({id,sequence:++sequence.current})
+  const e=expressionFor(id)
+  timer.current=window.setTimeout(stop,e.asset?6500:e.duration)
+ },[permitted,speaking,stop])
+ const desired=gesture||(waveOnView?"hello":null)
+ const token=desired?desired+":"+gestureKey:null
  useEffect(()=>{
-  if(!permitted){stop();return}
-  if(waveOnView&&!seen.current){seen.current=true;play()}
- },[permitted,play,stop,waveOnView])
+  if(!permitted||speaking){stop();return}
+  if(desired&&shouldPlayExpression({permitted,speaking,token,seen:seen.current})){
+   seen.current=token;play(desired)
+  }
+ },[permitted,speaking,desired,token,play,stop])
  useEffect(()=>()=>{if(timer.current!==undefined)window.clearTimeout(timer.current)},[])
  const onLoad=()=>{
-  if(!permitted){stop();return}
+  if(!active||!data){stop();return}
   if(timer.current!==undefined)window.clearTimeout(timer.current)
-  setLoaded(true)
-  // Eight 140ms animation frames; show no more than two full waves.
-  timer.current=window.setTimeout(stop,2240)
+  setLoaded(true);timer.current=window.setTimeout(stop,data.duration)
  }
- return <div ref={element} className={s.livingPortrait+" "+className} data-living={loaded&&permitted} data-interactive={interactive&&enabled} data-speaking={speaking&&permitted}>
-  <img className={s.livingStill} src={enabled&&waveOnView?STILL:fallback} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
-  {playing&&permitted&&<img className={s.livingWave} src={WAVE} alt="" width="160" height="160" onLoad={onLoad} onError={stop} draggable={false}/>}
-  {interactive&&enabled&&<button type="button" className={s.waveButton} onClick={play} aria-disabled={!permitted||playing} aria-label="Помахать мультяшному Даниилу">{playing?"Привет!":"Помахать"}</button>}
+ return <div ref={element} className={s.livingPortrait+" "+className} data-living={!!(loaded&&data?.asset)} data-interactive={interactive&&enabled} data-speaking={speaking&&permitted} data-reaction={active?.id||undefined}>
+  <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={fallback} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
+  {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={stop} draggable={false}/>}
+  {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
+  {interactive&&enabled&&<button type="button" className={s.waveButton} onClick={()=>play("hello")} disabled={!permitted||!!active||speaking} aria-label="Помахать мультяшному Даниилу">{active?"Привет!":"Помахать"}</button>}
  </div>
 }

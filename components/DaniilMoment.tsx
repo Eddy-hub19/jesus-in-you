@@ -4,6 +4,7 @@ import LivingDaniil from "./LivingDaniil"
 import MascotGreeting from "./MascotGreeting"
 import DaniilAdventure from "./DaniilAdventure"
 import DaniilToday from "./DaniilToday"
+import DaniilExpressions from "./DaniilExpressions"
 import {DIALOGUE_EVENT} from "./mascot-dialogue.mjs"
 import {cleanShortcuts,shortcutOptions,SHORTCUT_KEY} from "./activity-tools.mjs"
 import s from "./DaniilGuide.module.css"
@@ -21,5 +22,6 @@ export default function DaniilMoment(){
     </div>
     <DaniilToday/>
     <DaniilAdventure/>
+    <DaniilExpressions/>
   </section>
 }

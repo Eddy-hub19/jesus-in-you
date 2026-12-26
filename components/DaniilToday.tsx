@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from "react"
 import LivingDaniil from "./LivingDaniil"
 import GuideVoice from "./GuideVoice"
 import {people} from "./activity-tools.mjs"
+import {expressionForAnswer,expressionForMood,expressionForProgress,expressionFor,type ExpressionId} from "./mascot-expressions.mjs"
 import {mascotPose} from "./mascot-journey.mjs"
 import {COMPANION_KEY,COMPANION_EVENT,DAILY_KEY,cleanCompanion,companionMood,companionMoods,interests,localDay,dailyPlan,dailyQuestionIndex,dailyQuestionLinks,cleanDaily,completeDaily,type Companion,type DailyState} from "./mascot-daily.mjs"
 import s from "./DaniilGuide.module.css"
@@ -13,6 +14,7 @@ export default function DaniilToday(){
  const [prefs,setPrefs]=useState<Companion>(()=>cleanCompanion(null))
  const [day,setDay]=useState(""),[daily,setDaily]=useState<DailyState>(()=>cleanDaily(null,""))
  const [speaking,setSpeaking]=useState(false),[previewSpeaking,setPreviewSpeaking]=useState(false),[previewRevision,setPreviewRevision]=useState(0)
+ const [response,setResponse]=useState<{id:ExpressionId;target:string;revision:number}|null>(null)
  const details=useRef<HTMLDetailsElement>(null)
  useEffect(()=>{
   function readPrefs(){try{setPrefs(cleanCompanion(JSON.parse(localStorage.getItem(COMPANION_KEY)||"null")))}catch{}}
@@ -26,6 +28,7 @@ export default function DaniilToday(){
   return()=>{removeEventListener("hashchange",show);removeEventListener(COMPANION_EVENT,readPrefs);removeEventListener("storage",sync);removeEventListener("focus",refresh);clearInterval(timer)}
  },[])
  function savePrefs(next:Companion){setPrefs(next);try{localStorage.setItem(COMPANION_KEY,JSON.stringify(next));dispatchEvent(new Event(COMPANION_EVENT))}catch{}}
+ function react(id:ExpressionId,target:string){setResponse(old=>({id,target,revision:(old?.revision||0)+1}))}
  function saveDaily(next:DailyState){setDaily(next);try{localStorage.setItem(DAILY_KEY,JSON.stringify(next))}catch{}}
  const mood=companionMood(prefs),plan=dailyPlan(day,prefs),questionIndex=dailyQuestionIndex(day,people.length),question=people[questionIndex]
  const answered=question.choices.includes(daily.answer||""),correct=daily.answer===question.answer
@@ -41,12 +44,12 @@ export default function DaniilToday(){
     </div>
     <div className={s.adventureProgress}><progress value={count} max={3} aria-label="Занятия дня"/><span>{count}/3</span></div>
     <div className={s.todayTasks}>
-     {[plan[0],recommendation].map(task=><div key={task.id} className={s.todayTask}><a href={task.href!}><img src={mascotPose(task.image)} alt="" width="44" height="44" loading="lazy"/><span>{task.label} →</span></a><label><input type="checkbox" checked={daily.completed.includes(task.id)} onChange={e=>saveDaily(completeDaily(daily,day,task.id,e.target.checked))}/> Готово</label></div>)}
+     {[plan[0],recommendation].map(task=><div key={task.id} className={s.todayTask}><a href={task.href!}><img src={mascotPose(task.image)} alt="" width="44" height="44" loading="lazy"/><span>{task.label} →</span></a><label><input type="checkbox" checked={daily.completed.includes(task.id)} onChange={e=>{saveDaily(completeDaily(daily,day,task.id,e.target.checked));if(e.target.checked)react(expressionForProgress(daily.completed.length+1+Number(correct)===3),task.id)}}/> Готово</label>{response?.target===task.id&&daily.completed.includes(task.id)&&<div className={s.taskReaction}><LivingDaniil fallback={mascotPose(expressionFor(response.id).image)} waveOnView={false} gesture={response.id} gestureKey={response.revision}/><small role="status">{count===3?"Все занятия дня пройдены!":"Здорово! Ещё один шаг сделан."}</small></div>}</div>)}
     </div>
     <section className={s.todayQuiz} aria-labelledby="daniil-question">
       <small>Библейский вопрос дня</small><h3 id="daniil-question">{question.question}</h3>
-      <div className={s.todayAnswers}>{question.choices.map(answer=><button type="button" className={s.guideChip} key={answer} aria-pressed={daily.answer===answer} disabled={correct} onClick={()=>saveDaily({...daily,answer})}>{answer}</button>)}</div>
-      {answered&&<p role="status">{correct?"Верно! "+question.detail+" ("+question.ref+")":"Не беда, попробуй ещё раз. Подсказка: "+question.ref+"."}</p>}
+      <div className={s.todayAnswers}>{question.choices.map(answer=><button type="button" className={s.guideChip} key={answer} aria-pressed={daily.answer===answer} disabled={correct} onClick={()=>{saveDaily({...daily,answer});react(expressionForAnswer(answer===question.answer),"quiz")}}>{answer}</button>)}</div>
+      {answered&&<div className={s.quizReaction}><LivingDaniil fallback={mascotPose(expressionFor(expressionForAnswer(correct)).image)} waveOnView={false} gesture={response?.target==="quiz"&&response.id===expressionForAnswer(correct)?response.id:undefined} gestureKey={response?.revision}/><p role="status">{correct?"Верно! "+question.detail+" ("+question.ref+")":"Не беда, попробуй ещё раз. Подсказка: "+question.ref+"."}</p></div>}
       <a href={dailyQuestionLinks[questionIndex]}>Открыть главу Писания →</a>
     </section>
     <details className={s.settings}><summary>Настроить моего Даниила</summary>
@@ -54,7 +57,7 @@ export default function DaniilToday(){
      <div className={s.moodPreview} aria-label="Предпросмотр характера Даниила">
       <small>Так выглядит выбранный режим</small>
       <div className={s.moodPreviewStage} data-mood={mood.id} key={"stage-"+mood.id+"-"+previewRevision}>
-       <LivingDaniil fallback={mascotPose(mood.previewImage)} waveOnView={false} speaking={previewSpeaking}/>
+       <LivingDaniil fallback={mascotPose(mood.previewImage)} waveOnView={false} speaking={previewSpeaking} gesture={expressionForMood(mood.id)} gestureKey={previewRevision}/>
        <div aria-live="polite"><strong>{mood.previewTitle}</strong><p>{mood.greeting}</p><small>{mood.description}</small></div>
       </div>
       <GuideVoice key={"voice-"+mood.id+"-"+previewRevision} text={mood.greeting} styleMood={prefs.mood} onSpeakingChange={setPreviewSpeaking} playLabel="▶ Послушать пример голоса" showSettings={false}/>

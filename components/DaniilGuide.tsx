@@ -1,6 +1,7 @@
 "use client"
 import GuideVoice from "./GuideVoice"
 import AdventureCheckpoint from "./AdventureCheckpoint"
+import {expressionForPose} from "./mascot-expressions.mjs"
 import LivingDaniil from "./LivingDaniil"
 import {COMPANION_KEY,COMPANION_EVENT,DAILY_URL,cleanCompanion,companionMood,preferredMoments,type Companion} from "./mascot-daily.mjs"
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent as ReactKeyboardEvent} from "react"
@@ -49,7 +50,7 @@ function nextInvite(path:string,section=""){
 }
 const pose=mascotPose
 function blocked(){
-  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],[data-adventure-checkpoint],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
+  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],#daniil-expressions[open],[data-adventure-checkpoint],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
 }
 function invitationPref(){try{return localStorage.getItem(INVITE_KEY)||"normal"}catch{return "off"}}
 function invitationCount(){try{return Number(sessionStorage.getItem(INVITE_COUNT)||0)}catch{return 99}}
@@ -168,7 +169,7 @@ export default function DaniilGuide(){
   const audioCategory=path.startsWith("/account")||path==="/journal"?"Мой аккаунт":path.startsWith("/read/story")||path==="/my-testimonies"?"Истории":path.startsWith("/ministry")||path==="/invite"?"Служение":path==="/questions"||path==="/community-testimonies"||path==="/contact"?"Сообщество":path==="/"||path==="/about"||path==="/guide"?"Знакомство":"Библиотека"
   function toggleTips(){const next=!auto;setAuto(next);setPeek(false);try{localStorage.setItem(PREF,next?"tips":"manual")}catch{}}
   return <>{invitation&&!open&&!dragging&&<aside className={s.invitation+" ci-daniil-invitation"} aria-label="Приглашение Даниила" data-side={invitationSide(position?.x??null,viewport.w)} data-no-sound onMouseEnter={()=>setInviteHeld(true)} onMouseLeave={e=>{if(!e.currentTarget.contains(document.activeElement))setInviteHeld(false)}} onFocus={()=>setInviteHeld(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setInviteHeld(false)}}>
-    <LivingDaniil key={invitation.title} fallback={pose(invitation.image)} waveOnView={false} className={s.invitationLiving}/>
+    <LivingDaniil key={invitation.title} fallback={pose(invitation.image)} waveOnView={false} gesture={mood.id==="calm"?"quiet":expressionForPose(invitation.image)} className={s.invitationLiving}/>
     <div className={s.inviteCopy}><small>{mood.id==="calm"?"Тихая минутка":mood.id==="energetic"?"Новое приключение":"Даниил предлагает"}</small><strong>{invitation.title}</strong><p>{invitation.text}</p><a className={s.inviteLink} href={invitation.href} onClick={()=>setInvitation(null)}>{invitation.label} →</a><div className={s.inviteActions}><button type="button" onClick={()=>setInvitation(null)}>Не сейчас</button><button type="button" onClick={replayInvitation?finishTourInvites:stopInvites}>{replayInvitation?"Закончить экскурсию":"Отключить приглашения"}</button></div></div>
     <button className={s.inviteClose} type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
     {!open&&peek&&<button className={s.tip} style={panelStyle} type="button" onClick={()=>{setOpen(true);setPeek(false)}}><strong>{context.title}</strong><span>Показать подсказку Даниила →</span></button>}
@@ -178,7 +179,7 @@ export default function DaniilGuide(){
         {dialogue?<DaniilDialogue mood={companion.mood} onClose={()=>setDialogue(false)} onSuggestion={()=>{setDialogue(false);setReply(suggestion())}} onNavigate={()=>{setDialogue(false);setOpen(false)}}/>:<>
         <AdventureCheckpoint compact onNavigate={()=>setOpen(false)}/>
         <button type="button" className={s.dialogueLaunch} onClick={()=>setDialogue(true)}><span>Поговорим?</span><small>Выбери тему · Даниил поможет найти занятие</small></button>
-        <div className={s.message} aria-live="polite"><div className={s.scene} key={current.title}><LivingDaniil fallback={pose(current.image)} waveOnView={false} speaking={speaking}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
+        <div className={s.message} aria-live="polite"><div className={s.scene} key={current.title}><LivingDaniil fallback={pose(current.image)} waveOnView={false} speaking={speaking} gesture={mood.id==="calm"?"quiet":expressionForPose(current.image)}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
         <GuideVoice text={current.title+". "+current.text} styleMood={companion.mood} onSpeakingChange={setSpeaking}/>
         {!reply&&<GuideRecording key={audioCategory} category={"Аудиогид: "+audioCategory}/>}
         {reply&&<button className={s.guideChip} onClick={()=>setReply(null)} type="button">Что в этом разделе?</button>}
@@ -187,6 +188,7 @@ export default function DaniilGuide(){
         <button type="button" className={s.reset} onClick={()=>setReply(suggestion())}>{reply?"✧ Ещё одна идея":"✧ Даниил, предложи занятие!"}</button>
         <a className={s.support} href={DAILY_URL} onClick={()=>setOpen(false)}>☀ Сегодня с Даниилом · настроить проводника →</a>
         <a className={s.support} href={ADVENTURE_URL} onClick={()=>setOpen(false)}>✧ Путешествия с Даниилом →</a>
+        <a className={s.support} href="/#daniil-expressions" onClick={()=>setOpen(false)}>Живой Даниил · попробовать жесты →</a>
         <a className={s.support} href={TOUR_URL} onClick={()=>setOpen(false)}>↻ Начать знакомство с сайтом заново</a>
         <a className={s.support} href={SUPPORT_URL} onClick={()=>setOpen(false)}>🛟 Техподдержка · написать Даниилу →</a>
         <small>Автоматический путеводитель по сайту, не живой чат и не генеративный ИИ. Вопрос обрабатывается в браузере; запрос поиска передаётся только при переходе в поиск.</small>
