@@ -35,6 +35,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   timer.current=window.setTimeout(stop,e.asset?6500:e.duration)
  },[permitted,speaking,stop])
  const desired=gesture||(waveOnView?"hello":null)
+ const portrait=desired==="read"?"/img/daniil-reading-still.webp":desired==="discover"?"/img/daniil-discover-still.webp":fallback
  const token=desired?desired+":"+gestureKey:null
  useEffect(()=>{
   if(!permitted||speaking){stop();return}
@@ -49,7 +50,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   setLoaded(true);timer.current=window.setTimeout(stop,data.duration)
  }
  return <div ref={element} className={s.livingPortrait+" "+className} data-living={!!(loaded&&data?.asset)} data-interactive={interactive&&enabled} data-speaking={speaking&&permitted} data-reaction={active?.id||undefined}>
-  <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={fallback} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
+  <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={portrait} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
   {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={stop} draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
   {interactive&&enabled&&<button type="button" className={s.waveButton} onClick={()=>play("hello")} disabled={!permitted||!!active||speaking} aria-label="Помахать мультяшному Даниилу">{active?"Привет!":"Помахать"}</button>}
