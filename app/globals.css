@@ -1840,3 +1840,63 @@ dialog.qz{border-radius:30px 12px 30px 12px;background:radial-gradient(ellipse a
 @media(hover:hover) and (prefers-reduced-motion:no-preference){html[data-motion=on] [data-game-gallery] [data-game-scene]:hover [class$="_gameArt"] img{animation:ci-play-greeting .45s ease-out both}}
 @media(prefers-reduced-motion:no-preference){html[data-motion=on] [data-game-gallery] [data-game-scene]:focus-visible [class$="_gameArt"] img{animation:ci-play-greeting .45s ease-out both}}
 @keyframes ci-play-greeting{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-3deg)}}
+
+/* Living design: media exhibition, learning paths, and private workspace. */
+main:has(>nav[aria-label="Разделы медиатеки"]){color:var(--ink)!important}
+main:has(>nav[aria-label="Разделы медиатеки"])>header{border-radius:48px 14px 48px 18px!important;border-color:var(--line)!important;background:radial-gradient(ellipse at 92% 18%,color-mix(in srgb,var(--card),#c1a2d4 26%),transparent 65%),linear-gradient(115deg,var(--card),color-mix(in srgb,var(--card),#d9b78c 20%))!important;padding:clamp(18px,4vw,36px)!important;margin:16px 0!important}
+main:has(>nav[aria-label="Разделы медиатеки"])>header h1{font-size:clamp(1.9rem,5vw,3.3rem)!important;line-height:1.12;overflow-wrap:anywhere}
+main:has(>nav[aria-label="Разделы медиатеки"])>header p{margin-bottom:0;color:var(--ink)}
+main:has(>nav[aria-label="Разделы медиатеки"])>aside[aria-label="Подсказка Дани"]{border-radius:40px 18px 18px 40px!important;background:color-mix(in srgb,var(--card),#9fc6b5 16%)!important;margin:12px 0!important}
+main:has(>nav[aria-label="Разделы медиатеки"])>aside[aria-label="Подсказка Дани"]>img{border-radius:50%!important}
+nav[aria-label="Разделы медиатеки"]{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin-block:16px 24px!important}
+nav[aria-label="Разделы медиатеки"]>a{--media-tint:#a0c4b0;display:grid!important;grid-template-columns:1fr;align-content:start;gap:4px;min-width:0;overflow-wrap:anywhere;min-height:120px;border-radius:28px 12px 28px 12px!important;background:color-mix(in srgb,var(--card),var(--media-tint) 18%)!important;color:var(--ink)!important;border-color:var(--line)!important;padding:14px!important}
+nav[aria-label="Разделы медиатеки"]>a:nth-child(2){--media-tint:#e0b48d;border-radius:12px 32px 12px 32px!important}
+nav[aria-label="Разделы медиатеки"]>a:nth-child(3){--media-tint:#aba0d8;border-radius:32px 18px 12px 18px!important}
+nav[aria-label="Разделы медиатеки"]>a:nth-child(4){--media-tint:#87b6d2;border-radius:18px 12px 32px 18px!important}
+nav[aria-label="Разделы медиатеки"]>a[aria-current="page"]{border:2px solid var(--accent-ink)!important;background:color-mix(in srgb,var(--card),var(--media-tint) 32%)!important}
+nav[aria-label="Разделы медиатеки"]>a>strong{font-size:clamp(1rem,2.4vw,1.22rem)!important}
+main:has(>nav[aria-label="Разделы медиатеки"])>form{background:var(--card)!important;border-color:var(--line)!important;border-radius:14px 30px 14px 30px!important;padding:clamp(12px,3vw,20px)!important;min-width:0}
+main:has(>nav[aria-label="Разделы медиатеки"])>form :is(input:not([type="hidden"]),select){background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;min-height:44px}
+main:has(>nav[aria-label="Разделы медиатеки"])>p[role="status"]{color:var(--muted-strong)!important}
+main:has(>nav[aria-label="Разделы медиатеки"])>div:has(>article[id^="media-"]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+main:has(>nav[aria-label="Разделы медиатеки"]) article[id^="media-"]{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:28px 12px 28px 12px!important;min-width:0;overflow-wrap:anywhere;padding:clamp(12px,2vw,20px)!important}
+main:has(>nav[aria-label="Разделы медиатеки"]) article[id^="media-"]:nth-of-type(even){border-radius:12px 28px 12px 28px!important}
+main:has(>nav[aria-label="Разделы медиатеки"]) article[id^="media-"]>a[data-cursor="zoom"] img{background:color-mix(in srgb,var(--card),var(--line) 45%)!important;border-radius:18px 6px 18px 6px!important;object-fit:contain!important}
+main:has(>nav[aria-label="Разделы медиатеки"]) article[id^="media-"]>p:first-of-type{color:var(--muted-strong)!important}
+main:has(>nav[aria-label="Разделы медиатеки"]) article[id^="media-"]>a.textlink{display:flex;align-items:center;min-height:44px;width:fit-content;max-width:100%;margin-block:4px}
+@media(min-width:850px){main:has(>nav[aria-label="Разделы медиатеки"]) article[id^="media-"]:first-child:has(>a[data-cursor="zoom"]){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-content:start;column-gap:24px}main:has(>nav[aria-label="Разделы медиатеки"]) article[id^="media-"]:first-child>a[data-cursor="zoom"]{grid-row:1/8;align-self:start}}
+@media(max-width:660px){nav[aria-label="Разделы медиатеки"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}main:has(>nav[aria-label="Разделы медиатеки"])>div:has(>article[id^="media-"]){grid-template-columns:minmax(0,1fr)!important}}
+
+#school-content>header[class$="_hero"]{border-radius:48px 16px 48px 16px;background:radial-gradient(ellipse at 87% 45%,color-mix(in srgb,var(--card),#b0c6a9 30%),transparent 65%),linear-gradient(115deg,var(--card),color-mix(in srgb,var(--card),#b9a2d7 13%));padding:clamp(18px,4vw,42px);color:var(--ink)}
+#school-content>header h1{font-size:clamp(1.9rem,4.4vw,3.8rem);line-height:1.1;overflow-wrap:anywhere}
+#school-content [class$="_heroActions"] a{min-height:44px;white-space:normal}
+#school-content [class$="_stats"]>div{background:var(--card);border-radius:20px 8px 20px 8px;min-width:0}
+#school-content [class$="_paths"]>[data-tone]{--school-tint:#a6c4ac;border-radius:30px 12px 30px 12px;min-width:0;background:radial-gradient(ellipse at 8% 30%,color-mix(in srgb,var(--card),var(--school-tint) 24%),transparent 72%),var(--card);color:var(--ink)}
+#school-content [class$="_paths"]>[data-tone="peach"]{--school-tint:#dfb69b;border-radius:12px 32px 12px 32px}
+#school-content [class$="_paths"]>[data-tone="blue"]{--school-tint:#99bbd9;border-radius:32px 32px 12px 32px}
+#school-content [class$="_paths"]>[data-tone="rose"]{--school-tint:#e0a6b0;border-radius:12px 32px 32px 32px}
+#school-content [class$="_paths"]>[data-tone="plum"]{--school-tint:#bfa5d9;border-radius:32px 12px 32px 12px}
+#school-content [class$="_paths"]>[data-main="true"]{border-radius:46px 14px 46px 14px;border:2px solid color-mix(in srgb,var(--line),#88b29a 55%)}
+#school-content [class$="_paths"]>[data-tone] img{border-radius:50% 50% 22% 50%;max-width:100%;height:auto}
+#school-content [class$="_paths"]>[data-tone] h3{line-height:1.2;overflow-wrap:anywhere}
+#school-content [class$="_pathActions"] a{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#school-content [class$="_quickTools"]>a{min-width:0;border-radius:24px 12px 24px 12px;background:color-mix(in srgb,var(--card),#a6c4ac 12%)}
+#school-content [class$="_quickTools"]>a:nth-child(2){background:color-mix(in srgb,var(--card),#dbb98d 16%);border-radius:12px 24px 12px 24px}
+#school-content [class$="_quickTools"]>a:nth-child(3){background:color-mix(in srgb,var(--card),#a6afd9 14%)}
+#school-content [class$="_note"]{border-radius:34px 14px 34px 14px;background:color-mix(in srgb,var(--card),#b9a2d7 13%)}
+@media(max-width:480px){#school-content>header[class$="_hero"]{gap:14px}#school-content [class$="_paths"]>[data-tone]{padding:14px;gap:12px;grid-template-columns:70px minmax(0,1fr)}#school-content [class$="_pathActions"]{flex-wrap:wrap}}
+
+main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]{border-radius:44px 14px 44px 14px;background:radial-gradient(ellipse at 90% 50%,color-mix(in srgb,var(--card),#b8a5da 28%),transparent 65%),linear-gradient(120deg,var(--card),color-mix(in srgb,var(--card),#9bc8b5 18%));padding:clamp(16px,3.5vw,32px);color:var(--ink)}
+main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"] h1{font-size:clamp(1.85rem,4.8vw,3.3rem);line-height:1.12;overflow-wrap:anywhere}
+main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]>img{border-radius:50% 50% 24% 50%;flex-shrink:0;max-width:clamp(74px,18vw,136px);height:auto}
+main:has(nav[aria-label="Личное пространство"]) [class$="_spaceGuide"]{border-radius:34px 12px 34px 12px;background:linear-gradient(145deg,color-mix(in srgb,var(--card),#a0c8b3 22%),var(--card));color:var(--ink)}
+main:has(nav[aria-label="Личное пространство"]) [class$="_spaceGuide"]>img{border-radius:50% 50% 20% 50%}
+main:has(nav[aria-label="Личное пространство"]) [class$="_authPanel"]{border-radius:12px 34px 12px 34px;color:var(--ink);background:var(--card)}
+main:has(nav[aria-label="Личное пространство"]) [class$="_authPanel"] :is(input,button){min-height:44px}
+main:has(nav[aria-label="Личное пространство"]) [class$="_dashboardCards"]>a{--home-tint:#9bc8b4;border-radius:28px 12px 28px 12px;background:color-mix(in srgb,var(--card),var(--home-tint) 18%);color:var(--ink);min-width:0}
+main:has(nav[aria-label="Личное пространство"]) [class$="_dashboardCards"]>a:nth-child(2n){--home-tint:#b6a2d9;border-radius:12px 28px 12px 28px}
+main:has(nav[aria-label="Личное пространство"]) [class$="_dashboardCards"]>a[href*="view=feed"]{--home-tint:#e0b49a}
+main:has(nav[aria-label="Личное пространство"]) #member-privacy{border-radius:12px 26px 12px 26px;background:var(--card)}
+@media(max-width:480px){main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]{gap:10px;align-items:flex-start}main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]>div{min-width:0}main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]>img{max-width:74px}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){html[data-motion=on] #school-content [data-tone]:hover>img,html[data-motion=on] main:has(>nav[aria-label="Разделы медиатеки"])>aside:hover>img,html[data-motion=on] main:has(nav[aria-label="Личное пространство"]) [class$="_spaceGuide"]:hover>img{animation:ci-space-greeting .5s ease-out both}}
+@keyframes ci-space-greeting{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-3deg)}}
