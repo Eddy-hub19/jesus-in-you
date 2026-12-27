@@ -3,11 +3,13 @@ import {useEffect,useMemo,useState} from "react"
 import catalog from "@/data/academy-catalog.json"
 import {academyClient} from "@/lib/academy-browser"
 import {readNote,writeNote,type Note} from "@/lib/hub-client.mjs"
+import LivingDaniil from "./LivingDaniil"
 import AcademyGroups from "./AcademyGroups"
 import UnionVerseStudy from "./UnionVerseStudy"
 import StudyConnectionMap from "./StudyConnectionMap"
 import UnionSchoolOverview from "./UnionSchoolOverview"
 import {useAcademyCelebration} from "./AcademyCelebration"
+
 
 type Lesson=typeof catalog[number]["lessons"][number]
 type Progress={display_name:string;completed:string[];results:Record<string,{score:number;total:number;date:string;attempts:number}>;favorites:string[];updated_at:string}
@@ -61,7 +63,7 @@ export default function AcademyPortal({initialLesson=""}:{initialLesson?:string}
  const earned=catalog.filter(t=>t.lessons.every(l=>progress.completed.includes(l.id))&&progress.results["exam:academy-"+t.id]?.total===t.lessons.length&&progress.results["exam:academy-"+t.id]?.score*4>=t.lessons.length*3)
  return <main style={{maxWidth:1000,margin:"auto",padding:"clamp(16px,4vw,36px)",color:"#332b27",lineHeight:1.55}}>
  <a href="/">← На главную</a><header style={{...panel,background:"#f9e3d3",display:"flex",gap:18,alignItems:"center",flexWrap:"wrap"}}>
- <img src="/academy/mentor-0.webp" width={94} height={94} alt="Даня, персонаж Христос в тебе" style={{borderRadius:18}}/>
+ <div style={{flex:"0 0 94px",maxWidth:"100%"}}><LivingDaniil rolePortrait="teacher" fallback="/img/daniil-role-teacher-still.webp" waveOnView={false}/></div>
  <div><h1 style={{margin:0}}>Кабинет ученика</h1><p>Даня приветствует тебя в академии «Христос в тебе».</p></div></header>
  <nav aria-label="Разделы кабинета">{[["cabinet","Мой прогресс"],["catalog","Уроки и поиск"],["groups","Группы"],["account","Аккаунт"]].map(([id,label])=><button key={id} style={{...button,background:tab===id?"#e0ebdc":button.background}} onClick={()=>{setTab(id);setMessage("")}}>{label}</button>)}</nav>
  {settings}{overlay}

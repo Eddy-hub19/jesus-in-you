@@ -11,6 +11,7 @@ import LivingDaniil from "./LivingDaniil"
 import {gameHints,GARDEN_URL} from "./play-world.mjs"
 import s from "./ActivityHub.module.css"
 
+
 const symbols:Record<ActivityId,string>={person:"✦",verse:"✎",timeline:"⌛",memory:"✧",reference:"⌕",speaker:"❝",parable:"✿"}
 const descriptions:Record<ActivityId,string>={person:"8 вопросов о людях Библии",verse:"Восстанови фрагменты Писания",timeline:"Расположи события в верном порядке",memory:"Открой 12 карт и найди 6 пар",reference:"5 загадок о книгах Библии",speaker:"5 загадок о словах героев Писания",parable:"4 вопроса о притчах Иисуса"}
 type Done=(id:ActivityId)=>void
@@ -55,7 +56,7 @@ export default function ActivityHub({initialView,initialGame}:{initialView:"game
  }
  const task=today?dailyTask(today):null
  return <main className={s.hub}>
- <header className={s.hero}><div><a className={s.back} href="/">← На главную</a><h1>{initialView==="creative"?"Творческая мастерская":initialView==="garden"?"Сад добра":"Путешествие с Даниилом"}</h1><p>{initialView==="creative"?"Создавай, оформляй и делись добрыми идеями.":initialView==="garden"?"Создай уголок радости вместе со мной.":"Играй, открывай Писание и исследуй библейские истории вместе со мной."}</p></div><img className={s.heroArt} src="/img/daniil-celebrate.webp" alt="Радостный Даниил с открытой Библией" width={512} height={512}/></header>
+ <header className={s.hero}><div><a className={s.back} href="/">← На главную</a><h1>{initialView==="creative"?"Творческая мастерская":initialView==="garden"?"Сад добра":"Путешествие с Даниилом"}</h1><p>{initialView==="creative"?"Создавай, оформляй и делись добрыми идеями.":initialView==="garden"?"Создай уголок радости вместе со мной.":"Играй, открывай Писание и исследуй библейские истории вместе со мной."}</p></div>{initialView==="creative"||initialView==="garden"?<LivingDaniil className={s.heroArt} rolePortrait={initialView==="creative"?"artist":"garden"} fallback="/img/daniil-celebrate.webp" waveOnView={false}/>:<img className={s.heroArt} src="/img/daniil-celebrate.webp" alt="Радостный Даниил с открытой Библией" width={512} height={512}/>}</header>
  <nav className={s.tabs} aria-label="Игры и творчество"><a aria-current={initialView==="games"?"page":undefined} href="/activities">✦ Игровая зона</a><a aria-current={initialView==="creative"?"page":undefined} href="/activities?view=creative">✎ Мастерская</a><a aria-current={initialView==="garden"?"page":undefined} href={GARDEN_URL}>🌱 Сад добра</a></nav>
  {initialView==="creative"?<CreativeWorkshop/>:initialView==="garden"?<DaniilGarden/>:<>
  <DaniilPlay progress={progress} onPlay={select}/>

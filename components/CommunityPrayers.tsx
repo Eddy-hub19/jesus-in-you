@@ -1,11 +1,12 @@
+import LivingDaniil from "./LivingDaniil"
 import CommunityThread,{PrayerForm} from "./CommunityThread"
 import type { Prayer, Comment } from "@/lib/community"
 import s from "./Community.module.css"
 
+
 export default function CommunityPrayers({prayers,comments,available}:{prayers:Prayer[];comments:Comment[];available:boolean}){
   return <section id="prayers" className={s.section} aria-labelledby="prayers-title">
-    <h2 id="prayers-title" className="sec-title">Молитвенные нужды<span className="dot">.</span></h2>
-    <p>Помолимся друг за друга. Публичные просьбы можно оставлять анонимно, а другие участники могут отвечать и ободрять.</p>
+    <div style={{display:"flex",alignItems:"center",gap:16,flexWrap:"wrap"}}><div style={{flex:"0 0 96px",maxWidth:"100%"}}><LivingDaniil rolePortrait="prayer" fallback="/img/daniil-role-prayer-still.webp" waveOnView={false}/></div><div style={{flex:"1 1 200px",minWidth:0}}><h2 id="prayers-title" className="sec-title">Молитвенные нужды<span className="dot">.</span></h2><p>Помолимся друг за друга. Публичные просьбы можно оставлять анонимно, а другие участники могут отвечать и ободрять.</p></div></div>
     {!available?<p role="status">Обсуждения временно недоступны. <a className="textlink" href="/contact">Попросить о молитве лично</a>.</p>:<>
       <div className={s.prayers}>{prayers.map(p=><article key={p.id} className={s.prayer} id={"prayer-"+p.id}>
         <div className={s.byline}><b>{p.display_name||"Аноним"}</b><time dateTime={p.created_at}>{new Date(p.created_at).toLocaleDateString("ru-RU",{timeZone:"Europe/Rome"})}</time></div>
