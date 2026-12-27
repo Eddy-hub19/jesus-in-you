@@ -29,6 +29,14 @@ try{
   }
   assert.equal(await home.locator('#home-start [data-layout][href="/books"]').count(),1)
   assert.equal(await home.locator('#blog [data-layout][href="/blog?source=telegram"]').count(),1)
+  const sectionPortraits=[['/academy','daniil-card-teacher.webp'],['/my-testimonies','daniil-card-testimony.webp'],['/ministry','daniil-card-ministry-still.webp'],['/ministry-hub','daniil-wave-still.webp'],['/books','daniil-card-books-still.webp'],['/account','daniil-card-journal.webp']]
+  for(const [href,file] of sectionPortraits){
+   const art=home.locator('#home-start [data-layout][href="'+href+'"] [data-card-motion]')
+   assert.equal(await art.locator('img').getAttribute('src'),'/img/'+file)
+   assert.equal(await art.getAttribute('data-entered'),null,'Reduced-motion cards must stay still')
+   assert.ok((await home.request.get(url+'/img/'+file)).ok(),'Portrait must load: '+file)
+  }
+  assert.ok((await home.request.get(url+'/img/daniil-card-ministry.gif')).ok(),'Animated ministry portrait must load')
   await home.close()
   const page=await context.newPage()
   const response=await page.goto(url+"/activities")

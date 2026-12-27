@@ -3,15 +3,15 @@ import {useEffect,useRef,useState} from "react"
 import s from "./HomeQuickLinks.module.css"
 
 const directions: Tile[] = [
-  {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:"/img/daniil-white-1.webp",motion:"greet",tone:"peach"},
+  {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:"/img/daniil-wave-still.webp",animation:"/img/daniil-wave.gif",motion:"greet",tone:"peach"},
   {title:"Моё пространство",text:"Веди дневник и сохраняй любимое",href:"/account",image:"/img/daniil-card-journal.webp",motion:"write",tone:"violet"},
-  {title:"Школа единения",text:"Начни обучение в своём темпе",href:"/academy",image:"/img/daniil-celebrate.webp",motion:"greet",tone:"blue"},
+  {title:"Школа единения",text:"Начни обучение в своём темпе",href:"/academy",image:"/img/daniil-card-teacher.webp",motion:"read",tone:"blue"},
   {title:"Библия",text:"Читай Писание и изучай стихи",href:"/bible",image:"/img/daniil-reading-still.webp",animation:"/img/daniil-reading.gif",motion:"read",tone:"sage"},
 ]
 const cards: Tile[] = [
   {title:"Мои книги",text:"Книжная полка и чтение",href:"/books",image:"/img/daniil-card-books-still.webp",animation:"/img/daniil-card-books.gif",motion:"read",tone:"sage"},
-  {title:"Мои свидетельства",text:"Истории моей жизни с Богом",href:"/my-testimonies",image:"/img/daniil-white-0.webp",motion:"think",tone:"violet"},
-  {title:"О моём служении",text:"Встречи и мой путь",href:"/ministry",image:"/img/daniil-white-1.webp",motion:"greet",tone:"peach"},
+  {title:"Мои свидетельства",text:"Истории моей жизни с Богом",href:"/my-testimonies",image:"/img/daniil-card-testimony.webp",motion:"think",tone:"violet"},
+  {title:"О моём служении",text:"Встречи и мой путь",href:"/ministry",image:"/img/daniil-card-ministry-still.webp",animation:"/img/daniil-card-ministry.gif",motion:"greet",tone:"peach"},
   {title:"Во что я верю",text:"Моя вера и основания учения",href:"/faith",image:"/img/daniil-quiet-still.webp",animation:"/img/daniil-quiet.gif",motion:"think",tone:"blue"},
 ]
 const publications: Tile[] = [
