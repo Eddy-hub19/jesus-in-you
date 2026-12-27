@@ -56,6 +56,9 @@ const locationOf = (v:Place)=>({book:v.book,chapter:v.chapter,verse:v.verse})
 
 export default function BibleCompanion(props:Props){
   const {chosen,open,toggle,error}=props
+  const [completed,setCompleted]=useState<string[]>([])
+  const [round,setRound]=useState(0)
+  const markComplete=(title:string)=>setCompleted(prev=>prev.includes(title)?prev:[...prev,title])
   if(!open)return <div className={s.intro}>
     <LivingDaniil fallback={mascotPose(0)} gesture="hello" waveOnView={false}/>
     <div><h2>Открой Писание</h2><p>66 книг · два русских перевода</p>
@@ -64,15 +67,22 @@ export default function BibleCompanion(props:Props){
   </div>
   return <div className={s.card} data-no-sound>
     <div className={s.row}><h2>Читаем с Даниилом</h2><button type="button" onClick={toggle} aria-expanded>Свернуть</button></div>
+    <div style={{display:"grid",gap:5,minWidth:0}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+        <strong>Пройдено тем: {completed.length} из {readings.length}</strong>
+        {completed.length>0&&<button type="button" style={{minHeight:44}} onClick={()=>{setCompleted([]);setRound(n=>n+1)}}>Начать заново</button>}
+      </div>
+      <progress aria-label="Пройдено тем чтения" value={completed.length} max={readings.length} style={{width:"100%",accentColor:"var(--accent-ink)"}}/>
+    </div>
     <div className={s.topics} role="group" aria-label="Темы чтения">
       {readings.map(r=><button type="button" key={r.title} aria-pressed={!!chosen&&label(chosen)===label(r)} onClick={()=>props.select(locationOf(r))}>
-        {r.title}<small>{label(r)}</small></button>)}
+        {completed.includes(r.title)?"✓ ":""}{r.title}<small>{label(r)}</small></button>)}
     </div>
-    {chosen?.text?<Reading key={label(chosen)+props.edition} {...props} chosen={chosen}/>:<p role="status">{error?"Не удалось открыть главу. Выбери другую тему или повтори загрузку ниже.":chosen?"Здесь нет текста. Выбери соседний стих.":"Открываю отрывок…"}</p>}
+    {chosen?.text?<Reading key={label(chosen)+props.edition+round} {...props} chosen={chosen} completed={completed} onComplete={markComplete}/>:<p role="status">{error?"Не удалось открыть главу. Выбери другую тему или повтори загрузку ниже.":chosen?"Здесь нет текста. Выбери соседний стих.":"Открываю отрывок…"}</p>}
   </div>
 }
 
-function Reading({chosen,verses,edition,size,select}:Props & {chosen:Verse}){
+function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props & {chosen:Verse;completed:string[];onComplete:(title:string)=>void}){
   const scene=useRef<HTMLDivElement>(null)
   function reveal(){requestAnimationFrame(()=>scene.current?.scrollIntoView({block:"start"}))}
   const [context,setContext]=useState(false)
@@ -88,7 +98,8 @@ function Reading({chosen,verses,edition,size,select}:Props & {chosen:Verse}){
   const line=right?"Верно! "+topic.thought:answer!==null&&topic?topic.hint:
     ask?topic?.question||"Какое слово здесь привлекло твоё внимание? Что меняется, если прочитать соседние стихи?":
     context?"Посмотрим, как выделенный стих связан с остальным отрывком.":"Прочитаем вместе? Можно открыть контекст или обсудить стих."
-  const next=topic?readings[(readings.indexOf(topic)+1)%readings.length]:readings[0]
+  const start=topic?readings.indexOf(topic)+1:0
+  const next=[...readings.slice(start),...readings.slice(0,start)].find(r=>!completed.includes(r.title))
   return <>
     <div ref={scene} className={s.scene} style={{scrollMarginTop:115}}>
       <LivingDaniil speaking={speaking} fallback={mascotPose(pose)} waveOnView={false} gesture={gesture} gestureKey={gesture+String(answer)}/>
@@ -106,8 +117,9 @@ function Reading({chosen,verses,edition,size,select}:Props & {chosen:Verse}){
     {ask&&topic&&<div className={s.question}>
       {answer!==null&&<strong>{topic.question}</strong>}
       {topic.options.map((option,i)=><button type="button" key={option} disabled={right&&answer!==i}
-        aria-pressed={answer===i} onClick={()=>{setAnswer(i);reveal()}}>{answer===i?(right?"✓ ":"↻ "):""}{option}</button>)}
-      {right&&<button type="button" onClick={()=>{select(locationOf(next));document.getElementById("bible-companion")?.scrollIntoView({block:"start"})}}>Следующая тема · {next.title} →</button>}
+        aria-pressed={answer===i} onClick={()=>{setAnswer(i);if(i===topic.answer)onComplete(topic.title);reveal()}}>{answer===i?(right?"✓ ":"↻ "):""}{option}</button>)}
+      {right&&next&&<button type="button" onClick={()=>{select(locationOf(next));document.getElementById("bible-companion")?.scrollIntoView({block:"start"})}}>Следующая тема · {next.title} →</button>}
+      {right&&!next&&<p role="status">Ты прошёл все шесть тем! Возвращайся к Писанию в своём темпе.</p>}
     </div>}
     <GuideVoice text={ask?line:rows.map(v=>v.text).join(" ")} onSpeakingChange={setSpeaking} showSettings={false}
       playLabel={ask?"▶ Послушать Даниила":"▶ Слушать отрывок"}/>
