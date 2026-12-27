@@ -65,6 +65,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
       {open && <div className="burger__back" onClick={()=>close(true)}/>}
       <div ref={panel} className={`burger__panel${open ? " is-open" : ""}`} id="burger-panel" hidden={!open}>
         <div className="burger__welcome"><img src="/img/daniil-white-1.webp" width="64" height="64" alt=""/><div><strong>Куда отправимся?</strong><a href="/guide" className="textlink" onClick={()=>close()}>С чего начать? →</a></div></div>
+        <button type="button" className="btn btn--dark" style={{width:"100%",minHeight:46,justifyContent:"center",margin:"4px 0 8px",background:"var(--peach)",color:"var(--ink)",border:"1px solid var(--line)"}} onClick={()=>{close();requestAnimationFrame(()=>dispatchEvent(new Event("ci-daniil-open")))}}>Спросить Даниила о разделе →</button>
         <div style={{margin:"8px 0 14px",display:"grid",gap:6}}>
           <label htmlFor="ci-menu-search" style={{fontWeight:700}}>Найти раздел</label>
           <input id="ci-menu-search" type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Например: Библия, игры, молитва" style={{width:"100%",minHeight:46,padding:"10px 12px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
