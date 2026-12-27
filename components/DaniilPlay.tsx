@@ -105,7 +105,11 @@ const BibleRoutes=[
  {id:"disciples",title:"Первые ученики",intro:"Пройди три эпизода из книги Деяний: общение, помощь и благовестие.",stops:[
   {id:"pentecost",place:"Иерусалим",symbol:"✧",title:"День Пятидесятницы",ref:"Деяния 2:1–4, 42–47",href:"/bible?book=44&chapter=2&verse=1",story:"В день Пятидесятницы ученики были вместе и приняли дар Святого Духа.",question:"Чему посвящала себя первая община?",options:["Учению апостолов, общению и молитве","Соревнованиям за почёт"],answer:0,lesson:"Верующие пребывали в учении апостолов, общении, преломлении хлеба и молитвах. Церковь живёт в единстве."},
   {id:"temple",place:"У храма",symbol:"◇",title:"Помощь у ворот",ref:"Деяния 3:1–10",href:"/bible?book=44&chapter=3&verse=1",story:"Пётр и Иоанн встретили у ворот храма человека, который просил милостыню.",question:"Во имя кого Пётр призвал его встать и ходить?",options:["Во имя самого Петра","Во имя Иисуса Христа"],answer:1,lesson:"Пётр обратился к нему во имя Иисуса Христа. Слава за исцеление принадлежит Богу."},
-  {id:"antioch",place:"Антиохия",symbol:"✺",title:"Посланные на служение",ref:"Деяния 13:1–4",href:"/bible?book=44&chapter=13&verse=1",story:"В Антиохийской церкви верующие служили Господу и постились. Святой Дух призвал Варнаву и Савла к особому делу.",question:"Как община проводила их на служение?",options:["С молитвой и возложением рук","Без участия общины"],answer:0,lesson:"Церковь молилась и отпустила Варнаву и Савла. Мы можем поддерживать служение других молитвой."}]}
+  {id:"antioch",place:"Антиохия",symbol:"✺",title:"Посланные на служение",ref:"Деяния 13:1–4",href:"/bible?book=44&chapter=13&verse=1",story:"В Антиохийской церкви верующие служили Господу и постились. Святой Дух призвал Варнаву и Савла к особому делу.",question:"Как община проводила их на служение?",options:["С молитвой и возложением рук","Без участия общины"],answer:0,lesson:"Церковь молилась и отпустила Варнаву и Савла. Мы можем поддерживать служение других молитвой."}]},
+ {id:"trust",title:"Путь доверия",intro:"Путешествие по Ветхому Завету: Бог призывает, а человек отвечает верой.",stops:[
+  {id:"noah-ark",place:"Ковчег",symbol:"≈",title:"Ной строит ковчег",ref:"Бытие 6:13–22",href:"/bible?book=1&chapter=6&verse=13",story:"Бог предупредил Ноя о потопе и поручил построить ковчег. Ной получил конкретное поручение.",question:"Как Ной ответил на Божье поручение?",options:["Исполнил то, что Бог повелел","Отказался строить ковчег"],answer:0,lesson:"Ной сделал всё, что Бог повелел ему. Доверие Богу выражается в послушании."},
+  {id:"abraham-call",place:"Харран",symbol:"✧",title:"Призвание Авраама",ref:"Бытие 12:1–4",href:"/bible?book=1&chapter=12&verse=1",story:"Бог призвал Аврама оставить свою землю и обещал показать ему новую землю. Он пошёл, как сказал Господь.",question:"Что сделал Аврам после Божьего призыва?",options:["Остался на прежнем месте","Отправился в путь"],answer:1,lesson:"Аврам отправился в путь по слову Господа. Вера опирается на Божье обещание."},
+  {id:"moses-bush",place:"Хорив",symbol:"✺",title:"Горящий куст",ref:"Исход 3:1–12",href:"/bible?book=2&chapter=3&verse=1",story:"Моисей увидел горящий куст, который не сгорал. Бог призвал его вывести народ из Египта.",question:"Что Бог обещал Моисею, когда тот сомневался?",options:["Что будет с ним","Что Моисей справится без помощи"],answer:0,lesson:"Бог обещал быть с Моисеем. Нам не нужно полагаться только на собственные силы."}]}
 ] as const
 const ROUTE_PROGRESS="christinyou-daniil-bible-routes-v1"
 function BibleAdventureMap(){
@@ -113,16 +117,24 @@ function BibleAdventureMap(){
  useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(ROUTE_PROGRESS)||"[]");if(Array.isArray(value))setCompleted(Array.from(new Set(value.filter((id):id is string=>typeof id==="string"&&BibleRoutes.some(route=>route.stops.some(stop=>stop.id===id))))))}catch{setSaved(false)}},[])
  const route=BibleRoutes[routeIndex],stop=route.stops[stopIndex],correct=choice===stop.answer,done=route.stops.filter(item=>completed.includes(item.id)).length
  const finished=done===route.stops.length
+ const total=BibleRoutes.reduce((sum,item)=>sum+item.stops.length,0)
+ const allDone=completed.length===total
  const gesture=correct?"celebrate":choice!==null?"encourage":"discover"
  const line=correct?stop.lesson:choice!==null?"Попробуй ещё раз! Можно открыть отрывок и прочитать его вместе.":stop.story
  function visit(index:number){setStopIndex(index);setChoice(null);setRevision(n=>n+1)}
  function selectRoute(index:number){setRouteIndex(index);visit(0)}
+ function continueJourney(){const current=route.stops.findIndex(item=>!completed.includes(item.id));if(current>=0){visit(current);return}const nextRoute=BibleRoutes.findIndex(item=>item.stops.some(station=>!completed.includes(station.id)));if(nextRoute>=0){setRouteIndex(nextRoute);visit(BibleRoutes[nextRoute].stops.findIndex(item=>!completed.includes(item.id)))}}
  function answer(index:number){setChoice(index);if(index===stop.answer&&!completed.includes(stop.id)){const next=[...completed,stop.id];setCompleted(next);try{localStorage.setItem(ROUTE_PROGRESS,JSON.stringify(next));setSaved(true)}catch{setSaved(false)}}}
  function nextStop(){const next=route.stops.findIndex((item,i)=>i>stopIndex&&!completed.includes(item.id));const pending=route.stops.findIndex(item=>!completed.includes(item.id));visit(next>=0?next:pending>=0?pending:(stopIndex+1)%route.stops.length)}
  return <details onToggle={event=>setExpanded(event.currentTarget.open)} style={{borderRadius:"30px 16px 30px 16px",border:"1px solid var(--line)",padding:"clamp(12px,3vw,20px)",background:"linear-gradient(145deg,color-mix(in srgb,var(--card),#79bbad 14%),var(--card))"}}>
   <summary style={{cursor:"pointer",fontWeight:700}}>Карта библейских приключений</summary>
   {expanded&&<div style={{marginTop:16,display:"grid",gap:14}}>
    <div className={s.styles} role="group" aria-label="Выбери путешествие">{BibleRoutes.map((item,index)=><button type="button" key={item.id} aria-pressed={routeIndex===index} onClick={()=>selectRoute(index)}><strong>{item.title}</strong><small>{item.stops.filter(station=>completed.includes(station.id)).length} из {item.stops.length} остановок</small></button>)}</div>
+   <div style={{display:"grid",gap:8,padding:12,borderRadius:18,background:"color-mix(in srgb,var(--accent),var(--card) 90%)"}}>
+    <strong>Мой журнал путешествий · {completed.length} из {total} миссий</strong>
+    <progress value={completed.length} max={total} aria-label="Общий прогресс путешествий" style={{width:"100%",accentColor:"var(--accent-ink)"}}/>
+    {allDone?<p role="status">Ты открыл все миссии! Возвращайся к любимым историям и читай их в Библии.</p>:<button type="button" className={s.primary} onClick={continueJourney}>Продолжить путешествие →</button>}
+   </div>
    <p>{route.intro}</p>
    <div style={{padding:"clamp(10px,2.5vw,20px)",borderRadius:24,border:"1px solid var(--line)",background:"radial-gradient(ellipse at 9% 12%,color-mix(in srgb,var(--accent),transparent 82%),transparent 65%),radial-gradient(ellipse at 90% 80%,#86bba52a,transparent 58%),var(--card)"}}>
     <small>Карта маршрута · {done} из {route.stops.length} открыто</small>
