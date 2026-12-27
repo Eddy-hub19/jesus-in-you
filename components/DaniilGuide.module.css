@@ -130,7 +130,8 @@
 }
 @media(max-width:360px){.invitation{grid-template-columns:minmax(0,1fr)}.invitationLiving{display:none}.moment{grid-template-columns:64px minmax(0,1fr);gap:8px}}
 :global(html[data-motion=off]) .invitationLiving{animation:none!important}
-@media(prefers-reduced-motion:reduce),(pointer:coarse){.invitationLiving{animation:none!important}.livingWave{display:none!important}.livingStill{opacity:1!important}}
+@media(pointer:coarse){.invitationLiving{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.invitationLiving{animation:none!important}.livingWave{display:none!important}.livingStill{opacity:1!important}}
 
 /* Daniil 4.0: personal discovery routes stay compact until the visitor opens them. */
 .adventure{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);scroll-margin-top:100px;overflow:hidden}
@@ -319,3 +320,25 @@
  .close{min-width:44px;height:44px;flex-shrink:0}
  .adventureSummary{min-height:56px;gap:10px}
 }
+
+/* Each section has its own direction without changing the visitor's controls. */
+.root[data-guide-scene]{--guide-tint:#a592cd;--guide-shape:28px 28px 12px 28px}
+.root[data-guide-scene=bible]{--guide-tint:#79aaa0;--guide-shape:32px 12px 32px 12px}
+.root[data-guide-scene=school]{--guide-tint:#809dce;--guide-shape:14px 32px 14px 32px}
+.root[data-guide-scene=games]{--guide-tint:#df9d60;--guide-shape:32px 18px 32px 18px}
+.root[data-guide-scene=garden]{--guide-tint:#82b789;--guide-shape:36px 16px 36px 16px}
+.root[data-guide-scene=creative]{--guide-tint:#ce91ac;--guide-shape:16px 36px 16px 36px}
+.root[data-guide-scene=personal]{--guide-tint:#aa92ca;--guide-shape:30px 30px 12px 30px}
+.root[data-guide-scene=prayer]{--guide-tint:#9aabc1;--guide-shape:30px 30px 30px 12px}
+.root[data-guide-scene=library]{--guide-tint:#c6a579;--guide-shape:12px 28px 28px 12px}
+.root[data-guide-scene=media]{--guide-tint:#8aaaca;--guide-shape:28px 12px 12px 28px}
+.root[data-guide-scene=ministry]{--guide-tint:#d59983;--guide-shape:28px 28px 28px 12px}
+.root[data-guide-scene] .panel{border-radius:var(--guide-shape)}
+:global(html:not([data-ci-harmony=on])) .root[data-guide-scene] .head{background:linear-gradient(125deg,color-mix(in srgb,var(--card),var(--guide-tint) 27%),var(--card));color:var(--ink)}
+:global(html:not([data-ci-harmony=on])) .root[data-guide-scene] .launch img{background:color-mix(in srgb,var(--card),var(--guide-tint) 28%)}
+.root[data-guide-scene] .head img{width:62px;height:62px;flex:none;border-radius:20px;object-fit:contain}
+.root[data-guide-scene] .head>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.root[data-guide-scene] .head small{line-height:1.35;display:block}
+.root[data-guide-scene] .scene .livingPortrait{border-radius:24px 12px 24px 12px;overflow:hidden;background:color-mix(in srgb,var(--card),var(--guide-tint) 13%)}
+.root[data-guide-scene] .scene .livingPortrait img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
+@media(max-width:639px){.root[data-guide-scene] .head img{width:52px;height:52px;border-radius:16px}.root[data-guide-scene] .head{gap:9px;padding:10px}}
