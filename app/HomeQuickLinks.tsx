@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react"
 import s from "./HomeQuickLinks.module.css"
 
+
 const directions: Tile[] = [
   {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:"/img/daniil-wave-still.webp",animation:"/img/daniil-wave.gif",motion:"greet",tone:"peach"},
   {title:"Моё пространство",text:"Веди дневник и сохраняй любимое",href:"/account",image:"/img/daniil-card-journal.webp",motion:"write",tone:"violet"},
@@ -22,6 +23,7 @@ const publications: Tile[] = [
   {title:"YouTube",text:"Канал готовится к запуску",image:3,tone:"blue"},
 ]
 type Tile = {title:string;text:string;href?:string;image:number|string;tone:string;id?:string;motion?:"write"|"read"|"greet"|"think";animation?:string}
+
 
 // One short entrance per visit; use a still image when reduced motion is requested.
 function CardPortrait({source,motion,animation}:{source:string;motion?:Tile["motion"];animation?:string}){
@@ -44,11 +46,13 @@ function CardPortrait({source,motion,animation}:{source:string;motion?:Tile["mot
   return <span ref={ref} className={s.art} data-card-motion={motion} data-entered={entered?"yes":undefined}><img src={playing&&animation?animation:source} alt="" width={160} height={160} loading="lazy" decoding="async" /></span>
 }
 
+
 const collectionLayouts = {
   directions:["feature","portrait","compact","strip"],
   profile:["portrait","strip","strip","strip"],
   publications:["strip","strip","feature","compact","compact"],
 } as const
+
 
 function Tiles({items,collection}:{items:Tile[];collection:keyof typeof collectionLayouts}) {
   return <div className={s.grid} data-collection={collection}>{items.map((card,index)=>{
@@ -64,15 +68,24 @@ function Tiles({items,collection}:{items:Tile[];collection:keyof typeof collecti
   })}</div>
 }
 
+
 export default function HomeQuickLinks() {
   return <>
     <section className={s.section} id="home-start" aria-labelledby="home-start-title">
       <h2 id="home-start-title">Что хочешь сделать?<span className="dot">.</span></h2>
       <Tiles items={directions} collection="directions"/>
-      <div className={s.shortcuts}>
-        <a href="/activities">Играть и проходить викторины →</a>
-        <a href="/guide">Я здесь впервые →</a>
+      <div className={s.adventure} aria-labelledby="home-adventure-title">
+        <CardPortrait source="/img/daniil-wave-still.webp" motion="greet" animation="/img/daniil-wave.gif" />
+        <div className={s.adventureCopy}>
+          <h3 id="home-adventure-title">Приключения с Даниилом</h3>
+          <p>Открой библейские путешествия, игры и викторины.</p>
+          <div className={s.adventureActions}>
+            <a href="/activities">Играть и проходить викторины →</a>
+            <a href="/activities#daniil-play">К приключениям →</a>
+          </div>
+        </div>
       </div>
+      <div className={s.shortcuts}><a href="/guide">Я здесь впервые →</a></div>
       <h3 className={s.subheading}>Знакомимся ближе</h3>
       <Tiles items={cards} collection="profile"/>
     </section>
