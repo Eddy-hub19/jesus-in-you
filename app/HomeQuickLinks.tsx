@@ -115,6 +115,10 @@ const collectionLayouts = {
 
 function Tiles({items,collection}:{items:Tile[];collection:keyof typeof collectionLayouts}) {
   return <div className={s.grid} data-collection={collection}>{items.map((card,index)=>{
+    if(collection==="directions" && card.href==="/bible") return <a key={card.title} href={card.href} className="home-meadow-link" data-layout="strip" data-tone={card.tone}>
+      <img src="/img/daniil-bible-meadow.webp" alt="Даниил с открытой Библией на солнечном лугу" width={1100} height={733} loading="lazy" decoding="async" />
+      <span className="home-meadow-copy"><strong>Библия</strong><small>Открой Писание, читай и размышляй вместе с Даниилом.</small><span className="home-meadow-action">Открыть Библию <span aria-hidden="true">→</span></span></span>
+    </a>
     const layout=collectionLayouts[collection][index]??"strip"
     const source=typeof card.image==="number"?"/academy/mentor-"+card.image+".webp":card.image
     const contents=<>
@@ -144,6 +148,17 @@ function Tiles({items,collection}:{items:Tile[];collection:keyof typeof collecti
 
 export default function HomeQuickLinks() {
   return <>
+    <style>{`
+      .home-meadow-link{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,34px);background:linear-gradient(115deg,color-mix(in srgb,#9ebd9c 18%,var(--card)),var(--card));border:1px solid var(--line);border-radius:26px 26px 12px 26px;padding:clamp(10px,2vw,18px);color:var(--ink);text-decoration:none;overflow:hidden;min-width:0}
+      .home-meadow-link>img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:20px 20px 9px 20px;transition:transform .35s ease}
+      .home-meadow-copy{display:grid;gap:10px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+      .home-meadow-copy>strong{font-size:clamp(23px,3vw,35px);line-height:1.15;color:var(--ink)}
+      .home-meadow-copy>small{font-size:clamp(15px,1.6vw,18px);line-height:1.5;color:var(--ink)}
+      .home-meadow-action{font-weight:700;color:var(--accent-ink);padding:10px 0;line-height:1.35}
+      .home-meadow-link:is(:hover,:focus-visible){color:var(--ink);border-color:var(--accent-ink);text-decoration:none}.home-meadow-link:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+      @media(hover:hover) and (prefers-reduced-motion:no-preference){html:not([data-motion=off]) .home-meadow-link:hover>img{transform:scale(1.025)}}
+      @media(max-width:650px){.home-meadow-link{grid-template-columns:minmax(0,1fr);gap:4px;border-radius:22px 22px 12px 22px}.home-meadow-copy{padding:10px 8px;gap:5px}}
+    `}</style>
     <section className={s.section} id="home-start" aria-labelledby="home-start-title">
       <h2 id="home-start-title">Что хочешь сделать?<span className="dot">.</span></h2>
       <Tiles items={directions} collection="directions"/>
