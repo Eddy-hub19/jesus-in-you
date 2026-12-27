@@ -1,12 +1,16 @@
 "use client"
 
 
+
+
 import {useRef,useState} from "react"
 import LivingDaniil from "./LivingDaniil"
 import GuideVoice from "./GuideVoice"
 import {mascotPose} from "./mascot-journey.mjs"
 import {BOOKS,type Place,type ReaderSize} from "./bible-navigation.mjs"
 import s from "./BibleCompanion.module.css"
+
+
 
 
 type Verse = Place & {text:string}
@@ -20,6 +24,8 @@ type Props = {
   error:boolean
   select:(p:Place, scroll?:"verse"|null)=>void
 }
+
+
 
 
 const readings = [
@@ -54,8 +60,18 @@ const readings = [
     hint:"Посмотри, с чем Павел связывает прошения в стихе 6.",
     thought:"Мы можем приносить Богу свои заботы. Выбери одну и помолись о ней в своём темпе."}
 ]
+const topicArt = [
+  {image:"/img/daniil-reading-still.webp",tone:"foundation"},
+  {image:"/img/daniil-support-heart-still.webp",tone:"love"},
+  {image:"/img/daniil-role-garden-still.webp",tone:"action"},
+  {image:"/img/daniil-celebrate.webp",tone:"family"},
+  {image:"/img/daniil-role-teacher-still.webp",tone:"grace"},
+  {image:"/img/daniil-role-prayer-still.webp",tone:"peace"},
+] as const
 const label = (v:Place)=>BOOKS[v.book-1]+" "+v.chapter+":"+v.verse
 const locationOf = (v:Place)=>({book:v.book,chapter:v.chapter,verse:v.verse})
+
+
 
 
 export default function BibleCompanion(props:Props){
@@ -79,12 +95,15 @@ export default function BibleCompanion(props:Props){
       <progress aria-label="Пройдено тем чтения" value={completed.length} max={readings.length} style={{width:"100%",accentColor:"var(--accent-ink)"}}/>
     </div>
     <div className={s.topics} role="group" aria-label="Темы чтения">
-      {readings.map(r=><button type="button" key={r.title} aria-pressed={!!chosen&&label(chosen)===label(r)} onClick={()=>props.select(locationOf(r))}>
-        {completed.includes(r.title)?"✓ ":""}{r.title}<small>{label(r)}</small></button>)}
+      {readings.map((r,i)=><button type="button" key={r.title} data-topic-tone={topicArt[i].tone} aria-pressed={!!chosen&&label(chosen)===label(r)} onClick={()=>props.select(locationOf(r))}>
+        <span className={s.topicPortrait} aria-hidden="true"><img src={topicArt[i].image} alt="" width={64} height={64} loading="lazy" decoding="async"/></span>
+        <span className={s.topicCopy}><span>{completed.includes(r.title)?"✓ ":""}{r.title}</span><small>{label(r)}</small></span></button>)}
     </div>
     {chosen?.text?<Reading key={label(chosen)+props.edition+round} {...props} chosen={chosen} completed={completed} onComplete={markComplete}/>:<p role="status">{error?"Не удалось открыть главу. Выбери другую тему или повтори загрузку ниже.":chosen?"Здесь нет текста. Выбери соседний стих.":"Открываю отрывок…"}</p>}
   </div>
 }
+
+
 
 
 function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props & {chosen:Verse;completed:string[];onComplete:(title:string)=>void}){
@@ -98,19 +117,19 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
   const index=verses.findIndex(v=>v.verse===chosen.verse)
   const rows=context?topic?verses.filter(v=>v.verse>=topic.from&&v.verse<=topic.to):verses.slice(Math.max(index-1,0),index+2):[chosen]
   const right=!!topic&&answer===topic.answer
-  const gesture=right?"celebrate":answer!==null?"encourage":ask?"think":context?"discover":"read"
-  const pose={celebrate:6,encourage:3,think:4,discover:1,read:2}[gesture]
+  const gesture=right?"celebrate":answer!==null?"encourage":ask?"think":context?"discover":topic?.title==="Мир"?"quiet":"read"
+  const pose={celebrate:6,encourage:3,think:4,discover:1,read:2,quiet:0}[gesture]
   const line=right?"Верно! "+topic.thought:answer!==null&&topic?topic.hint:
     ask?topic?.question||"Какое слово здесь привлекло твоё внимание? Что меняется, если прочитать соседние стихи?":
     context?"Посмотрим, как выделенный стих связан с остальным отрывком.":"Прочитаем вместе? Можно открыть контекст или обсудить стих."
   const start=topic?readings.indexOf(topic)+1:0
   const next=[...readings.slice(start),...readings.slice(0,start)].find(r=>!completed.includes(r.title))
   return <>
-    <div ref={scene} className={s.scene} style={{scrollMarginTop:115}}>
-      <LivingDaniil speaking={speaking} fallback={mascotPose(pose)} waveOnView={false} gesture={gesture} supportPortrait gestureKey={gesture+String(answer)}/>
+    <div ref={scene} className={s.scene} data-reading-state={gesture} style={{scrollMarginTop:115}}>
+      <LivingDaniil speaking={speaking} fallback={mascotPose(pose)} waveOnView={false} gesture={gesture} supportPortrait journeyPortrait rolePortrait={topic?.title==="Мир"?"prayer":topic?.title==="Благодать"?"teacher":undefined} gestureKey={gesture+String(answer)}/>
       <div role="status">{line}</div>
     </div>
-    <div className={s.passage} data-size={size}>
+    <div className={s.passage} data-context={context?"open":"single"} data-size={size}>
       <strong>{label(chosen)} · {edition}</strong>
       {rows.map(v=><p key={v.verse} data-current={v.verse===chosen.verse}><sup>{v.verse}</sup> {v.text}</p>)}
     </div>
