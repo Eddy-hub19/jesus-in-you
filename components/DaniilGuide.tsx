@@ -25,16 +25,23 @@ const GuideRecording=dynamic(()=>import("./GuideRecording"),{ssr:false})
 import {SUPPORT_URL,supportReply} from "./support-answers.mjs"
 import {advanceReplay, readReplay, stopReplay, REPLAY_TOPICS, TOUR_EVENT, TOUR_URL, INVITE_COUNT} from "./site-tour-replay.mjs"
 
-// The same character takes a different role and original pose in each space.
-function guideRole(path:string){
- if(path==="/bible"||/^(\/audio-bible|\/bible-|\/verse-memory|\/favorite-verses|\/reading-plans)/.test(path))return {label:"Спутник по Писанию",image:2}
- if(path.startsWith("/academy")||path.startsWith("/school"))return {label:"Наставник в школе",image:4}
- if(path.startsWith("/activities")||path.startsWith("/games"))return {label:"Напарник в приключениях",image:6}
- if(path.startsWith("/account")||path.startsWith("/journal"))return {label:"Друг в твоём пространстве",image:3}
- if(path.startsWith("/questions")||path.startsWith("/contact")||path.startsWith("/community"))return {label:"Внимательный собеседник",image:3}
- if(path.startsWith("/books")||path.startsWith("/read")||path.startsWith("/blog")||path.startsWith("/topics"))return {label:"Проводник по библиотеке",image:4}
- if(path.startsWith("/ministry")||path.startsWith("/sermons")||path.startsWith("/invite")||path.startsWith("/media"))return {label:"Спутник в служении",image:1}
- return {label:"Твой проводник по сайту",image:0}
+// Contextual portraits reuse the same character's original illustrations and finite gestures.
+import type {DaniilRole} from "./LivingDaniil"
+type GuideRole={label:string;scene:string;portrait:string;rolePortrait?:DaniilRole;gesture?:ReturnType<typeof expressionForPose>;journeyPortrait?:boolean;supportPortrait?:boolean}
+function guideRole(path:string,source="",section=""):GuideRole{
+ const key=path+" "+source+" "+section
+ if(path==="/bible"||["/audio-bible","/bible-","/verse-memory","/favorite-verses","/reading-plans","/word"].some(prefix=>path.startsWith(prefix)))return {label:"Спутник по Писанию",scene:"bible",portrait:"/img/daniil-reading-still.webp",gesture:"read"}
+ if(path.startsWith("/academy")||path.startsWith("/school"))return {label:"Наставник в школе",scene:"school",portrait:"/img/daniil-role-teacher-still.webp",rolePortrait:"teacher"}
+ if(/garden/.test(key))return {label:"Друг в саду добра",scene:"garden",portrait:"/img/daniil-role-garden-still.webp",rolePortrait:"garden"}
+ if(/creative|workshop/.test(key))return {label:"Творческий напарник",scene:"creative",portrait:"/img/daniil-role-artist-still.webp",rolePortrait:"artist"}
+ if(/quiz/.test(key))return {label:"Напарник в викторине",scene:"games",portrait:"/img/daniil-celebrate.webp",gesture:"celebrate"}
+ if(path.startsWith("/activities")||path.startsWith("/games")||/adventure|quest|daniil-play/.test(key))return {label:"Напарник в приключениях",scene:"games",portrait:"/img/daniil-map-still.webp",gesture:"discover",journeyPortrait:true}
+ if(path.startsWith("/account")||path.startsWith("/journal"))return {label:"Друг в твоём пространстве",scene:"personal",portrait:"/img/daniil-card-journal.webp",gesture:"encourage",supportPortrait:true}
+ if(/prayer/.test(key)||path.startsWith("/questions")||path.startsWith("/contact")||path.startsWith("/community"))return {label:"Внимательный собеседник",scene:"prayer",portrait:"/img/daniil-role-prayer-still.webp",rolePortrait:"prayer"}
+ if(path.startsWith("/books")||path.startsWith("/read")||path.startsWith("/blog")||path.startsWith("/topics"))return {label:"Проводник по библиотеке",scene:"library",portrait:"/img/daniil-card-books-still.webp",gesture:"read"}
+ if(path.startsWith("/media"))return {label:"Проводник по медиатеке",scene:"media",portrait:"/img/daniil-card-media.webp",gesture:"think"}
+ if(path.startsWith("/ministry")||path.startsWith("/sermons")||path.startsWith("/invite")||path.startsWith("/my-testimonies"))return {label:"Спутник в служении",scene:"ministry",portrait:"/img/daniil-card-ministry-still.webp",gesture:"encourage"}
+ return {label:"Твой проводник по сайту",scene:"home",portrait:mascotPose(0),gesture:"hello"}
 }
 const PREF="christinyou-daniil-guide-v1"
 const FLOAT_PREF="christinyou-daniil-floating-v1"
@@ -187,7 +194,7 @@ export default function DaniilGuide(){
   if(!ready||management)return null
   if(!showFloating&&!open&&!invitation)return null
   const current=reply||context
-  const role=guideRole(path)
+  const role=guideRole(path,params.has("quiz")?"quiz":source,activeSection.current)
   const movedStyle:CSSProperties|undefined=position&&showFloating?{left:position.x,top:position.y,right:"auto",bottom:"auto"}:undefined
   const panelStyle:CSSProperties|undefined=position&&showFloating?(()=>{const w=Math.min(360,viewport.w-24),left=clamp(position.x+SIZE-w,EDGE,viewport.w-w-EDGE),above=position.y>viewport.h*.49;return above?{left,bottom:viewport.h-position.y+8,top:"auto",maxHeight:Math.max(80,position.y-EDGE-8)}:{left,top:position.y+SIZE+8,bottom:"auto",maxHeight:Math.max(80,viewport.h-position.y-SIZE-EDGE-8)}})():undefined
   const audioCategory=path.startsWith("/account")||path==="/journal"?"Мой аккаунт":path.startsWith("/read/story")||path==="/my-testimonies"?"Истории":path.startsWith("/ministry")||path==="/invite"?"Служение":path==="/questions"||path==="/community-testimonies"||path==="/contact"?"Сообщество":path==="/"||path==="/about"||path==="/guide"?"Знакомство":"Библиотека"
@@ -195,13 +202,13 @@ export default function DaniilGuide(){
   return <>{invitation&&!open&&!dragging&&<aside className={s.invitation+" ci-daniil-invitation"} aria-label="Приглашение Даниила" data-side={invitationSide(position?.x??null,viewport.w)} data-no-sound onMouseEnter={()=>setInviteHeld(true)} onMouseLeave={e=>{if(!e.currentTarget.contains(document.activeElement))setInviteHeld(false)}} onFocus={()=>setInviteHeld(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setInviteHeld(false)}}>
     <LivingDaniil key={invitation.title} fallback={pose(invitation.image)} waveOnView={false} gesture={mood.id==="calm"?"quiet":expressionForPose(invitation.image)} className={s.invitationLiving}/>
     <div className={s.inviteCopy}><small>{mood.id==="calm"?"Тихая минутка":mood.id==="energetic"?"Новое приключение":"Даниил предлагает"}</small><strong>{invitation.title}</strong><p>{invitation.text}</p><a className={s.inviteLink} href={invitation.href} onClick={()=>setInvitation(null)}>{invitation.label} →</a><div className={s.inviteActions}><button type="button" onClick={()=>setInvitation(null)}>Не сейчас</button><button type="button" onClick={replayInvitation?finishTourInvites:stopInvites}>{replayInvitation?"Закончить экскурсию":"Отключить приглашения"}</button></div></div>
-    <button className={s.inviteClose} type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position&&showFloating} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
+    <button className={s.inviteClose} type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button></aside>}<aside className={s.root} data-guide-scene={role.scene} style={movedStyle} data-moved={!!position&&showFloating} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
     {!open&&peek&&<button className={s.tip} style={panelStyle} type="button" onClick={()=>{setOpen(true);setPeek(false)}}><strong>{context.title}</strong><span>Показать подсказку Даниила →</span></button>}
     {open&&<section className={s.panel} style={panelStyle} aria-labelledby="daniil-guide-title">
-      <header className={s.head}><img src={pose(role.image)} alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>{role.label} · {mood.label.toLowerCase()}</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);restoreFocus()}}>×</button></header>
+      <header className={s.head}><img src={role.portrait} alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>{role.label} · {mood.label.toLowerCase()}</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);restoreFocus()}}>×</button></header>
       <div className={s.content}>
         {dialogue?<DaniilDialogue mood={companion.mood} onClose={()=>setDialogue(false)} onSuggestion={()=>{setDialogue(false);setReply(suggestion())}} onNavigate={()=>{setDialogue(false);setOpen(false)}}/>:<>
-        <div ref={messageRef} className={s.message} aria-live="polite" style={{borderRadius:"22px 22px 22px 8px",padding:14,scrollMarginTop:86,background:"linear-gradient(145deg,var(--card),var(--tone-0,var(--bg)))"}}><div className={s.scene} key={current.title}><LivingDaniil fallback={pose(current.image)} waveOnView={false} speaking={speaking} gesture={mood.id==="calm"?"quiet":expressionForPose(current.image)}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p style={{fontSize:"1rem",lineHeight:1.55,color:"var(--ink)"}}>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
+        <div ref={messageRef} className={s.message} aria-live="polite" style={{borderRadius:"22px 22px 22px 8px",padding:14,scrollMarginTop:86,background:"linear-gradient(145deg,var(--card),var(--tone-0,var(--bg)))"}}><div className={s.scene} key={current.title}><LivingDaniil fallback={reply?pose(current.image):role.portrait} waveOnView={false} speaking={speaking} rolePortrait={reply?undefined:role.rolePortrait} journeyPortrait={!reply&&role.journeyPortrait} supportPortrait={!reply&&role.supportPortrait} gesture={reply?(mood.id==="calm"?"quiet":expressionForPose(current.image)):(mood.id==="calm"&&!role.rolePortrait?"quiet":role.gesture)} gestureKey={reply?current.title:role.scene}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p style={{fontSize:"1rem",lineHeight:1.55,color:"var(--ink)"}}>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
         
         <button type="button" className={s.dialogueLaunch} onClick={()=>setDialogue(true)}><span>Помоги мне выбрать</span><small>Несколько простых вопросов</small></button>
         
@@ -230,6 +237,6 @@ export default function DaniilGuide(){
         </>}
       </div>
     </section>}
-    {showFloating&&<button ref={trigger} className={s.launch} type="button" aria-expanded={open} aria-label={open?"Свернуть проводника":"Открыть проводника по сайту"} title="Даниил · перетащи значок" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={keyMove} onClick={e=>{if(suppress.current&&e.detail!==0){suppress.current=false;return}setOpen(!open);setReply(null);setPeek(false)}}><img src={pose(role.image)} width="46" height="46" alt="" draggable={false}/></button>}
+    {showFloating&&<button ref={trigger} className={s.launch} type="button" aria-expanded={open} aria-label={open?"Свернуть проводника":"Открыть проводника по сайту"} title="Даниил · перетащи значок" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={keyMove} onClick={e=>{if(suppress.current&&e.detail!==0){suppress.current=false;return}setOpen(!open);setReply(null);setPeek(false)}}><img src={role.portrait} width="46" height="46" alt="" draggable={false}/></button>}
   </aside></>
 }
