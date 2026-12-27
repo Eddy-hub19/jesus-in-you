@@ -1,32 +1,55 @@
+"use client"
+import {useEffect,useRef,useState} from "react"
 import s from "./HomeQuickLinks.module.css"
 
-const directions = [
-  {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:"/img/daniil-white-1.webp",tone:"peach"},
-  {title:"Моё пространство",text:"Веди дневник и сохраняй любимое",href:"/account",image:"/img/daniil-white-2.webp",tone:"violet"},
-  {title:"Школа единения",text:"Начни обучение в своём темпе",href:"/academy",image:"/img/daniil-celebrate.webp",tone:"blue"},
-  {title:"Библия",text:"Читай Писание и изучай стихи",href:"/bible",image:4,tone:"sage"},
+const directions: Tile[] = [
+  {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:"/img/daniil-white-1.webp",motion:"greet",tone:"peach"},
+  {title:"Моё пространство",text:"Веди дневник и сохраняй любимое",href:"/account",image:"/img/daniil-card-journal.webp",motion:"write",tone:"violet"},
+  {title:"Школа единения",text:"Начни обучение в своём темпе",href:"/academy",image:"/img/daniil-celebrate.webp",motion:"greet",tone:"blue"},
+  {title:"Библия",text:"Читай Писание и изучай стихи",href:"/bible",image:"/img/daniil-reading-still.webp",animation:"/img/daniil-reading.gif",motion:"read",tone:"sage"},
 ]
-const cards = [
-  {title:"Мои книги",text:"Книжная полка и чтение",href:"/books",image:4,tone:"sage"},
-  {title:"Мои свидетельства",text:"Истории моей жизни с Богом",href:"/my-testimonies",image:"/img/daniil-white-0.webp",tone:"violet"},
-  {title:"О моём служении",text:"Встречи и мой путь",href:"/ministry",image:"/img/daniil-white-1.webp",tone:"peach"},
-  {title:"Во что я верю",text:"Моя вера и основания учения",href:"/faith",image:"/img/daniil-quiet-still.webp",tone:"blue"},
+const cards: Tile[] = [
+  {title:"Мои книги",text:"Книжная полка и чтение",href:"/books",image:"/img/daniil-card-books-still.webp",animation:"/img/daniil-card-books.gif",motion:"read",tone:"sage"},
+  {title:"Мои свидетельства",text:"Истории моей жизни с Богом",href:"/my-testimonies",image:"/img/daniil-white-0.webp",motion:"think",tone:"violet"},
+  {title:"О моём служении",text:"Встречи и мой путь",href:"/ministry",image:"/img/daniil-white-1.webp",motion:"greet",tone:"peach"},
+  {title:"Во что я верю",text:"Моя вера и основания учения",href:"/faith",image:"/img/daniil-quiet-still.webp",animation:"/img/daniil-quiet.gif",motion:"think",tone:"blue"},
 ]
-const publications = [
-  {title:"Блог",text:"Статьи и все публикации",href:"/blog",image:"/img/daniil-white-2.webp",tone:"sage"},
-  {title:"Telegram-блог",text:"Посты из Telegram",href:"/blog?source=telegram",image:1,tone:"blue"},
-  {title:"Слово дня",text:"Ежедневные размышления",href:"/word",image:4,tone:"violet",id:"daily-word"},
-  {title:"TikTok",text:"Последние видео и медиатека",href:"/media?type=video&source=tiktok#tiktok",image:"/img/daniil-celebrate.webp",tone:"peach",id:"tiktok"},
+const publications: Tile[] = [
+  {title:"Блог",text:"Статьи и все публикации",href:"/blog",image:"/img/daniil-white-2.webp",motion:"write",tone:"sage"},
+  {title:"Telegram-блог",text:"Посты из Telegram",href:"/blog?source=telegram",image:1,motion:"greet",tone:"blue"},
+  {title:"Слово дня",text:"Ежедневные размышления",href:"/word",image:"/img/daniil-thinking-still.webp",animation:"/img/daniil-thinking.gif",motion:"think",tone:"violet",id:"daily-word"},
+  {title:"TikTok",text:"Последние видео и медиатека",href:"/media?type=video&source=tiktok#tiktok",image:"/img/daniil-card-media.webp",motion:"greet",tone:"peach",id:"tiktok"},
   {title:"YouTube",text:"Канал готовится к запуску",image:3,tone:"blue"},
 ]
-type Tile = {title:string;text:string;href?:string;image:number|string;tone:string;id?:string}
+type Tile = {title:string;text:string;href?:string;image:number|string;tone:string;id?:string;motion?:"write"|"read"|"greet"|"think";animation?:string}
+
+// One short entrance per visit; use a still image when reduced motion is requested.
+function CardPortrait({source,motion,animation}:{source:string;motion?:Tile["motion"];animation?:string}){
+  const ref=useRef<HTMLSpanElement>(null),[playing,setPlaying]=useState(false),[entered,setEntered]=useState(false)
+  useEffect(()=>{
+    const node=ref.current;if(!node||!motion||typeof IntersectionObserver==="undefined")return
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)")
+    let timer:ReturnType<typeof setTimeout>|undefined,alive=true
+    let preload:HTMLImageElement|undefined
+    const observer=new IntersectionObserver(entries=>{
+      if(!entries.some(entry=>entry.isIntersecting))return
+      observer.disconnect();if(reduce.matches)return
+      setEntered(true);if(animation){preload=new Image();preload.onload=()=>{if(!alive||reduce.matches)return;setPlaying(true);timer=setTimeout(()=>setPlaying(false),1400)};preload.src=animation}
+    },{threshold:.65})
+    observer.observe(node)
+    function stop(){if(reduce.matches){setPlaying(false);setEntered(false);if(timer)clearTimeout(timer)}}
+    reduce.addEventListener("change",stop)
+    return()=>{alive=false;observer.disconnect();reduce.removeEventListener("change",stop);if(preload)preload.onload=null;if(timer)clearTimeout(timer)}
+  },[animation,motion])
+  return <span ref={ref} className={s.art} data-card-motion={motion} data-entered={entered?"yes":undefined}><img src={playing&&animation?animation:source} alt="" width={160} height={160} loading="lazy" decoding="async" /></span>
+}
 
 function Tiles({items}:{items:Tile[]}) {
   return <div className={s.grid}>{items.map((card,index)=>{
     const layout=index===0?"feature":items.length%2===0&&index===items.length-1?"strip":index%2===1?"portrait":"compact"
     const source=typeof card.image==="number"?"/academy/mentor-"+card.image+".webp":card.image
     const contents=<>
-      <span className={s.art}><img src={source} alt="" width={160} height={160} loading="lazy" decoding="async" /></span>
+      <CardPortrait source={source} motion={card.motion} animation={card.animation}/>
       <span className={s.copy}><strong>{card.title}</strong><small>{card.text}</small></span>
       <span className={s.arrow} aria-hidden="true">{card.href?"→":"Скоро"}</span>
     </>
