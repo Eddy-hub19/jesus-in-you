@@ -12,6 +12,24 @@ async function layout(page,section){
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:"reduce",colorScheme:"dark"}:{viewport:{width:1366,height:900},colorScheme:"light",reducedMotion:"reduce"})
+  const home=await context.newPage()
+  assert.ok((await home.goto(url+"/"))?.ok(),"Home page must load")
+  const tiles=home.locator("#home-start [data-layout], #blog [data-layout]")
+  await tiles.first().waitFor({state:"attached"})
+  assert.equal(await tiles.count(),13)
+  const variants=await tiles.evaluateAll(elements=>[...new Set(elements.map(el=>el.getAttribute("data-layout")))].sort())
+  assert.deepEqual(variants,["compact","feature","portrait","strip"])
+  for(const tile of await tiles.all()){
+   await layout(home,tile)
+   const issues=await tile.evaluate(el=>{
+    const bounds=Array.from(el.children).map(child=>child.getBoundingClientRect())
+    return bounds.some((a,i)=>bounds.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2))
+   })
+   assert.equal(issues,false,"Card art, copy and arrow must not overlap")
+  }
+  assert.equal(await home.locator('#home-start [data-layout][href="/books"]').count(),1)
+  assert.equal(await home.locator('#blog [data-layout][href="/blog?source=telegram"]').count(),1)
+  await home.close()
   const page=await context.newPage()
   const response=await page.goto(url+"/activities")
   assert.ok(response?.ok(),"Games page must load")
