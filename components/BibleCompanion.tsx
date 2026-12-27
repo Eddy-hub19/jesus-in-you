@@ -83,8 +83,8 @@ function Reading({chosen,verses,edition,size,select}:Props & {chosen:Verse}){
   const index=verses.findIndex(v=>v.verse===chosen.verse)
   const rows=context?topic?verses.filter(v=>v.verse>=topic.from&&v.verse<=topic.to):verses.slice(Math.max(index-1,0),index+2):[chosen]
   const right=!!topic&&answer===topic.answer
-  const gesture=right?"celebrate":answer!==null?"encourage":ask?"think":context?"quiet":"hello"
-  const pose={celebrate:6,encourage:3,think:4,quiet:2,hello:0}[gesture]
+  const gesture=right?"celebrate":answer!==null?"encourage":ask?"think":context?"discover":"read"
+  const pose={celebrate:6,encourage:3,think:4,discover:1,read:2}[gesture]
   const line=right?"Верно! "+topic.thought:answer!==null&&topic?topic.hint:
     ask?topic?.question||"Какое слово здесь привлекло твоё внимание? Что меняется, если прочитать соседние стихи?":
     context?"Посмотрим, как выделенный стих связан с остальным отрывком.":"Прочитаем вместе? Можно открыть контекст или обсудить стих."
