@@ -60,3 +60,16 @@
 .card button:focus-visible,.intro button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
 @media (max-width:620px){.card .topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card .topics button{grid-template-columns:36px minmax(0,1fr);padding:8px;gap:6px;min-height:68px}.topicCopy{font-size:.92rem}.topicCopy small{font-size:.75rem}.scene{grid-template-columns:clamp(68px,22vw,96px) minmax(0,1fr);gap:10px}.scene>div:last-child{padding:12px}.card .actions button{flex-basis:110px}.passage{padding:14px 12px 14px 18px}}
 @media (max-width:359px){.card .topics button{grid-template-columns:1fr;justify-items:center;text-align:center;gap:5px}.topicPortrait{width:44px}.card .actions button{flex-basis:100%}.scene>div:last-child{padding:10px}}
+
+/* Scripture reading: a quiet open-book surface with a clearly separated guide. */
+.card{background:linear-gradient(180deg,color-mix(in srgb,var(--card),#9bc5b4 12%),var(--card) 220px);border-radius:36px 12px 36px 12px;gap:18px}
+.card .topics button{border-color:color-mix(in srgb,var(--topic-tint),var(--line) 55%)}
+.card .topics button[aria-pressed=true]{border-color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent-ink)}
+.scene>div:last-child{border-radius:5px 25px 25px 18px;font-size:1rem;line-height:1.55}
+.passage{border:1px solid var(--line);border-radius:6px 24px 24px 6px;background:linear-gradient(90deg,color-mix(in srgb,var(--card),#ddc69b 8%),var(--card) 55%);box-shadow:inset 4px 0 0 color-mix(in srgb,var(--accent),var(--card) 35%),0 8px 24px #0000000a}
+.passage strong{display:block;line-height:1.4;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.passage p{line-height:1.75;max-width:70ch}
+.card .question{padding:14px 0 0;border-top:1px solid var(--line);gap:10px}
+.card .question strong{line-height:1.45}
+.card .actions button,.card .question button{min-height:48px}
+@media(max-width:620px){.card{gap:14px}.scene{align-items:start}.scene>div:last-child{font-size:.96rem}.passage{padding:16px 14px 16px 18px}.card .question{grid-template-columns:minmax(0,1fr)}.card .question button{width:100%}.card .topics button{min-height:72px}}
