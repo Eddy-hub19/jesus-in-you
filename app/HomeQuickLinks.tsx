@@ -2,19 +2,19 @@
 import {useEffect,useRef,useState} from "react"
 import s from "./HomeQuickLinks.module.css"
 
-const directions = [
+const directions: Tile[] = [
   {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:"/img/daniil-white-1.webp",motion:"greet",tone:"peach"},
   {title:"Моё пространство",text:"Веди дневник и сохраняй любимое",href:"/account",image:"/img/daniil-card-journal.webp",motion:"write",tone:"violet"},
   {title:"Школа единения",text:"Начни обучение в своём темпе",href:"/academy",image:"/img/daniil-celebrate.webp",motion:"greet",tone:"blue"},
   {title:"Библия",text:"Читай Писание и изучай стихи",href:"/bible",image:"/img/daniil-reading-still.webp",animation:"/img/daniil-reading.gif",motion:"read",tone:"sage"},
 ]
-const cards = [
+const cards: Tile[] = [
   {title:"Мои книги",text:"Книжная полка и чтение",href:"/books",image:"/img/daniil-card-books-still.webp",animation:"/img/daniil-card-books.gif",motion:"read",tone:"sage"},
   {title:"Мои свидетельства",text:"Истории моей жизни с Богом",href:"/my-testimonies",image:"/img/daniil-white-0.webp",motion:"think",tone:"violet"},
   {title:"О моём служении",text:"Встречи и мой путь",href:"/ministry",image:"/img/daniil-white-1.webp",motion:"greet",tone:"peach"},
   {title:"Во что я верю",text:"Моя вера и основания учения",href:"/faith",image:"/img/daniil-quiet-still.webp",animation:"/img/daniil-quiet.gif",motion:"think",tone:"blue"},
 ]
-const publications = [
+const publications: Tile[] = [
   {title:"Блог",text:"Статьи и все публикации",href:"/blog",image:"/img/daniil-white-2.webp",motion:"write",tone:"sage"},
   {title:"Telegram-блог",text:"Посты из Telegram",href:"/blog?source=telegram",image:1,motion:"greet",tone:"blue"},
   {title:"Слово дня",text:"Ежедневные размышления",href:"/word",image:"/img/daniil-thinking-still.webp",animation:"/img/daniil-thinking.gif",motion:"think",tone:"violet",id:"daily-word"},
