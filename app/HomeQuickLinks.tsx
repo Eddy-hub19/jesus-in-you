@@ -44,9 +44,15 @@ function CardPortrait({source,motion,animation}:{source:string;motion?:Tile["mot
   return <span ref={ref} className={s.art} data-card-motion={motion} data-entered={entered?"yes":undefined}><img src={playing&&animation?animation:source} alt="" width={160} height={160} loading="lazy" decoding="async" /></span>
 }
 
-function Tiles({items}:{items:Tile[]}) {
-  return <div className={s.grid}>{items.map((card,index)=>{
-    const layout=index===0?"feature":items.length%2===0&&index===items.length-1?"strip":index%2===1?"portrait":"compact"
+const collectionLayouts = {
+  directions:["feature","portrait","compact","strip"],
+  profile:["portrait","strip","strip","strip"],
+  publications:["strip","strip","feature","compact","compact"],
+} as const
+
+function Tiles({items,collection}:{items:Tile[];collection:keyof typeof collectionLayouts}) {
+  return <div className={s.grid} data-collection={collection}>{items.map((card,index)=>{
+    const layout=collectionLayouts[collection][index]??"strip"
     const source=typeof card.image==="number"?"/academy/mentor-"+card.image+".webp":card.image
     const contents=<>
       <CardPortrait source={source} motion={card.motion} animation={card.animation}/>
@@ -62,17 +68,17 @@ export default function HomeQuickLinks() {
   return <>
     <section className={s.section} id="home-start" aria-labelledby="home-start-title">
       <h2 id="home-start-title">Что хочешь сделать?<span className="dot">.</span></h2>
-      <Tiles items={directions}/>
+      <Tiles items={directions} collection="directions"/>
       <div className={s.shortcuts}>
         <a href="/activities">Играть и проходить викторины →</a>
         <a href="/guide">Я здесь впервые →</a>
       </div>
-      <h3 style={{margin:"24px 0 12px"}}>Знакомимся ближе</h3>
-      <Tiles items={cards}/>
+      <h3 className={s.subheading}>Знакомимся ближе</h3>
+      <Tiles items={cards} collection="profile"/>
     </section>
     <section className={s.section} id="blog" aria-labelledby="blog-title">
       <h2 id="blog-title">Публикации и медиа<span className="dot">.</span></h2>
-      <Tiles items={publications}/>
+      <Tiles items={publications} collection="publications"/>
       <div className={s.shortcuts}><a href="/blog?view=feed">Общая лента →</a><a href="/media">Вся медиатека →</a><a href="/feeds">Подписки RSS →</a></div>
     </section>
     <section className={s.section} id="connect-ministry" aria-labelledby="home-contact-title">

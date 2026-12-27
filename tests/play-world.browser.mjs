@@ -19,6 +19,12 @@ try{
   assert.equal(await tiles.count(),13)
   const variants=await tiles.evaluateAll(elements=>[...new Set(elements.map(el=>el.getAttribute("data-layout")))].sort())
   assert.deepEqual(variants,["compact","feature","portrait","strip"])
+  const collections=await home.locator('#home-start [data-collection], #blog [data-collection]').evaluateAll(groups=>groups.map(group=>({name:group.getAttribute('data-collection'),tiles:Array.from(group.querySelectorAll('[data-layout]')).map(el=>({layout:el.getAttribute('data-layout'),width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))})))
+  assert.deepEqual(collections.map(group=>[group.name,group.tiles.map(tile=>tile.layout)]),[['directions',['feature','portrait','compact','strip']],['profile',['portrait','strip','strip','strip']],['publications',['strip','strip','feature','compact','compact']]])
+  const [directions,profile,publications]=collections.map(group=>group.tiles)
+  assert.ok(directions[0].width>directions[1].width*1.6,'Primary direction must have distinctive width')
+  assert.ok(profile[0].height>profile[1].height*1.8,'Books should have a taller editorial composition than the personal links')
+  assert.ok(publications[2].width>publications[3].width*1.6,'Daily reading should stand apart from the media links')
   for(const tile of await tiles.all()){
    await layout(home,tile)
    const issues=await tile.evaluate(el=>{

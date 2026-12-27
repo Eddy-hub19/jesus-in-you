@@ -52,3 +52,55 @@ a.tile:focus-visible,.shortcuts a:focus-visible,.email:focus-visible{outline:2px
 @keyframes cardRead{0%,100%{transform:none}50%{transform:translateY(-3px) scale(1.035)}}
 @keyframes cardGreet{0%,100%{transform:none}35%{transform:rotate(-4deg) translateY(-2px)}65%{transform:rotate(3deg)}}
 @keyframes cardThink{0%,100%{transform:none}50%{transform:rotate(3deg) scale(1.02)}}
+
+/* Each section has its own editorial composition, rather than repeating one card rhythm. */
+.subheading{margin:clamp(36px,6vw,64px) 0 16px;font-size:clamp(22px,3vw,30px);line-height:1.2;color:var(--ink)}
+.grid[data-collection]{gap:14px}
+.grid[data-collection=directions]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid[data-collection=directions] .tile[data-layout=feature]{grid-column:span 2;min-height:220px;grid-template-columns:minmax(0,1fr) minmax(90px,40%) 36px;grid-template-areas:"copy art arrow";border-radius:38px 38px 12px 38px;background:radial-gradient(ellipse at 75% 55%,color-mix(in srgb,var(--tile-line),var(--tile-bg) 28%),transparent 65%),var(--tile-bg)}
+.grid[data-collection=directions] .tile[data-layout=feature] .art{max-width:180px;border-radius:48% 48% 24% 48%;justify-self:center}
+.grid[data-collection=directions] .tile[data-layout=portrait],.grid[data-collection=directions] .tile[data-layout=compact]{min-height:220px;grid-template-columns:minmax(0,1fr) 32px;grid-template-areas:"art arrow" "copy copy";border-radius:24px;background:var(--card);color:var(--ink);border-color:var(--line)}
+.grid[data-collection=directions] .tile[data-layout=portrait] .art,.grid[data-collection=directions] .tile[data-layout=compact] .art{justify-self:center;width:clamp(72px,12vw,120px);height:auto;aspect-ratio:1;border-radius:24px 24px 42% 42%;background:var(--tile-bg)}
+.grid[data-collection=directions] .tile[data-layout=strip]{grid-column:1/-1;min-height:110px;grid-template-columns:clamp(78px,11vw,120px) minmax(0,1fr) 36px;grid-template-areas:"art copy arrow";border-radius:16px 54px 54px 16px;background:linear-gradient(110deg,var(--tile-bg),color-mix(in srgb,var(--tile-bg),var(--card) 55%));border-color:var(--tile-line)}
+.grid[data-collection=directions] .tile[data-layout=strip] .copy strong{font-size:clamp(19px,2.4vw,25px)}
+/* A miniature bookshelf on the left, a quiet index of personal pages on the right. */
+.grid[data-collection=profile]{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px 24px}
+.grid[data-collection=profile] .tile[data-layout=portrait]{grid-row:span 3;min-height:320px;grid-template-columns:minmax(0,1fr) 36px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"art arrow" "copy copy";align-items:center;padding:clamp(18px,3vw,28px);border-radius:34px 34px 10px 10px;background:radial-gradient(ellipse at 48% 28%,color-mix(in srgb,var(--tile-line),var(--tile-bg) 22%),transparent 65%),var(--tile-bg);border-bottom:5px solid var(--tile-line)}
+.grid[data-collection=profile] .tile[data-layout=portrait] .art{width:min(100%,220px);height:auto;aspect-ratio:1;justify-self:center;border-radius:22px 22px 8px 8px;box-shadow:0 6px 18px #0001}
+.grid[data-collection=profile] .tile[data-layout=portrait] .copy strong{font-size:clamp(21px,3vw,29px)}
+.grid[data-collection=profile] .tile[data-layout=strip],.grid[data-collection=publications] .tile[data-layout=strip]{grid-column:auto;min-height:96px;grid-template-columns:64px minmax(0,1fr) 32px;grid-template-areas:"art copy arrow";align-items:center;padding:12px 6px;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+.grid[data-collection=profile] .tile[data-layout=strip] .art,.grid[data-collection=publications] .tile[data-layout=strip] .art{width:64px;height:64px;border-radius:18px;background:var(--tile-bg)}
+.grid[data-collection=profile] .tile[data-layout=strip] .arrow,.grid[data-collection=publications] .tile[data-layout=strip] .arrow{background:transparent;align-self:center}
+.grid[data-collection=profile] a.tile[data-layout=strip]:hover,.grid[data-collection=publications] a.tile[data-layout=strip]:hover{color:var(--accent-ink);box-shadow:none;border-bottom-color:currentColor}
+/* Media is an airy index, with a single larger daily reading card. */
+.grid[data-collection=publications]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+.grid[data-collection=publications] .tile[data-layout=feature]{grid-column:1/-1;grid-template-columns:minmax(0,1fr) clamp(90px,16vw,144px) 36px;grid-template-areas:"copy art arrow";min-height:156px;border-radius:16px 50px 16px 50px;margin:6px 0;background:linear-gradient(115deg,var(--tile-bg),color-mix(in srgb,var(--tile-bg),var(--card) 50%));border-left:5px solid var(--tile-line)}
+.grid[data-collection=publications] .tile[data-layout=feature] .art{border-radius:50%;box-shadow:0 0 0 5px color-mix(in srgb,var(--tile-line),transparent 40%)}
+.grid[data-collection=publications] .tile[data-layout=compact]{grid-template-columns:72px minmax(0,1fr) auto;grid-template-areas:"art copy arrow";align-items:center;min-height:104px;gap:10px;padding:12px;border-radius:18px;background:var(--card);color:var(--ink);border-color:var(--line)}
+.grid[data-collection=publications] .tile[data-layout=compact] .art{width:72px;height:72px;border-radius:16px;justify-self:start}
+.grid[data-collection=publications] .tile[data-layout=compact] .arrow{align-self:center;min-width:28px;min-height:28px}
+.grid[data-collection=publications] div.tile[data-layout=compact] .art{filter:grayscale(.45)}
+.section .shortcuts{margin-top:16px;gap:8px 12px}
+.section .shortcuts a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);line-height:1.4;text-decoration:none}
+.section .shortcuts a:hover{border-color:currentColor}
+.contact{border-radius:36px 12px 36px 12px;border-color:var(--line);background:linear-gradient(115deg,var(--card),color-mix(in srgb,var(--card),var(--bg) 42%))}
+@media(max-width:800px){
+ .grid[data-collection=directions]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid[data-collection=directions] .tile[data-layout=feature]{grid-column:1/-1;min-height:160px;grid-template-columns:minmax(0,1fr) clamp(80px,25vw,124px) 32px;gap:8px}
+ .grid[data-collection=directions] .tile[data-layout=portrait],.grid[data-collection=directions] .tile[data-layout=compact]{min-height:158px;padding:12px;gap:8px}
+ .grid[data-collection=directions] .tile[data-layout=strip]{min-height:104px;grid-template-columns:76px minmax(0,1fr) 32px;gap:8px}
+ .grid[data-collection=profile]{grid-template-columns:minmax(0,1fr);gap:5px}
+ .grid[data-collection=profile] .tile[data-layout=portrait]{grid-row:auto;min-height:240px;padding:16px;margin-bottom:8px}
+ .grid[data-collection=profile] .tile[data-layout=portrait] .art{width:min(100%,170px)}
+ .grid[data-collection=publications]{gap:10px}
+ .grid[data-collection=publications] .tile[data-layout=strip]{grid-column:1/-1;min-height:84px}
+ .grid[data-collection=publications] .tile[data-layout=feature]{min-height:128px;grid-template-columns:minmax(0,1fr) 88px 32px;gap:8px;padding:14px}
+ .grid[data-collection=publications] .tile[data-layout=compact]{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"art arrow" "copy copy";align-items:start;min-height:154px;padding:12px;gap:8px}
+ .grid[data-collection=publications] .tile[data-layout=compact] .art{width:62px;height:62px}
+}
+@media(max-width:359px){
+ .grid[data-collection=directions],.grid[data-collection=publications]{grid-template-columns:minmax(0,1fr)}
+ .grid[data-collection=directions] .tile[data-layout=feature],.grid[data-collection=publications] .tile[data-layout=feature]{grid-template-columns:minmax(0,1fr) 74px 28px;gap:6px;padding:12px}
+ .grid[data-collection=directions] .tile[data-layout=portrait],.grid[data-collection=directions] .tile[data-layout=compact],.grid[data-collection=publications] .tile[data-layout=compact]{grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"art copy arrow";align-items:center;min-height:96px}
+ .grid[data-collection=directions] .tile[data-layout=portrait] .art,.grid[data-collection=directions] .tile[data-layout=compact] .art{width:64px}
+}
