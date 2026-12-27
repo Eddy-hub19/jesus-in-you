@@ -115,7 +115,7 @@ const collectionLayouts = {
 
 function Tiles({items,collection}:{items:Tile[];collection:keyof typeof collectionLayouts}) {
   return <div className={s.grid} data-collection={collection}>{items.map((card,index)=>{
-    if(collection==="directions" && card.href==="/bible") return <a key={card.title} href={card.href} className="home-meadow-link">
+    if(collection==="directions" && card.href==="/bible") return <a key={card.title} href={card.href} className="home-meadow-link" data-layout="strip" data-tone={card.tone}>
       <img src="/img/daniil-bible-meadow.webp" alt="Даниил с открытой Библией на солнечном лугу" width={1100} height={733} loading="lazy" decoding="async" />
       <span className="home-meadow-copy"><strong>Библия</strong><small>Открой Писание, читай и размышляй вместе с Даниилом.</small><span className="home-meadow-action">Открыть Библию <span aria-hidden="true">→</span></span></span>
     </a>
