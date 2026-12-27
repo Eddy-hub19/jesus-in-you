@@ -50,6 +50,10 @@ try{
   assert.deepEqual(gatewayLinks.map(a=>a.href),['/activities','/activities#daniil-play'])
   assert.ok(gatewayLinks.every(a=>a.height>=44),'Adventure actions must be easy to tap')
   assert.equal(await gateway.locator('[data-card-motion]').getAttribute('data-entered'),null)
+  assert.equal(await gateway.locator('img').getAttribute('src'),'/img/daniil-explorer-compass-still.webp')
+  for(const name of ['daniil-explorer-compass.gif','daniil-explorer-compass-still.webp','daniil-support-heart.gif','daniil-support-heart-still.webp']){
+   assert.ok((await home.request.get(url+'/img/'+name)).ok(),'New mascot asset must load: '+name)
+  }
   await home.close()
   const page=await context.newPage()
   const response=await page.goto(url+"/activities")
@@ -66,6 +70,8 @@ try{
   await map.getByRole("heading",{name:"Призвание рыбаков",exact:true}).waitFor()
   const routeProgress=map.getByRole("progressbar",{name:"Прогресс библейского маршрута"})
   await map.getByRole("button",{name:"Попросили вернуться через год",exact:true}).click()
+  await map.locator('img[src="/img/daniil-support-heart-still.webp"]').waitFor({state:'attached'})
+  assert.equal(await map.locator('img[src="/img/daniil-support-heart.gif"]').count(),0,'Reduced motion must use the still support portrait')
   assert.equal(await routeProgress.getAttribute("value"),"0")
   await map.getByRole("button",{name:"Оставили сети и пошли за Ним",exact:true}).click()
   assert.equal(await routeProgress.getAttribute("value"),"1")
