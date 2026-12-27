@@ -54,6 +54,8 @@ a.tile:focus-visible,.shortcuts a:focus-visible,.email:focus-visible{outline:2px
 @keyframes cardThink{0%,100%{transform:none}50%{transform:rotate(3deg) scale(1.02)}}
 
 
+
+
 /* Each section has its own editorial composition, rather than repeating one card rhythm. */
 .subheading{margin:clamp(36px,6vw,64px) 0 16px;font-size:clamp(22px,3vw,30px);line-height:1.2;color:var(--ink)}
 .grid[data-collection]{gap:14px}
@@ -106,6 +108,7 @@ a.tile:focus-visible,.shortcuts a:focus-visible,.email:focus-visible{outline:2px
  .grid[data-collection=directions] .tile[data-layout=portrait] .art,.grid[data-collection=directions] .tile[data-layout=compact] .art{width:64px}
 }
 
+
 /* Living design 2.0: destination-specific silhouettes, a friendly adventure gateway, and tactile feedback. */
 .grid[data-collection=directions] .tile[data-layout=portrait]{border-radius:24px 24px 48px 24px;background:linear-gradient(160deg,color-mix(in srgb,var(--tile-bg),var(--card) 50%),var(--card));border-color:var(--tile-line)}
 .grid[data-collection=directions] .tile[data-layout=compact]{border-radius:48px 24px 24px 24px;background:linear-gradient(200deg,color-mix(in srgb,var(--tile-bg),var(--card) 48%),var(--card));border-color:var(--tile-line)}
@@ -153,3 +156,5 @@ a.tile:focus-visible,.shortcuts a:focus-visible,.email:focus-visible{outline:2px
  .grid[data-collection=profile] .tile[data-layout=portrait]{grid-template-columns:minmax(0,1fr) 78px 28px;gap:6px;padding:12px}
 }
 @media(prefers-reduced-motion:reduce){.tile,.art::before,.adventure,.adventureActions a{animation:none;transition:none}}
+.adventure .art img{width:100%;height:100%;min-width:0;object-fit:contain;filter:drop-shadow(0 3px 4px #0001)}
+.adventureActions a{box-sizing:border-box}
