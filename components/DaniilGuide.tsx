@@ -1,5 +1,6 @@
 "use client"
 import GuideVoice from "./GuideVoice"
+import Link from "next/link"
 import AdventureCheckpoint from "./AdventureCheckpoint"
 import {expressionForPose} from "./mascot-expressions.mjs"
 import LivingDaniil from "./LivingDaniil"
@@ -42,6 +43,20 @@ function guideRole(path:string,source="",section=""):GuideRole{
  if(path.startsWith("/media"))return {label:"Проводник по медиатеке",scene:"media",portrait:"/img/daniil-card-media.webp",gesture:"think"}
  if(path.startsWith("/ministry")||path.startsWith("/sermons")||path.startsWith("/invite")||path.startsWith("/my-testimonies"))return {label:"Спутник в служении",scene:"ministry",portrait:"/img/daniil-card-ministry-still.webp",gesture:"encourage"}
  return {label:"Твой проводник по сайту",scene:"home",portrait:mascotPose(0),gesture:"hello"}
+}
+// Two relevant destinations, rather than a long generic list. All are existing routes.
+const sceneActions:Record<string,{label:string;href:string}[]>={
+ home:[{label:"Открыть Библию",href:"/bible"},{label:"Играть с Даниилом",href:"/activities#daniil-play"},{label:"Слово дня",href:"/word"}],
+ bible:[{label:"Планы чтения",href:"/reading-plans"},{label:"Викторина",href:"/?quiz=open"},{label:"Слово дня",href:"/word"}],
+ school:[{label:"Учебные программы",href:"/academy?section=programs"},{label:"Читать Библию",href:"/bible"},{label:"Викторина",href:"/?quiz=open"}],
+ games:[{label:"Викторина",href:"/?quiz=open"},{label:"Библейское путешествие",href:"/activities#daniil-play"},{label:"Сад добра",href:"/activities?view=garden"}],
+ garden:[{label:"Слово дня",href:"/word"},{label:"Молитвенные нужды",href:"/questions#prayers"}],
+ creative:[{label:"Игровая зона",href:"/activities"},{label:"Сад добра",href:"/activities?view=garden"}],
+ personal:[{label:"Моё пространство",href:"/account?view=feed"},{label:"Слово дня",href:"/word"},{label:"Читать Библию",href:"/bible"}],
+ prayer:[{label:"Молитвенные нужды",href:"/questions#prayers"},{label:"Слово дня",href:"/word"},{label:"Моё пространство",href:"/account?view=feed"}],
+ library:[{label:"Мои книги",href:"/books"},{label:"Читать Библию",href:"/bible"},{label:"Слово дня",href:"/word"}],
+ media:[{label:"Фотогалерея",href:"/gallery"},{label:"Мои свидетельства",href:"/my-testimonies"}],
+ ministry:[{label:"Мои свидетельства",href:"/my-testimonies"},{label:"Фотогалерея",href:"/gallery"},{label:"Медиатека",href:"/media"}]
 }
 const PREF="christinyou-daniil-guide-v1"
 const FLOAT_PREF="christinyou-daniil-floating-v1"
@@ -92,6 +107,9 @@ export default function DaniilGuide(){
   useEffect(()=>{const load=()=>{try{setCompanion(cleanCompanion(JSON.parse(localStorage.getItem(COMPANION_KEY)||"null")))}catch{}};load();addEventListener(COMPANION_EVENT,load);addEventListener("storage",load);return()=>{removeEventListener(COMPANION_EVENT,load);removeEventListener("storage",load)}},[])
   const mood=companionMood(companion)
   const [dialogue,setDialogue]=useState(false)
+  const [posePreview,setPosePreview]=useState(0),[gestureReplay,setGestureReplay]=useState(0),[motionAllowed,setMotionAllowed]=useState(false)
+  useEffect(()=>{const media=window.matchMedia("(prefers-reduced-motion: no-preference)");const update=()=>setMotionAllowed(media.matches&&document.documentElement.dataset.motion==="on");const observer=new MutationObserver(update);observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]});media.addEventListener("change",update);update();return()=>{observer.disconnect();media.removeEventListener("change",update)}},[])
+  useEffect(()=>{setPosePreview(0)},[path,source,reply,dialogue])
   const [open,setOpen]=useState(false),[auto,setAuto]=useState(false),[ready,setReady]=useState(false),[peek,setPeek]=useState(false)
   const trigger=useRef<HTMLButtonElement>(null)
   const messageRef=useRef<HTMLDivElement>(null)
@@ -107,7 +125,7 @@ export default function DaniilGuide(){
   const openRef=useRef(false),invitationRef=useRef(false),lastInteraction=useRef(0),activeSection=useRef("")
   const [inviteHeld,setInviteHeld]=useState(false)
   const suggestion=()=>nextInvite(path,activeSection.current)
-  useEffect(()=>{openRef.current=open;if(open)setInvitation(null);else setDialogue(false)},[open])
+  useEffect(()=>{openRef.current=open;if(open)setInvitation(null);else {setDialogue(false);setPosePreview(0)}},[open])
   useEffect(()=>{const openGuide=()=>{setDialogue(false);setReply(null);setPeek(false);setInvitation(null);setOpen(true);requestAnimationFrame(()=>document.getElementById("daniil-guide-title")?.focus())};window.addEventListener("ci-daniil-open",openGuide);return()=>window.removeEventListener("ci-daniil-open",openGuide)},[path])
   useEffect(()=>{const begin=()=>{setReply(null);setDialogue(true);setPeek(false);setInvitation(null);setOpen(true)};window.addEventListener(DIALOGUE_EVENT,begin);return()=>window.removeEventListener(DIALOGUE_EVENT,begin)},[])
   useEffect(()=>{
@@ -195,6 +213,9 @@ export default function DaniilGuide(){
   if(!showFloating&&!open&&!invitation)return null
   const current=reply||context
   const role=guideRole(path,params.has("quiz")?"quiz":source,activeSection.current)
+  const quickActions=(sceneActions[role.scene]||sceneActions.home).filter(action=>action.href!==current.href).slice(0,2)
+  const previewGesture=posePreview===1?"hello":posePreview===2?"encourage":undefined
+  const previewLabel=posePreview===1?"Приветствие":posePreview===2?"Поддержка":"Образ раздела"
   const movedStyle:CSSProperties|undefined=position&&showFloating?{left:position.x,top:position.y,right:"auto",bottom:"auto"}:undefined
   const panelStyle:CSSProperties|undefined=position&&showFloating?(()=>{const w=Math.min(360,viewport.w-24),left=clamp(position.x+SIZE-w,EDGE,viewport.w-w-EDGE),above=position.y>viewport.h*.49;return above?{left,bottom:viewport.h-position.y+8,top:"auto",maxHeight:Math.max(80,position.y-EDGE-8)}:{left,top:position.y+SIZE+8,bottom:"auto",maxHeight:Math.max(80,viewport.h-position.y-SIZE-EDGE-8)}})():undefined
   const audioCategory=path.startsWith("/account")||path==="/journal"?"Мой аккаунт":path.startsWith("/read/story")||path==="/my-testimonies"?"Истории":path.startsWith("/ministry")||path==="/invite"?"Служение":path==="/questions"||path==="/community-testimonies"||path==="/contact"?"Сообщество":path==="/"||path==="/about"||path==="/guide"?"Знакомство":"Библиотека"
@@ -208,7 +229,8 @@ export default function DaniilGuide(){
       <header className={s.head}><img src={role.portrait} alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>{role.label} · {mood.label.toLowerCase()}</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);restoreFocus()}}>×</button></header>
       <div className={s.content}>
         {dialogue?<DaniilDialogue mood={companion.mood} onClose={()=>setDialogue(false)} onSuggestion={()=>{setDialogue(false);setReply(suggestion())}} onNavigate={()=>{setDialogue(false);setOpen(false)}}/>:<>
-        <div ref={messageRef} className={s.message} aria-live="polite" style={{borderRadius:"22px 22px 22px 8px",padding:14,scrollMarginTop:86,background:"linear-gradient(145deg,var(--card),var(--tone-0,var(--bg)))"}}><div className={s.scene} key={current.title}><LivingDaniil fallback={reply?pose(current.image):role.portrait} waveOnView={false} speaking={speaking} rolePortrait={reply?undefined:role.rolePortrait} journeyPortrait={!reply&&role.journeyPortrait} supportPortrait={!reply&&role.supportPortrait} gesture={reply?(mood.id==="calm"?"quiet":expressionForPose(current.image)):(mood.id==="calm"&&!role.rolePortrait?"quiet":role.gesture)} gestureKey={reply?current.title:role.scene}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p style={{fontSize:"1rem",lineHeight:1.55,color:"var(--ink)"}}>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
+        <div ref={messageRef} className={s.message} aria-live="polite" style={{borderRadius:"22px 22px 22px 8px",padding:14,scrollMarginTop:86,background:"linear-gradient(145deg,color-mix(in srgb,var(--card),var(--guide-tint,var(--bg)) 19%),var(--card))"}}><div className={s.scene} key={current.title}><LivingDaniil fallback={posePreview===1?pose(0):posePreview===2?pose(1):reply?pose(current.image):role.portrait} waveOnView={false} speaking={speaking} rolePortrait={reply||previewGesture?undefined:role.rolePortrait} journeyPortrait={!reply&&!previewGesture&&role.journeyPortrait} supportPortrait={posePreview===2||(!reply&&!previewGesture&&role.supportPortrait)} gesture={previewGesture||(reply?(mood.id==="calm"?"quiet":expressionForPose(current.image)):(mood.id==="calm"&&!role.rolePortrait?"quiet":role.gesture))} gestureKey={(reply?current.title:role.scene)+":"+gestureReplay+":"+posePreview}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p style={{fontSize:"1rem",lineHeight:1.55,color:"var(--ink)"}}>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a><div style={{display:"flex",flexWrap:"wrap",gap:6,marginTop:10,alignItems:"center"}}><button type="button" className={s.guideChip} style={{minHeight:44}} onClick={()=>setPosePreview(n=>(n+1)%3)} aria-label="Сменить образ Даниила">Другой образ</button>{motionAllowed&&<button type="button" className={s.guideChip} style={{minHeight:44}} disabled={speaking} onClick={()=>setGestureReplay(n=>n+1)} aria-label="Повторить жест Даниила">Повторить жест</button>}<small aria-live="polite" style={{flexBasis:"100%"}}>{previewLabel}</small></div></div>
+        <nav aria-label="Быстрые действия в разделе" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(126px,100%),1fr))",gap:8}}>{quickActions.map(action=><Link className={s.guideChip} key={action.href} href={action.href} onClick={()=>{setReply(null);setOpen(false)}} style={{minHeight:44,display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",textDecoration:"none",whiteSpace:"normal",overflowWrap:"anywhere"}}>{action.label} →</Link>)}</nav>
         
         <button type="button" className={s.dialogueLaunch} onClick={()=>setDialogue(true)}><span>Помоги мне выбрать</span><small>Несколько простых вопросов</small></button>
         
