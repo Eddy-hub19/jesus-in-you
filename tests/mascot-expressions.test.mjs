@@ -25,8 +25,8 @@ test("gesture needs motion permission and a new explicit token; speech prevents 
  assert.equal(shouldPlayExpression({...base,seen:"hello:1",token:"hello:2"}),true)
 })
 
-test("four contextual animations have a local GIF and still portrait",()=>{
- for(const [id,file] of [["read","reading"],["discover","discover"],["think","thinking"],["encourage","encourage"]]){
+test("five contextual animations have a local GIF and still portrait",()=>{
+ for(const [id,file] of [["read","reading"],["discover","discover"],["think","thinking"],["encourage","encourage"],["quiet","quiet"]]){
   assert.equal(expressionFor(id).asset,`/img/daniil-${file}.gif`)
   for(const suffix of [".gif","-still.webp"])assert.ok(existsSync(new URL(`../public/img/daniil-${file}${suffix}`,import.meta.url)))
  }
