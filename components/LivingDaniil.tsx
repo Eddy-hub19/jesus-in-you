@@ -1,14 +1,16 @@
 "use client"
 
+
 import {useCallback,useEffect,useRef,useState} from "react"
 import {canAnimateMascot} from "./mascot-journey.mjs"
 import {expressionFor,shouldPlayExpression,type ExpressionId} from "./mascot-expressions.mjs"
 import s from "./DaniilGuide.module.css"
 
+
 const MOTION_QUERY="(prefers-reduced-motion: no-preference)"
 // GIF assets are requested only after the portrait is visible and motion is allowed.
 // Every gesture is finite; text and the selected original pose also work without motion.
-export default function LivingDaniil({fallback,interactive=false,speaking=false,waveOnView=true,className="",gesture,gestureKey=0,journeyPortrait=false}:{fallback:string;interactive?:boolean;speaking?:boolean;waveOnView?:boolean;className?:string;gesture?:ExpressionId;gestureKey?:number|string;journeyPortrait?:boolean}){
+export default function LivingDaniil({fallback,interactive=false,speaking=false,waveOnView=true,className="",gesture,gestureKey=0,journeyPortrait=false,supportPortrait=false}:{fallback:string;interactive?:boolean;speaking?:boolean;waveOnView?:boolean;className?:string;gesture?:ExpressionId;gestureKey?:number|string;journeyPortrait?:boolean;supportPortrait?:boolean}){
  const element=useRef<HTMLDivElement>(null)
  const [enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[pageVisible,setPageVisible]=useState(false)
  const [motion,setMotion]=useState<{id:ExpressionId;sequence:number}|null>(null),[loaded,setLoaded]=useState(false)
@@ -27,7 +29,8 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const permitted=canAnimateMascot({enabled,visible,pageVisible})
  const active=permitted&&!speaking?motion:null
  const base=active?expressionFor(active.id):null
- const data=base&&journeyPortrait&&active?.id==="discover"?{...base,asset:"/img/daniil-map.gif",duration:1600}:base
+ const useSupport=supportPortrait||journeyPortrait
+ const data=base&&useSupport&&active?.id==="encourage"?{...base,asset:"/img/daniil-support-heart.gif",duration:1440}:base&&journeyPortrait&&active?.id==="discover"?{...base,asset:"/img/daniil-map.gif",duration:1600}:base
  const play=useCallback((id:ExpressionId)=>{
   if(!permitted||speaking)return
   if(timer.current!==undefined)window.clearTimeout(timer.current)
@@ -36,7 +39,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   timer.current=window.setTimeout(stop,e.asset?6500:e.duration)
  },[permitted,speaking,stop])
  const desired=gesture||(waveOnView?"hello":null)
- const portrait=desired==="read"?"/img/daniil-reading-still.webp":desired==="discover"?(journeyPortrait?"/img/daniil-map-still.webp":"/img/daniil-discover-still.webp"):desired==="think"?"/img/daniil-thinking-still.webp":desired==="encourage"?"/img/daniil-encourage-still.webp":desired==="quiet"?"/img/daniil-quiet-still.webp":fallback
+ const portrait=desired==="read"?"/img/daniil-reading-still.webp":desired==="discover"?(journeyPortrait?"/img/daniil-map-still.webp":"/img/daniil-discover-still.webp"):desired==="think"?"/img/daniil-thinking-still.webp":desired==="encourage"?(useSupport?"/img/daniil-support-heart-still.webp":"/img/daniil-encourage-still.webp"):desired==="quiet"?"/img/daniil-quiet-still.webp":fallback
  const token=desired?desired+":"+gestureKey:null
  useEffect(()=>{
   if(!permitted||speaking){stop();return}
