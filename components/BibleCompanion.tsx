@@ -1,11 +1,13 @@
 "use client"
 
+
 import {useRef,useState} from "react"
 import LivingDaniil from "./LivingDaniil"
 import GuideVoice from "./GuideVoice"
 import {mascotPose} from "./mascot-journey.mjs"
 import {BOOKS,type Place,type ReaderSize} from "./bible-navigation.mjs"
 import s from "./BibleCompanion.module.css"
+
 
 type Verse = Place & {text:string}
 type Props = {
@@ -18,6 +20,7 @@ type Props = {
   error:boolean
   select:(p:Place, scroll?:"verse"|null)=>void
 }
+
 
 const readings = [
   {title:"Основание",book:49,chapter:2,verse:20,from:19,to:22,
@@ -54,6 +57,7 @@ const readings = [
 const label = (v:Place)=>BOOKS[v.book-1]+" "+v.chapter+":"+v.verse
 const locationOf = (v:Place)=>({book:v.book,chapter:v.chapter,verse:v.verse})
 
+
 export default function BibleCompanion(props:Props){
   const {chosen,open,toggle,error}=props
   const [completed,setCompleted]=useState<string[]>([])
@@ -82,6 +86,7 @@ export default function BibleCompanion(props:Props){
   </div>
 }
 
+
 function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props & {chosen:Verse;completed:string[];onComplete:(title:string)=>void}){
   const scene=useRef<HTMLDivElement>(null)
   function reveal(){requestAnimationFrame(()=>scene.current?.scrollIntoView({block:"start"}))}
@@ -102,7 +107,7 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
   const next=[...readings.slice(start),...readings.slice(0,start)].find(r=>!completed.includes(r.title))
   return <>
     <div ref={scene} className={s.scene} style={{scrollMarginTop:115}}>
-      <LivingDaniil speaking={speaking} fallback={mascotPose(pose)} waveOnView={false} gesture={gesture} gestureKey={gesture+String(answer)}/>
+      <LivingDaniil speaking={speaking} fallback={mascotPose(pose)} waveOnView={false} gesture={gesture} supportPortrait gestureKey={gesture+String(answer)}/>
       <div role="status">{line}</div>
     </div>
     <div className={s.passage} data-size={size}>
