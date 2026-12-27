@@ -72,6 +72,8 @@ export default function Quiz() {
   const [best,setBest]=useState<Best>({})
   const [query,setQuery]=useState("")
   const [streak,setStreak]=useState(0)
+  const [hintOpen,setHintOpen]=useState(false)
+  const [reflect,setReflect]=useState(false)
   const dlg = useRef<HTMLDialogElement>(null)
   const next = useRef<HTMLButtonElement>(null)
 
@@ -126,14 +128,15 @@ export default function Quiz() {
       .catch(() => setLoadErr(true))
   }, [open, all])
 
-  const begin = (z: QuizData) => { setStreak(0); setQz(z); setRun(prepare(z)); setI(0); setPickN(null); setScore(0); setMissed([]); setPractice(false) }
+  const begin = (z: QuizData) => { setHintOpen(false); setReflect(false); setStreak(0); setQz(z); setRun(prepare(z)); setI(0); setPickN(null); setScore(0); setMissed([]); setPractice(false) }
   const retryMissed = () => {
-    setStreak(0); setRun(missed); setMissed([]); setPractice(true); setI(0); setPickN(null); setScore(0)
+    setHintOpen(false); setReflect(false); setStreak(0); setRun(missed); setMissed([]); setPractice(true); setI(0); setPickN(null); setScore(0)
   }
   const play = () => { setPeek("fab"); try { sessionStorage.setItem(KEY, "1") } catch {} setOpen(true) }
   const answer = (n: number) => {
     if (pickN !== null) return
     setPickN(n)
+    setHintOpen(false)
     if (n === run[i].right) {setScore((s) => s + 1);setStreak(v=>v+1)}
     else {setMissed((items) => [...items, run[i]]);setStreak(0)}
     setTimeout(() => next.current?.focus(), 50)
@@ -233,8 +236,9 @@ export default function Quiz() {
             <div className="qz__q" key={`${qz?.id}-${i}`}>
               <div className="qz__bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={i + 1}><i style={{ width: `${((i + (pickN !== null ? 1 : 0)) / total) * 100}%` }} /></div>
               <div className={styles.hud}><span>Вопрос {i+1}/{total}</span><span>✓ {score} верно</span><span>✦ Серия {streak}</span></div><p className="qz__meta"><span>{q.kind}</span><span>{practice?"Повторение":"Без таймера"}</span></p>
-              <QuizDaniil mood={pickN===null?(i%2===0?"discover":"think"):pickN===q.right?"celebrate":"encourage"} gestureKey={`${i}-${pickN}`}>{pickN===null?"Подумай спокойно, я рядом.":pickN===q.right?streak>1?`Здорово! Уже ${streak} верных подряд.`:"Отлично получилось!":"Не страшно ошибаться. Разберём ответ вместе."}</QuizDaniil>
+              <QuizDaniil mood={pickN===null?(hintOpen?"read":i%2===0?"discover":"think"):pickN===q.right?"celebrate":"encourage"} gestureKey={`${i}-${pickN}-${hintOpen}`}><span aria-live="polite">{pickN===null?(hintOpen?["Внимательно перечитай вопрос и сравни каждый вариант с тем, что помнишь из Писания.","Вспомни, кто говорит или действует в этом отрывке и почему это важно.","Ищи смысл в контексте всего отрывка, а не только в знакомых словах."][i%3]:"Подумай спокойно, я рядом."):pickN===q.right?streak>1?`Здорово! Уже ${streak} верных подряд.`:"Отлично получилось!":"Не страшно ошибаться. Разберём ответ вместе."}</span></QuizDaniil>
               <h3>{q.q}</h3>
+              {pickN===null && <button type="button" className="btn btn--outline" aria-pressed={hintOpen} onClick={()=>setHintOpen(v=>!v)}>{hintOpen?"Скрыть совет":"Совет Даниила"}</button>}
               <div className="qz__opts">
                 {q.shown.map((t, n) => (
                   <button
@@ -253,7 +257,7 @@ export default function Quiz() {
                 </div>
               )}
               {pickN !== null && (
-                <button ref={next} className="btn btn--accent" onClick={() => { setPickN(null); setI((x) => x + 1) }}>{i === total - 1 ? "Узнать результат" : "Дальше"}</button>
+                <button ref={next} className="btn btn--accent" onClick={() => { setHintOpen(false); setPickN(null); setI((x) => x + 1) }}>{i === total - 1 ? "Узнать результат" : "Дальше"}</button>
               )}
             </div>
           )}
@@ -262,7 +266,8 @@ export default function Quiz() {
             <div className="qz__end">
               <div className="qz__score"><Heart /><b>{score}</b><span>из {total}</span></div>
               <h2>{verdict(score, total)[0]}</h2><p className={styles.result}>{Math.round(score/total*100)}% правильных ответов{!practice&&best[qz.id]?" · Личный рекорд "+Math.round(best[qz.id].score/best[qz.id].total*100)+"%":""}</p>
-              <QuizDaniil mood={score/total>=.6?"celebrate":"encourage"} gestureKey={score}>{verdict(score, total)[1]}</QuizDaniil>
+              <QuizDaniil mood={reflect?"quiet":score/total>=.6?"celebrate":"encourage"} gestureKey={`${score}-${reflect}`}><span aria-live="polite">{reflect?"Господь, благодарю Тебя за Твоё Слово. Помоги мне не только узнавать истину, но и жить ею с любовью. Аминь.":verdict(score, total)[1]}</span></QuizDaniil>
+              <button type="button" className="btn btn--outline" aria-pressed={reflect} onClick={()=>setReflect(v=>!v)}>{reflect?"К результату":"Тихая минутка с Даниилом"}</button>
               {missed.length > 0 && (
                 <section aria-label="Разбор ошибок" style={{ textAlign: "left", margin: "16px 0" }}>
                   <h3>Разбор ошибок</h3>
