@@ -56,6 +56,10 @@ a.tile:focus-visible,.shortcuts a:focus-visible,.email:focus-visible{outline:2px
 
 
 
+
+
+
+
 /* Each section has its own editorial composition, rather than repeating one card rhythm. */
 .subheading{margin:clamp(36px,6vw,64px) 0 16px;font-size:clamp(22px,3vw,30px);line-height:1.2;color:var(--ink)}
 .grid[data-collection]{gap:14px}
@@ -109,6 +113,8 @@ a.tile:focus-visible,.shortcuts a:focus-visible,.email:focus-visible{outline:2px
 }
 
 
+
+
 /* Living design 2.0: destination-specific silhouettes, a friendly adventure gateway, and tactile feedback. */
 .grid[data-collection=directions] .tile[data-layout=portrait]{border-radius:24px 24px 48px 24px;background:linear-gradient(160deg,color-mix(in srgb,var(--tile-bg),var(--card) 50%),var(--card));border-color:var(--tile-line)}
 .grid[data-collection=directions] .tile[data-layout=compact]{border-radius:48px 24px 24px 24px;background:linear-gradient(200deg,color-mix(in srgb,var(--tile-bg),var(--card) 48%),var(--card));border-color:var(--tile-line)}
@@ -158,3 +164,37 @@ a.tile:focus-visible,.shortcuts a:focus-visible,.email:focus-visible{outline:2px
 @media(prefers-reduced-motion:reduce){.tile,.art::before,.adventure,.adventureActions a{animation:none;transition:none}}
 .adventure .art img{width:100%;height:100%;min-width:0;object-fit:contain;filter:drop-shadow(0 3px 4px #0001)}
 .adventureActions a{box-sizing:border-box}
+
+
+/* Living design 3.0: an illustrated scene, with clear destinations instead of repeated tiles. */
+.adventure{grid-template-areas:"art copy" "stops stops";overflow:hidden;position:relative;background:radial-gradient(ellipse at 12% 18%,color-mix(in srgb,var(--accent-ink) 15%,var(--card)),transparent 55%),linear-gradient(160deg,var(--card),color-mix(in srgb,var(--card),var(--bg) 26%));border-radius:44px 44px 18px 44px}
+.adventureStops{grid-area:stops;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;padding-top:16px;border-top:1px solid var(--line)}
+.adventureStop{display:grid;grid-template-columns:clamp(74px,12vw,114px) minmax(0,1fr) 28px;grid-template-areas:"art text arrow";align-items:center;gap:12px;min-width:0;min-height:112px;padding:12px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;text-decoration:none}
+.adventureStop[data-scene=artist]{border-radius:12px 32px 32px 12px;background:linear-gradient(135deg,color-mix(in srgb,#d9bce9 24%,var(--card)),var(--card) 78%)}
+.adventureStop[data-scene=garden]{border-radius:32px 12px 12px 32px;background:linear-gradient(225deg,color-mix(in srgb,#9ebd9c 25%,var(--card)),var(--card) 78%)}
+.adventureStop .art{width:100%;height:auto;aspect-ratio:1;border-radius:20px;background:color-mix(in srgb,#caa8dd 20%,var(--card));overflow:hidden}
+.adventureStop[data-scene=garden] .art{border-radius:56% 44% 34% 66%;background:color-mix(in srgb,#91bc9b 22%,var(--card))}
+.stopCopy{grid-area:text;min-width:0;display:grid;gap:4px;line-height:1.3;overflow-wrap:anywhere}
+.stopCopy strong{font-size:clamp(16px,2.1vw,21px);line-height:1.2;color:var(--ink)}
+.stopCopy small{font-size:14px;color:var(--ink);line-height:1.35}
+.stopArrow{grid-area:arrow;align-self:start;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--ink),transparent 91%);font-size:18px;color:var(--ink)}
+.adventureStop:is(:hover,:focus-visible){color:var(--ink);border-color:var(--accent-ink);text-decoration:none}
+.adventureStop:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+/* The personal pages now have editorial rhythm: testimonial, pathway, and quiet faith note. */
+.grid[data-collection=profile] .tile[data-layout=strip]:nth-child(2){border-bottom:1px solid var(--line);background:transparent}
+.grid[data-collection=profile] .tile[data-layout=strip]:nth-child(3){border:1px solid var(--tile-line);border-radius:12px 40px 40px 12px;padding:10px 12px;background:linear-gradient(100deg,var(--tile-bg),color-mix(in srgb,var(--tile-bg),var(--card) 72%));color:var(--tile-ink)}
+.grid[data-collection=profile] .tile[data-layout=strip]:nth-child(4){grid-template-columns:minmax(0,1fr) 88px 32px;grid-template-areas:"copy art arrow";border-radius:24px 24px 10px 24px;border:1px solid var(--tile-line);padding:12px;background:color-mix(in srgb,var(--tile-bg),var(--card) 38%);color:var(--tile-ink)}
+.grid[data-collection=profile] .tile[data-layout=strip]:nth-child(4) .art{width:88px;height:88px;border-radius:48% 52% 42% 58%;background:transparent}
+.grid[data-collection=profile] .tile[data-layout=strip]:nth-child(3) .art{border-radius:15px 40px 40px 15px}
+@media (max-width:650px){
+ .adventure{grid-template-areas:"art copy" "stops stops";border-radius:28px 28px 12px 28px;overflow:visible}
+ .adventureStops{gap:9px;padding-top:12px}
+ .adventureStop{grid-template-columns:minmax(0,1fr) 28px;grid-template-areas:"art arrow" "text text";align-items:start;gap:8px;min-height:160px;padding:10px}
+ .adventureStop .art{width:min(100%,90px);justify-self:center}
+ .adventureStop[data-scene=artist]{border-radius:10px 28px 10px 28px}
+ .adventureStop[data-scene=garden]{border-radius:28px 10px 28px 10px}
+ .grid[data-collection=profile] .tile[data-layout=portrait]{min-height:156px}
+ .grid[data-collection=profile] .tile[data-layout=strip]:nth-child(4){grid-template-columns:minmax(0,1fr) 70px 28px;gap:8px}
+ .grid[data-collection=profile] .tile[data-layout=strip]:nth-child(4) .art{width:70px;height:70px}
+}
+@media (max-width:359px){.adventureStops{grid-template-columns:minmax(0,1fr)}.adventureStop{grid-template-columns:64px minmax(0,1fr) 28px;grid-template-areas:"art text arrow";align-items:center;min-height:90px}.adventureStop .art{width:64px}}
