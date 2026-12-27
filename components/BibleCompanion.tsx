@@ -1,0 +1,100 @@
+"use client"
+
+import {useRef,useState} from "react"
+import LivingDaniil from "./LivingDaniil"
+import GuideVoice from "./GuideVoice"
+import {mascotPose} from "./mascot-journey.mjs"
+import {BOOKS,type Place,type ReaderSize} from "./bible-navigation.mjs"
+import s from "./BibleCompanion.module.css"
+
+type Verse = Place & {text:string}
+type Props = {
+  open:boolean
+  toggle:()=>void
+  chosen?:Verse
+  verses:Verse[]
+  edition:string
+  size:ReaderSize
+  error:boolean
+  select:(p:Place, scroll?:"verse"|null)=>void
+}
+
+const readings = [
+  {title:"Основание",book:49,chapter:2,verse:20,from:19,to:22,
+    question:"Кого Павел называет краеугольным камнем?",
+    options:["Апостолов","Иисуса Христа","Пророков"],answer:1,
+    hint:"В стихе 20 различаются основание и краеугольный камень. Прочитай вторую часть.",
+    thought:"Вместе люди становятся домом. Кому ты мог бы помочь почувствовать себя своим?"},
+  {title:"Любовь",book:43,chapter:15,verse:12,from:12,to:13,
+    question:"Как Иисус призывает учеников любить друг друга?",
+    options:["Как Он возлюбил их","Только в ответ на добро","Только на словах"],answer:0,
+    hint:"Обрати внимание на сравнение в конце стиха 12.",
+    thought:"Вспомни человека, которому сегодня пригодится твоя забота. Что для него можно сделать?"},
+  {title:"Поступки",book:59,chapter:1,verse:22,from:22,to:25,
+    question:"Что Иаков предлагает делать со словом, которое мы слышим?",
+    options:["Только запоминать","Откладывать на потом","Исполнять его"],answer:2,
+    hint:"Вернись к стиху 22. Чем исполнитель отличается от слушателя?",
+    thought:"Какой небольшой поступок сегодня поможет тебе применить прочитанное?"}
+]
+const label = (v:Place)=>BOOKS[v.book-1]+" "+v.chapter+":"+v.verse
+const locationOf = (v:Place)=>({book:v.book,chapter:v.chapter,verse:v.verse})
+
+export default function BibleCompanion(props:Props){
+  const {chosen,open,toggle,error}=props
+  if(!open)return <div className={s.intro}>
+    <LivingDaniil fallback={mascotPose(0)} gesture="hello" waveOnView={false}/>
+    <div><h2>Открой Писание</h2><p>66 книг · два русских перевода</p>
+      <button type="button" onClick={toggle} aria-expanded={false}>Читать с Даниилом →</button>
+    </div>
+  </div>
+  return <div className={s.card} data-no-sound>
+    <div className={s.row}><h2>Читаем с Даниилом</h2><button type="button" onClick={toggle} aria-expanded>Свернуть</button></div>
+    <div className={s.topics} role="group" aria-label="Темы чтения">
+      {readings.map(r=><button type="button" key={r.title} aria-pressed={!!chosen&&label(chosen)===label(r)} onClick={()=>props.select(locationOf(r))}>
+        {r.title}<small>{label(r)}</small></button>)}
+    </div>
+    {chosen?.text?<Reading key={label(chosen)+props.edition} {...props} chosen={chosen}/>:<p role="status">{error?"Не удалось открыть главу. Выбери другую тему или повтори загрузку ниже.":chosen?"Здесь нет текста. Выбери соседний стих.":"Открываю отрывок…"}</p>}
+  </div>
+}
+
+function Reading({chosen,verses,edition,size,select}:Props & {chosen:Verse}){
+  const scene=useRef<HTMLDivElement>(null)
+  function reveal(){requestAnimationFrame(()=>scene.current?.scrollIntoView({block:"start"}))}
+  const [context,setContext]=useState(false)
+  const [ask,setAsk]=useState(false)
+  const [answer,setAnswer]=useState<number|null>(null)
+  const [speaking,setSpeaking]=useState(false)
+  const topic=readings.find(r=>label(r)===label(chosen))
+  const index=verses.findIndex(v=>v.verse===chosen.verse)
+  const rows=context?topic?verses.filter(v=>v.verse>=topic.from&&v.verse<=topic.to):verses.slice(Math.max(index-1,0),index+2):[chosen]
+  const right=!!topic&&answer===topic.answer
+  const gesture=right?"celebrate":answer!==null?"encourage":ask?"think":context?"quiet":"hello"
+  const pose={celebrate:6,encourage:3,think:4,quiet:2,hello:0}[gesture]
+  const line=right?"Верно! "+topic.thought:answer!==null&&topic?topic.hint:
+    ask?topic?.question||"Какое слово здесь привлекло твоё внимание? Что меняется, если прочитать соседние стихи?":
+    context?"Посмотрим, как выделенный стих связан с остальным отрывком.":"Прочитаем вместе? Можно открыть контекст или обсудить стих."
+  const next=topic?readings[(readings.indexOf(topic)+1)%readings.length]:readings[0]
+  return <>
+    <div ref={scene} className={s.scene} style={{scrollMarginTop:115}}>
+      <LivingDaniil speaking={speaking} fallback={mascotPose(pose)} waveOnView={false} gesture={gesture} gestureKey={gesture+String(answer)}/>
+      <div role="status">{line}</div>
+    </div>
+    <div className={s.passage} data-size={size}>
+      <strong>{label(chosen)} · {edition}</strong>
+      {rows.map(v=><p key={v.verse} data-current={v.verse===chosen.verse}><sup>{v.verse}</sup> {v.text}</p>)}
+    </div>
+    <div className={s.actions}>
+      {verses.length>1&&<button type="button" aria-expanded={context} onClick={()=>setContext(!context)}>{context?"Только стих":"Показать контекст"}</button>}
+      <button type="button" aria-expanded={ask} onClick={()=>{setAsk(!ask);setAnswer(null);reveal()}}>{ask?"К чтению":"Вопрос Даниила"}</button>
+      <button type="button" onClick={()=>select(locationOf(chosen),"verse")}>В главу ↓</button>
+    </div>
+    {ask&&topic&&<div className={s.question}>
+      {answer!==null&&<strong>{topic.question}</strong>}
+      {topic.options.map((option,i)=><button type="button" key={option} disabled={right&&answer!==i}
+        aria-pressed={answer===i} onClick={()=>{setAnswer(i);reveal()}}>{answer===i?(right?"✓ ":"↻ "):""}{option}</button>)}
+      {right&&<button type="button" onClick={()=>{select(locationOf(next));document.getElementById("bible-companion")?.scrollIntoView({block:"start"})}}>Следующая тема · {next.title} →</button>}
+    </div>}
+    <GuideVoice text={ask?line:rows.map(v=>v.text).join(" ")} onSpeakingChange={setSpeaking} showSettings={false}
+      playLabel={ask?"▶ Послушать Даниила":"▶ Слушать отрывок"}/>
+  </>
+}

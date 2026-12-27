@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,useState,type FormEvent} from "react"
 import {useSearchParams} from "next/navigation"
+import BibleCompanion from "./BibleCompanion"
 import {FavoriteVerseButton} from "./VerseFavorites"
 import {CHAPTERS_KEY,parseReadChapters} from "./ecosystem.mjs"
 import {BOOKS,CODES,PLACE_KEY,RECENT_KEY,READER_PREF_KEY,parseReference,validPlace,bibleHref,parseRecent,rememberPassage,bookProgress,parseReaderPrefs,type Place,type ReaderSize} from "./bible-navigation.mjs"
@@ -23,6 +24,12 @@ export default function BibleCenter({userId}:{userId?:string}){
  const [edition,setEdition]=useState("web"),[size,setSize]=useState<ReaderSize>("normal"),[message,setMessage]=useState(""),[saving,setSaving]=useState(false),[focus,setFocus]=useState(false)
  const [read,setRead]=useState<string[]>([]),[recent,setRecent]=useState<Place[]>([]),[storageReady,setStorageReady]=useState(false),[readStorage,setReadStorage]=useState(false),[jump,setJump]=useState(""),[jumpError,setJumpError]=useState("")
  const [showRecent,setShowRecent]=useState(false),[showChapters,setShowChapters]=useState(false)
+ const [guided,setGuided]=useState(params.get("guide")==="daniil")
+ const companion=useRef<HTMLElement>(null)
+ function showGuide(){
+  setGuided(true)
+  requestAnimationFrame(()=>{companion.current?.scrollIntoView({block:"start"});companion.current?.focus({preventScroll:true})})
+ }
  const scrollTarget=useRef<"chapter"|"verse"|null>(null)
  const chapterHeading=useRef<HTMLHeadingElement>(null)
  const requestVerse=useRef(1)
@@ -41,7 +48,7 @@ export default function BibleCenter({userId}:{userId?:string}){
  const bookParam=params.get("book"),chapterParam=params.get("chapter"),verseParam=params.get("verse"),translationParam=params.get("translation")
  useEffect(()=>{
   const direct={book:Number(bookParam),chapter:Number(chapterParam),verse:Number(verseParam)||1}
-  if(validPlace(direct)){requestVerse.current=direct.verse;scrollTarget.current=verseParam?"verse":null;setPlace(direct)}
+  if(validPlace(direct)){requestVerse.current=direct.verse;scrollTarget.current=verseParam&&params.get("guide")!=="daniil"?"verse":null;setPlace(direct)}
   else try{const saved:unknown=JSON.parse(localStorage.getItem(PLACE_KEY)||"null");if(validPlace(saved)){requestVerse.current=saved.verse;setPlace(saved)}}catch{}
   try{setTranslation(translationOf(translationParam||localStorage.getItem(TRANSLATION_KEY)))}catch{setTranslation(translationOf(translationParam))}
   setReady(true)
@@ -116,7 +123,10 @@ export default function BibleCenter({userId}:{userId?:string}){
  async function save(){if(!chosen?.text||saving)return;setSaving(true);setMessage("");try{const {saveAccountBookmark}=await import("@/lib/member-client");const ok=await saveAccountBookmark({href:passageHref(chosen,translation),title:chosen.reference+" · "+info.name});setMessage(ok?"Стих сохранён в избранном аккаунта.":"Войди в аккаунт или сохрани стих на устройстве.")}catch{setMessage("Не удалось сохранить в аккаунте.")}finally{setSaving(false)}}
  async function copy(){if(!chosen?.text)return;try{await navigator.clipboard.writeText(chosen.text+" — "+chosen.reference+" ("+info.name+") "+new URL(passageHref(chosen,translation),location.origin).href);setMessage("Стих и ссылка скопированы.")}catch{setMessage("Не удалось скопировать. Выдели текст вручную.")}}
  return <section className={s.study} data-focus-reading={focus}>
-  {!focus&&<><header className={s.banner}><div><h2>Открой Писание</h2><p>66 книг Ветхого и Нового Заветов · два русских перевода. Выбирай место, размышляй и возвращайся к прочитанному.</p></div><img src="/academy/mentor-4.webp" alt="" width="140" height="140"/></header>
+  {!focus&&<><section id="bible-companion" ref={companion} aria-label="Читаем с Даниилом" tabIndex={-1} style={{scrollMarginTop:115,minWidth:0}}>
+   <BibleCompanion open={guided} toggle={()=>setGuided(v=>!v)} chosen={chosen} verses={readable?verses:[]}
+    edition={info.name} size={size} error={!!error} select={openPassage}/>
+  </section>
   <div className={s.quick}><a href={passageHref(place,translation,"/audio-bible")}>▶ Слушать эту главу</a><a href="/favorite-verses">♡ Избранные стихи</a><a href="/bible-search">Поиск по Писанию</a><a href="/verse-memory">Учить стихи</a><a href="/reading-plans">Планы чтения</a><a href="/bible-lexicon">Словарь</a></div>
   <div className={s.panel}>
    <form onSubmit={submitJump} className={s.bibleJump}><label htmlFor="bible-jump">Перейти к месту Писания<input id="bible-jump" value={jump} onChange={e=>{setJump(e.target.value);setJumpError("")}} placeholder="Например, Ин. 3:16 или Рим. 8" maxLength={100} autoComplete="off" aria-invalid={!!jumpError}/></label><button className={s.primary} type="submit">Открыть →</button></form>
@@ -139,7 +149,7 @@ export default function BibleCenter({userId}:{userId?:string}){
    <div className={s.actions}><button type="button" aria-pressed={compareRussian} onClick={()=>setCompareRussian(v=>!v)}>{compareRussian?"Скрыть второй русский перевод":"Сравнить два русских перевода"}</button><a href={passageHref(place,translation,"/audio-bible")}>▶ Слушать</a></div>
    {compareRussian&&<p className={s.muted}>Рядом с выбранным стихом показывается {editionInfo(alternate).name}. Номера стихов в переводах иногда различаются; сравнивай контекст. {alternateStatus}</p>}
    <p className={s.muted}>Нажми на стих, чтобы сохранить или скопировать его со ссылкой.</p>
-   {loading?<p role="status">Загрузка главы…</p>:error?<div role="alert"><p>{error}</p><div className={s.actions}><button onClick={()=>setRetry(r=>r+1)}>Повторить</button><button onClick={()=>{setFocus(false);openPassage({book:place.book,chapter:1,verse:1})}}>К первой главе</button></div></div>:<div className={s.verses} data-size={size}>{verses.map(v=><div key={v.verse} className={s.verse} data-selected={chosen?.verse===v.verse} id={"bible-verse-"+v.verse}><button className={s.verseText} type="button" aria-pressed={chosen?.verse===v.verse} onClick={()=>{requestVerse.current=v.verse;setPlace(p=>({...p,verse:v.verse}));setMessage("")}}><b>{v.verse}</b><span>{v.text||"В источнике этот номер стиха оставлен пустым."}</span></button>{chosen?.verse===v.verse&&v.text&&<div className={s.verseActions}>{compareRussian&&!alternateStatus&&<div style={{width:"100%",padding:"12px 14px",border:"1px solid var(--line)",borderRadius:12,background:"var(--card)"}}><small>{editionInfo(alternate).name} · {v.reference}</small><p style={{margin:"6px 0"}}>{alternateRows.find(row=>row.book===place.book&&row.chapter===place.chapter&&row.verse===v.verse)?.text||"В этом переводе стих с таким номером отсутствует или пуст."}</p></div>}<FavoriteVerseButton reference={referenceFor(v.reference,translation)} text={v.text}/>{userId?<button disabled={saving} onClick={save}>В аккаунт</button>:<a href="/account?mode=signup">Создать аккаунт</a>}<button onClick={copy}>Копировать стих</button><a href={passageHref(v,translation,"/audio-bible")}>▶ Слушать отсюда</a>{message&&<small role="status">{message}</small>}</div>}</div>)}</div>}
+   {loading?<p role="status">Загрузка главы…</p>:error?<div role="alert"><p>{error}</p><div className={s.actions}><button onClick={()=>setRetry(r=>r+1)}>Повторить</button><button onClick={()=>{setFocus(false);openPassage({book:place.book,chapter:1,verse:1})}}>К первой главе</button></div></div>:<div className={s.verses} data-size={size}>{verses.map(v=><div key={v.verse} className={s.verse} data-selected={chosen?.verse===v.verse} id={"bible-verse-"+v.verse}><button className={s.verseText} type="button" aria-pressed={chosen?.verse===v.verse} onClick={()=>{requestVerse.current=v.verse;setPlace(p=>({...p,verse:v.verse}));setMessage("")}}><b>{v.verse}</b><span>{v.text||"В источнике этот номер стиха оставлен пустым."}</span></button>{chosen?.verse===v.verse&&v.text&&<div className={s.verseActions}>{compareRussian&&!alternateStatus&&<div style={{width:"100%",padding:"12px 14px",border:"1px solid var(--line)",borderRadius:12,background:"var(--card)"}}><small>{editionInfo(alternate).name} · {v.reference}</small><p style={{margin:"6px 0"}}>{alternateRows.find(row=>row.book===place.book&&row.chapter===place.chapter&&row.verse===v.verse)?.text||"В этом переводе стих с таким номером отсутствует или пуст."}</p></div>}<FavoriteVerseButton reference={referenceFor(v.reference,translation)} text={v.text}/>{userId?<button disabled={saving} onClick={save}>В аккаунт</button>:<a href="/account?mode=signup">Создать аккаунт</a>}{!focus&&<button type="button" onClick={showGuide}>Читать с Даниилом</button>}<button onClick={copy}>Копировать стих</button><a href={passageHref(v,translation,"/audio-bible")}>▶ Слушать отсюда</a>{message&&<small role="status">{message}</small>}</div>}</div>)}</div>}
    {readable&&<div className={s.bibleFinish}><div><strong>{marked?"✓ Глава отмечена":"Прочитал эту главу?"}</strong><p>Продолжай в своём темпе.</p></div><div className={s.actions}><button type="button" className={s.primary} disabled={!readStorage&&!marked} onClick={finishChapter}>{nextPlace?(marked?"Продолжить чтение →":"Отметить и читать дальше →"):(marked?"Глава прочитана":"Отметить прочитанной")}</button>{idx>0&&<button type="button" onClick={()=>openPassage({book:place.book,chapter:chapters[idx-1],verse:1},"chapter")}>← Назад</button>}{nextPlace&&<button type="button" onClick={()=>openPassage(nextPlace,"chapter")}>Дальше без отметки →</button>}</div></div>}
   </article>
   <p className={s.muted}>Источник текста: <a href={info.source} target="_blank" rel="noreferrer">{info.credit}</a>. {translation==="rob"&&<>Текст из USFM без редакторских изменений; нумерация из оригинала. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">Лицензия</a>. Номера стихов могут отличаться в разных переводах.</>}</p>
