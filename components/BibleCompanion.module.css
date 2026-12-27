@@ -18,3 +18,12 @@
 .question{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
 .question strong,.question button:nth-of-type(4){grid-column:1/-1}
 @media(max-width:540px){.actions button{flex:auto}.scene>div:last-child{font-size:.93rem;padding:10px}.intro button{padding:9px}.card .topics button{flex-basis:100px}.card{gap:10px}}
+/* A character-led reading stage; use theme tokens in day and night modes. */
+.intro,.card{border-radius:40px 18px 40px 22px;background:radial-gradient(ellipse at 10% 27%,color-mix(in srgb,var(--card),#68c4a4 24%),transparent 46%),radial-gradient(ellipse at 94% 4%,color-mix(in srgb,var(--card),#a199ed 25%),transparent 48%),var(--card);box-shadow:0 12px 40px #0000000c}
+.scene{grid-template-columns:clamp(88px,24vw,158px) minmax(0,1fr);gap:clamp(8px,2vw,20px);padding:clamp(8px,2vw,20px) 0}
+.scene>div:first-child,.intro>div:first-child{border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent),transparent 62%),transparent 72%)}
+.scene>div:last-child{border-radius:30px 30px 30px 5px;background:linear-gradient(135deg,color-mix(in srgb,var(--card),var(--accent) 10%),var(--card));box-shadow:0 6px 24px #0000000b;overflow-wrap:anywhere;min-width:0}
+.topics button,.actions button,.question button,.intro button,.row button{border-radius:999px;min-height:44px}
+.card .topics button{border-radius:28px 16px 28px 16px;min-width:0}
+.passage{border:0;border-radius:26px 8px 26px 8px;padding:clamp(16px,3vw,26px);box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent),transparent 45%)}
+@media(max-width:540px){.card,.intro{border-radius:28px 14px 28px 14px}.scene{grid-template-columns:clamp(74px,25vw,120px) minmax(0,1fr)}.card .topics button{flex:1 1 88px;padding:8px;min-width:0}.scene>div:last-child{padding:12px}.question button{min-width:0;white-space:normal}:global(body):has(.card) :global(button[aria-label="Открыть проводника по сайту"]){visibility:hidden}}
