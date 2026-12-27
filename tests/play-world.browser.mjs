@@ -47,10 +47,17 @@ try{
   await gateway.getByRole('heading',{name:'Приключения с Даниилом'}).waitFor()
   await layout(home,gateway)
   const gatewayLinks=await gateway.locator('a').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),height:a.getBoundingClientRect().height})))
-  assert.deepEqual(gatewayLinks.map(a=>a.href),['/activities','/activities#daniil-play'])
+  assert.deepEqual(gatewayLinks.map(a=>a.href),['/activities','/activities#daniil-play','/activities?view=creative','/activities?view=garden'])
   assert.ok(gatewayLinks.every(a=>a.height>=44),'Adventure actions must be easy to tap')
-  assert.equal(await gateway.locator('[data-card-motion]').getAttribute('data-entered'),null)
-  assert.equal(await gateway.locator('img').getAttribute('src'),'/img/daniil-explorer-compass-still.webp')
+  assert.equal(await gateway.locator('[data-card-motion]').count(),3)
+  for(const art of await gateway.locator('[data-card-motion]').all())assert.equal(await art.getAttribute('data-entered'),null)
+  assert.deepEqual(await gateway.locator('img').evaluateAll(imgs=>imgs.map(img=>img.getAttribute('src'))),['/img/daniil-explorer-compass-still.webp','/img/daniil-role-artist-still.webp','/img/daniil-role-garden-still.webp'])
+  for(const stop of await gateway.locator('[data-scene]').all()){
+   await layout(home,stop)
+   const overlaps=await stop.evaluate(el=>{const b=Array.from(el.children).map(x=>x.getBoundingClientRect());return b.some((a,i)=>b.slice(i+1).some(c=>Math.min(a.right,c.right)-Math.max(a.left,c.left)>2&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>2))})
+   assert.equal(overlaps,false,'Adventure stop image, text and arrow must not overlap')
+   assert.ok((await home.request.get(url+await stop.getAttribute('href'))).ok(),'Adventure destination must load')
+  }
   for(const name of ['daniil-explorer-compass.gif','daniil-explorer-compass-still.webp','daniil-support-heart.gif','daniil-support-heart-still.webp',...['teacher','prayer','artist','garden'].flatMap(role=>[`daniil-role-${role}.gif`,`daniil-role-${role}-still.webp`])]){
    assert.ok((await home.request.get(url+'/img/'+name)).ok(),'New mascot asset must load: '+name)
   }
