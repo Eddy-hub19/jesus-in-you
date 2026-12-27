@@ -1,5 +1,6 @@
 "use client"
 
+
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { Q, Quiz as QuizData } from "@/lib/quizzes"
 import { dailyReading } from "@/lib/daily-verse"
@@ -8,6 +9,7 @@ import styles from "./QuizExperience.module.css"
 import LivingDaniil from "./LivingDaniil"
 import {mascotPose} from "./mascot-journey.mjs"
 
+
 type Run = Q & { shown: string[]; right: number }
 const KEY = "qz-dismissed"
 const DONE = "qz-done"
@@ -15,6 +17,7 @@ const DAILY_KEY = "christinyou-daily-reading-dismissed"
 const BEST_KEY = "christinyou-quiz-best-v1"
 type Best = Record<string,{score:number;total:number}>
 function readBest():Best{try{const v=JSON.parse(localStorage.getItem(BEST_KEY)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).filter(([,r])=>!!r&&typeof r==="object"&&Number.isInteger((r as Best[string]).score)&&Number.isInteger((r as Best[string]).total)&&(r as Best[string]).total>0&&(r as Best[string]).score>=0&&(r as Best[string]).score<=(r as Best[string]).total)) as Best:{}}catch{return {}}}
+
 
 const shuffle = <T,>(a: T[]) => {
   const n = [...a]
@@ -30,8 +33,10 @@ const prepare = (z: QuizData): Run[] =>
     return { ...q, shown: idx.map((i) => q.o[i]), right: idx.indexOf(q.a) }
   })
 
+
 const doneIds = (): string[] => { try { return JSON.parse(localStorage.getItem(DONE) || "[]") } catch { return [] } }
 const markDone = (id: string) => { try { const d = doneIds(); if (!d.includes(id)) localStorage.setItem(DONE, JSON.stringify([...d, id])) } catch {} }
+
 
 const verdict = (s: number, n: number) => {
   const r = n ? s / n : 0
@@ -41,18 +46,21 @@ const verdict = (s: number, n: number) => {
     : ["Всё только начинается", "Не переживай: главное, что Бог любит тебя. Прочитай Ин. 3:16 и попробуй снова."]
 }
 
+
 type Mood = "hello" | "think" | "celebrate" | "encourage" | "quiet" | "read" | "discover"
 function QuizDaniil({mood,children,gestureKey=0}:{mood:Mood;children:ReactNode;gestureKey?:number|string}){
  const poses={hello:0,think:4,celebrate:6,encourage:3,quiet:2,read:2,discover:1}
  return <div style={{display:"grid",gridTemplateColumns:"clamp(72px,22%,128px) minmax(0,1fr)",alignItems:"center",gap:"clamp(8px,2vw,18px)",margin:"12px 0",textAlign:"left",minWidth:0}}>
-  <div style={{borderRadius:"50%",background:"radial-gradient(ellipse at center,color-mix(in srgb,var(--accent),transparent 65%),transparent 72%)",minWidth:0}}><LivingDaniil fallback={mascotPose(poses[mood])} gesture={mood} gestureKey={gestureKey} waveOnView={false}/></div>
+  <div style={{borderRadius:"50%",background:"radial-gradient(ellipse at center,color-mix(in srgb,var(--accent),transparent 65%),transparent 72%)",minWidth:0}}><LivingDaniil fallback={mascotPose(poses[mood])} gesture={mood} supportPortrait gestureKey={gestureKey} waveOnView={false}/></div>
   <div style={{minWidth:0,overflowWrap:"anywhere",borderRadius:"24px 24px 24px 5px",padding:"clamp(12px,3vw,20px)",background:"linear-gradient(125deg,color-mix(in srgb,var(--card),var(--accent) 10%),var(--card))",border:"1px solid var(--line)",color:"var(--ink)",boxShadow:"0 8px 26px #0000000c"}}><strong style={{display:"block",fontSize:".8rem",color:"var(--accent-ink)",marginBottom:5}}>Даниил</strong>{children}</div>
  </div>
 }
 
+
 const Heart = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C4 15.500 2.500 10.500 5.500 7.500c2.200-2 5-1.500 6.500 1 1.500-2.500 4.300-3 6.500-1 3 3 1.500 8-6.500 13.500Z" fill="currentColor" /></svg>
 )
+
 
 export default function Quiz() {
   const [daily, setDaily] = useState<ReturnType<typeof dailyReading> | null>(null)
@@ -77,8 +85,10 @@ export default function Quiz() {
   const dlg = useRef<HTMLDialogElement>(null)
   const next = useRef<HTMLButtonElement>(null)
 
+
   const dismissed = () => { try { return sessionStorage.getItem(KEY) === "1" } catch { return false } }
   const dismiss = () => { try { sessionStorage.setItem(KEY, "1") } catch {} setPeek("fab") }
+
 
   useEffect(() => {
     if (location.pathname !== "/" || new URLSearchParams(location.search).has("quiz")) return
@@ -96,6 +106,7 @@ export default function Quiz() {
     return () => window.clearInterval(timer)
   }, [])
 
+
   const closeDaily = () => {
     if (daily) {
       seenDay.current = daily.date
@@ -103,6 +114,7 @@ export default function Quiz() {
     }
     setDailyOpen(false)
   }
+
 
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("quiz")
@@ -112,12 +124,14 @@ export default function Quiz() {
     setPeek("fab")
   }, [])
 
+
   useEffect(() => {
     const d = dlg.current
     if (!d) return
     if (open && !d.open) d.showModal()
     if (!open && d.open) d.close()
   }, [open])
+
 
   useEffect(() => {
     if (!open || all) return
@@ -127,6 +141,7 @@ export default function Quiz() {
       .then((d: QuizData[]) => { if (!Array.isArray(d) || !d.length) throw 0; setAll(d); setQz(d.length === 1 ? d[0] : null); setI(-1) })
       .catch(() => setLoadErr(true))
   }, [open, all])
+
 
   const begin = (z: QuizData) => { setHintOpen(false); setReflect(false); setStreak(0); setQz(z); setRun(prepare(z)); setI(0); setPickN(null); setScore(0); setMissed([]); setPractice(false) }
   const retryMissed = () => {
@@ -146,8 +161,10 @@ export default function Quiz() {
   useEffect(()=>{if(open)setBest(readBest())},[open])
   useEffect(() => { if (finished && qz && !practice) {markDone(qz.id);try{const next=readBest(),previous=next[qz.id];if(!previous||score/total>previous.score/previous.total)next[qz.id]={score,total};localStorage.setItem(BEST_KEY,JSON.stringify(next));setBest(next)}catch{}} }, [finished, qz, practice, score, total])
 
+
   const q = i >= 0 && i < total ? run[i] : null
   const left = all && qz ? all.filter((z) => z.id !== qz.id) : []
+
 
   return (
     <>
@@ -186,12 +203,14 @@ export default function Quiz() {
         <button className="qz-fab" onClick={play} aria-label="Викторина"><Heart /></button>
       )}
 
+
       <dialog ref={dlg} className={`qz ${styles.experience}`} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === dlg.current) setOpen(false) }} aria-label="Викторина">
         <div className="qz__in">
           <div className="qz__top">
             <span className="label">Викторина{qz ? ` · ${qz.title}` : ""}</span>
             <button className="qz-x" onClick={() => setOpen(false)} aria-label="Закрыть">✕</button>
           </div>
+
 
           {!all && (
             <div className="qz__start">
@@ -205,6 +224,7 @@ export default function Quiz() {
               )}
             </div>
           )}
+
 
           {all && !qz && (
             <div className="qz__pick">
@@ -223,6 +243,7 @@ export default function Quiz() {
             </div>
           )}
 
+
           {qz && i === -1 && (
             <div className="qz__start">
               <QuizDaniil mood="read">Готов? Давай откроем Писание вместе!</QuizDaniil>
@@ -231,6 +252,7 @@ export default function Quiz() {
               <button className="btn btn--lg btn--accent" onClick={() => begin(qz)}>Начать <span className="circ"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span></button>
             </div>
           )}
+
 
           {q && (
             <div className="qz__q" key={`${qz?.id}-${i}`}>
@@ -261,6 +283,7 @@ export default function Quiz() {
               )}
             </div>
           )}
+
 
           {finished && qz && (
             <div className="qz__end">
