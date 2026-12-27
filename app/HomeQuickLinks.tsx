@@ -9,6 +9,14 @@ import s from "./HomeQuickLinks.module.css"
 
 
 
+
+
+
+
+
+
+
+
 const directions: Tile[] = [
   {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:"/img/daniil-wave-still.webp",animation:"/img/daniil-wave.gif",motion:"greet",tone:"peach"},
   {title:"Моё пространство",text:"Веди дневник и сохраняй любимое",href:"/account",image:"/img/daniil-card-journal.webp",motion:"write",tone:"violet"},
@@ -29,6 +37,14 @@ const publications: Tile[] = [
   {title:"YouTube",text:"Канал готовится к запуску",image:3,tone:"blue"},
 ]
 type Tile = {title:string;text:string;href?:string;image:number|string;tone:string;id?:string;motion?:"write"|"read"|"greet"|"think";animation?:string}
+
+
+
+
+
+
+
+
 
 
 
@@ -68,11 +84,27 @@ function CardPortrait({source,motion,animation}:{source:string;motion?:Tile["mot
 
 
 
+
+
+
+
+
+
+
+
 const collectionLayouts = {
   directions:["feature","portrait","compact","strip"],
   profile:["portrait","strip","strip","strip"],
   publications:["strip","strip","feature","compact","compact"],
 } as const
+
+
+
+
+
+
+
+
 
 
 
@@ -102,6 +134,14 @@ function Tiles({items,collection}:{items:Tile[];collection:keyof typeof collecti
 
 
 
+
+
+
+
+
+
+
+
 export default function HomeQuickLinks() {
   return <>
     <section className={s.section} id="home-start" aria-labelledby="home-start-title">
@@ -116,6 +156,16 @@ export default function HomeQuickLinks() {
             <a href="/activities">Играть и проходить викторины →</a>
             <a href="/activities#daniil-play">К приключениям →</a>
           </div>
+        </div>
+        <div className={s.adventureStops}>
+          <a className={s.adventureStop} data-scene="artist" href="/activities?view=creative">
+            <CardPortrait source="/img/daniil-role-artist-still.webp" animation="/img/daniil-role-artist.gif" motion="write" />
+            <span className={s.stopCopy}><strong>Мастерская</strong><small>Создай открытку</small></span><span className={s.stopArrow} aria-hidden="true">→</span>
+          </a>
+          <a className={s.adventureStop} data-scene="garden" href="/activities?view=garden">
+            <CardPortrait source="/img/daniil-role-garden-still.webp" animation="/img/daniil-role-garden.gif" motion="greet" />
+            <span className={s.stopCopy}><strong>Сад добра</strong><small>Расти вместе с Даниилом</small></span><span className={s.stopArrow} aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
       <div className={s.shortcuts}><a href="/guide">Я здесь впервые →</a></div>
