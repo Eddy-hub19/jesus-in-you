@@ -1,10 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { Q, Quiz as QuizData } from "@/lib/quizzes"
 import { dailyReading } from "@/lib/daily-verse"
 import { FavoriteVerseButton } from "@/components/VerseFavorites"
 import styles from "./QuizExperience.module.css"
+import LivingDaniil from "./LivingDaniil"
+import {mascotPose} from "./mascot-journey.mjs"
 
 type Run = Q & { shown: string[]; right: number }
 const KEY = "qz-dismissed"
@@ -39,26 +41,13 @@ const verdict = (s: number, n: number) => {
     : ["Всё только начинается", "Не переживай: главное, что Бог любит тебя. Прочитай Ин. 3:16 и попробуй снова."]
 }
 
-function Jesus() {
-  return (
-    <svg viewBox="0 0 160 200" aria-hidden="true">
-      <circle cx="80" cy="84" r="50" fill="#F7C873" opacity=".28" />
-      <circle cx="80" cy="84" r="50" fill="none" stroke="#F0B25E" strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" />
-      <path d="M10 200C14 156 44 134 80 134s66 22 70 66Z" fill="#FFF6E8" stroke="#8A5A3A" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M26 200c2-26 14-44 34-52 6 22 14 36 20 52Z" fill="#E9B79B" stroke="#8A5A3A" strokeWidth="3" strokeLinejoin="round" opacity=".9" />
-      <path d="M80 134l-22 14c10 8 34 8 44 0Z" fill="#F7CBAE" stroke="#8A5A3A" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M46 86c-6-48 62-58 68 0 2 24 8 38 14 52-18-10-30-10-48-10s-30 0-48 10c6-14 12-28 14-52Z" fill="#9A6B4A" stroke="#8A5A3A" strokeWidth="3" strokeLinejoin="round" />
-      <ellipse cx="80" cy="88" rx="27" ry="32" fill="#F7CBAE" stroke="#8A5A3A" strokeWidth="3" />
-      <path d="M53 80c4-22 20-30 28-30 12 0 26 10 26 30-8-8-16-16-26-18-8 4-18 12-28 18Z" fill="#9A6B4A" stroke="#8A5A3A" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M54 96c2 26 14 34 26 34s24-8 26-34c-6 8-14 10-26 10S60 104 54 96Z" fill="#9A6B4A" stroke="#8A5A3A" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M68 92q4 4 8 0M84 92q4 4 8 0" fill="none" stroke="#5B3A22" strokeWidth="2.500" strokeLinecap="round" />
-      <path d="M72 108q8 6 16 0" fill="none" stroke="#FFF1E4" strokeWidth="3" strokeLinecap="round" />
-      <g className="qz-wave">
-        <path d="M126 156c4-14 10-26 10-40 0-6 8-6 8 0v12c0 6 0 10-2 18" fill="#F7CBAE" stroke="#8A5A3A" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-        <path d="M138 108v-14c0-6 8-6 8 0v16M146 108v-10c0-6 8-6 8 0v18" fill="#F7CBAE" stroke="#8A5A3A" strokeWidth="3" strokeLinecap="round" />
-      </g>
-    </svg>
-  )
+type Mood = "hello" | "think" | "celebrate" | "encourage" | "quiet"
+function QuizDaniil({mood,children,gestureKey=0}:{mood:Mood;children:ReactNode;gestureKey?:number|string}){
+ const poses={hello:0,think:4,celebrate:6,encourage:3,quiet:2}
+ return <div style={{display:"grid",gridTemplateColumns:"clamp(72px,22%,128px) minmax(0,1fr)",alignItems:"center",gap:"clamp(8px,2vw,18px)",margin:"12px 0",textAlign:"left",minWidth:0}}>
+  <div style={{borderRadius:"50%",background:"radial-gradient(ellipse at center,color-mix(in srgb,var(--accent),transparent 65%),transparent 72%)",minWidth:0}}><LivingDaniil fallback={mascotPose(poses[mood])} gesture={mood} gestureKey={gestureKey} waveOnView={false}/></div>
+  <div style={{minWidth:0,overflowWrap:"anywhere",borderRadius:"24px 24px 24px 5px",padding:"clamp(12px,3vw,20px)",background:"linear-gradient(125deg,color-mix(in srgb,var(--card),var(--accent) 10%),var(--card))",border:"1px solid var(--line)",color:"var(--ink)",boxShadow:"0 8px 26px #0000000c"}}><strong style={{display:"block",fontSize:".8rem",color:"var(--accent-ink)",marginBottom:5}}>Даниил</strong>{children}</div>
+ </div>
 }
 
 const Heart = () => (
@@ -173,7 +162,7 @@ export default function Quiz() {
             </div>
             <div className="qz-bubble__btns"><button className="btn btn--accent" onClick={closeDaily}>Аминь</button><button className="qz-later" onClick={closeDaily}>Позже</button></div>
           </div>
-          <div className="qz-jesus"><Jesus /></div>
+          <div className="qz-jesus"><LivingDaniil fallback={mascotPose(0)} gesture="hello" waveOnView={false}/></div>
         </div>
       )}
       {peek === "shown" && !dailyOpen && !open && (
@@ -187,7 +176,7 @@ export default function Quiz() {
               <button className="qz-later" onClick={dismiss}>Позже</button>
             </div>
           </div>
-          <div className="qz-jesus"><Jesus /></div>
+          <div className="qz-jesus"><LivingDaniil fallback={mascotPose(0)} gesture="hello" waveOnView={false}/></div>
         </div>
       )}
       {peek === "fab" && !open && !dailyOpen && (
@@ -216,7 +205,7 @@ export default function Quiz() {
 
           {all && !qz && (
             <div className="qz__pick">
-              <div className={styles.guide}><img src="/academy/mentor-5.webp" alt="" width="110" height="110"/><div><h2>Библейский вызов</h2><p>Выбери викторину. Без таймера и спешки — после каждого ответа разберём смысл.</p></div></div><label className={styles.search}>Найти викторину<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Название или тема"/></label>
+              <QuizDaniil mood="hello"><h2 style={{margin:"0 0 6px"}}>Библейский вызов</h2><span>Выбирай тему! Без спешки — после каждого ответа разберём смысл.</span></QuizDaniil><label className={styles.search}>Найти викторину<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Название или тема"/></label>
               <ul className="qz__list">
                 {all.filter(z=>(z.title+" "+(z.intro??"")+" "+z.questions.map(q=>q.kind).join(" ")).toLocaleLowerCase("ru").includes(query.trim().toLocaleLowerCase("ru"))).map((z) => (
                   <li key={z.id}>
@@ -233,7 +222,7 @@ export default function Quiz() {
 
           {qz && i === -1 && (
             <div className="qz__start">
-              <div className={styles.avatar}><img src="/academy/mentor-4.webp" alt="" width="150" height="150"/></div>
+              <QuizDaniil mood="hello">Готов? Давай откроем Писание вместе!</QuizDaniil>
               <h2>{qz.title}</h2>
               <p>{qz.intro || `${qz.questions.length} вопросов. После каждого ответа я покажу пояснение.`}</p>
               <button className="btn btn--lg btn--accent" onClick={() => begin(qz)}>Начать <span className="circ"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span></button>
@@ -244,6 +233,7 @@ export default function Quiz() {
             <div className="qz__q" key={`${qz?.id}-${i}`}>
               <div className="qz__bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={i + 1}><i style={{ width: `${((i + (pickN !== null ? 1 : 0)) / total) * 100}%` }} /></div>
               <div className={styles.hud}><span>Вопрос {i+1}/{total}</span><span>✓ {score} верно</span><span>✦ Серия {streak}</span></div><p className="qz__meta"><span>{q.kind}</span><span>{practice?"Повторение":"Без таймера"}</span></p>
+              <QuizDaniil mood={pickN===null?"think":pickN===q.right?"celebrate":"encourage"} gestureKey={`${i}-${pickN}`}>{pickN===null?"Подумай спокойно, я рядом.":pickN===q.right?streak>1?`Здорово! Уже ${streak} верных подряд.`:"Отлично получилось!":"Не страшно ошибаться. Разберём ответ вместе."}</QuizDaniil>
               <h3>{q.q}</h3>
               <div className="qz__opts">
                 {q.shown.map((t, n) => (
@@ -259,7 +249,7 @@ export default function Quiz() {
               </div>
               {pickN !== null && (
                 <div className="qz__why" role="status">
-                  <div className={styles.reply}><img src={pickN===q.right?"/academy/mentor-3.webp":"/academy/mentor-2.webp"} alt="" width="55" height="55"/><div><b>{pickN === q.right ? "Верно!" : "Попробуем разобраться."}</b> {q.why}</div></div>
+                  <div><b>{pickN === q.right ? "Верно!" : "Попробуем разобраться."}</b> {q.why}</div>
                 </div>
               )}
               {pickN !== null && (
@@ -272,7 +262,7 @@ export default function Quiz() {
             <div className="qz__end">
               <div className="qz__score"><Heart /><b>{score}</b><span>из {total}</span></div>
               <h2>{verdict(score, total)[0]}</h2><p className={styles.result}>{Math.round(score/total*100)}% правильных ответов{!practice&&best[qz.id]?" · Личный рекорд "+Math.round(best[qz.id].score/best[qz.id].total*100)+"%":""}</p>
-              <p>{verdict(score, total)[1]}</p>
+              <QuizDaniil mood={score/total>=.6?"celebrate":"encourage"} gestureKey={score}>{verdict(score, total)[1]}</QuizDaniil>
               {missed.length > 0 && (
                 <section aria-label="Разбор ошибок" style={{ textAlign: "left", margin: "16px 0" }}>
                   <h3>Разбор ошибок</h3>

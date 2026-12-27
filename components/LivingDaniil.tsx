@@ -5,7 +5,7 @@ import {canAnimateMascot} from "./mascot-journey.mjs"
 import {expressionFor,shouldPlayExpression,type ExpressionId} from "./mascot-expressions.mjs"
 import s from "./DaniilGuide.module.css"
 
-const MOTION_QUERY="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+const MOTION_QUERY="(prefers-reduced-motion: no-preference)"
 // GIF assets are requested only after the portrait is visible and motion is allowed.
 // Every gesture is finite; text and the selected original pose also work without motion.
 export default function LivingDaniil({fallback,interactive=false,speaking=false,waveOnView=true,className="",gesture,gestureKey=0}:{fallback:string;interactive?:boolean;speaking?:boolean;waveOnView?:boolean;className?:string;gesture?:ExpressionId;gestureKey?:number|string}){
