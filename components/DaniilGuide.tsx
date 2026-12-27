@@ -10,6 +10,7 @@ import {guideFor as baseGuideFor,guideReply,sections,type GuideContext} from "@/
 import {QUEST_URL} from "./mascot-quests.mjs"
 import {mascotContext,mascotSections,autoMomentAllowed,chooseMoment,moments,invitationSide,ADVENTURE_URL,mascotPose} from "./mascot-journey.mjs"
 function guideFor(path:string,section?:string,source?:string):GuideContext {
+  if(path==="/bible"&&(!section||section==="bible-companion"))return {title:"Читаем Слово вместе!",text:"Выбери стих, открой контекст и ответь на вопрос. Я буду рядом на каждом шаге.",label:"Читать с Даниилом",href:"/bible?guide=daniil#bible-companion",image:2}
   const upgraded=mascotContext(path,section,source);if(upgraded)return upgraded
   if(path==="/academy")return {title:"Школа единения со Христом",text:"Выбери школу и учись в своём темпе. Здесь есть учебные программы, Библия, тесты и достижения.",label:"Учебные программы",href:"/academy?section=programs",image:2}
   if(path==="/bible")return {title:"Читаем Слово вместе!",text:"Выбирай книгу и главу, сравнивай переводы, отмечай прочитанное. Регистрация не нужна; избранное аккаунта доступно после входа.",label:"Планы чтения",href:"/reading-plans",image:2}
@@ -24,6 +25,17 @@ const GuideRecording=dynamic(()=>import("./GuideRecording"),{ssr:false})
 import {SUPPORT_URL,supportReply} from "./support-answers.mjs"
 import {advanceReplay, readReplay, stopReplay, REPLAY_TOPICS, TOUR_EVENT, TOUR_URL, INVITE_COUNT} from "./site-tour-replay.mjs"
 
+// The same character takes a different role and original pose in each space.
+function guideRole(path:string){
+ if(path==="/bible"||/^(\/audio-bible|\/bible-|\/verse-memory|\/favorite-verses|\/reading-plans)/.test(path))return {label:"Спутник по Писанию",image:2}
+ if(path.startsWith("/academy")||path.startsWith("/school"))return {label:"Наставник в школе",image:4}
+ if(path.startsWith("/activities")||path.startsWith("/games"))return {label:"Напарник в приключениях",image:6}
+ if(path.startsWith("/account")||path.startsWith("/journal"))return {label:"Друг в твоём пространстве",image:3}
+ if(path.startsWith("/questions")||path.startsWith("/contact")||path.startsWith("/community"))return {label:"Внимательный собеседник",image:3}
+ if(path.startsWith("/books")||path.startsWith("/read")||path.startsWith("/blog")||path.startsWith("/topics"))return {label:"Проводник по библиотеке",image:4}
+ if(path.startsWith("/ministry")||path.startsWith("/sermons")||path.startsWith("/invite")||path.startsWith("/media"))return {label:"Спутник в служении",image:1}
+ return {label:"Твой проводник по сайту",image:0}
+}
 const PREF="christinyou-daniil-guide-v1"
 const INVITE_KEY="christinyou-guide-invites-v1"
 const invites:GuideContext[]=[
@@ -51,7 +63,7 @@ function nextInvite(path:string,section=""){
 }
 const pose=mascotPose
 function blocked(){
-  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],#daniil-expressions[open],#daniil-quests[open],[data-play-focused],[data-adventure-checkpoint],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
+  return document.hidden||document.querySelector("#daniil-adventure[open],#daniil-today[open],#daniil-expressions[open],#daniil-quests[open],#bible-companion [data-no-sound],[data-play-focused],[data-adventure-checkpoint],dialog[open],.qz-peek,.burger__panel:not([hidden]),input:focus,textarea:focus,[contenteditable=true]:focus")||Array.from(document.querySelectorAll<HTMLMediaElement>("audio,video")).some(m=>!m.paused&&!m.ended)
 }
 function invitationPref(){try{return localStorage.getItem(INVITE_KEY)||"normal"}catch{return "off"}}
 function invitationCount(){try{return Number(sessionStorage.getItem(INVITE_COUNT)||0)}catch{return 99}}
@@ -165,6 +177,7 @@ export default function DaniilGuide(){
   useEffect(()=>{if(!open)return;const close=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);trigger.current?.focus()}};addEventListener("keydown",close);return()=>removeEventListener("keydown",close)},[open])
   if(!ready||management)return null
   const current=reply||context
+  const role=guideRole(path)
   const movedStyle:CSSProperties|undefined=position?{left:position.x,top:position.y,right:"auto",bottom:"auto"}:undefined
   const panelStyle:CSSProperties|undefined=position?(()=>{const w=Math.min(360,viewport.w-24),left=clamp(position.x+SIZE-w,EDGE,viewport.w-w-EDGE),above=position.y>viewport.h*.49;return above?{left,bottom:viewport.h-position.y+8,top:"auto",maxHeight:Math.max(80,position.y-EDGE-8)}:{left,top:position.y+SIZE+8,bottom:"auto",maxHeight:Math.max(80,viewport.h-position.y-SIZE-EDGE-8)}})():undefined
   const audioCategory=path.startsWith("/account")||path==="/journal"?"Мой аккаунт":path.startsWith("/read/story")||path==="/my-testimonies"?"Истории":path.startsWith("/ministry")||path==="/invite"?"Служение":path==="/questions"||path==="/community-testimonies"||path==="/contact"?"Сообщество":path==="/"||path==="/about"||path==="/guide"?"Знакомство":"Библиотека"
@@ -175,7 +188,7 @@ export default function DaniilGuide(){
     <button className={s.inviteClose} type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
     {!open&&peek&&<button className={s.tip} style={panelStyle} type="button" onClick={()=>{setOpen(true);setPeek(false)}}><strong>{context.title}</strong><span>Показать подсказку Даниила →</span></button>}
     {open&&<section className={s.panel} style={panelStyle} aria-labelledby="daniil-guide-title">
-      <header className={s.head}><img src="/img/daniil-white-1.webp" alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>Твой проводник по сайту · {mood.label.toLowerCase()}</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);trigger.current?.focus()}}>×</button></header>
+      <header className={s.head}><img src={pose(role.image)} alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>{role.label} · {mood.label.toLowerCase()}</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);trigger.current?.focus()}}>×</button></header>
       <div className={s.content}>
         {dialogue?<DaniilDialogue mood={companion.mood} onClose={()=>setDialogue(false)} onSuggestion={()=>{setDialogue(false);setReply(suggestion())}} onNavigate={()=>{setDialogue(false);setOpen(false)}}/>:<>
         <AdventureCheckpoint compact onNavigate={()=>setOpen(false)}/>
@@ -202,6 +215,6 @@ export default function DaniilGuide(){
         </>}
       </div>
     </section>}
-    <button ref={trigger} className={s.launch} type="button" aria-expanded={open} aria-label={open?"Свернуть проводника":"Открыть проводника по сайту"} title="Даниил · перетащи значок" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={keyMove} onClick={e=>{if(suppress.current&&e.detail!==0){suppress.current=false;return}setOpen(!open);setReply(null);setPeek(false)}}><img src="/img/daniil-white-1.webp" width="46" height="46" alt="" draggable={false}/></button>
+    <button ref={trigger} className={s.launch} type="button" aria-expanded={open} aria-label={open?"Свернуть проводника":"Открыть проводника по сайту"} title="Даниил · перетащи значок" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={keyMove} onClick={e=>{if(suppress.current&&e.detail!==0){suppress.current=false;return}setOpen(!open);setReply(null);setPeek(false)}}><img src={pose(role.image)} width="46" height="46" alt="" draggable={false}/></button>
   </aside></>
 }
