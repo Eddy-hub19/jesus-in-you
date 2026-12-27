@@ -41,3 +41,14 @@ a.tile:focus-visible,.shortcuts a:focus-visible,.email:focus-visible{outline:2px
 .email{color:var(--accent-ink);font-size:clamp(14px,2vw,20px);font-weight:700;overflow-wrap:anywhere;word-break:normal}
 @media(max-width:650px){.grid{gap:10px}.tile{min-height:166px;gap:8px;padding:12px}.tile[data-layout=feature]{min-height:128px;grid-template-columns:minmax(0,1fr) 92px 32px}.tile[data-layout=strip]{min-height:100px;grid-template-columns:70px minmax(0,1fr) 32px}.contact{grid-template-columns:52px minmax(0,1fr);gap:10px}.contact img{width:52px;height:52px}.copy strong{font-size:16px}.copy small{font-size:14px}.tile[data-layout=feature] .copy strong{font-size:19px}}
 @media(max-width:359px){.grid{grid-template-columns:1fr}.tile:not([data-layout=feature]):not([data-layout=strip]){grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"art copy arrow";align-items:center;min-height:96px}.tile[data-layout=feature]{grid-template-columns:minmax(0,1fr) 74px 32px;gap:6px}.tile[data-layout=strip]{grid-template-columns:60px minmax(0,1fr) 32px}.tile[data-layout=compact] .art{justify-self:start}}
+/* Short illustrative movements, never move the text or the card itself. */
+@media (prefers-reduced-motion:no-preference){
+ .art[data-entered=yes][data-card-motion=write] img{animation:cardWrite .85s ease-in-out both}
+ .art[data-entered=yes][data-card-motion=read] img{animation:cardRead .9s ease-in-out both}
+ .art[data-entered=yes][data-card-motion=greet] img{animation:cardGreet .9s ease-in-out both}
+ .art[data-entered=yes][data-card-motion=think] img{animation:cardThink 1s ease-in-out both}
+}
+@keyframes cardWrite{0%,100%{transform:none}40%{transform:rotate(-3deg) translateY(2px)}70%{transform:rotate(1deg)}}
+@keyframes cardRead{0%,100%{transform:none}50%{transform:translateY(-3px) scale(1.035)}}
+@keyframes cardGreet{0%,100%{transform:none}35%{transform:rotate(-4deg) translateY(-2px)}65%{transform:rotate(3deg)}}
+@keyframes cardThink{0%,100%{transform:none}50%{transform:rotate(3deg) scale(1.02)}}
