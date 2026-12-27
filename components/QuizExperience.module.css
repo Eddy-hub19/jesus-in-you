@@ -9,3 +9,21 @@
 @media(max-width:550px){.guide{padding:12px;gap:9px}.guide img{width:66px;height:66px}.hud span{font-size:.76rem;padding:5px 8px}.experience :global(.qz__opt){padding:10px 12px;font-size:.92rem}.reply img{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce),(pointer:coarse){.experience,.experience :global(.qz__q),.experience :global(.qz__why){animation:none!important}.experience :global(.qz__bar i),.experience :global(.qz__opt){transition:none!important}}
 :global(html[data-motion=off]) .experience,:global(html[data-motion=off]) .experience :global(.qz__q),:global(html[data-motion=off]) .experience :global(.qz__why){animation:none!important}
+
+/* Quiz arena: warm accent, tactile answer cards and a distinct mentor response. */
+.experience{border-radius:34px 16px 34px 16px}
+.guide{background:linear-gradient(120deg,#f6dfbd,#f3e5f6 62%,#dcebf0);border-color:#e1c7a6;color:#353044;border-radius:33px 10px 24px 24px;min-width:0}
+.guide img{border-radius:42% 58% 50% 50%;background:radial-gradient(circle,#fff8e4 15%,transparent 72%)}
+.guide p{overflow-wrap:anywhere;line-height:1.55}
+.hud{gap:8px}.hud span{border-radius:14px 14px 5px 14px;padding:8px 12px}
+.experience :global(.qz__bar){height:12px;border-radius:999px;overflow:hidden}
+.experience :global(.qz__bar i){background:linear-gradient(90deg,#6ca68a,#8d91ce,#d9af66)}
+.experience :global(.qz__opt){min-height:56px;border-radius:16px 26px 26px 16px;line-height:1.45;text-align:left}
+.optionLetter{width:34px;height:34px;border-radius:50%;font-size:.92rem}
+.experience :global(.qz__opt:focus-visible){outline:2px solid var(--accent-ink);outline-offset:3px}
+.experience :global(.qz__why){border-radius:6px 24px 24px 24px;line-height:1.55}
+.reply{gap:12px;min-width:0;overflow-wrap:anywhere}
+.reply img{border-radius:45% 55% 40% 60%;background:color-mix(in srgb,var(--card),#c2afdc 18%)}
+:global(html[data-ci-theme=night]) .guide{background:linear-gradient(120deg,#493b36,#413650 62%,#263d4c);border-color:#776553;color:#f4eef5}
+:global(html[data-ci-theme=night]) .guide img{background:radial-gradient(circle,#765e45 10%,transparent 72%)}
+@media(max-width:550px){.guide{border-radius:26px 10px 26px 18px;padding:14px 10px;align-items:start}.guide img{width:68px;height:68px}.guide h2{font-size:clamp(1.2rem,4vw,1.55rem)}.hud span{font-size:.78rem;padding:6px 9px}.experience :global(.qz__opt){min-height:56px;font-size:.96rem}.reply img{width:52px;height:52px}}
