@@ -41,9 +41,9 @@ const verdict = (s: number, n: number) => {
     : ["Всё только начинается", "Не переживай: главное, что Бог любит тебя. Прочитай Ин. 3:16 и попробуй снова."]
 }
 
-type Mood = "hello" | "think" | "celebrate" | "encourage" | "quiet"
+type Mood = "hello" | "think" | "celebrate" | "encourage" | "quiet" | "read" | "discover"
 function QuizDaniil({mood,children,gestureKey=0}:{mood:Mood;children:ReactNode;gestureKey?:number|string}){
- const poses={hello:0,think:4,celebrate:6,encourage:3,quiet:2}
+ const poses={hello:0,think:4,celebrate:6,encourage:3,quiet:2,read:2,discover:1}
  return <div style={{display:"grid",gridTemplateColumns:"clamp(72px,22%,128px) minmax(0,1fr)",alignItems:"center",gap:"clamp(8px,2vw,18px)",margin:"12px 0",textAlign:"left",minWidth:0}}>
   <div style={{borderRadius:"50%",background:"radial-gradient(ellipse at center,color-mix(in srgb,var(--accent),transparent 65%),transparent 72%)",minWidth:0}}><LivingDaniil fallback={mascotPose(poses[mood])} gesture={mood} gestureKey={gestureKey} waveOnView={false}/></div>
   <div style={{minWidth:0,overflowWrap:"anywhere",borderRadius:"24px 24px 24px 5px",padding:"clamp(12px,3vw,20px)",background:"linear-gradient(125deg,color-mix(in srgb,var(--card),var(--accent) 10%),var(--card))",border:"1px solid var(--line)",color:"var(--ink)",boxShadow:"0 8px 26px #0000000c"}}><strong style={{display:"block",fontSize:".8rem",color:"var(--accent-ink)",marginBottom:5}}>Даниил</strong>{children}</div>
@@ -222,7 +222,7 @@ export default function Quiz() {
 
           {qz && i === -1 && (
             <div className="qz__start">
-              <QuizDaniil mood="hello">Готов? Давай откроем Писание вместе!</QuizDaniil>
+              <QuizDaniil mood="read">Готов? Давай откроем Писание вместе!</QuizDaniil>
               <h2>{qz.title}</h2>
               <p>{qz.intro || `${qz.questions.length} вопросов. После каждого ответа я покажу пояснение.`}</p>
               <button className="btn btn--lg btn--accent" onClick={() => begin(qz)}>Начать <span className="circ"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span></button>
@@ -233,7 +233,7 @@ export default function Quiz() {
             <div className="qz__q" key={`${qz?.id}-${i}`}>
               <div className="qz__bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={i + 1}><i style={{ width: `${((i + (pickN !== null ? 1 : 0)) / total) * 100}%` }} /></div>
               <div className={styles.hud}><span>Вопрос {i+1}/{total}</span><span>✓ {score} верно</span><span>✦ Серия {streak}</span></div><p className="qz__meta"><span>{q.kind}</span><span>{practice?"Повторение":"Без таймера"}</span></p>
-              <QuizDaniil mood={pickN===null?"think":pickN===q.right?"celebrate":"encourage"} gestureKey={`${i}-${pickN}`}>{pickN===null?"Подумай спокойно, я рядом.":pickN===q.right?streak>1?`Здорово! Уже ${streak} верных подряд.`:"Отлично получилось!":"Не страшно ошибаться. Разберём ответ вместе."}</QuizDaniil>
+              <QuizDaniil mood={pickN===null?(i%2===0?"discover":"think"):pickN===q.right?"celebrate":"encourage"} gestureKey={`${i}-${pickN}`}>{pickN===null?"Подумай спокойно, я рядом.":pickN===q.right?streak>1?`Здорово! Уже ${streak} верных подряд.`:"Отлично получилось!":"Не страшно ошибаться. Разберём ответ вместе."}</QuizDaniil>
               <h3>{q.q}</h3>
               <div className="qz__opts">
                 {q.shown.map((t, n) => (

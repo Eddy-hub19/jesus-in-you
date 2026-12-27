@@ -45,12 +45,12 @@ const heroes=[
 function HeroChallenge(){
  const [step,setStep]=useState(0),[choice,setChoice]=useState<number|null>(null),[hint,setHint]=useState(false)
  const finished=step===heroes.length,hero=heroes[Math.min(step,heroes.length-1)],correct=choice===hero.answer
- const gesture=finished||correct?"celebrate":choice!==null?"encourage":"think"
+ const gesture=finished||correct?"celebrate":choice!==null?"encourage":hint?"read":"discover"
  const line=finished?"Ты разгадал всех четырёх героев!":correct?hero.lesson:choice!==null?"Попробуй ещё раз. Я рядом!":hero.clue
  return <details style={{borderRadius:"28px 14px 28px 14px",border:"1px solid var(--line)",padding:"clamp(12px,3vw,20px)",background:"linear-gradient(130deg,color-mix(in srgb,var(--card),#9c91df 15%),var(--card))"}}>
   <summary style={{cursor:"pointer",fontWeight:700}}>Угадай библейского героя с Даниилом</summary>
   <div style={{marginTop:16}}>
-   <div className={s.scene}><LivingDaniil fallback={mascotPose(finished||correct?6:choice!==null?3:4)} gesture={gesture} gestureKey={step+":"+choice} waveOnView={false}/><div aria-live="polite"><small>{finished?"4 из 4 героев":"Герой "+(step+1)+" из "+heroes.length}</small><p>{line}</p></div></div>
+   <div className={s.scene}><LivingDaniil fallback={mascotPose(finished||correct?6:choice!==null?3:hint?2:1)} gesture={gesture} gestureKey={step+":"+choice+":"+hint} waveOnView={false}/><div aria-live="polite"><small>{finished?"4 из 4 героев":"Герой "+(step+1)+" из "+heroes.length}</small><p>{line}</p></div></div>
    {!finished&&<><div className={s.styles} role="group" aria-label="Выбери героя">{hero.options.map((name,i)=><button type="button" key={name} onClick={()=>setChoice(i)} disabled={correct} aria-pressed={choice===i}>{name}</button>)}</div><button type="button" className={s.primary} onClick={()=>setHint(v=>!v)} aria-expanded={hint}>{hint?"Скрыть подсказку":"Подсказка из Писания"}</button>{hint&&<p>{hero.hint}</p>}{correct&&<button type="button" className={s.primary} onClick={()=>{setStep(n=>n+1);setChoice(null);setHint(false)}}>{step===heroes.length-1?"Завершить":"Следующий герой →"}</button>}</>}
    {finished&&<button type="button" className={s.primary} onClick={()=>{setStep(0);setChoice(null);setHint(false)}}>Сыграть снова</button>}
   </div>
