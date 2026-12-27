@@ -1785,3 +1785,58 @@ main .ci-ambient-offscreen.home-featured__head::after {
 @media(prefers-reduced-motion:no-preference){html[data-motion=on] .homepage :is(#daniil-today,#daniil-quests,#daniil-adventure,#daniil-expressions)>summary:focus-visible::before{animation:ci-home-mascot-nod .45s ease-out both}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){html[data-motion=on] .homepage :is(#daniil-today,#daniil-quests,#daniil-adventure,#daniil-expressions)>summary:hover::before{animation:ci-home-mascot-nod .45s ease-out both}}
 @keyframes ci-home-mascot-nod{0%,100%{transform:none}45%{transform:translateY(-3px) rotate(-4deg)}}
+
+/* Living design: the library, adventure gallery and quiz each have a distinct visual rhythm. */
+main:has(#bible-companion [class$="_intro"]) #bible-companion [class$="_intro"]{
+  grid-template-columns:clamp(72px,15vw,150px) minmax(0,1fr);gap:clamp(12px,3vw,32px);padding:clamp(14px,3vw,32px);
+  border-radius:42px 12px 42px 18px;background:radial-gradient(ellipse at 12% 45%,color-mix(in srgb,var(--card),#9dbfa7 28%),transparent 65%),linear-gradient(120deg,var(--card),color-mix(in srgb,var(--card),#d4b68a 15%));
+}
+main:has(#bible-companion) #bible-companion [class$="_intro"] h2{font-size:clamp(1.35rem,4vw,2.4rem);line-height:1.15}
+main:has(#bible-companion) #bible-companion [class$="_intro"] p{margin:8px 0 12px;line-height:1.45}
+main:has(#bible-companion) #bible-companion [class$="_intro"] button{min-height:44px;max-width:100%;white-space:normal}
+main:has(#bible-companion) [class$="_quick"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+main:has(#bible-companion) [class$="_quick"] a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:10px 8px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;border-radius:20px 10px 20px 10px;background:color-mix(in srgb,var(--card),#a6c4ac 12%);color:var(--ink)}
+main:has(#bible-companion) [class$="_quick"] a:nth-child(3n+2){border-radius:10px 20px 10px 20px;background:color-mix(in srgb,var(--card),#b8a4d8 12%)}
+main:has(#bible-companion) [class$="_quick"] a:nth-child(3n){background:color-mix(in srgb,var(--card),#d9b891 13%)}
+main:has(#bible-companion) [class$="_bibleOverview"]{border-radius:12px 28px 12px 28px;background:color-mix(in srgb,var(--card),#a6c4ac 13%);padding:12px}
+main:has(#bible-companion) [data-bible-reader]{border-radius:8px 34px 34px 8px;border-inline-start:4px solid color-mix(in srgb,var(--line),#a6c4ac 55%);padding:clamp(12px,3vw,36px);background:var(--card)}
+main:has(#bible-companion) [data-bible-reader] [class$="_bibleReaderHead"]{padding-block-end:14px;border-bottom:1px solid var(--line);margin-block-end:14px}
+main:has(#bible-companion) [data-bible-reader] [class$="_verses"]{max-width:76ch;margin-inline:auto;gap:4px}
+main:has(#bible-companion) [data-bible-reader] [class$="_verseText"]{line-height:1.75}
+main:has(#bible-companion) [data-bible-reader] [data-selected="true"]{border-radius:5px 16px 16px 5px}
+@media(max-width:600px){main:has(#bible-companion) [class$="_quick"]{grid-template-columns:repeat(2,minmax(0,1fr))}main:has(#bible-companion) [data-bible-reader]{border-radius:8px 22px 22px 8px}}
+
+main:has(nav[aria-label="Игры и творчество"])>header[class$="_hero"]{border-radius:46px 16px 46px 16px;padding:clamp(18px,4vw,42px);background:radial-gradient(ellipse at 88% 18%,color-mix(in srgb,var(--card),#7ea8d5 25%),transparent 62%),linear-gradient(115deg,var(--card),color-mix(in srgb,var(--card),#b5a2df 17%))}
+#daniil-play [aria-label="Любимый формат игры"]>button{--play-tint:#b4a1db;min-height:64px;border-radius:24px 12px 24px 12px;background:color-mix(in srgb,var(--card),var(--play-tint) 13%);color:var(--ink)}
+#daniil-play [aria-label="Любимый формат игры"]>button:nth-child(2){--play-tint:#d7ac80;border-radius:12px 24px 12px 24px}
+#daniil-play [aria-label="Любимый формат игры"]>button:nth-child(3){--play-tint:#8bacd0}
+#daniil-play [aria-label="Любимый формат игры"]>button:nth-child(4){--play-tint:#9ac8aa;border-radius:12px 24px 12px 24px}
+#daniil-play [aria-label="Любимый формат игры"]>button[aria-pressed="true"]{border:2px solid var(--accent-ink);background:color-mix(in srgb,var(--card),var(--play-tint) 26%)}
+#daniil-play [class$="_scene"]{border-radius:36px 12px 36px 16px;background:radial-gradient(ellipse at 8% 50%,color-mix(in srgb,var(--card),#b5a3df 26%),transparent 65%),var(--card)}
+[data-game-gallery] [data-game-scene]{min-width:0;overflow-wrap:anywhere;--scene-tint:#ac9bd8;border-radius:30px 12px 30px 12px;background:radial-gradient(ellipse at 12% 12%,color-mix(in srgb,var(--card),var(--scene-tint) 26%),transparent 80%),var(--card)}
+[data-game-gallery] [data-game-scene="lantern"]{--scene-tint:#e1b273;border-radius:42px 16px 16px 16px}
+[data-game-gallery] [data-game-scene="journey"]{--scene-tint:#86b8c5;border-radius:14px 36px 14px 36px}
+[data-game-gallery] [data-game-scene="book"]{--scene-tint:#c3b080;border-radius:12px 32px 32px 12px}
+[data-game-gallery] [data-game-scene="memory"]{--scene-tint:#bb9cd9;border-radius:30px 30px 12px 30px}
+[data-game-gallery] [data-game-scene="story"]{--scene-tint:#93c4a4;border-radius:16px 32px 16px 32px}
+[data-game-gallery] [class$="_gameArt"]{background:color-mix(in srgb,var(--card),var(--scene-tint) 24%);border-radius:50% 50% 22% 50%;max-width:100%;min-width:0}
+[data-game-gallery] [class$="_gameCopy"]{min-width:0}
+[data-game-gallery] [data-game-scene][aria-pressed="true"]{outline:2px solid var(--accent-ink);outline-offset:2px}
+@media(max-width:420px){[data-game-gallery] [data-game-scene]{padding:12px;gap:10px}[data-game-gallery] [class$="_gameArt"]{max-width:86px}}
+
+/* The quiz already has live reaction portraits: keep answers readable and highlight the topic, not the score. */
+dialog.qz{border-radius:30px 12px 30px 12px;background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--card),#b8a4d8 20%),transparent 42%),var(--card)}
+.qz .qz__list{gap:8px}
+.qz .qz__choice{--quiz-tint:#b7a3d8;min-height:58px;border-radius:20px 9px 20px 9px;background:color-mix(in srgb,var(--card),var(--quiz-tint) 13%);color:var(--ink);overflow-wrap:anywhere}
+.qz .qz__list li:nth-child(3n+1) .qz__choice{--quiz-tint:#e0aa92;border-radius:9px 20px 9px 20px}
+.qz .qz__list li:nth-child(3n+2) .qz__choice{--quiz-tint:#9cc8ae}
+.qz .qz__list li:last-child .qz__choice{--quiz-tint:#91b8d5}
+.qz .qz__opt:not(.is-right):not(.is-wrong){background:var(--card);color:var(--ink);min-height:48px;border-radius:18px 8px 18px 8px}
+.qz .qz__opt.is-right{color:#204526;background:#e4f3e5;border-color:#52865a}
+.qz .qz__opt.is-wrong{color:#6e2d24;background:#fae3de;border-color:#ac6152}
+.qz .qz__bar i{background:linear-gradient(90deg,#86b7a7,#b69cda)}
+@media(min-width:650px){.qz .qz__list{grid-template-columns:repeat(2,minmax(0,1fr))}.qz .qz__choice{height:100%}}
+@media(max-width:420px){.qz .qz__in{padding:14px 12px 20px}.qz .qz__choice{padding:12px}.qz .qz__choice b{font-size:1rem}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){html[data-motion=on] [data-game-gallery] [data-game-scene]:hover [class$="_gameArt"] img{animation:ci-play-greeting .45s ease-out both}}
+@media(prefers-reduced-motion:no-preference){html[data-motion=on] [data-game-gallery] [data-game-scene]:focus-visible [class$="_gameArt"] img{animation:ci-play-greeting .45s ease-out both}}
+@keyframes ci-play-greeting{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-3deg)}}
