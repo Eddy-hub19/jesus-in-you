@@ -35,7 +35,7 @@ try{
   }
   assert.equal(await home.locator('#home-start [data-layout][href="/books"]').count(),1)
   assert.equal(await home.locator('#blog [data-layout][href="/blog?source=telegram"]').count(),1)
-  const sectionPortraits=[['/academy','daniil-card-teacher.webp'],['/my-testimonies','daniil-card-testimony.webp'],['/ministry','daniil-card-ministry-still.webp'],['/ministry-hub','daniil-wave-still.webp'],['/books','daniil-card-books-still.webp'],['/account','daniil-card-journal.webp']]
+  const sectionPortraits=[['/academy','daniil-role-teacher-still.webp'],['/faith','daniil-role-prayer-still.webp'],['/my-testimonies','daniil-card-testimony.webp'],['/ministry','daniil-card-ministry-still.webp'],['/ministry-hub','daniil-wave-still.webp'],['/books','daniil-card-books-still.webp'],['/account','daniil-card-journal.webp']]
   for(const [href,file] of sectionPortraits){
    const art=home.locator('#home-start [data-layout][href="'+href+'"] [data-card-motion]')
    assert.equal(await art.locator('img').getAttribute('src'),'/img/'+file)
@@ -51,7 +51,7 @@ try{
   assert.ok(gatewayLinks.every(a=>a.height>=44),'Adventure actions must be easy to tap')
   assert.equal(await gateway.locator('[data-card-motion]').getAttribute('data-entered'),null)
   assert.equal(await gateway.locator('img').getAttribute('src'),'/img/daniil-explorer-compass-still.webp')
-  for(const name of ['daniil-explorer-compass.gif','daniil-explorer-compass-still.webp','daniil-support-heart.gif','daniil-support-heart-still.webp']){
+  for(const name of ['daniil-explorer-compass.gif','daniil-explorer-compass-still.webp','daniil-support-heart.gif','daniil-support-heart-still.webp',...['teacher','prayer','artist','garden'].flatMap(role=>[`daniil-role-${role}.gif`,`daniil-role-${role}-still.webp`])]){
    assert.ok((await home.request.get(url+'/img/'+name)).ok(),'New mascot asset must load: '+name)
   }
   await home.close()
