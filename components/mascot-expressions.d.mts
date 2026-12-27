@@ -1,4 +1,4 @@
-export type ExpressionId="hello"|"think"|"encourage"|"celebrate"|"quiet"
+export type ExpressionId="hello"|"think"|"encourage"|"celebrate"|"quiet"|"read"|"discover"
 export type Expression={id:ExpressionId;label:string;title:string;text:string;image:number;duration:number;asset:string|null}
 export const expressions:Expression[]
 export function expressionFor(id:unknown):Expression
