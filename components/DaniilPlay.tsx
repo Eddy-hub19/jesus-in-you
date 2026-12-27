@@ -32,6 +32,7 @@ export default function DaniilPlay({progress,onPlay}:{progress:Progress;onPlay:(
   </div>
   <GuideVoice text={text} styleMood={companion.mood} onSpeakingChange={setSpeaking} showSettings={false} playLabel="▶ Послушать Даниила"/>
   <HeroChallenge/>
+  <BibleAdventureMap/>
   <MercyAdventure/>
   <small>{problem?"Не удалось прочитать или сохранить настройки в браузере.":"Выбранный формат и отметки игр учитываются только на этом устройстве. Все игры остаются доступны."}</small>
  </section>
@@ -93,5 +94,52 @@ function MercyAdventure(){
    <GuideVoice text={line} onSpeakingChange={setSpeaking} showSettings={false} playLabel="▶ Послушать историю"/>
    <small>Вымышленная история по мотивам библейского учения. Выборы не оценивают твою веру.</small>
   </div>
+ </details>
+}
+// A thematic route map, not a reconstruction of ancient geography or chronology.
+const BibleRoutes=[
+ {id:"jesus",title:"По следам Иисуса",intro:"Открой три евангельских события: призвание, доверие и жизнь в любви.",stops:[
+  {id:"galilee",place:"Галилейское море",symbol:"≈",title:"Призвание рыбаков",ref:"Матфея 4:18–22",href:"/bible?book=40&chapter=4&verse=18",story:"Иисус увидел Петра и Андрея за работой и призвал их следовать за Ним.",question:"Что сделали рыбаки, услышав призыв Иисуса?",options:["Оставили сети и пошли за Ним","Попросили вернуться через год"],answer:0,lesson:"Они оставили сети и последовали за Иисусом. Ученичество начинается с ответа на Его призыв."},
+  {id:"storm",place:"Озеро",symbol:"◈",title:"Буря на озере",ref:"Марка 4:35–41",href:"/bible?book=41&chapter=4&verse=35",story:"Ученики оказались в лодке во время сильной бури. Иисус был с ними.",question:"К кому обратились ученики за помощью?",options:["К людям на берегу","К Иисусу"],answer:1,lesson:"Ученики разбудили Иисуса, и Он утихомирил бурю. Даже когда нам страшно, мы можем обращаться к Нему."},
+  {id:"jerusalem",place:"Иерусалим",symbol:"✦",title:"Урок служения",ref:"Иоанна 13:1–17",href:"/bible?book=43&chapter=13&verse=1",story:"За трапезой Иисус омыл ноги ученикам, показав им пример смирения.",question:"Чему Христос учит этим поступком?",options:["Искать почёт для себя","Служить друг другу"],answer:1,lesson:"Господь показал пример смиренного служения. Любовь проявляется в заботе о ближних."}]},
+ {id:"disciples",title:"Первые ученики",intro:"Пройди три эпизода из книги Деяний: общение, помощь и благовестие.",stops:[
+  {id:"pentecost",place:"Иерусалим",symbol:"✧",title:"День Пятидесятницы",ref:"Деяния 2:1–4, 42–47",href:"/bible?book=44&chapter=2&verse=1",story:"В день Пятидесятницы ученики были вместе и приняли дар Святого Духа.",question:"Чему посвящала себя первая община?",options:["Учению апостолов, общению и молитве","Соревнованиям за почёт"],answer:0,lesson:"Верующие пребывали в учении апостолов, общении, преломлении хлеба и молитвах. Церковь живёт в единстве."},
+  {id:"temple",place:"У храма",symbol:"◇",title:"Помощь у ворот",ref:"Деяния 3:1–10",href:"/bible?book=44&chapter=3&verse=1",story:"Пётр и Иоанн встретили у ворот храма человека, который просил милостыню.",question:"Во имя кого Пётр призвал его встать и ходить?",options:["Во имя самого Петра","Во имя Иисуса Христа"],answer:1,lesson:"Пётр обратился к нему во имя Иисуса Христа. Слава за исцеление принадлежит Богу."},
+  {id:"antioch",place:"Антиохия",symbol:"✺",title:"Посланные на служение",ref:"Деяния 13:1–4",href:"/bible?book=44&chapter=13&verse=1",story:"В Антиохийской церкви верующие служили Господу и постились. Святой Дух призвал Варнаву и Савла к особому делу.",question:"Как община проводила их на служение?",options:["С молитвой и возложением рук","Без участия общины"],answer:0,lesson:"Церковь молилась и отпустила Варнаву и Савла. Мы можем поддерживать служение других молитвой."}]}
+] as const
+const ROUTE_PROGRESS="christinyou-daniil-bible-routes-v1"
+function BibleAdventureMap(){
+ const [routeIndex,setRouteIndex]=useState(0),[stopIndex,setStopIndex]=useState(0),[choice,setChoice]=useState<number|null>(null),[completed,setCompleted]=useState<string[]>([]),[speaking,setSpeaking]=useState(false),[revision,setRevision]=useState(0),[saved,setSaved]=useState(true),[expanded,setExpanded]=useState(false)
+ useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(ROUTE_PROGRESS)||"[]");if(Array.isArray(value))setCompleted(Array.from(new Set(value.filter((id):id is string=>typeof id==="string"&&BibleRoutes.some(route=>route.stops.some(stop=>stop.id===id))))))}catch{setSaved(false)}},[])
+ const route=BibleRoutes[routeIndex],stop=route.stops[stopIndex],correct=choice===stop.answer,done=route.stops.filter(item=>completed.includes(item.id)).length
+ const finished=done===route.stops.length
+ const gesture=correct?"celebrate":choice!==null?"encourage":"discover"
+ const line=correct?stop.lesson:choice!==null?"Попробуй ещё раз! Можно открыть отрывок и прочитать его вместе.":stop.story
+ function visit(index:number){setStopIndex(index);setChoice(null);setRevision(n=>n+1)}
+ function selectRoute(index:number){setRouteIndex(index);visit(0)}
+ function answer(index:number){setChoice(index);if(index===stop.answer&&!completed.includes(stop.id)){const next=[...completed,stop.id];setCompleted(next);try{localStorage.setItem(ROUTE_PROGRESS,JSON.stringify(next));setSaved(true)}catch{setSaved(false)}}}
+ function nextStop(){const next=route.stops.findIndex((item,i)=>i>stopIndex&&!completed.includes(item.id));const pending=route.stops.findIndex(item=>!completed.includes(item.id));visit(next>=0?next:pending>=0?pending:(stopIndex+1)%route.stops.length)}
+ return <details onToggle={event=>setExpanded(event.currentTarget.open)} style={{borderRadius:"30px 16px 30px 16px",border:"1px solid var(--line)",padding:"clamp(12px,3vw,20px)",background:"linear-gradient(145deg,color-mix(in srgb,var(--card),#79bbad 14%),var(--card))"}}>
+  <summary style={{cursor:"pointer",fontWeight:700}}>Карта библейских приключений</summary>
+  {expanded&&<div style={{marginTop:16,display:"grid",gap:14}}>
+   <div className={s.styles} role="group" aria-label="Выбери путешествие">{BibleRoutes.map((item,index)=><button type="button" key={item.id} aria-pressed={routeIndex===index} onClick={()=>selectRoute(index)}><strong>{item.title}</strong><small>{item.stops.filter(station=>completed.includes(station.id)).length} из {item.stops.length} остановок</small></button>)}</div>
+   <p>{route.intro}</p>
+   <div style={{padding:"clamp(10px,2.5vw,20px)",borderRadius:24,border:"1px solid var(--line)",background:"radial-gradient(ellipse at 9% 12%,color-mix(in srgb,var(--accent),transparent 82%),transparent 65%),radial-gradient(ellipse at 90% 80%,#86bba52a,transparent 58%),var(--card)"}}>
+    <small>Карта маршрута · {done} из {route.stops.length} открыто</small>
+    <ol aria-label="Схема остановок" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8,listStyle:"none",padding:0,margin:"14px 0 8px",position:"relative"}}>
+     <li aria-hidden="true" style={{position:"absolute",left:"15%",right:"15%",top:20,borderTop:"3px dashed var(--line)",pointerEvents:"none"}}/>
+     {route.stops.map((item,index)=>{const checked=completed.includes(item.id);return <li key={item.id} style={{minWidth:0,zIndex:1}}><button type="button" onClick={()=>visit(index)} aria-current={index===stopIndex?"step":undefined} aria-label={item.place+": "+item.title+(checked?", пройдено":"")} style={{width:"100%",display:"grid",justifyItems:"center",gap:6,minHeight:88,border:0,borderRadius:18,cursor:"pointer",padding:"4px 2px",color:"var(--ink)",background:index===stopIndex?"color-mix(in srgb,var(--accent),var(--card) 75%)":"transparent",overflowWrap:"anywhere"}}><span aria-hidden="true" style={{width:36,height:36,borderRadius:"50%",display:"grid",placeItems:"center",border:"2px solid "+(index===stopIndex?"var(--accent-ink)":"var(--line)"),background:"var(--card)",fontSize:"1.2rem",fontWeight:700}}>{checked?"✓":item.symbol}</span><strong style={{fontSize:"clamp(.72rem,2.5vw,.9rem)",lineHeight:1.2}}>{item.place}</strong></button></li>})}
+    </ol>
+    <progress value={done} max={route.stops.length} aria-label="Прогресс библейского маршрута" style={{width:"100%",accentColor:"var(--accent-ink)"}}/>
+    <small>Тематическая схема событий, не точная географическая карта.</small>
+   </div>
+   <div className={s.scene}><LivingDaniil fallback={mascotPose(correct?6:choice!==null?3:1)} gesture={gesture} journeyPortrait gestureKey={revision+":"+route.id+":"+stop.id+":"+choice} speaking={speaking} waveOnView={false}/><div aria-live="polite"><small>{stop.ref}</small><h3>{stop.title}</h3><p>{line}</p></div></div>
+   <div><a href={stop.href}>Открыть отрывок в Библии →</a></div>
+   <strong>{stop.question}</strong><div className={s.styles} role="group" aria-label="Ответ на миссию">{stop.options.map((option,index)=><button type="button" key={option} onClick={()=>answer(index)} disabled={correct} aria-pressed={choice===index}>{option}</button>)}</div>
+   {correct&&<button type="button" className={s.primary} onClick={nextStop}>{finished?"Выбрать следующую остановку":"К следующей миссии →"}</button>}
+   {finished&&<p role="status">✓ Маршрут пройден! Можно вернуться к любому событию или выбрать другое путешествие.</p>}
+   <GuideVoice text={line} onSpeakingChange={setSpeaking} showSettings={false} playLabel="▶ Послушать Даниила"/>
+   <small>{saved?"Отметки сохраняются только на этом устройстве.":"Не удалось сохранить отметки: они доступны до перезагрузки."} Миссии помогают изучать Писание, а не оценивают твою веру.</small>
+  </div>}
  </details>
 }
