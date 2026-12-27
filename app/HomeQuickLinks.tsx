@@ -1,35 +1,37 @@
 import s from "./HomeQuickLinks.module.css"
 
 const directions = [
-  {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:0,tone:"peach"},
-  {title:"Моё пространство",text:"Веди дневник и сохраняй любимое",href:"/account",image:1,tone:"violet"},
-  {title:"Школа единения",text:"Начни обучение в своём темпе",href:"/academy",image:4,tone:"blue"},
-  {title:"Библия",text:"Читай Писание и изучай стихи",href:"/bible",image:2,tone:"sage"},
+  {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:"/img/daniil-white-1.webp",tone:"peach"},
+  {title:"Моё пространство",text:"Веди дневник и сохраняй любимое",href:"/account",image:"/img/daniil-white-2.webp",tone:"violet"},
+  {title:"Школа единения",text:"Начни обучение в своём темпе",href:"/academy",image:"/img/daniil-celebrate.webp",tone:"blue"},
+  {title:"Библия",text:"Читай Писание и изучай стихи",href:"/bible",image:4,tone:"sage"},
 ]
 const cards = [
-  {title:"Мои книги",text:"Книжная полка и чтение",href:"/books",image:2,tone:"sage"},
-  {title:"Мои свидетельства",text:"Истории моей жизни с Богом",href:"/my-testimonies",image:1,tone:"violet"},
-  {title:"О моём служении",text:"Встречи и мой путь",href:"/ministry",image:0,tone:"peach"},
-  {title:"Во что я верю",text:"Моя вера и основания учения",href:"/faith",image:4,tone:"blue"},
+  {title:"Мои книги",text:"Книжная полка и чтение",href:"/books",image:4,tone:"sage"},
+  {title:"Мои свидетельства",text:"Истории моей жизни с Богом",href:"/my-testimonies",image:"/img/daniil-white-0.webp",tone:"violet"},
+  {title:"О моём служении",text:"Встречи и мой путь",href:"/ministry",image:"/img/daniil-white-1.webp",tone:"peach"},
+  {title:"Во что я верю",text:"Моя вера и основания учения",href:"/faith",image:"/img/daniil-quiet-still.webp",tone:"blue"},
 ]
 const publications = [
-  {title:"Блог",text:"Статьи и все публикации",href:"/blog",image:2,tone:"sage"},
-  {title:"Telegram-блог",text:"Посты из Telegram",href:"/blog?source=telegram",image:0,tone:"blue"},
+  {title:"Блог",text:"Статьи и все публикации",href:"/blog",image:"/img/daniil-white-2.webp",tone:"sage"},
+  {title:"Telegram-блог",text:"Посты из Telegram",href:"/blog?source=telegram",image:1,tone:"blue"},
   {title:"Слово дня",text:"Ежедневные размышления",href:"/word",image:4,tone:"violet",id:"daily-word"},
-  {title:"TikTok",text:"Последние видео и медиатека",href:"/media?type=video&source=tiktok#tiktok",image:1,tone:"peach",id:"tiktok"},
+  {title:"TikTok",text:"Последние видео и медиатека",href:"/media?type=video&source=tiktok#tiktok",image:"/img/daniil-celebrate.webp",tone:"peach",id:"tiktok"},
   {title:"YouTube",text:"Канал готовится к запуску",image:3,tone:"blue"},
 ]
-type Tile = {title:string;text:string;href?:string;image:number;tone:string;id?:string}
+type Tile = {title:string;text:string;href?:string;image:number|string;tone:string;id?:string}
 
 function Tiles({items}:{items:Tile[]}) {
-  return <div className={s.grid}>{items.map(card=>{
+  return <div className={s.grid}>{items.map((card,index)=>{
+    const layout=index===0?"feature":items.length%2===0&&index===items.length-1?"strip":index%2===1?"portrait":"compact"
+    const source=typeof card.image==="number"?"/academy/mentor-"+card.image+".webp":card.image
     const contents=<>
-      <img src={"/academy/mentor-"+card.image+".webp"} alt="" width={92} height={92} loading="lazy" decoding="async" />
+      <span className={s.art}><img src={source} alt="" width={160} height={160} loading="lazy" decoding="async" /></span>
       <span className={s.copy}><strong>{card.title}</strong><small>{card.text}</small></span>
       <span className={s.arrow} aria-hidden="true">{card.href?"→":"Скоро"}</span>
     </>
-    return card.href?<a key={card.title} id={card.id} href={card.href} className={s.tile} data-tone={card.tone}>{contents}</a>:
-      <div key={card.title} className={s.tile} data-tone={card.tone}>{contents}</div>
+    return card.href?<a key={card.title} id={card.id} href={card.href} className={s.tile} data-tone={card.tone} data-layout={layout}>{contents}</a>:
+      <div key={card.title} className={s.tile} data-tone={card.tone} data-layout={layout}>{contents}</div>
   })}</div>
 }
 
