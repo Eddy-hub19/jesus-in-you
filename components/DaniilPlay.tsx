@@ -9,6 +9,7 @@ import {type ActivityId,type Progress} from "./activity-tools.mjs"
 import {PLAY_KEY,playStyles,cleanPlay,playRecommendation,type PlayPrefs} from "./play-world.mjs"
 import s from "./PlayWorld.module.css"
 
+
 export default function DaniilPlay({progress,onPlay}:{progress:Progress;onPlay:(id:ActivityId)=>void}){
  const [prefs,setPrefs]=useState<PlayPrefs>(()=>cleanPlay(null)),[companion,setCompanion]=useState<Companion>(()=>cleanCompanion(null))
  const [revision,setRevision]=useState(0),[speaking,setSpeaking]=useState(false),[problem,setProblem]=useState(false)
@@ -37,6 +38,7 @@ export default function DaniilPlay({progress,onPlay}:{progress:Progress;onPlay:(
   <small>{problem?"Не удалось прочитать или сохранить настройки в браузере.":"Выбранный формат и отметки игр учитываются только на этом устройстве. Все игры остаются доступны."}</small>
  </section>
 }
+
 
 const heroes=[
  {clue:"Бог поручил мне построить ковчег.",options:["Авраам","Ной","Моисей"],answer:1,hint:"Бытие 6:13–22",lesson:"Ной доверился Богу и исполнил Его поручение."},
@@ -109,7 +111,11 @@ const BibleRoutes=[
  {id:"trust",title:"Путь доверия",intro:"Путешествие по Ветхому Завету: Бог призывает, а человек отвечает верой.",stops:[
   {id:"noah-ark",place:"Ковчег",symbol:"≈",title:"Ной строит ковчег",ref:"Бытие 6:13–22",href:"/bible?book=1&chapter=6&verse=13",story:"Бог предупредил Ноя о потопе и поручил построить ковчег. Ной получил конкретное поручение.",question:"Как Ной ответил на Божье поручение?",options:["Исполнил то, что Бог повелел","Отказался строить ковчег"],answer:0,lesson:"Ной сделал всё, что Бог повелел ему. Доверие Богу выражается в послушании."},
   {id:"abraham-call",place:"Харран",symbol:"✧",title:"Призвание Авраама",ref:"Бытие 12:1–4",href:"/bible?book=1&chapter=12&verse=1",story:"Бог призвал Аврама оставить свою землю и обещал показать ему новую землю. Он пошёл, как сказал Господь.",question:"Что сделал Аврам после Божьего призыва?",options:["Остался на прежнем месте","Отправился в путь"],answer:1,lesson:"Аврам отправился в путь по слову Господа. Вера опирается на Божье обещание."},
-  {id:"moses-bush",place:"Хорив",symbol:"✺",title:"Горящий куст",ref:"Исход 3:1–12",href:"/bible?book=2&chapter=3&verse=1",story:"Моисей увидел горящий куст, который не сгорал. Бог призвал его вывести народ из Египта.",question:"Что Бог обещал Моисею, когда тот сомневался?",options:["Что будет с ним","Что Моисей справится без помощи"],answer:0,lesson:"Бог обещал быть с Моисеем. Нам не нужно полагаться только на собственные силы."}]}
+  {id:"moses-bush",place:"Хорив",symbol:"✺",title:"Горящий куст",ref:"Исход 3:1–12",href:"/bible?book=2&chapter=3&verse=1",story:"Моисей увидел горящий куст, который не сгорал. Бог призвал его вывести народ из Египта.",question:"Что Бог обещал Моисею, когда тот сомневался?",options:["Что будет с ним","Что Моисей справится без помощи"],answer:0,lesson:"Бог обещал быть с Моисеем. Нам не нужно полагаться только на собственные силы."}]},
+ {id:"mercy",title:"Путь милосердия",intro:"Три евангельских урока: увидеть нужду ближнего, поделиться и проявить любовь на деле.",stops:[
+  {id:"samaritan-road",place:"Дорога в Иерихон",symbol:"◇",title:"Добрый самарянин",ref:"Луки 10:25–37",href:"/bible?book=42&chapter=10&verse=25",story:"В притче Иисуса самарянин увидел раненого человека на дороге, остановился и позаботился о нём.",question:"Кто оказался ближним для раненого человека?",options:["Тот, кто проявил милость","Тот, кто прошёл мимо"],answer:0,lesson:"Самарянин проявил милость. Иисус учит нас любить ближнего не только словами, но и поступками."},
+  {id:"bread-sharing",place:"Галилея",symbol:"✦",title:"Пять хлебов и две рыбы",ref:"Иоанна 6:1–13",href:"/bible?book=43&chapter=6&verse=1",story:"Множество людей пришло к Иисусу. У мальчика было пять хлебов и две рыбы; Иисус возблагодарил Бога и накормил людей.",question:"Что было у мальчика?",options:["Двенадцать хлебов","Пять хлебов и две рыбы"],answer:1,lesson:"Иисус позаботился о нуждах людей. Даже скромное приношение может быть использовано Богом."},
+  {id:"zacchaeus-home",place:"Иерихон",symbol:"✧",title:"Встреча с Закхеем",ref:"Луки 19:1–10",href:"/bible?book=42&chapter=19&verse=1",story:"Иисус остановился у дерева, на котором сидел Закхей, и пришёл к нему в дом. Закхей захотел возместить причинённый вред.",question:"Как Закхей решил поступить с теми, кого обидел?",options:["Возместить причинённый вред","Сделать вид, что ничего не произошло"],answer:0,lesson:"Встреча со Христом изменила сердце Закхея. Покаяние проявляется в реальных поступках."}]}
 ] as const
 const ROUTE_PROGRESS="christinyou-daniil-bible-routes-v1"
 function BibleAdventureMap(){
