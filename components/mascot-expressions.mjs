@@ -5,7 +5,7 @@ export const expressions=[
  {id:"think",label:"Размышляет",title:"Давай подумаем",text:"Не спеши. Можно открыть Писание и вместе разобраться.",image:4,duration:1600,asset:"/img/daniil-thinking.gif"},
  {id:"encourage",label:"Ободряет",title:"Попробуй ещё раз",text:"Ошибаться не страшно. Важно, что ты пробуешь!",image:3,duration:1600,asset:"/img/daniil-encourage.gif"},
  {id:"celebrate",label:"Радуется",title:"Как здорово!",text:"Отличный шаг! Спасибо, что провёл это время со мной.",image:6,duration:2240,asset:"/img/daniil-joy.gif"},
- {id:"quiet",label:"Тихая минутка",title:"Побудем в тишине",text:"Остановись на минутку. Можно спокойно прочитать Слово и помолиться.",image:2,duration:1750,asset:null},
+ {id:"quiet",label:"Тихая минутка",title:"Побудем в тишине",text:"Остановись на минутку. Можно спокойно прочитать Слово и помолиться.",image:2,duration:1600,asset:"/img/daniil-quiet.gif"},
  {id:"read",label:"Читает Писание",title:"Откроем Слово",text:"Читаем внимательно, не спеша, стих за стихом.",image:2,duration:1600,asset:"/img/daniil-reading.gif"},
  {id:"discover",label:"Находит подсказку",title:"Есть открытие!",text:"Посмотри внимательнее — здесь есть ключ к ответу.",image:1,duration:1600,asset:"/img/daniil-discover.gif"}
 ]

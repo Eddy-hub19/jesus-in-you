@@ -32,6 +32,7 @@ export default function DaniilPlay({progress,onPlay}:{progress:Progress;onPlay:(
   </div>
   <GuideVoice text={text} styleMood={companion.mood} onSpeakingChange={setSpeaking} showSettings={false} playLabel="▶ Послушать Даниила"/>
   <HeroChallenge/>
+  <MercyAdventure/>
   <small>{problem?"Не удалось прочитать или сохранить настройки в браузере.":"Выбранный формат и отметки игр учитываются только на этом устройстве. Все игры остаются доступны."}</small>
  </section>
 }
@@ -53,6 +54,44 @@ function HeroChallenge(){
    <div className={s.scene}><LivingDaniil fallback={mascotPose(finished||correct?6:choice!==null?3:hint?2:1)} gesture={gesture} gestureKey={step+":"+choice+":"+hint} waveOnView={false}/><div aria-live="polite"><small>{finished?"4 из 4 героев":"Герой "+(step+1)+" из "+heroes.length}</small><p>{line}</p></div></div>
    {!finished&&<><div className={s.styles} role="group" aria-label="Выбери героя">{hero.options.map((name,i)=><button type="button" key={name} onClick={()=>setChoice(i)} disabled={correct} aria-pressed={choice===i}>{name}</button>)}</div><button type="button" className={s.primary} onClick={()=>setHint(v=>!v)} aria-expanded={hint}>{hint?"Скрыть подсказку":"Подсказка из Писания"}</button>{hint&&<p>{hero.hint}</p>}{correct&&<button type="button" className={s.primary} onClick={()=>{setStep(n=>n+1);setChoice(null);setHint(false)}}>{step===heroes.length-1?"Завершить":"Следующий герой →"}</button>}</>}
    {finished&&<button type="button" className={s.primary} onClick={()=>{setStep(0);setChoice(null);setHint(false)}}>Сыграть снова</button>}
+  </div>
+ </details>
+}
+// An original fictional story, inspired by Scripture. Choices explore consequences,
+// never measure faith or the user's spiritual worth.
+type StoryId="start"|"welcome"|"carry"|"bridge"|"finish"
+type StoryChoice={label:string;response:string;gesture:"celebrate"|"encourage"|"think"|"read";next:StoryId}
+const mercyScenes:Record<Exclude<StoryId,"finish">,{title:string;description:string;reference:string;choices:StoryChoice[]}>= {
+ start:{title:"На площади",description:"Мы с Даниилом пришли на городскую площадь. Новенький стоит в стороне, а пожилая женщина ищет помощь с тяжёлой сумкой. С чего начнём?",reference:"Луки 10:25–37",choices:[
+  {label:"Поздороваться с новеньким",response:"Он улыбается и рассказывает, что никого здесь не знает. Внимание может стать началом дружбы.",gesture:"celebrate",next:"welcome"},
+  {label:"Предложить помощь с сумкой",response:"Женщина благодарит тебя. Даниил напоминает: небольшое добро может сделать чей-то день легче.",gesture:"celebrate",next:"carry"}]},
+ welcome:{title:"Новый знакомый",description:"Новенький рассказывает, что переживает из-за переезда. Он не знает, с кем поговорить.",reference:"Римлянам 12:15",choices:[
+  {label:"Выслушать его",response:"Он смог рассказать о своих переживаниях. Иногда самое важное — дать человеку время и внимание.",gesture:"encourage",next:"bridge"},
+  {label:"Предложить вместе познакомиться с другими",response:"Вы договорились пойти вместе. А если он ещё не готов, можно уважать его темп.",gesture:"think",next:"bridge"}]},
+ carry:{title:"По дороге домой",description:"Женщина говорит, что часто устаёт. Она не просит решать всё за неё, но рада помощи.",reference:"Галатам 6:2",choices:[
+  {label:"Спросить, чем ещё можно помочь",response:"Ты услышал её просьбу, не решая за неё. Забота начинается с уважения.",gesture:"encourage",next:"bridge"},
+  {label:"Проводить до безопасного места",response:"Ты помог донести сумку и попрощался. Даже маленькое дело имеет значение.",gesture:"celebrate",next:"bridge"}]},
+ bridge:{title:"Мост примирения",description:"На обратном пути двое друзей спорят. Каждый хочет быть услышанным. Что предложим?",reference:"Иакова 1:19; Ефесянам 4:32",choices:[
+  {label:"Предложить выслушать друг друга",response:"Друзья сделали паузу и начали слушать. Примирение может начинаться с терпения.",gesture:"celebrate",next:"finish"},
+  {label:"Спокойно предложить вернуться к разговору позже",response:"Вы дали друг другу время успокоиться. Иногда мудро не торопить трудный разговор.",gesture:"think",next:"finish"}]}
+}
+function MercyAdventure(){
+ const [id,setId]=useState<StoryId>("start"),[step,setStep]=useState(1),[choice,setChoice]=useState<number|null>(null),[speaking,setSpeaking]=useState(false),[round,setRound]=useState(0)
+ const finished=id==="finish",scene=id==="finish"?null:mercyScenes[id],selected=choice===null?null:scene?.choices[choice]
+ const gesture=finished?"quiet":selected?.gesture??"discover"
+ const line=finished?"Наше путешествие завершено. Вспомни один случай, когда ты можешь проявить милосердие сегодня. Если хочешь, поблагодари Бога в молитве.":selected?.response??scene?.description??""
+ const pose=gesture==="quiet"?2:gesture==="celebrate"?6:gesture==="encourage"?3:gesture==="think"?4:gesture==="read"?2:1
+ function advance(){if(!selected)return;setId(selected.next);setChoice(null);setStep(n=>Math.min(3,n+1))}
+ function restart(){setId("start");setStep(1);setChoice(null);setRound(n=>n+1)}
+ return <details style={{borderRadius:"28px 14px 28px 14px",border:"1px solid var(--line)",padding:"clamp(12px,3vw,20px)",background:"linear-gradient(145deg,color-mix(in srgb,var(--card),#c29ae1 15%),var(--card))"}}>
+  <summary style={{cursor:"pointer",fontWeight:700}}>Дорога милосердия · интерактивная история</summary>
+  <div style={{marginTop:16,display:"grid",gap:12}}>
+   <div className={s.scene}><LivingDaniil fallback={mascotPose(pose)} gesture={gesture} gestureKey={round+":"+id+":"+choice} speaking={speaking} waveOnView={false}/><div aria-live="polite"><small>{finished?"Путешествие завершено":"Сцена "+step+" из 3"}</small><h3>{finished?"Минута тишины":scene?.title}</h3><p>{line}</p></div></div>
+   <progress value={finished?3:step-1} max={3} aria-label="Прогресс путешествия" style={{width:"100%",accentColor:"var(--accent-ink)"}}/>
+   {scene&&<><small>Писание для размышления: {scene.reference}</small><div className={s.styles} role="group" aria-label="Твой выбор">{scene.choices.map((option,i)=><button type="button" key={option.label} onClick={()=>setChoice(i)} aria-pressed={choice===i}>{option.label}</button>)}</div>{selected&&<button type="button" className={s.primary} onClick={advance}>{selected.next==="finish"?"Завершить путешествие":"Продолжить историю →"}</button>}</>}
+   {finished&&<button type="button" className={s.primary} onClick={restart}>Пройти другой путь</button>}
+   <GuideVoice text={line} onSpeakingChange={setSpeaking} showSettings={false} playLabel="▶ Послушать историю"/>
+   <small>Вымышленная история по мотивам библейского учения. Выборы не оценивают твою веру.</small>
   </div>
  </details>
 }

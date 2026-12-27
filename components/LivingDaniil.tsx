@@ -35,7 +35,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   timer.current=window.setTimeout(stop,e.asset?6500:e.duration)
  },[permitted,speaking,stop])
  const desired=gesture||(waveOnView?"hello":null)
- const portrait=desired==="read"?"/img/daniil-reading-still.webp":desired==="discover"?"/img/daniil-discover-still.webp":desired==="think"?"/img/daniil-thinking-still.webp":desired==="encourage"?"/img/daniil-encourage-still.webp":fallback
+ const portrait=desired==="read"?"/img/daniil-reading-still.webp":desired==="discover"?"/img/daniil-discover-still.webp":desired==="think"?"/img/daniil-thinking-still.webp":desired==="encourage"?"/img/daniil-encourage-still.webp":desired==="quiet"?"/img/daniil-quiet-still.webp":fallback
  const token=desired?desired+":"+gestureKey:null
  useEffect(()=>{
   if(!permitted||speaking){stop();return}
