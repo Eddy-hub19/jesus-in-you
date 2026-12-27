@@ -37,6 +37,7 @@ function guideRole(path:string){
  return {label:"Твой проводник по сайту",image:0}
 }
 const PREF="christinyou-daniil-guide-v1"
+const FLOAT_PREF="christinyou-daniil-floating-v1"
 const INVITE_KEY="christinyou-guide-invites-v1"
 const invites:GuideContext[]=[
  {title:"Бросаю тебе дружеский вызов!",text:"Давай проверим, как хорошо ты знаешь Библию. Ошибаться можно — главное учиться!",label:"Пройти викторину",href:"/?quiz=open",image:1},
@@ -86,13 +87,21 @@ export default function DaniilGuide(){
   const [dialogue,setDialogue]=useState(false)
   const [open,setOpen]=useState(false),[auto,setAuto]=useState(true),[ready,setReady]=useState(false),[peek,setPeek]=useState(false)
   const trigger=useRef<HTMLButtonElement>(null)
+  const messageRef=useRef<HTMLDivElement>(null)
+  useEffect(()=>{if(reply&&open)messageRef.current?.scrollIntoView({block:"nearest",behavior:"instant"})},[reply,open])
+  const [floating,setFloating]=useState(true),[hasMenu,setHasMenu]=useState(false)
+  useEffect(()=>{setHasMenu(!!document.querySelector(".burger__btn"))},[path])
+  const showFloating=floating||!hasMenu
+  useEffect(()=>{try{setFloating(localStorage.getItem(FLOAT_PREF)!=="off")}catch{}},[])
+  function toggleFloating(){const next=!floating;setFloating(next);setPeek(false);setInvitation(null);try{localStorage.setItem(FLOAT_PREF,next?"on":"off")}catch{}}
+  function restoreFocus(){requestAnimationFrame(()=>{if(showFloating)trigger.current?.focus();else document.querySelector<HTMLElement>(".burger__btn")?.focus()})}
   const [invitation,setInvitation]=useState<GuideContext|null>(null),[invitePref,setInvitePref]=useState("normal")
   const [replayRevision,setReplayRevision]=useState(0),[replayInvitation,setReplayInvitation]=useState(false)
   const openRef=useRef(false),invitationRef=useRef(false),lastInteraction=useRef(0),activeSection=useRef("")
   const [inviteHeld,setInviteHeld]=useState(false)
   const suggestion=()=>nextInvite(path,activeSection.current)
   useEffect(()=>{openRef.current=open;if(open)setInvitation(null);else setDialogue(false)},[open])
-  useEffect(()=>{const openGuide=()=>{setDialogue(false);setReply(nextInvite(path,activeSection.current));setPeek(false);setInvitation(null);setOpen(true);requestAnimationFrame(()=>document.getElementById("daniil-guide-title")?.focus())};window.addEventListener("ci-daniil-open",openGuide);return()=>window.removeEventListener("ci-daniil-open",openGuide)},[path])
+  useEffect(()=>{const openGuide=()=>{setDialogue(false);setReply(null);setPeek(false);setInvitation(null);setOpen(true);requestAnimationFrame(()=>document.getElementById("daniil-guide-title")?.focus())};window.addEventListener("ci-daniil-open",openGuide);return()=>window.removeEventListener("ci-daniil-open",openGuide)},[path])
   useEffect(()=>{const begin=()=>{setReply(null);setDialogue(true);setPeek(false);setInvitation(null);setOpen(true)};window.addEventListener(DIALOGUE_EVENT,begin);return()=>window.removeEventListener(DIALOGUE_EVENT,begin)},[])
   useEffect(()=>{
     const refresh=()=>{const pref=invitationPref();setInvitePref(pref);if(pref==="off")setInvitation(null)}
@@ -107,7 +116,7 @@ export default function DaniilGuide(){
   useEffect(()=>{
     setInvitation(null)
     let replay=readReplay(sessionStorage)
-    if(management||!ready||(!replay&&invitePref==="off")||!autoMomentAllowed(path))return
+    if(management||!ready||(!replay&&(!floating||invitePref==="off"||(innerWidth<640&&invitePref!=="often")))||!autoMomentAllowed(path))return
     const limit=invitePref==="often"?3:1
     let timeout:number|undefined
     const onInteraction=()=>{lastInteraction.current=Date.now()}
@@ -129,7 +138,7 @@ export default function DaniilGuide(){
     timeout=window.setTimeout(offer,replay?Math.max(0,replay.dueAt-Date.now()):invitePref==="often"?18000:45000)
     addEventListener("pointerdown",onInteraction,{passive:true});addEventListener("keydown",onInteraction);addEventListener("scroll",onInteraction,{passive:true})
     return()=>{if(timeout!==undefined)clearTimeout(timeout);removeEventListener("pointerdown",onInteraction);removeEventListener("keydown",onInteraction);removeEventListener("scroll",onInteraction)}
-  },[path,management,invitePref,ready,replayRevision])
+  },[path,management,invitePref,ready,replayRevision,floating])
   useEffect(()=>{invitationRef.current=!!invitation;setInviteHeld(false)},[invitation])
   useEffect(()=>{if(!invitation||inviteHeld)return;const t=window.setTimeout(()=>setInvitation(null),replayInvitation?22000:18000);return()=>clearTimeout(t)},[invitation,replayInvitation,inviteHeld])
   function finishTourInvites(){stopReplay(sessionStorage);setInvitation(null);window.dispatchEvent(new Event(TOUR_EVENT))}
@@ -160,7 +169,7 @@ export default function DaniilGuide(){
     let pref="tips";try{pref=localStorage.getItem(PREF)||"tips"}catch{}
     setAuto(pref==="tips");setReady(true);setContext(guideFor(path,location.hash.slice(1),source));setReply(null)
     let visited=false;try{visited=sessionStorage.getItem(PREF+path)==="seen";sessionStorage.setItem(PREF+path,"seen")}catch{}
-    setPeek(pref==="tips"&&!visited&&autoMomentAllowed(path)&&!blocked())
+    setPeek(pref==="tips"&&!visited&&innerWidth>=640&&autoMomentAllowed(path)&&!blocked())
     const watched=Object.keys({...sections,...mascotSections}).filter(k=>k.startsWith(path+"#")).map(k=>document.getElementById(k.split("#")[1])).filter((el):el is HTMLElement=>!!el)
     let timer:number|undefined
     const update=()=>{
@@ -174,32 +183,34 @@ export default function DaniilGuide(){
     return()=>{removeEventListener("scroll",onScroll);removeEventListener("hashchange",update);document.removeEventListener("toggle",onScroll,true);if(timer!==undefined)clearTimeout(timer);clearTimeout(hideTip)}
   },[path,source,management])
   useEffect(()=>{if(!invitation&&!peek)return;const hush=()=>{if(blocked()){setInvitation(null);setPeek(false)}};document.addEventListener("focusin",hush);document.addEventListener("play",hush,true);document.addEventListener("visibilitychange",hush);document.addEventListener("toggle",hush,true);return()=>{document.removeEventListener("focusin",hush);document.removeEventListener("play",hush,true);document.removeEventListener("visibilitychange",hush);document.removeEventListener("toggle",hush,true)}},[invitation,peek])
-  useEffect(()=>{if(!open)return;const close=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);trigger.current?.focus()}};addEventListener("keydown",close);return()=>removeEventListener("keydown",close)},[open])
+  useEffect(()=>{if(!open)return;const close=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);restoreFocus()}};addEventListener("keydown",close);return()=>removeEventListener("keydown",close)},[open])
   if(!ready||management)return null
+  if(!showFloating&&!open&&!invitation)return null
   const current=reply||context
   const role=guideRole(path)
-  const movedStyle:CSSProperties|undefined=position?{left:position.x,top:position.y,right:"auto",bottom:"auto"}:undefined
-  const panelStyle:CSSProperties|undefined=position?(()=>{const w=Math.min(360,viewport.w-24),left=clamp(position.x+SIZE-w,EDGE,viewport.w-w-EDGE),above=position.y>viewport.h*.49;return above?{left,bottom:viewport.h-position.y+8,top:"auto",maxHeight:Math.max(80,position.y-EDGE-8)}:{left,top:position.y+SIZE+8,bottom:"auto",maxHeight:Math.max(80,viewport.h-position.y-SIZE-EDGE-8)}})():undefined
+  const movedStyle:CSSProperties|undefined=position&&showFloating?{left:position.x,top:position.y,right:"auto",bottom:"auto"}:undefined
+  const panelStyle:CSSProperties|undefined=position&&showFloating?(()=>{const w=Math.min(360,viewport.w-24),left=clamp(position.x+SIZE-w,EDGE,viewport.w-w-EDGE),above=position.y>viewport.h*.49;return above?{left,bottom:viewport.h-position.y+8,top:"auto",maxHeight:Math.max(80,position.y-EDGE-8)}:{left,top:position.y+SIZE+8,bottom:"auto",maxHeight:Math.max(80,viewport.h-position.y-SIZE-EDGE-8)}})():undefined
   const audioCategory=path.startsWith("/account")||path==="/journal"?"Мой аккаунт":path.startsWith("/read/story")||path==="/my-testimonies"?"Истории":path.startsWith("/ministry")||path==="/invite"?"Служение":path==="/questions"||path==="/community-testimonies"||path==="/contact"?"Сообщество":path==="/"||path==="/about"||path==="/guide"?"Знакомство":"Библиотека"
   function toggleTips(){const next=!auto;setAuto(next);setPeek(false);try{localStorage.setItem(PREF,next?"tips":"manual")}catch{}}
   return <>{invitation&&!open&&!dragging&&<aside className={s.invitation+" ci-daniil-invitation"} aria-label="Приглашение Даниила" data-side={invitationSide(position?.x??null,viewport.w)} data-no-sound onMouseEnter={()=>setInviteHeld(true)} onMouseLeave={e=>{if(!e.currentTarget.contains(document.activeElement))setInviteHeld(false)}} onFocus={()=>setInviteHeld(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setInviteHeld(false)}}>
     <LivingDaniil key={invitation.title} fallback={pose(invitation.image)} waveOnView={false} gesture={mood.id==="calm"?"quiet":expressionForPose(invitation.image)} className={s.invitationLiving}/>
     <div className={s.inviteCopy}><small>{mood.id==="calm"?"Тихая минутка":mood.id==="energetic"?"Новое приключение":"Даниил предлагает"}</small><strong>{invitation.title}</strong><p>{invitation.text}</p><a className={s.inviteLink} href={invitation.href} onClick={()=>setInvitation(null)}>{invitation.label} →</a><div className={s.inviteActions}><button type="button" onClick={()=>setInvitation(null)}>Не сейчас</button><button type="button" onClick={replayInvitation?finishTourInvites:stopInvites}>{replayInvitation?"Закончить экскурсию":"Отключить приглашения"}</button></div></div>
-    <button className={s.inviteClose} type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
+    <button className={s.inviteClose} type="button" aria-label="Закрыть приглашение" onClick={()=>setInvitation(null)}>×</button></aside>}<aside className={s.root} style={movedStyle} data-moved={!!position&&showFloating} data-dragging={dragging} aria-label="Даниил — путеводитель" data-no-sound>
     {!open&&peek&&<button className={s.tip} style={panelStyle} type="button" onClick={()=>{setOpen(true);setPeek(false)}}><strong>{context.title}</strong><span>Показать подсказку Даниила →</span></button>}
     {open&&<section className={s.panel} style={panelStyle} aria-labelledby="daniil-guide-title">
-      <header className={s.head}><img src={pose(role.image)} alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>{role.label} · {mood.label.toLowerCase()}</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);trigger.current?.focus()}}>×</button></header>
+      <header className={s.head}><img src={pose(role.image)} alt="" width="62" height="62"/><div><h2 id="daniil-guide-title" tabIndex={-1}>Даниил</h2><small>{role.label} · {mood.label.toLowerCase()}</small></div><button className={s.close} type="button" aria-label="Свернуть помощника" onClick={()=>{setOpen(false);restoreFocus()}}>×</button></header>
       <div className={s.content}>
         {dialogue?<DaniilDialogue mood={companion.mood} onClose={()=>setDialogue(false)} onSuggestion={()=>{setDialogue(false);setReply(suggestion())}} onNavigate={()=>{setDialogue(false);setOpen(false)}}/>:<>
-        <AdventureCheckpoint compact onNavigate={()=>setOpen(false)}/>
-        <button type="button" className={s.dialogueLaunch} onClick={()=>setDialogue(true)}><span>Поговорим?</span><small>Выбери тему · Даниил поможет найти занятие</small></button>
-        <div className={s.message} aria-live="polite"><div className={s.scene} key={current.title}><LivingDaniil fallback={pose(current.image)} waveOnView={false} speaking={speaking} gesture={mood.id==="calm"?"quiet":expressionForPose(current.image)}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
+        <div ref={messageRef} className={s.message} aria-live="polite" style={{borderRadius:"22px 22px 22px 8px",padding:14,scrollMarginTop:86,background:"linear-gradient(145deg,var(--card),var(--tone-0,var(--bg)))"}}><div className={s.scene} key={current.title}><LivingDaniil fallback={pose(current.image)} waveOnView={false} speaking={speaking} gesture={mood.id==="calm"?"quiet":expressionForPose(current.image)}/><div><small>{reply?"Давай попробуем":"Сейчас на сайте"}</small><strong>{current.title}</strong></div></div><p style={{fontSize:"1rem",lineHeight:1.55,color:"var(--ink)"}}>{current.text}</p><a className={s.inviteLink} href={current.href} onClick={()=>{setReply(null);setOpen(false)}}>{current.label} →</a></div>
         <GuideVoice text={current.title+". "+current.text} styleMood={companion.mood} onSpeakingChange={setSpeaking}/>
+        <button type="button" className={s.dialogueLaunch} onClick={()=>setDialogue(true)}><span>Поговорим?</span><small>Выбери тему · Даниил поможет найти занятие</small></button>
         {!reply&&<GuideRecording key={audioCategory} category={"Аудиогид: "+audioCategory}/>}
         {reply&&<button className={s.guideChip} onClick={()=>setReply(null)} type="button">Что в этом разделе?</button>}
+        <details className={s.settings}><summary>Быстрые вопросы и занятия</summary><div style={{display:"grid",gap:10,marginTop:12}}>
         <div className={s.chips}>{["С чего начать?","Найти книги","Попросить о молитве","Викторина","Слово дня","Telegram-блог","Игровая зона","Творческая мастерская"].map(t=><button type="button" className={s.guideChip} key={t} onClick={()=>setReply(replyFor(t))}>{t}</button>)}</div>
         <form className={s.form} onSubmit={e=>{e.preventDefault();if(!question.trim())return;setReply(replyFor(question.trim()));setQuestion("")}}><label htmlFor="daniil-guide-query">Спроси о возможностях сайта</label><div><input id="daniil-guide-query" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={100} placeholder="Где найти проповедь?"/><button type="submit" className="btn btn--accent" aria-label="Найти ответ">→</button></div></form>
         <button type="button" className={s.reset} onClick={()=>setReply(suggestion())}>{reply?"✧ Ещё одна идея":"✧ Даниил, предложи занятие!"}</button>
+        <AdventureCheckpoint compact onNavigate={()=>setOpen(false)}/>
         <a className={s.support} href={DAILY_URL} onClick={()=>setOpen(false)}>☀ Сегодня с Даниилом · настроить проводника →</a>
         <a className={s.support} href={ADVENTURE_URL} onClick={()=>setOpen(false)}>✧ Путешествия с Даниилом →</a>
         <a className={s.support} href={QUEST_URL} onClick={()=>setOpen(false)}>Мини-квесты с Даниилом →</a>
@@ -208,13 +219,14 @@ export default function DaniilGuide(){
         <a className={s.support} href="/#daniil-expressions" onClick={()=>setOpen(false)}>Живой Даниил · попробовать жесты →</a>
         <a className={s.support} href={TOUR_URL} onClick={()=>setOpen(false)}>↻ Начать знакомство с сайтом заново</a>
         <a className={s.support} href={SUPPORT_URL} onClick={()=>setOpen(false)}>🛟 Техподдержка · написать Даниилу →</a>
+        </div></details>
         <small>Автоматический путеводитель по сайту, не живой чат и не генеративный ИИ. Вопрос обрабатывается в браузере; запрос поиска передаётся только при переходе в поиск.</small>
-        <small>Перетащи круглый значок пальцем или мышью. С клавиатуры — стрелками; Home возвращает значок на место.</small>
+        {showFloating&&<small>Перетащи круглый значок пальцем или мышью. С клавиатуры — стрелками; Home возвращает значок на место.</small>}
         {position&&<button type="button" className={s.reset} onClick={reset}>Вернуть значок на место</button>}
-        <details className={s.settings}><summary>Настроить присутствие Даниила</summary><p>Как часто предлагать занятие?</p><div className={s.frequency}>{[["normal","Иногда"],["often","Чаще"],["off","Выключить"]].map(([value,label])=><button type="button" key={value} aria-pressed={invitePref===value} onClick={()=>changeInvites(value)}>{label}</button>)}</div><p aria-live="polite">{invitePref==="off"?"Автоматические приглашения выключены. Помощник остаётся доступен вручную.":invitePref==="often"?"До трёх автоматических предложений за сеанс, первое примерно через 18 секунд свободного просмотра.":"Одно автоматическое предложение за сеанс, примерно через 45 секунд свободного просмотра."}</p><label className={s.preference}><input checked={auto} type="checkbox" onChange={toggleTips}/> Подсказки при первом посещении раздела</label></details>
+        <details className={s.settings}><summary>Настроить присутствие Даниила</summary><p>Как часто предлагать занятие?</p><div className={s.frequency}>{[["normal","Иногда"],["often","Чаще"],["off","Выключить"]].map(([value,label])=><button type="button" key={value} aria-pressed={invitePref===value} onClick={()=>changeInvites(value)}>{label}</button>)}</div><p aria-live="polite">{invitePref==="off"?"Автоматические приглашения выключены. Помощник остаётся доступен вручную.":invitePref==="often"?"До трёх автоматических предложений за сеанс, первое примерно через 18 секунд свободного просмотра.":"На больших экранах — одно предложение за сеанс. На телефоне — открывай Даниила самостоятельно или выбери «Чаще»."}</p><label className={s.preference}><input checked={floating} type="checkbox" onChange={toggleFloating}/> Плавающий значок (можно скрыть там, где есть меню)</label><label className={s.preference}><input checked={auto} type="checkbox" onChange={toggleTips}/> Подсказки при первом посещении раздела на большом экране</label></details>
         </>}
       </div>
     </section>}
-    <button ref={trigger} className={s.launch} type="button" aria-expanded={open} aria-label={open?"Свернуть проводника":"Открыть проводника по сайту"} title="Даниил · перетащи значок" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={keyMove} onClick={e=>{if(suppress.current&&e.detail!==0){suppress.current=false;return}setOpen(!open);setReply(null);setPeek(false)}}><img src={pose(role.image)} width="46" height="46" alt="" draggable={false}/></button>
+    {showFloating&&<button ref={trigger} className={s.launch} type="button" aria-expanded={open} aria-label={open?"Свернуть проводника":"Открыть проводника по сайту"} title="Даниил · перетащи значок" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={keyMove} onClick={e=>{if(suppress.current&&e.detail!==0){suppress.current=false;return}setOpen(!open);setReply(null);setPeek(false)}}><img src={pose(role.image)} width="46" height="46" alt="" draggable={false}/></button>}
   </aside></>
 }

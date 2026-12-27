@@ -57,3 +57,27 @@ html[data-motion=off] *::after{
 .magnetic-submit{transform:translate(var(--mx,0),var(--my,0));transition:transform .15s ease-out}
 @media(prefers-reduced-motion:reduce){.magnetic-submit{transform:none;transition:none}}
 html[data-motion=off] .magnetic-submit{transform:none;transition:none}
+
+/* Common visitor comfort: theme-aware text, tap targets and readable action cards. */
+main :is(.article--journal,.book-detail-heading) h2{line-height:1.28;overflow-wrap:anywhere}
+main :is(.article--journal .post__text,.article--journal .prose){overflow-wrap:anywhere;text-wrap:pretty}
+main .hero__sub{color:var(--muted-strong);line-height:1.55}
+.ci-menu-links a{min-height:44px;line-height:1.4;overflow-wrap:anywhere}
+.ci-menu-group summary{min-height:48px;line-height:1.35}
+.ci-menu-group summary small,.ci-menu-links a small{line-height:1.45;color:var(--muted-strong)}
+.ci-menu-quick :is(a,button){min-height:44px;line-height:1.3;overflow-wrap:anywhere}
+main :is(.ci-route-links a,.ci-path-grid a,.ci-feed-switch a){min-height:44px;line-height:1.4;overflow-wrap:anywhere}
+main :is(.ci-route-result p,.ci-feed-copy>p:not(.ci-feed-meta),.ci-path-grid a small){line-height:1.55;color:var(--muted-strong)}
+main :is(.ci-route-result,.ci-path-grid a,.ci-feed-card){border-radius:20px;min-width:0;background:linear-gradient(145deg,var(--card),var(--tone-0,var(--bg)));color:var(--ink)}
+main :is(.ci-route-links a,.ci-path-grid a,.ci-feed-card):focus-within{outline:2px solid var(--accent-ink);outline-offset:3px}
+@media(max-width:639px){
+ .burger__panel input[type=search],main .ci-feed-filter :is(input,select){font-size:16px;min-height:46px}
+ main .ci-route-links{gap:10px}
+ main .ci-route-result{padding:14px}
+ main .ci-feed-copy h3{line-height:1.35}
+ main .ci-feed-copy>p:not(.ci-feed-meta){font-size:.95rem}
+ main .ci-path-grid a{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ main :is(.ci-route-options button,.ci-path-grid a,.ci-feed-card),.ci-menu-links a{transition:none!important}
+}
