@@ -27,3 +27,36 @@
 .card .topics button{border-radius:28px 16px 28px 16px;min-width:0}
 .passage{border:0;border-radius:26px 8px 26px 8px;padding:clamp(16px,3vw,26px);box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent),transparent 45%)}
 @media(max-width:540px){.card,.intro{border-radius:28px 14px 28px 14px}.scene{grid-template-columns:clamp(74px,25vw,120px) minmax(0,1fr)}.card .topics button{flex:1 1 88px;padding:8px;min-width:0}.scene>div:last-child{padding:12px}.question button{min-width:0;white-space:normal}:global(body):has(.card) :global(button[aria-label="Открыть проводника по сайту"]){visibility:hidden}}
+
+/* Living Bible: a compact illustrated chapter index and calm reading stage. */
+.card{background:radial-gradient(ellipse at 9% 12%,color-mix(in srgb,var(--card),#68c4a4 14%),transparent 44%),var(--card);border-radius:34px 14px 34px 14px}
+.card .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.card .topics button{display:grid;grid-template-columns:clamp(36px,6vw,58px) minmax(0,1fr);align-items:center;text-align:left;gap:8px;min-width:0;min-height:76px;padding:8px;border-radius:20px 20px 8px 20px;background:color-mix(in srgb,var(--topic-tint) 13%,var(--card));border:1px solid var(--line);color:var(--ink);--topic-tint:#b4a1dd;white-space:normal}
+.card .topics button[data-topic-tone=foundation]{--topic-tint:#9ebed8;border-radius:12px 24px 24px 12px}
+.card .topics button[data-topic-tone=love]{--topic-tint:#e2a8a0;border-radius:24px 12px 24px 24px}
+.card .topics button[data-topic-tone=action]{--topic-tint:#a0c4a4;border-radius:12px 28px 12px 28px}
+.card .topics button[data-topic-tone=family]{--topic-tint:#ddbd7d;border-radius:26px 26px 10px 10px}
+.card .topics button[data-topic-tone=grace]{--topic-tint:#c4addc;border-radius:10px 10px 26px 26px}
+.card .topics button[data-topic-tone=peace]{--topic-tint:#9bc5c8;border-radius:28px 28px 12px 28px}
+.card .topics button[aria-pressed=true]{border-color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent-ink);background:color-mix(in srgb,var(--accent) 15%,var(--card))}
+.topicPortrait{display:grid;place-items:center;min-width:0;width:100%;aspect-ratio:1;border-radius:44% 56% 40% 60%;background:color-mix(in srgb,var(--topic-tint) 25%,var(--card));overflow:hidden}
+.topicPortrait img{display:block;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 2px 3px #0001)}
+.topicCopy{display:grid;min-width:0;gap:3px;line-height:1.25;overflow-wrap:anywhere;font-weight:650}
+.topicCopy small{color:var(--muted-strong);font-size:.8rem;line-height:1.3}
+.scene{padding:10px 0;--scene-tint:#a7bddc;grid-template-columns:clamp(76px,19vw,140px) minmax(0,1fr)}
+.scene[data-reading-state=discover]{--scene-tint:#9bc4a7}
+.scene[data-reading-state=think]{--scene-tint:#b4a1dd}
+.scene[data-reading-state=encourage]{--scene-tint:#dfaaa4}
+.scene[data-reading-state=celebrate]{--scene-tint:#e1c383}
+.scene[data-reading-state=quiet]{--scene-tint:#9cc5c7}
+.scene>div:first-child{background:radial-gradient(ellipse,color-mix(in srgb,var(--scene-tint) 32%,var(--card)),transparent 74%);min-width:0}
+.scene>div:last-child{border:0;border-left:3px solid color-mix(in srgb,var(--scene-tint),var(--accent-ink) 28%);border-radius:6px 26px 26px 6px;background:linear-gradient(100deg,color-mix(in srgb,var(--scene-tint) 15%,var(--card)),var(--card));color:var(--ink);box-shadow:none;padding:14px;min-width:0}
+.passage{position:relative;min-width:0;border:1px solid var(--line);border-radius:8px 28px 28px 8px;box-shadow:inset 5px 0 0 color-mix(in srgb,var(--accent),var(--card) 35%);background:var(--card)}
+.passage p{overflow-wrap:anywhere;margin:12px 0;line-height:1.65}
+.passage[data-context=open] p:not([data-current=true]){border-left-color:var(--line)}
+.card .actions{gap:8px;align-items:stretch}
+.card .actions button{flex:1 1 124px;min-width:0;white-space:normal;border-radius:14px;line-height:1.3}
+.card .question button{text-align:left;justify-content:flex-start;border-radius:14px;min-height:46px;line-height:1.4;padding:10px 14px;white-space:normal}
+.card button:focus-visible,.intro button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+@media (max-width:620px){.card .topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card .topics button{grid-template-columns:36px minmax(0,1fr);padding:8px;gap:6px;min-height:68px}.topicCopy{font-size:.92rem}.topicCopy small{font-size:.75rem}.scene{grid-template-columns:clamp(68px,22vw,96px) minmax(0,1fr);gap:10px}.scene>div:last-child{padding:12px}.card .actions button{flex-basis:110px}.passage{padding:14px 12px 14px 18px}}
+@media (max-width:359px){.card .topics button{grid-template-columns:1fr;justify-items:center;text-align:center;gap:5px}.topicPortrait{width:44px}.card .actions button{flex-basis:100%}.scene>div:last-child{padding:10px}}
