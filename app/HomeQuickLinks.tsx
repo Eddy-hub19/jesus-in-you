@@ -1,9 +1,15 @@
 import s from "./HomeQuickLinks.module.css"
 
+const directions = [
+  {title:"Служение",text:"Читай статьи, книги и проповеди",href:"/ministry-hub",image:0,tone:"peach"},
+  {title:"Моё пространство",text:"Веди дневник и сохраняй любимое",href:"/account",image:1,tone:"violet"},
+  {title:"Школа единения",text:"Начни обучение в своём темпе",href:"/academy",image:4,tone:"blue"},
+  {title:"Библия",text:"Читай Писание и изучай стихи",href:"/bible",image:2,tone:"sage"},
+]
 const cards = [
   {title:"Мои книги",text:"Книжная полка и чтение",href:"/books",image:2,tone:"sage"},
   {title:"Мои свидетельства",text:"Истории моей жизни с Богом",href:"/my-testimonies",image:1,tone:"violet"},
-  {title:"Служение",text:"Встречи, проповеди и мой путь",href:"/ministry-hub",image:0,tone:"peach"},
+  {title:"О моём служении",text:"Встречи и мой путь",href:"/ministry",image:0,tone:"peach"},
   {title:"Во что я верю",text:"Моя вера и основания учения",href:"/faith",image:4,tone:"blue"},
 ]
 const publications = [
@@ -30,13 +36,14 @@ function Tiles({items}:{items:Tile[]}) {
 export default function HomeQuickLinks() {
   return <>
     <section className={s.section} id="home-start" aria-labelledby="home-start-title">
-      <h2 id="home-start-title">Знакомимся ближе<span className="dot">.</span></h2>
-      <Tiles items={cards}/>
+      <h2 id="home-start-title">Что хочешь сделать?<span className="dot">.</span></h2>
+      <Tiles items={directions}/>
       <div className={s.shortcuts}>
-        <a href="/bible">Библия →</a>
-        <a href="/account">Моё пространство →</a>
-        <a href="/academy">Школа единения со Христом →</a>
+        <a href="/activities">Играть и проходить викторины →</a>
+        <a href="/guide">Я здесь впервые →</a>
       </div>
+      <h3 style={{margin:"24px 0 12px"}}>Знакомимся ближе</h3>
+      <Tiles items={cards}/>
     </section>
     <section className={s.section} id="blog" aria-labelledby="blog-title">
       <h2 id="blog-title">Публикации и медиа<span className="dot">.</span></h2>
