@@ -1,5 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import {existsSync} from "node:fs"
 import {expressions,expressionFor,expressionForMood,expressionForPose,expressionForAnswer,expressionForProgress,shouldPlayExpression} from "../components/mascot-expressions.mjs"
 test("Daniil expressions are distinct local, finite gestures with original poses",()=>{
  assert.equal(expressions.length,7)
@@ -22,4 +23,11 @@ test("gesture needs motion permission and a new explicit token; speech prevents 
  assert.equal(shouldPlayExpression({...base,token:null}),false)
  assert.equal(shouldPlayExpression({...base,seen:"hello:1"}),false)
  assert.equal(shouldPlayExpression({...base,seen:"hello:1",token:"hello:2"}),true)
+})
+
+test("four contextual animations have a local GIF and still portrait",()=>{
+ for(const [id,file] of [["read","reading"],["discover","discover"],["think","thinking"],["encourage","encourage"]]){
+  assert.equal(expressionFor(id).asset,`/img/daniil-${file}.gif`)
+  for(const suffix of [".gif","-still.webp"])assert.ok(existsSync(new URL(`../public/img/daniil-${file}${suffix}`,import.meta.url)))
+ }
 })
