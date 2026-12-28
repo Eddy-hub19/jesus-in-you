@@ -10,6 +10,15 @@ import s from "./DaniilGuide.module.css"
 
 export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{mood:Companion["mood"];onClose:()=>void;onSuggestion:()=>void;onNavigate:()=>void}){
  const [history,setHistory]=useState(["start"]),[speaking,setSpeaking]=useState(false)
+ const [replay,setReplay]=useState(0),[canReplay,setCanReplay]=useState(false)
+ useEffect(()=>{
+  const media=window.matchMedia("(prefers-reduced-motion: no-preference)")
+  const update=()=>setCanReplay(media.matches&&document.documentElement.dataset.motion==="on")
+  const observer=new MutationObserver(update)
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]})
+  media.addEventListener("change",update);update()
+  return()=>{observer.disconnect();media.removeEventListener("change",update)}
+ },[])
  const title=useRef<HTMLHeadingElement>(null)
  const id=history.at(-1)||"start",scene=dialogueScene(id),step=history.length-1
  const style=companionMood({mood}),portrait=step===0?style.previewImage:scene.image,text=step===0?style.greeting+" "+scene.text:scene.text
@@ -17,9 +26,11 @@ export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{m
  return <section className={s.dialogue} aria-labelledby="daniil-dialogue-title">
   <div className={s.dialogueToolbar}><button type="button" className={s.guideChip} onClick={onClose}>← Все подсказки</button><button type="button" className={s.guideChip} disabled={step===0} onClick={()=>setHistory(["start"])}>Сначала ↻</button></div>
   <div className={s.dialogueScene} key={id} data-mood={portrait}>
-   <LivingDaniil fallback={mascotPose(portrait)} waveOnView={false} speaking={speaking} gesture={step===0?expressionForMood(mood):expressionForPose(portrait)}/>
+   <LivingDaniil fallback={mascotPose(portrait)} waveOnView={false} speaking={speaking} gestureKey={replay} gesture={step===0?expressionForMood(mood):expressionForPose(portrait)}/>
    <div><small>Даниил</small><h3 id="daniil-dialogue-title" ref={title} tabIndex={-1}>{scene.title}</h3><p>{text}</p></div>
   </div>
+  <div className={s.dialogueToolbar}><small aria-live="polite">Шаг {step+1}</small>{canReplay&&<button type="button" className={s.guideChip} disabled={speaking} onClick={()=>setReplay(n=>n+1)}>Повторить жест ↻</button>}</div>
+  {step>0&&<details><summary style={{cursor:"pointer",padding:"8px 0"}}>Наш разговор</summary><ol style={{display:"grid",gap:8,paddingInlineStart:24,marginBlock:8}}>{history.slice(0,-1).map((sceneId,index)=>{const previous=dialogueScene(sceneId),choice=previous.choices?.find(c=>c.next===history[index+1]);return <li key={sceneId+":"+index}><div><small>{previous.title}</small><div>{choice?.label}</div><button type="button" className={s.guideChip} onClick={()=>setHistory(old=>old.slice(0,index+1))}>Вернуться к этому выбору</button></div></li>})}</ol></details>}
   {step>0&&<div className={s.dialogueChoiceBubble}>Ты: {dialogueScene(history[history.length-2]).choices?.find(c=>c.next===id)?.label}</div>}
   {scene.choices&&<div className={s.dialogueOptions}>{scene.choices.map(c=><button type="button" key={c.next} onClick={()=>setHistory(old=>dialogueChoose(old,c.next))}>{c.label}<span aria-hidden="true">→</span></button>)}</div>}
   {scene.link&&<div className={s.dialogueOptions}><a className={s.inviteLink} href={scene.link.href} onClick={onNavigate}>{scene.link.label} →</a>{scene.extra&&<a className={s.guideChip} href={scene.extra.href} onClick={onNavigate}>{scene.extra.label} →</a>}</div>}
