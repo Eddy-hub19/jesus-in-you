@@ -1947,3 +1947,19 @@ html[data-motion=off] :is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-di
 :is(#doctrine-map,#scripture-tree,#parable-trail,#daniil-play){scroll-margin-block-start:clamp(90px,16vh,160px)}
 :is(#doctrine-map,#parable-trail) fieldset{min-inline-size:0}
 @media(max-width:480px){.ci-appearance-panel .ci-fx-saved>button:first-child{flex:1 1 100%;text-align:start}}
+
+/* Living design 130: shared study surfaces with accessible responsive controls. */
+[data-ci-study-workspace]{min-inline-size:0;max-inline-size:100%;box-sizing:border-box;color:var(--ink);background:var(--card);border-radius:18px}
+[data-ci-study-workspace]>summary{cursor:pointer;min-block-size:48px;display:list-item;padding-block:10px;overflow-wrap:anywhere;line-height:1.35}
+[data-ci-study-workspace][open]>summary{border-block-end:1px solid var(--line);margin-block-end:6px}
+[data-ci-study-workspace] :is(button,textarea,select){min-block-size:44px;max-inline-size:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+[data-ci-study-workspace] :is(button,a,summary,input,textarea,select):focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+[data-ci-study-workspace] button[aria-pressed=true]{outline:2px solid var(--accent-ink);outline-offset:-3px}
+[data-ci-study-workspace] :is(p,small,legend,label){overflow-wrap:anywhere;min-inline-size:0}
+[data-ci-study-workspace] progress{inline-size:100%;accent-color:var(--accent-ink)}
+[data-ci-study-workspace] textarea{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:10px;border-radius:12px}
+:is(#christ-teaching,#people-world){scroll-margin-block-start:clamp(90px,16vh,160px)}
+@media (min-width:900px){[data-ci-study-workspace] [role=group]{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}[data-ci-study-workspace] [role=group]>button{flex:1 1 140px}}
+@media (max-width:480px){[data-ci-study-workspace] textarea{font-size:16px}[data-ci-study-workspace] [role=group]>button{min-inline-size:0;max-inline-size:100%}}
+@media(prefers-reduced-motion:reduce){[data-ci-study-workspace] :is(button,summary){animation:none!important;transition:none!important}}
+html[data-motion=off] [data-ci-study-workspace] :is(button,summary){animation:none!important;transition:none!important}
