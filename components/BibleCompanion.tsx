@@ -109,6 +109,8 @@ export default function BibleCompanion(props:Props){
 function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props & {chosen:Verse;completed:string[];onComplete:(title:string)=>void}){
   const scene=useRef<HTMLDivElement>(null)
   function reveal(){requestAnimationFrame(()=>scene.current?.scrollIntoView({block:"start"}))}
+  const [reflection,setReflection]=useState<number|null>(null)
+  const prompts=["Что этот отрывок открывает о Боге?", "Как прочитанное связано с твоей жизнью сегодня?", "О чём ты хотел бы поговорить с Богом в молитве?"]
   const [context,setContext]=useState(false)
   const [ask,setAsk]=useState(false)
   const [answer,setAnswer]=useState<number|null>(null)
@@ -117,16 +119,16 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
   const index=verses.findIndex(v=>v.verse===chosen.verse)
   const rows=context?topic?verses.filter(v=>v.verse>=topic.from&&v.verse<=topic.to):verses.slice(Math.max(index-1,0),index+2):[chosen]
   const right=!!topic&&answer===topic.answer
-  const gesture=right?"celebrate":answer!==null?"encourage":ask?"think":context?"discover":topic?.title==="Мир"?"quiet":"read"
+  const gesture=reflection!==null?(reflection===2?"quiet":"think"):right?"celebrate":answer!==null?"encourage":ask?"think":context?"discover":topic?.title==="Мир"?"quiet":"read"
   const pose={celebrate:6,encourage:3,think:4,discover:1,read:2,quiet:0}[gesture]
-  const line=right?"Верно! "+topic.thought:answer!==null&&topic?topic.hint:
+  const line=reflection!==null?prompts[reflection]:right?"Верно! "+topic.thought:answer!==null&&topic?topic.hint:
     ask?topic?.question||"Какое слово здесь привлекло твоё внимание? Что меняется, если прочитать соседние стихи?":
     context?"Посмотрим, как выделенный стих связан с остальным отрывком.":"Прочитаем вместе? Можно открыть контекст или обсудить стих."
   const start=topic?readings.indexOf(topic)+1:0
   const next=[...readings.slice(start),...readings.slice(0,start)].find(r=>!completed.includes(r.title))
   return <>
     <div ref={scene} className={s.scene} data-reading-state={gesture} style={{scrollMarginTop:115}}>
-      <LivingDaniil speaking={speaking} fallback={mascotPose(pose)} waveOnView={false} gesture={gesture} supportPortrait journeyPortrait rolePortrait={topic?.title==="Мир"?"prayer":topic?.title==="Благодать"?"teacher":undefined} gestureKey={gesture+String(answer)}/>
+      <LivingDaniil speaking={speaking} fallback={mascotPose(pose)} waveOnView={false} gesture={gesture} supportPortrait journeyPortrait rolePortrait={topic?.title==="Мир"?"prayer":topic?.title==="Благодать"?"teacher":undefined} gestureKey={gesture+String(answer)+":"+String(reflection)}/>
       <div role="status">{line}</div>
     </div>
     <div className={s.passage} data-context={context?"open":"single"} data-size={size}>
@@ -135,9 +137,16 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
     </div>
     <div className={s.actions}>
       {verses.length>1&&<button type="button" aria-expanded={context} onClick={()=>setContext(!context)}>{context?"Только стих":"Показать контекст"}</button>}
-      <button type="button" aria-expanded={ask} onClick={()=>{setAsk(!ask);setAnswer(null);reveal()}}>{ask?"К чтению":"Вопрос Даниила"}</button>
+      <button type="button" aria-expanded={ask} onClick={()=>{setReflection(null);setAsk(!ask);setAnswer(null);reveal()}}>{ask?"К чтению":"Вопрос Даниила"}</button>
+      <button type="button" aria-pressed={reflection!==null} onClick={()=>{setAsk(false);setAnswer(null);setReflection(reflection===null?0:null);reveal()}}>{reflection===null?"Размышлять с Даниилом":"Завершить размышление"}</button>
       <button type="button" onClick={()=>select(locationOf(chosen),"verse")}>В главу ↓</button>
     </div>
+    {reflection!==null&&<div className={s.question} aria-label="Размышление над стихом">
+      <div style={{display:"flex",alignItems:"center",gap:10}}><small>Шаг {reflection+1} из {prompts.length}</small><progress aria-label="Шаг размышления" value={reflection+1} max={prompts.length} style={{flex:1,minWidth:0,accentColor:"var(--accent-ink)"}}/></div>
+      <p>Остановись на мгновение. Ответь про себя — ничего записывать или отправлять не нужно.</p>
+      {reflection>0&&<button type="button" onClick={()=>{setReflection(n=>n===null?null:n-1);reveal()}}>← Предыдущий шаг</button>}
+      <button type="button" onClick={()=>{setReflection(n=>n===null||n===prompts.length-1?null:n+1);reveal()}}>{reflection===prompts.length-1?"Вернуться к чтению":"Следующий шаг →"}</button>
+    </div>}
     {ask&&topic&&<div className={s.question}>
       {answer!==null&&<strong>{topic.question}</strong>}
       {topic.options.map((option,i)=><button type="button" key={option} disabled={right&&answer!==i}
@@ -145,7 +154,7 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
       {right&&next&&<button type="button" onClick={()=>{select(locationOf(next));document.getElementById("bible-companion")?.scrollIntoView({block:"start"})}}>Следующая тема · {next.title} →</button>}
       {right&&!next&&<p role="status">Ты прошёл все шесть тем! Возвращайся к Писанию в своём темпе.</p>}
     </div>}
-    <GuideVoice text={ask?line:rows.map(v=>v.text).join(" ")} onSpeakingChange={setSpeaking} showSettings={false}
-      playLabel={ask?"▶ Послушать Даниила":"▶ Слушать отрывок"}/>
+    <GuideVoice text={ask||reflection!==null?line:rows.map(v=>v.text).join(" ")} onSpeakingChange={setSpeaking} showSettings={false}
+      playLabel={ask||reflection!==null?"▶ Послушать Даниила":"▶ Слушать отрывок"}/>
   </>
 }

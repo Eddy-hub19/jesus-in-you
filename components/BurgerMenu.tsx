@@ -24,10 +24,25 @@ const normalize = (value:string) => value.toLocaleLowerCase("ru").replace(/ё/g,
 const quickIcons = ["⌂", "♡", "✧", "▤"]
 const groupIcon = (title: string) => /служение/i.test(title) ? "♡" : /библиотека/i.test(title) ? "▤" : /медиа/i.test(title) ? "▷" : /сообщество/i.test(title) ? "✦" : /контакт/i.test(title) ? "↗" : "✧"
 
+const scenes = {
+  start: {image:"/img/daniil-white-1.webp",title:"Куда отправимся?",line:""},
+  bible: {image:"/img/daniil-reading-still.webp",title:"Откроем Писание?",line:"Читай, размышляй и открывай контекст."},
+  school: {image:"/img/daniil-role-teacher-still.webp",title:"Будем учиться вместе",line:"Выбери урок и двигайся в своём темпе."},
+  personal: {image:"/img/daniil-support-heart-still.webp",title:"Твоё пространство",line:"Дневник, профиль и сохранённые материалы."},
+  ministry: {image:"/img/daniil-map-still.webp",title:"Познакомимся ближе?",line:"История, служение и материалы."},
+  library: {image:"/img/daniil-reading-still.webp",title:"Есть что исследовать!",line:"Книги, статьи и библейские темы."},
+  media: {image:"/img/daniil-discover-still.webp",title:"Посмотрим и послушаем",line:"Фото, видео и аудиоматериалы."},
+  community: {image:"/img/daniil-support-heart-still.webp",title:"Мы не одни",line:"Общение, молитва и совместные активности."},
+  search: {image:"/img/daniil-thinking-still.webp",title:"Давай найдём нужное",line:"Введи тему или название раздела."},
+} as const
+const sceneFor = (value:string):keyof typeof scenes => /библиотек|materials/i.test(value)?"library":/библия|\/bible/i.test(value)?"bible":/школ|academy/i.test(value)?"school":/пространств|избран|account|saved/i.test(value)?"personal":/медиа/i.test(value)?"media":/сообщество|контакт|community/i.test(value)?"community":/поиск|search/i.test(value)?"search":"ministry"
+
 export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
   const [open, setOpen] = useState(false)
   const [sound, setSound] = useState(false)
   const [query, setQuery] = useState("")
+  const [scene,setScene]=useState<keyof typeof scenes>("start")
+  const activeScene=scenes[query.trim()?"search":scene]
   const words = normalize(query.trim()).split(/\s+/).filter(Boolean)
   const results = words.length ? searchable.filter(item=>words.every(word=>normalize(`${item.title} ${item.category} ${item.keywords}`).includes(word))) : []
   const button = useRef<HTMLButtonElement>(null)
@@ -38,6 +53,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
     opener.current=document.activeElement instanceof HTMLElement?document.activeElement:button.current
     try { setSound(localStorage.getItem("christinyou-interface-sound-v1")==="on") } catch {}
     setQuery("")
+    setScene("start")
     setOpen(true)
   }
   useEffect(()=>{
@@ -70,11 +86,11 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
       <button ref={button} type="button" className={`burger__btn${open ? " is-open" : ""}`} aria-label={open ? "Закрыть меню" : "Открыть меню"} aria-expanded={open} aria-controls="burger-panel" onClick={()=>open?close(true):show()}><span/><span/><span/></button>
       {open && <div className="burger__back" onClick={()=>close(true)}/>}
       <div ref={panel} className={`burger__panel${open ? " is-open" : ""}`} id="burger-panel" hidden={!open}>
-        <div className="burger__welcome"><span className="ci-menu-portrait"><img src="/img/daniil-white-1.webp" width="88" height="88" alt=""/></span><div><strong>Куда отправимся?</strong><a href="/guide" className="textlink" onClick={()=>close()}>С чего начать? →</a></div></div>
+        <div className="burger__welcome"><span className="ci-menu-portrait"><img key={activeScene.image} src={activeScene.image} width="88" height="88" alt=""/></span><div className="ci-menu-scene-copy"><div aria-live="polite" aria-atomic="true"><strong>{activeScene.title}</strong>{activeScene.line&&<small>{activeScene.line}</small>}</div><a href="/guide" className="textlink" onClick={()=>close()}>С чего начать? →</a></div></div>
         <button type="button" className="btn btn--dark ci-menu-ask" style={{width:"100%",minHeight:46,justifyContent:"center",margin:"4px 0 8px"}} onClick={()=>{close();requestAnimationFrame(()=>dispatchEvent(new Event("ci-daniil-open")))}}><span aria-hidden="true" className="ci-menu-spark">✦</span> Спросить Даниила о разделе <span aria-hidden="true">→</span></button>
         <div className="ci-menu-searchbox" style={{margin:"8px 0 14px",display:"grid",gap:6}}>
           <label htmlFor="ci-menu-search" style={{fontWeight:700}}>Найти раздел</label>
-          <input id="ci-menu-search" type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Например: Библия, игры, молитва" style={{width:"100%",minHeight:46,padding:"10px 12px 10px 40px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
+          <input id="ci-menu-search" type="search" value={query} onFocus={()=>setScene("search")} onChange={event=>setQuery(event.target.value)} placeholder="Например: Библия, игры, молитва" style={{width:"100%",minHeight:46,padding:"10px 12px 10px 40px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
         </div>
         {words.length ? <nav className="ci-menu-groups" aria-label="Результаты поиска разделов">
           <p role="status" style={{margin:"4px 0 10px"}}>{results.length ? "Найдено: "+results.length : "Ничего не найдено. Попробуй другое слово."}</p>
@@ -82,10 +98,10 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
           <button type="button" className="btn btn--dark" onClick={()=>{setQuery("");panel.current?.querySelector<HTMLInputElement>("#ci-menu-search")?.focus()}}>Показать все разделы</button>
           <p><a className="textlink" href="/search" onClick={()=>close()}>Поиск по материалам сайта →</a></p>
         </nav> : <>
-        <div className="ci-menu-quick ci-menu-destinations">{spaces.map((space,index)=><a key={space.id} href={space.href} onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">{quickIcons[index] ?? "✧"}</span><span>{space.label}</span></a>)}<a href="/search" onClick={()=>close()}><span className="ci-menu-symbol ci-menu-search-icon" aria-hidden="true"/><span>Поиск</span></a><a href="/saved" onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">☆</span><span>Избранное</span></a></div>
+        <div className="ci-menu-quick ci-menu-destinations">{spaces.map((space,index)=><a key={space.id} href={space.href} onFocus={()=>setScene(sceneFor(space.label+" "+space.href))} onPointerEnter={e=>{if(e.pointerType==="mouse")setScene(sceneFor(space.label+" "+space.href))}} onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">{quickIcons[index] ?? "✧"}</span><span>{space.label}</span></a>)}<a href="/search" onFocus={()=>setScene("search")} onPointerEnter={()=>setScene("search")} onClick={()=>close()}><span className="ci-menu-symbol ci-menu-search-icon" aria-hidden="true"/><span>Поиск</span></a><a href="/saved" onFocus={()=>setScene("personal")} onPointerEnter={()=>setScene("personal")} onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">☆</span><span>Избранное</span></a></div>
         <nav className="ci-menu-groups" aria-label="Все разделы сайта">
           {navigationGroups.map(g=><details className="ci-menu-group" name="ci-menu-group" key={g.id} data-tone={g.tone}>
-            <summary><span className="ci-menu-symbol ci-menu-group-icon" aria-hidden="true">{groupIcon(g.title)}</span><span className="ci-menu-group-copy"><strong>{g.title}</strong><small>{g.description}</small></span><span className="ci-menu-chevron" aria-hidden="true">⌄</span></summary>
+            <summary onFocus={()=>setScene(sceneFor(g.title))} onPointerEnter={e=>{if(e.pointerType==="mouse")setScene(sceneFor(g.title))}} onClick={()=>setScene(sceneFor(g.title))}><span className="ci-menu-symbol ci-menu-group-icon" aria-hidden="true">{groupIcon(g.title)}</span><span className="ci-menu-group-copy"><strong>{g.title}</strong><small>{g.description}</small></span><span className="ci-menu-chevron" aria-hidden="true">⌄</span></summary>
             <div className="ci-menu-links">{g.id==="materials"&&<><a href="/bible" onClick={()=>close()}>Библия<span aria-hidden="true">→</span></a><a href="/academy" onClick={()=>close()}>Школа единения со Христом<span aria-hidden="true">→</span></a></>}{g.id==="community"&&<><a href="/activities" onClick={()=>close()}>Игровая зона<span aria-hidden="true">→</span></a><a href="/activities?view=creative" onClick={()=>close()}>Творческая мастерская<span aria-hidden="true">→</span></a></>}{g.id==="contact"&&<a href={SUPPORT_URL} onClick={()=>close()}>Техподдержка<span aria-hidden="true">→</span></a>}{g.links.map(l=><a key={l.href} href={l.href} onClick={()=>close()}>{l.title}<span aria-hidden="true">→</span></a>)}</div>
           </details>)}
         </nav>
@@ -109,6 +125,8 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
         #burger-panel .ci-menu-portrait { flex:0 0 88px; width:88px; height:88px; display:grid; place-items:center; position:relative; background:radial-gradient(circle,rgba(255,255,255,.6),transparent 70%); border-radius:50%; }
         #burger-panel .ci-menu-portrait img { width:88px; height:88px; object-fit:contain; filter:drop-shadow(0 5px 5px rgba(63,41,61,.15)); animation:ci-menu-wave .58s cubic-bezier(.2,.8,.2,1) both; }
         #burger-panel .burger__welcome strong { line-height:1.13; font-size:clamp(1.05rem,3.8vw,1.35rem); }
+        #burger-panel .ci-menu-scene-copy { min-width:0; flex:1; display:grid; gap:5px; }
+        #burger-panel .ci-menu-scene-copy small { display:block; font-size:.8rem; line-height:1.35; margin-top:4px; }
         #burger-panel .burger__welcome .textlink { text-underline-offset:4px; }
         #burger-panel .ci-menu-ask { gap:8px; border-radius:18px; box-shadow:0 5px 12px rgba(35,25,45,.12); font-weight:700; }
         #burger-panel .ci-menu-spark { font-size:1.2em; color:inherit; }
