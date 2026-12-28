@@ -36,6 +36,7 @@ export default function DaniilPlay({progress,onPlay}:{progress:Progress;onPlay:(
   <BibleAdventureMap/>
   <MercyAdventure/>
  <ChronologyChallenge/>
+  <ScriptureMatch/>
   <small>{problem?"Не удалось прочитать или сохранить настройки в браузере.":"Выбранный формат и отметки игр учитываются только на этом устройстве. Все игры остаются доступны."}</small>
  </section>
 }
@@ -179,4 +180,14 @@ function ChronologyChallenge(){
  <progress value={round} max={timelineRounds.length} aria-label="Прогресс машины времени" style={{width:"100%",accentColor:"var(--accent-ink)"}}/>
  {!finished&&<><small>{item.ref}</small><ol style={{display:"grid",gap:6,paddingInlineStart:24}}>{picked.map(value=><li key={value}>{item.events[value]}</li>)}</ol><div className={s.styles} role="group" aria-label="События для упорядочивания">{item.order.map(value=><button type="button" key={value} disabled={picked.includes(value)||checked} onClick={()=>setPicked(old=>[...old,value])}>{item.events[value]}</button>)}</div><div style={{display:"flex",flexWrap:"wrap",gap:8}}><button type="button" className={s.primary} disabled={picked.length!==3||checked} onClick={()=>setChecked(true)}>Проверить порядок</button><button type="button" className={s.primary} disabled={!picked.length} onClick={reset}>Начать этот раунд заново</button>{correct&&<button type="button" className={s.primary} onClick={()=>{setRound(n=>n+1);reset()}}>Следующая история →</button>}</div></>}
  {finished&&<button type="button" className={s.primary} onClick={()=>{setRound(0);reset()}}>Сыграть снова</button>}</div></details>
+}
+
+const scripturePairs=[
+ {prompt:"Притча о милосердном самарянине",choices:["Луки 10","Иоанна 3","Матфея 1"],answer:0,href:"/bible?book=42&chapter=10&verse=25",note:"Иисус учит любить ближнего не только словами."},
+ {prompt:"Иисус омывает ноги ученикам",choices:["Марка 1","Иоанна 13","Римлянам 8"],answer:1,href:"/bible?book=43&chapter=13&verse=1",note:"Христос показывает пример служения."},
+ {prompt:"Плод Духа",choices:["Деяния 2","Луки 15","Галатам 5"],answer:2,href:"/bible?book=48&chapter=5&verse=22",note:"Павел описывает плод жизни в Духе."}
+]
+function ScriptureMatch(){
+ const [index,setIndex]=useState(0),[choice,setChoice]=useState<number|null>(null);const done=index===scripturePairs.length,q=scripturePairs[Math.min(index,scripturePairs.length-1)],correct=choice===q.answer;
+ return <details style={{borderRadius:24,border:"1px solid var(--line)",padding:16,background:"var(--card)"}}><summary style={{cursor:"pointer",fontWeight:700}}>Библейские связи · найди главу</summary><div style={{display:"grid",gap:12,marginTop:16}}><div className={s.scene}><LivingDaniil fallback={mascotPose(done||correct?6:1)} gesture={done||correct?"celebrate":choice!==null?"encourage":"think"} gestureKey={index+":"+choice} waveOnView={false}/><div aria-live="polite"><small>{done?"Все связи найдены":(index+1)+" из "+scripturePairs.length}</small><h3>{done?"Отличное путешествие!":q.prompt}</h3><p>{done?"Продолжай знакомиться с Писанием.":correct?q.note:choice!==null?"Не страшно, попробуем ещё раз!":"В какой главе находится этот отрывок?"}</p></div></div>{!done&&<><div className={s.styles} role="group" aria-label="Выбери главу">{q.choices.map((label,i)=><button type="button" key={label} disabled={correct} aria-pressed={choice===i} onClick={()=>setChoice(i)}>{label}</button>)}</div>{correct&&<><a href={q.href}>Открыть отрывок в Библии →</a><button type="button" className={s.primary} onClick={()=>{setIndex(i=>i+1);setChoice(null)}}>{index===scripturePairs.length-1?"Завершить":"Следующая связь →"}</button></>}</>}{done&&<button type="button" className={s.primary} onClick={()=>{setIndex(0);setChoice(null)}}>Начать заново</button>}</div></details>
 }
