@@ -1900,3 +1900,15 @@ main:has(nav[aria-label="Личное пространство"]) #member-privac
 @media(max-width:480px){main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]{gap:10px;align-items:flex-start}main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]>div{min-width:0}main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]>img{max-width:74px}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){html[data-motion=on] #school-content [data-tone]:hover>img,html[data-motion=on] main:has(>nav[aria-label="Разделы медиатеки"])>aside:hover>img,html[data-motion=on] main:has(nav[aria-label="Личное пространство"]) [class$="_spaceGuide"]:hover>img{animation:ci-space-greeting .5s ease-out both}}
 @keyframes ci-space-greeting{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-3deg)}}
+
+/* Living design 25: desktop navigation workspace, mobile layout unchanged. */
+@media(min-width:1024px){
+ .burger__panel{left:24px;right:24px;margin-inline:auto;width:min(1100px,calc(100vw - 48px));max-width:100%;padding:clamp(20px,3vw,34px);max-height:calc(100dvh - 148px);box-sizing:border-box;transform-origin:50% 0}
+ .burger__panel .ci-menu-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+ .burger__panel .ci-menu-group summary{padding:18px;min-height:76px}
+ .burger__panel .burger__welcome{padding:20px}
+ .burger__panel .burger__grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .burger__panel :is(button,a,summary):focus-visible{outline:2px solid var(--accent-ink);outline-offset:-3px}
+}
+@media(prefers-reduced-motion:reduce){.burger__panel{animation:none!important}}
+html[data-motion=off] .burger__panel{animation:none!important}
