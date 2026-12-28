@@ -119,6 +119,7 @@ export default function BibleCompanion(props:Props){
         <span className={s.topicPortrait} aria-hidden="true"><img src={topicArt[i].image} alt="" width={64} height={64} loading="lazy" decoding="async"/></span>
         <span className={s.topicCopy}><span>{completed.includes(r.title)?"✓ ":""}{r.title}</span><small>{label(r)}</small></span></button>)}
     </div>
+    <ReadingRoutes select={props.select}/>
     {chosen?.text?<Reading key={label(chosen)+props.edition+round} {...props} chosen={chosen} completed={completed} onComplete={markComplete}/>:<p role="status">{error?"Не удалось открыть главу. Выбери другую тему или повтори загрузку ниже.":chosen?"Здесь нет текста. Выбери соседний стих.":"Открываю отрывок…"}</p>}
   </div>
 }
@@ -190,4 +191,14 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
     <GuideVoice text={ask||reflection!==null?line:rows.map(v=>v.text).join(" ")} onSpeakingChange={setSpeaking} showSettings={false}
       playLabel={ask||reflection!==null?"▶ Послушать Даниила":"▶ Слушать отрывок"}/>
   </>
+}
+
+const journeys=[
+ {title:"Служение Иисуса",stops:[{name:"Галилея · призвание",book:40,chapter:4,verse:18},{name:"Галилейское озеро · буря",book:41,chapter:4,verse:35},{name:"Иерусалим · омовение ног",book:43,chapter:13,verse:1}]},
+ {title:"Путь Павла",stops:[{name:"Дамаск · обращение",book:44,chapter:9,verse:3},{name:"Антиохия · отправление",book:44,chapter:13,verse:1},{name:"Филиппы · молитва в темнице",book:44,chapter:16,verse:25},{name:"Рим · проповедь",book:44,chapter:28,verse:30}]},
+ {title:"От обещания к исполнению",stops:[{name:"Обещание Аврааму",book:1,chapter:12,verse:3},{name:"Обещание нового завета",book:24,chapter:31,verse:31},{name:"Новый завет во Христе",book:42,chapter:22,verse:20},{name:"Благословение в вере",book:48,chapter:3,verse:14}]}
+]
+function ReadingRoutes({select}:{select:Props["select"]}){
+ const [route,setRoute]=useState(0),[stop,setStop]=useState<number|null>(null);const journey=journeys[route];
+ return <details style={{border:"1px solid var(--line)",borderRadius:18,padding:12}}><summary style={{cursor:"pointer",fontWeight:700}}>Библейские путешествия и связи</summary><div style={{display:"grid",gap:12,marginTop:12}}><div className={s.actions} role="group" aria-label="Выбрать путешествие">{journeys.map((j,i)=><button type="button" key={j.title} aria-pressed={i===route} onClick={()=>{setRoute(i);setStop(null)}}>{j.title}</button>)}</div><ol style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,160px),1fr))",gap:10,padding:0,listStyle:"none"}}>{journey.stops.map((v,i)=><li key={v.name}><button type="button" aria-pressed={stop===i} onClick={()=>{setStop(i);select(locationOf(v))}} style={{width:"100%",minHeight:70,textAlign:"left",padding:12,borderRadius:14,border:"1px solid var(--line)",background:stop===i?"color-mix(in srgb,var(--card),var(--accent-ink) 12%)":"var(--card)",color:"inherit"}}><strong>{i+1}. {v.name}</strong><br/><small>{label(v)} →</small></button></li>)}</ol><small>Схема выбранных событий и тем, не точная географическая карта и не полный исторический маршрут.</small><span role="status">{stop!==null?"Выбран отрывок: "+label(journey.stops[stop]):"Выбери остановку, чтобы открыть Писание."}</span></div></details>
 }
