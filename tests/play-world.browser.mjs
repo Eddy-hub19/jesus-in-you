@@ -102,7 +102,7 @@ try{
   await map.getByRole("button",{name:"Учению апостолов, общению и молитве",exact:true}).click()
   assert.equal(await routeProgress.getAttribute("value"),"1")
   const journal=map.getByRole("progressbar",{name:"Общий прогресс путешествий"})
-  assert.equal(await journal.getAttribute("max"),"12")
+  assert.equal(await journal.getAttribute("max"),"18")
   assert.equal(await journal.getAttribute("value"),"2")
   await map.getByRole("button",{name:/Путь доверия/}).click()
   await map.getByRole("heading",{name:"Ной строит ковчег",exact:true}).waitFor()
