@@ -387,3 +387,6 @@
  .dialogueToolbar button{flex:1 1 125px}
  .dialogueOptions button{padding-inline:10px}
 }
+
+.motionPause{position:absolute;top:0;right:0;z-index:2;max-width:100%;min-height:44px;padding:4px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.73rem;cursor:pointer;overflow-wrap:anywhere}
+.motionPause:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
