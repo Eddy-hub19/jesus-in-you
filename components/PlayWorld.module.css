@@ -46,3 +46,13 @@
 .card .primary:disabled,.card .styles button:disabled{opacity:.65;cursor:not-allowed}
 .card progress{max-width:100%;accent-color:var(--accent-ink)}
 @media (forced-colors:active){.card .styles button[aria-pressed=true],.card .seeds button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.card details>summary:focus-visible{outline-color:Highlight}}
+
+.contextGame{border:1px solid var(--line);border-radius:var(--r-card,24px);padding:clamp(12px,3vw,20px);background:linear-gradient(145deg,color-mix(in srgb,var(--card),var(--accent) 10%),var(--card));min-width:0}
+.contextGame>summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.contextBody{display:grid;gap:12px;margin-top:12px;min-width:0}
+.contextBody .styles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.contextBody .styles button{align-content:center;min-height:64px;padding:12px;line-height:1.45}
+.contextBody .styles button[aria-pressed=true]:disabled{opacity:1}
+.contextActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:560px){.contextBody .styles{grid-template-columns:1fr}.contextActions>*{flex:1 1 100%}}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){:global(html[data-motion=on]) .contextBody .styles button:not(:disabled){transition:border-color .15s,background-color .15s}:global(html[data-motion=on]) .contextBody .styles button:not(:disabled):hover{border-color:var(--accent-ink)}}
