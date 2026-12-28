@@ -37,3 +37,12 @@
 .plantVisual{position:relative;isolation:isolate;width:100%;max-width:100px;padding-bottom:8px}
 .plantVisual:after{content:"";position:absolute;bottom:1px;left:14%;right:14%;height:13px;border-radius:50%;background:var(--tone-1,var(--peach));border:1px solid var(--line);z-index:-1}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){:global(html[data-motion=on]) .plantVisual[data-bloom=true]{animation:plant-bloom .55s ease-out both}@keyframes plant-bloom{0%{transform:scale(.88) translateY(3px)}50%{transform:scale(1.09) translateY(-2px)}100%{transform:none}}}
+
+/* Keep decision stories readable at any viewport and preserve keyboard focus. */
+.card .styles{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.card .styles button,.card details>summary{min-height:44px}
+.card details>summary{padding-block:10px;overflow-wrap:anywhere;line-height:1.45}
+.card details>summary:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px;border-radius:8px}
+.card .primary:disabled,.card .styles button:disabled{opacity:.65;cursor:not-allowed}
+.card progress{max-width:100%;accent-color:var(--accent-ink)}
+@media (forced-colors:active){.card .styles button[aria-pressed=true],.card .seeds button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.card details>summary:focus-visible{outline-color:Highlight}}
