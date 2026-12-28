@@ -57,7 +57,10 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}
     }
-    const frame=requestAnimationFrame(()=>panel.current?.querySelector<HTMLElement>("a[href],summary")?.focus({preventScroll:true}))
+    const frame=requestAnimationFrame(()=>{
+      if(panel.current) panel.current.scrollTop=0
+      panel.current?.querySelector<HTMLElement>("a[href],summary")?.focus({preventScroll:true})
+    })
     addEventListener("keydown", k)
     document.documentElement.style.overflow = "hidden"
     return () => { cancelAnimationFrame(frame);removeEventListener("keydown", k); document.documentElement.style.overflow = previousOverflow }
@@ -123,9 +126,9 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
         #burger-panel .ci-menu-group { border-radius:20px; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.16); transition:box-shadow .2s ease, transform .2s ease; }
         #burger-panel .ci-menu-group summary { display:flex; align-items:center; justify-content:flex-start; gap:11px; padding:12px; }
         #burger-panel .ci-menu-group-icon { flex-basis:40px; width:40px; height:40px; border-radius:14px; font-size:23px; }
-        #burger-panel .ci-menu-group-copy { flex:1; min-width:0; }
+        #burger-panel .ci-menu-group-copy { flex:1; min-width:0; display:grid; gap:4px; }
         #burger-panel .ci-menu-group-copy strong { font-size:1.02rem; line-height:1.24; }
-        #burger-panel .ci-menu-group-copy small { line-height:1.35; font-size:.82rem; }
+        #burger-panel .ci-menu-group-copy small { display:block; line-height:1.35; font-size:.82rem; }
         #burger-panel .ci-menu-chevron { flex:0 0 auto; transition:transform .24s ease; }
         #burger-panel .ci-menu-group[open] .ci-menu-chevron { transform:rotate(180deg); }
         #burger-panel .ci-menu-group[open] .ci-menu-links { animation:ci-menu-arrive .25s ease both; }
