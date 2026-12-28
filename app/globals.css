@@ -1993,3 +1993,15 @@ html[data-motion=off] [data-ci-study-workspace] :is(button,summary){animation:no
 @media(prefers-reduced-motion:reduce){:is(.ci-v145-panel,#gospel-timeline-game) *{animation:none!important;transition:none!important}}
 html[data-motion=off] :is(.ci-v145-panel,#gospel-timeline-game) *{animation:none!important;transition:none!important}
 @media(forced-colors:active){.ci-v145-scene>div:last-child{border:2px solid Highlight}}
+
+/* Living design 150: readable controls for new study and scene collections. */
+:is(#miracles-study,#parable-workshop,#scene-composer) [role=status]{border-inline-start:3px solid var(--accent-ink);padding-inline-start:10px}
+#scene-composer fieldset{display:grid;gap:10px;min-inline-size:0;margin:0}
+#scene-composer fieldset input{inline-size:100%;max-inline-size:100%;min-block-size:44px;box-sizing:border-box}
+#scene-composer fieldset .ci-studio-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#scene-composer fieldset .ci-studio-actions>strong{flex:1 1 100%;min-inline-size:0}
+#scene-composer fieldset .ci-studio-actions>button{flex:1 1 140px;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+:is(#miracles-study,#parable-workshop) :is(a,button):focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+@media(max-width:480px){#scene-composer fieldset input{font-size:16px}#scene-composer fieldset .ci-studio-actions>button{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){:is(#miracles-study,#parable-workshop) *{animation:none!important;transition:none!important}}
+html[data-motion=off] :is(#miracles-study,#parable-workshop) *{animation:none!important;transition:none!important}
