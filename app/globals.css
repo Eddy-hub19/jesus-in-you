@@ -1963,3 +1963,16 @@ html[data-motion=off] :is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-di
 @media (max-width:480px){[data-ci-study-workspace] textarea{font-size:16px}[data-ci-study-workspace] [role=group]>button{min-inline-size:0;max-inline-size:100%}}
 @media(prefers-reduced-motion:reduce){[data-ci-study-workspace] :is(button,summary){animation:none!important;transition:none!important}}
 html[data-motion=off] [data-ci-study-workspace] :is(button,summary){animation:none!important;transition:none!important}
+
+/* Living design 140: contextual destinations and layer previews. */
+:is(#christ-types,#prophets-journey,#atmosphere-layers,[data-ci-study-workspace][id]){scroll-margin-block-start:clamp(90px,16vh,160px)}
+[data-ci-study-workspace]:target{outline:2px solid var(--accent-ink);outline-offset:3px}
+[data-ci-study-workspace] > summary::marker{color:var(--accent-ink)}
+[data-ci-study-workspace] :is(button,input,textarea,select):disabled{cursor:not-allowed;opacity:.7}
+[data-ci-study-workspace] [role=group]>button[aria-pressed=true]{background:color-mix(in srgb,var(--card),var(--accent-ink) 12%);color:var(--ink)}
+[data-ci-study-workspace] :is(input[type=checkbox],input[type=radio]){accent-color:var(--accent-ink);inline-size:20px;block-size:20px;flex-shrink:0;vertical-align:middle}
+[data-ci-layer-preview]>div{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--card);overflow:hidden}
+[data-ci-layer-preview]>div:last-child{border-color:var(--accent-ink)}
+[data-ci-layer-preview] .ci-fx-sample{min-block-size:132px}
+@media(max-width:600px){[data-ci-layer-preview]{grid-template-columns:minmax(0,1fr)!important}[data-ci-study-workspace] [role=group]{flex-wrap:wrap;gap:8px}[data-ci-study-workspace] [role=group]>button{white-space:normal;overflow-wrap:anywhere}}
+@media(forced-colors:active){[data-ci-study-workspace]:target,[data-ci-study-workspace] button[aria-pressed=true]{outline:2px solid Highlight}[data-ci-layer-preview]>div:last-child{border:2px solid Highlight}}
