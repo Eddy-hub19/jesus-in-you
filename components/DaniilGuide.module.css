@@ -366,3 +366,24 @@
  .dialogueScene p{line-height:1.5}
 }
 @media(max-height:520px){.panel{max-height:52dvh;scroll-padding-top:76px}}
+
+/* v75: responsive guide controls and a viewport-safe desktop workspace. */
+.dialogueToolbar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dialogueOptions button:disabled{opacity:.55;cursor:default}
+.dialogueScene>div:last-child{min-width:0;overflow-wrap:anywhere}
+.dialogue progress{height:10px;display:block;margin:4px 0}
+@media(min-width:1100px){
+ .root:not([data-moved=true]) .panel{width:min(680px,calc(100vw - 56px));max-height:min(calc(100dvh - 244px - env(safe-area-inset-bottom)),820px)}
+ .dialogueScene{grid-template-columns:clamp(140px,14vw,200px) minmax(0,1fr);padding:20px;gap:22px}
+ .dialogueScene h3{font-size:1.35rem}
+ .dialogueOptions button{min-height:48px}
+}
+@media(max-height:600px){
+ .root:not([data-moved=true]){bottom:calc(65px + env(safe-area-inset-bottom))}
+ .root:not([data-moved=true]) .panel{max-height:min(65dvh,calc(100dvh - 150px - env(safe-area-inset-bottom)))}
+}
+@media(max-width:359px){
+ .dialogueToolbar{align-items:stretch}
+ .dialogueToolbar button{flex:1 1 125px}
+ .dialogueOptions button{padding-inline:10px}
+}
