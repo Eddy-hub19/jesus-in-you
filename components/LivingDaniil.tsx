@@ -53,6 +53,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const greeting=greetings[greetingIndex]
  const [chosen,setChosen]=useState<ExpressionId|null>(null)
  const [feedback,setFeedback]=useState("")
+ const [paused,setPaused]=useState(false)
  const seen=useRef<string|null>(null),timer=useRef<number|undefined>(undefined),sequence=useRef(0)
  const stop=useCallback(()=>{sequence.current++;if(timer.current!==undefined)window.clearTimeout(timer.current);timer.current=undefined;setMotion(null);setLoaded(false)},[])
  useEffect(()=>{
@@ -60,7 +61,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   const unobserve=element.current?subscribePortrait(element.current,setVisible):()=>{}
   return ()=>{unsubscribe();unobserve()}
  },[])
- const permitted=canAnimateMascot({enabled,visible,pageVisible})
+ const permitted=!paused&&canAnimateMascot({enabled,visible,pageVisible})
  const active=permitted&&!speaking?motion:null
  const base=active?expressionFor(active.id):null
  const useSupport=supportPortrait||journeyPortrait
@@ -95,6 +96,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={()=>{if(active.sequence===sequence.current)stop()}} decoding="async" fetchPriority="low" draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
   {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%greetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&enabled&&<button type="button" className={s.waveButton} aria-pressed={paused} onClick={()=>{if(!paused)stop();setPaused(v=>!v);setFeedback(paused?"Движение разрешено.":"Движение остановлено; подсказки остаются доступны.")}}>{paused?"Разрешить движение":"Остановить движение"}</button>}
   {interactive&&<span role="status" aria-live="polite" style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedback}</span>}
  </div>
 }
