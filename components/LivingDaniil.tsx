@@ -13,6 +13,12 @@ import s from "./DaniilGuide.module.css"
 
 const roleGestures={teacher:"read",prayer:"quiet",artist:"discover",garden:"hello"} as const
 export type DaniilRole=keyof typeof roleGestures
+const greetings: {id:ExpressionId;label:string;feedback:string}[]=[
+ {id:"hello",label:"Помахать",feedback:"Привет!"},
+ {id:"encourage",label:"Ободри меня",feedback:"Ты не один!"},
+ {id:"think",label:"Поразмышлять",feedback:"Думаю…"},
+ {id:"celebrate",label:"Порадоваться",feedback:"Ура!"},
+]
 const MOTION_QUERY="(prefers-reduced-motion: no-preference)"
 // GIF assets are requested only after the portrait is visible and motion is allowed.
 // Every gesture is finite; text and the selected original pose also work without motion.
@@ -20,6 +26,8 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const element=useRef<HTMLDivElement>(null)
  const [enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[pageVisible,setPageVisible]=useState(false)
  const [motion,setMotion]=useState<{id:ExpressionId;sequence:number}|null>(null),[loaded,setLoaded]=useState(false)
+ const [greetingIndex,setGreetingIndex]=useState(0)
+ const greeting=greetings[greetingIndex]
  const seen=useRef<string|null>(null),timer=useRef<number|undefined>(undefined),sequence=useRef(0)
  const stop=useCallback(()=>{if(timer.current!==undefined)window.clearTimeout(timer.current);timer.current=undefined;setMotion(null);setLoaded(false)},[])
  useEffect(()=>{
@@ -64,6 +72,6 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={portrait} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
   {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={stop} draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
-  {interactive&&enabled&&<button type="button" className={s.waveButton} onClick={()=>play("hello")} disabled={!permitted||!!active||speaking} aria-label="Помахать мультяшному Даниилу">{active?"Привет!":"Помахать"}</button>}
+  {interactive&&enabled&&<button type="button" className={s.waveButton} onClick={()=>{play(greeting.id);setGreetingIndex(i=>(i+1)%greetings.length)}} disabled={!permitted||!!active||speaking} aria-label={greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
  </div>
 }
