@@ -1939,3 +1939,11 @@ html[data-motion=off]{scroll-behavior:auto!important}
 @media(max-width:480px){:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) input[type=search]{font-size:16px}.ci-appearance-panel .ci-studio-actions{gap:8px}.ci-appearance-panel .ci-studio-actions>button{max-width:100%;white-space:normal}}
 @media(prefers-reduced-motion:reduce){:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,summary){transition:none!important;animation:none!important}}
 html[data-motion=off] :is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,summary){transition:none!important;animation:none!important}
+
+/* Living design 125: flexible saved-style gallery and anchored study navigation. */
+.ci-appearance-panel .ci-fx-saved{flex-wrap:wrap;align-items:flex-start;min-width:0;gap:8px}
+.ci-appearance-panel .ci-fx-saved>div{flex:1 0 100%;max-inline-size:100%;box-sizing:border-box}
+.ci-appearance-panel .ci-fx-saved>button{max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
+:is(#doctrine-map,#scripture-tree,#parable-trail,#daniil-play){scroll-margin-block-start:clamp(90px,16vh,160px)}
+:is(#doctrine-map,#parable-trail) fieldset{min-inline-size:0}
+@media(max-width:480px){.ci-appearance-panel .ci-fx-saved>button:first-child{flex:1 1 100%;text-align:start}}
