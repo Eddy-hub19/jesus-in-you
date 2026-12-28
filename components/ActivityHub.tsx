@@ -73,7 +73,7 @@ export default function ActivityHub({initialView,initialGame}:{initialView:"game
  <header className={s.hero}><div><a className={s.back} href="/">← На главную</a><h1>{initialView==="creative"?"Творческая мастерская":initialView==="garden"?"Сад добра":"Путешествие с Даниилом"}</h1><p>{initialView==="creative"?"Создавай, оформляй и делись добрыми идеями.":initialView==="garden"?"Создай уголок радости вместе со мной.":"Играй, открывай Писание и исследуй библейские истории вместе со мной."}</p></div>{initialView==="creative"||initialView==="garden"?<LivingDaniil className={s.heroArt} rolePortrait={initialView==="creative"?"artist":"garden"} fallback="/img/daniil-celebrate.webp" waveOnView={false}/>:<LivingDaniil className={s.heroArt} fallback="/img/daniil-explorer-compass-still.webp" gesture="discover" journeyPortrait waveOnView={false}/>}</header>
  <nav className={s.tabs} aria-label="Игры и творчество"><a aria-current={initialView==="games"?"page":undefined} href="/activities">✦ Игровая зона</a><a aria-current={initialView==="creative"?"page":undefined} href="/activities?view=creative">✎ Мастерская</a><a aria-current={initialView==="garden"?"page":undefined} href={GARDEN_URL}>🌱 Сад добра</a></nav>
  {initialView==="creative"?<CreativeWorkshop/>:initialView==="garden"?<DaniilGarden/>:<>
- <DaniilPlay progress={progress} onPlay={select}/>
+ <DaniilPlay progress={progress} onPlay={select}/><BibleDetective/>
  {task&&<section className={s.daily}><div><span className={s.meta}>Вызов дня</span><h2>{task.title}</h2><p>{progress.dates.includes(today)?"Сегодня уже выполнено. Можно сыграть снова!":task.text}</p></div><button onClick={()=>select(task.id)}>{progress.dates.includes(today)?"✓ Повторить":"Принять вызов →"}</button></section>}
  <div className={s.grid} data-game-gallery>
  <button type="button" className={s.tile} data-game-scene="lantern" onClick={()=>select("lanterns")} aria-pressed={game==="lanterns"}>
@@ -88,4 +88,19 @@ export default function ActivityHub({initialView,initialGame}:{initialView:"game
  <section className={s.panel}><h2>Продолжим путь?</h2><div className={s.actions}><a href={GARDEN_URL}>Сад добра →</a><a href="/#daniil-quests">Мини-квесты →</a><a href="/?quiz=open">Библейская викторина →</a><a href="/bible-journey">Библейское путешествие →</a><a href="/verse-memory">Запоминание стихов →</a><a href="/bible">Открыть Библию →</a></div></section>
  </>}
  </main>
+}
+
+const detectiveRounds=[
+ {clue:"Здесь народ перешёл через реку, прежде чем подойти к Иерихону.",choices:["Иордан","Нил","Евфрат"],answer:"Иордан",hint:"Эта река протекает у восточной границы земли Израиля.",ref:"Иисус Навин 3:14–17"},
+ {clue:"В этом городе ученики впервые стали называться христианами.",choices:["Рим","Антиохия","Вифлеем"],answer:"Антиохия",hint:"В городе служили Варнава и Савл.",ref:"Деяния 11:25–26"},
+ {clue:"По дороге к этому городу два ученика разговаривали с воскресшим Иисусом.",choices:["Эммаус","Иерихон","Дамаск"],answer:"Эммаус",hint:"Рассказ находится в конце Евангелия от Луки.",ref:"Луки 24:13–35"},
+ {clue:"В этой местности народ получил манну после выхода из Египта.",choices:["Пустыня Син","Галилея","Самария"],answer:"Пустыня Син",hint:"Событие описано в книге Исход.",ref:"Исход 16:1–15"},
+ {clue:"В этом городе Павел и Сила молились в темнице.",choices:["Филиппы","Ефес","Коринф"],answer:"Филиппы",hint:"Именно здесь произошло землетрясение в темнице.",ref:"Деяния 16:12, 25–26"},
+ {clue:"Здесь Иисус превратил воду в вино на свадебном пире.",choices:["Назарет","Кана Галилейская","Вифания"],answer:"Кана Галилейская",hint:"Первое знамение в Евангелии от Иоанна.",ref:"Иоанна 2:1–11"}
+];
+function BibleDetective(){
+ const [index,setIndex]=useState(0),[choice,setChoice]=useState(""),[score,setScore]=useState(0),[hint,setHint]=useState(false),[finished,setFinished]=useState(false);
+ const q=detectiveRounds[index];
+ function restart(){setIndex(0);setChoice("");setScore(0);setHint(false);setFinished(false)}
+ return <details className={s.panel}><summary style={{cursor:"pointer",fontWeight:700,fontSize:"1.15rem"}}>Библейский детектив · 6 загадок</summary><div style={{display:"grid",gap:12,marginTop:12}}><p>Расследуй события Писания вместе с Даниилом.</p>{finished?<div className={s.feedback} role="status"><h3>Расследование завершено!</h3><p>Верных ответов: {score} из {detectiveRounds.length}. Продолжай исследовать Слово.</p><button type="button" onClick={restart}>Играть снова</button></div>:<><p className={s.meta}>Улика {index+1} из {detectiveRounds.length}</p><progress aria-label="Прогресс детектива" value={index+1} max={detectiveRounds.length}/><h3>{q.clue}</h3><div className={s.options}>{q.choices.map(option=><button type="button" key={option} disabled={!!choice} className={choice?(option===q.answer?s.correct:option===choice?s.incorrect:""):""} onClick={()=>{setChoice(option);if(option===q.answer)setScore(n=>n+1)}}>{option}</button>)}</div>{!choice&&<button type="button" aria-expanded={hint} onClick={()=>setHint(v=>!v)}>{hint?"Скрыть подсказку":"Подсказка Даниила"}</button>}{hint&&!choice&&<p role="status">{q.hint}</p>}{choice&&<div className={s.feedback} role="status"><strong>{choice===q.answer?"Верно!":"Ответ: "+q.answer}</strong><p>Проверь в Библии: {q.ref}</p><div className={s.actions}><a href="/bible">Открыть Библию</a><button type="button" onClick={()=>{if(index===detectiveRounds.length-1)setFinished(true);else{setIndex(index+1);setChoice("");setHint(false)}}}>{index===detectiveRounds.length-1?"Завершить":"Следующая улика"}</button></div></div>}</>}</div></details>
 }
