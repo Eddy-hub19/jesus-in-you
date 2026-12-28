@@ -32,9 +32,12 @@ let portraitObserver:IntersectionObserver|null=null
 function subscribeMotion(callback:MotionSubscriber){
  motionSubscribers.add(callback)
  const media=motionMedia??(motionMedia=window.matchMedia(MOTION_QUERY))
- const update=()=>{const enabled=media.matches&&document.documentElement.dataset.motion==="on",visible=!document.hidden;motionSubscribers.forEach(fn=>fn(enabled,visible))}
- if(!stopMotionWatch){const observer=new MutationObserver(update);observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]});media.addEventListener("change",update);document.addEventListener("visibilitychange",update);stopMotionWatch=()=>{observer.disconnect();media.removeEventListener("change",update);document.removeEventListener("visibilitychange",update);stopMotionWatch=null;motionMedia=null}}
- callback(media.matches&&document.documentElement.dataset.motion==="on",!document.hidden)
+ // Respect browser Data Saver where the Network Information API is supported.
+ const connection=(navigator as Navigator & {connection?:EventTarget & {saveData?:boolean}}).connection
+ const allowed=()=>media.matches&&document.documentElement.dataset.motion==="on"&&!connection?.saveData
+ const update=()=>{const enabled=allowed(),visible=!document.hidden;motionSubscribers.forEach(fn=>fn(enabled,visible))}
+ if(!stopMotionWatch){const observer=new MutationObserver(update);observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]});media.addEventListener("change",update);document.addEventListener("visibilitychange",update);connection?.addEventListener("change",update);stopMotionWatch=()=>{observer.disconnect();media.removeEventListener("change",update);document.removeEventListener("visibilitychange",update);connection?.removeEventListener("change",update);stopMotionWatch=null;motionMedia=null}}
+ callback(allowed(),!document.hidden)
  return ()=>{motionSubscribers.delete(callback);if(!motionSubscribers.size)stopMotionWatch?.()}
 }
 function subscribePortrait(element:Element,callback:(visible:boolean)=>void){
