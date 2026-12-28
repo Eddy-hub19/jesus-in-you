@@ -56,7 +56,7 @@ const palettes=[
 const formats=[["classic","Обычный"],["compact","Компактный"],["reading","Для чтения"],["wide","Просторный"]] as const
 const fonts=[["normal","Обычный"],["large","Крупный"],["xlarge","Очень крупный"]] as const
 const shapes=[["soft","Мягкие"],["square","Строгие"],["round","Округлые"]] as const
-const patterns=[["none","Чистый фон"],["dots","Точки"],["grid","Клетка"],["glow","Сияние"]] as const
+const patterns=[["none","Чистый фон"],["dots","Точки"],["grid","Клетка"],["glow","Сияние"],["linen","Льняная бумага"],["diagonal","Диагональные линии"],["rings","Круги света"]] as const
 const inviteOptions=[["normal","Иногда"],["often","Чаще"],["off","Выключить"]] as const
 type Palette=typeof palettes[number][0]
 type Format=typeof formats[number][0]
@@ -134,6 +134,10 @@ html[data-ci-shape=square] main :is(.card,.story__card,.post,.school-panel){bord
 html[data-ci-pattern=dots] body{background-image:radial-gradient(var(--line) 1px, transparent 1px);background-size:18px 18px}
 html[data-ci-pattern=grid] body{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px}
 html[data-ci-pattern=glow] body{background-image:radial-gradient(ellipse at 15% 0%,var(--peach),transparent 58%);background-repeat:no-repeat}
+html[data-ci-pattern=linen] body,.ci-appearance-panel [data-pattern=linen]{background-image:repeating-linear-gradient(0deg,color-mix(in srgb,var(--line) 32%,transparent) 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--line) 24%,transparent) 0 1px,transparent 1px 7px);background-size:auto}
+html[data-ci-pattern=diagonal] body,.ci-appearance-panel [data-pattern=diagonal]{background-image:repeating-linear-gradient(135deg,transparent 0 28px,color-mix(in srgb,var(--line) 48%,transparent) 28px 29px,transparent 29px 56px);background-size:auto}
+html[data-ci-pattern=rings] body,.ci-appearance-panel [data-pattern=rings]{background-image:repeating-radial-gradient(circle at 88% 0%,transparent 0 60px,color-mix(in srgb,var(--accent) 15%,transparent) 61px 62px,transparent 63px 120px);background-size:auto}
+@media(min-width:1000px){.ci-appearance[open]{width:min(1120px,calc(100vw - 48px));max-width:none}.ci-appearance[open] .ci-appearance-panel{width:100%;max-height:min(82dvh,860px)}.ci-appearance-panel .ci-workshop{grid-template-columns:minmax(260px,.78fr) minmax(0,1.22fr);gap:18px;align-items:start}.ci-workshop>section{grid-column:1;grid-row:1/span 4;position:sticky;top:0;align-self:start;z-index:2;background:var(--card)}.ci-workshop>:not(section){grid-column:2}.ci-workshop .ci-studio{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Living design 6: an optional, non-interactive atmospheric layer. */
 .ci-living-light{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;isolation:isolate;opacity:.72}
 .ci-living-light::before,.ci-living-light::after{content:"";position:absolute;inset:-12%;pointer-events:none}
