@@ -120,7 +120,7 @@ export default function BibleCompanion(props:Props){
         <span className={s.topicCopy}><span>{completed.includes(r.title)?"✓ ":""}{r.title}</span><small>{label(r)}</small></span></button>)}
     </div>
     <ReadingRoutes select={props.select}/>
-    <BibleAtlas select={props.select}/>
+    <BibleAtlas select={props.select}/><BibleEncyclopedia select={props.select}/>
     {chosen?.text?<Reading key={label(chosen)+props.edition+round} {...props} chosen={chosen} completed={completed} onComplete={markComplete}/>:<p role="status">{error?"Не удалось открыть главу. Выбери другую тему или повтори загрузку ниже.":chosen?"Здесь нет текста. Выбери соседний стих.":"Открываю отрывок…"}</p>}
   </div>
 }
@@ -225,4 +225,25 @@ const atlasTimeline=[
 function BibleAtlas({select}:{select:Props["select"]}){
  const [mode,setMode]=useState<"map"|"timeline">("map"),[active,setActive]=useState(0);const list=mode==="map"?atlasPlaces:atlasTimeline,entry=list[active]||list[0];
  return <details style={{border:"1px solid var(--line)",borderRadius:20,padding:14}}><summary style={{cursor:"pointer",fontWeight:700}}>Библейский атлас и историческая шкала</summary><div style={{display:"grid",gap:12,marginTop:12}}><div className={s.actions} role="group" aria-label="Режим атласа"><button type="button" aria-pressed={mode==="map"} onClick={()=>{setMode("map");setActive(0)}}>География</button><button type="button" aria-pressed={mode==="timeline"} onClick={()=>{setMode("timeline");setActive(0)}}>Хронология</button></div>{mode==="map"&&<div aria-hidden="true" style={{height:210,position:"relative",borderRadius:18,overflow:"hidden",background:"linear-gradient(145deg,color-mix(in srgb,var(--card),#76b6d2 22%),color-mix(in srgb,var(--card),#bdba79 35%))"}}>{atlasPlaces.map((p,i)=><span key={p.name} style={{position:"absolute",left:p.x+"%",top:p.y+"%",transform:"translate(-50%,-50%)",background:i===active?"var(--accent-ink)":"var(--card)",color:i===active?"var(--bg)":"var(--ink)",border:"1px solid var(--line)",borderRadius:"50%",width:25,height:25,display:"grid",placeItems:"center",fontWeight:700}}>{i+1}</span>)}<small style={{position:"absolute",bottom:5,left:8}}>Средиземноморье · условная схема</small></div>}<div className={s.actions} role="group" aria-label={mode==="map"?"Места":"События"}>{list.map((p,i)=><button type="button" key={p.name} aria-pressed={active===i} onClick={()=>setActive(i)}>{i+1}. {p.name}</button>)}</div><div className={s.question} aria-live="polite"><strong>{entry.name}</strong><p>{entry.note}</p><button type="button" onClick={()=>select(locationOf(entry),"verse")}>Читать {label(entry)} →</button></div><small>{mode==="map"?"Положение условное, не используется для навигации и не отображает исторические границы.":"Выбранные события расположены в относительной последовательности библейского повествования, без спорных дат."}</small></div></details>
+}
+
+const encyclopedia=[
+ {name:"Адам",category:"Личности",book:1,chapter:2,verse:7,note:"Первый человек в повествовании о творении."},
+ {name:"Авраам",category:"Личности",book:1,chapter:12,verse:1,note:"Бог призывает Авраама оставить родную землю."},
+ {name:"Моисей",category:"Личности",book:2,chapter:3,verse:10,note:"Призван вывести Израиль из Египта."},
+ {name:"Давид",category:"Личности",book:9,chapter:16,verse:13,note:"Самуил помазывает Давида на царство."},
+ {name:"Пётр",category:"Личности",book:40,chapter:4,verse:18,note:"Рыбак, призванный Иисусом стать Его учеником."},
+ {name:"Павел",category:"Личности",book:44,chapter:9,verse:3,note:"Встречает воскресшего Христа на дороге в Дамаск."},
+ {name:"Вифлеем",category:"Места",book:42,chapter:2,verse:4,note:"Город Давида, куда приходят Иосиф и Мария."},
+ {name:"Иерусалим",category:"Места",book:44,chapter:2,verse:1,note:"Место событий Пятидесятницы."},
+ {name:"Капернаум",category:"Места",book:40,chapter:4,verse:13,note:"Город, в котором поселился Иисус после ухода из Назарета."},
+ {name:"Завет",category:"Темы",book:24,chapter:31,verse:31,note:"Через Иеремию Бог обещает новый завет."},
+ {name:"Благодать",category:"Темы",book:49,chapter:2,verse:8,note:"Павел говорит о спасении как о даре Божьем, принимаемом верой."},
+ {name:"Воскресение",category:"Темы",book:42,chapter:24,verse:6,note:"Весть о воскресении Иисуса у пустой гробницы."}
+];
+function BibleEncyclopedia({select}:{select:Props["select"]}){
+ const [filter,setFilter]=useState("Все"),[query,setQuery]=useState("");
+ const norm=(value:string)=>value.toLocaleLowerCase("ru").replace(/ё/g,"е");
+ const results=encyclopedia.filter(item=>(filter==="Все"||item.category===filter)&&norm(item.name+" "+item.note).includes(norm(query.trim())));
+ return <details style={{border:"1px solid var(--line)",borderRadius:20,padding:14}}><summary style={{cursor:"pointer",fontWeight:700}}>Библейская энциклопедия</summary><div style={{display:"grid",gap:12,marginTop:12}}><label>Поиск по справочнику<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Например, Моисей" style={{display:"block",width:"100%",padding:12,border:"1px solid var(--line)",borderRadius:12,background:"var(--card)",color:"inherit"}}/></label><div className={s.actions} role="group" aria-label="Категории">{["Все","Личности","Места","Темы"].map(category=><button type="button" key={category} aria-pressed={filter===category} onClick={()=>setFilter(category)}>{category}</button>)}</div><small role="status">Найдено: {results.length}</small>{results.map(item=><div className={s.question} key={item.name}><strong>{item.name}</strong><p>{item.note}</p><button type="button" onClick={()=>select(locationOf(item),"verse")}>Читать {label(item)} →</button></div>)}{!results.length&&<p>Попробуй другое слово или категорию.</p>}<small>Начальный справочник: краткие пояснения, не замена чтению полного контекста.</small></div></details>
 }
