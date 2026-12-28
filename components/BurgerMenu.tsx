@@ -86,12 +86,15 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
       <button ref={button} type="button" className={`burger__btn${open ? " is-open" : ""}`} aria-label={open ? "Закрыть меню" : "Открыть меню"} aria-expanded={open} aria-controls="burger-panel" onClick={()=>open?close(true):show()}><span/><span/><span/></button>
       {open && <div className="burger__back" onClick={()=>close(true)}/>}
       <div ref={panel} className={`burger__panel${open ? " is-open" : ""}`} id="burger-panel" hidden={!open}>
+        <div className="ci-menu-guide-column">
         <div className="burger__welcome"><span className="ci-menu-portrait"><img key={activeScene.image} src={activeScene.image} width="88" height="88" alt=""/></span><div className="ci-menu-scene-copy"><div aria-live="polite" aria-atomic="true"><strong>{activeScene.title}</strong>{activeScene.line&&<small>{activeScene.line}</small>}</div><a href="/guide" className="textlink" onClick={()=>close()}>С чего начать? →</a></div></div>
         <button type="button" className="btn btn--dark ci-menu-ask" style={{width:"100%",minHeight:46,justifyContent:"center",margin:"4px 0 8px"}} onClick={()=>{close();requestAnimationFrame(()=>dispatchEvent(new Event("ci-daniil-open")))}}><span aria-hidden="true" className="ci-menu-spark">✦</span> Спросить Даниила о разделе <span aria-hidden="true">→</span></button>
         <div className="ci-menu-searchbox" style={{margin:"8px 0 14px",display:"grid",gap:6}}>
           <label htmlFor="ci-menu-search" style={{fontWeight:700}}>Найти раздел</label>
           <input id="ci-menu-search" type="search" value={query} onFocus={()=>setScene("search")} onChange={event=>setQuery(event.target.value)} placeholder="Например: Библия, игры, молитва" style={{width:"100%",minHeight:46,padding:"10px 12px 10px 40px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
         </div>
+        </div>
+        <div className="ci-menu-content-column">
         {words.length ? <nav className="ci-menu-groups" aria-label="Результаты поиска разделов">
           <p role="status" style={{margin:"4px 0 10px"}}>{results.length ? "Найдено: "+results.length : "Ничего не найдено. Попробуй другое слово."}</p>
           <div className="ci-menu-links">{results.map(item=><a key={item.href} href={item.href} onClick={()=>close()}><span><strong>{item.title}</strong><small style={{display:"block",marginTop:4,fontWeight:400}}>{item.category}</small></span><span aria-hidden="true">→</span></a>)}</div>
@@ -114,6 +117,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
         <div className="burger__cta">
           <a className="btn btn--dark" href="https://t.me/cuoredidio" onClick={()=>close()}>Войти в чат</a>
           <a className="btn btn--accent" href="https://t.me/daniilbielikov" onClick={()=>close()}>Написать мне</a>
+        </div>
         </div>
       </div>
       <style>{`
@@ -163,6 +167,27 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
         @keyframes ci-menu-arrive { from { opacity:0; transform:translateY(8px); } to {opacity:1;transform:translateY(0);} }
         @keyframes ci-menu-fade { from {opacity:0;} to {opacity:1;} }
         @keyframes ci-menu-wave { from {opacity:.65;transform:translateY(9px) rotate(-5deg);} to {opacity:1;transform:translateY(0) rotate(0);} }
+        #burger-panel .ci-menu-guide-column,#burger-panel .ci-menu-content-column {display:contents;}
+        @media(min-width:1000px) {
+          #burger-panel.is-open { position:fixed; inset:88px 24px 24px; width:auto; max-width:1280px; height:auto; max-height:none; margin-inline:auto; display:grid; grid-template-columns:minmax(260px,.68fr) minmax(0,1.32fr); align-items:start; gap:24px; padding:24px; border-radius:28px; overflow:auto; }
+          #burger-panel .ci-menu-guide-column {display:grid; gap:10px; min-width:0; position:sticky; top:0;}
+          #burger-panel .ci-menu-content-column {display:grid; gap:12px; min-width:0;}
+          #burger-panel .burger__welcome {min-height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px; padding:18px;}
+          #burger-panel .ci-menu-portrait {flex:0 0 132px; width:132px; height:132px;}
+          #burger-panel .ci-menu-portrait img {width:132px; height:132px;}
+          #burger-panel .burger__welcome strong {font-size:clamp(1.25rem,2vw,1.8rem);}
+          #burger-panel .ci-menu-scene-copy {flex:0; gap:9px;}
+          #burger-panel .ci-menu-scene-copy small {font-size:.95rem;}
+          #burger-panel .ci-menu-destinations {grid-template-columns:repeat(3,minmax(0,1fr)); margin:0;}
+          #burger-panel .ci-menu-destinations a {min-height:64px; font-size:1rem;}
+          #burger-panel .ci-menu-groups[aria-label="Все разделы сайта"] {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start;}
+          #burger-panel .ci-menu-group {margin:0;}
+          #burger-panel .ci-menu-group[open] {grid-column:1/-1;}
+          #burger-panel .ci-menu-group summary {min-height:88px;}
+          #burger-panel .ci-menu-group-copy strong {font-size:1.13rem;}
+          #burger-panel .ci-menu-group-copy small {font-size:.9rem;}
+          #burger-panel .ci-menu-group[open] .ci-menu-links {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px;}
+        }
         @media(prefers-reduced-motion:reduce) { #burger-panel,#burger-panel *, .burger__back { animation:none !important; transition:none !important; transform:none !important; } }
         html[data-motion=off] #burger-panel,html[data-motion=off] #burger-panel *,html[data-motion=off] .burger__back {animation:none !important;transition:none !important;}
       `}</style>
