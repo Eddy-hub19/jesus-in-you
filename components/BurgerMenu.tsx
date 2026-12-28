@@ -21,6 +21,9 @@ const directSections = [
 const searchable = [...directSections, ...navigationGroups.flatMap(g=>g.links.map(l=>({href:l.href,title:l.title,category:g.title,keywords:g.description})))].filter((item,i,items)=>items.findIndex(other=>other.href===item.href)===i)
 const normalize = (value:string) => value.toLocaleLowerCase("ru").replace(/ё/g,"е")
 
+const quickIcons = ["⌂", "♡", "✧", "▤"]
+const groupIcon = (title: string) => /служение/i.test(title) ? "♡" : /библиотека/i.test(title) ? "▤" : /медиа/i.test(title) ? "▷" : /сообщество/i.test(title) ? "✦" : /контакт/i.test(title) ? "↗" : "✧"
+
 export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
   const [open, setOpen] = useState(false)
   const [sound, setSound] = useState(false)
@@ -64,11 +67,11 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
       <button ref={button} type="button" className={`burger__btn${open ? " is-open" : ""}`} aria-label={open ? "Закрыть меню" : "Открыть меню"} aria-expanded={open} aria-controls="burger-panel" onClick={()=>open?close(true):show()}><span/><span/><span/></button>
       {open && <div className="burger__back" onClick={()=>close(true)}/>}
       <div ref={panel} className={`burger__panel${open ? " is-open" : ""}`} id="burger-panel" hidden={!open}>
-        <div className="burger__welcome"><img src="/img/daniil-white-1.webp" width="64" height="64" alt=""/><div><strong>Куда отправимся?</strong><a href="/guide" className="textlink" onClick={()=>close()}>С чего начать? →</a></div></div>
-        <button type="button" className="btn btn--dark" style={{width:"100%",minHeight:46,justifyContent:"center",margin:"4px 0 8px",background:"var(--peach)",color:"var(--ink)",border:"1px solid var(--line)"}} onClick={()=>{close();requestAnimationFrame(()=>dispatchEvent(new Event("ci-daniil-open")))}}>Спросить Даниила о разделе →</button>
-        <div style={{margin:"8px 0 14px",display:"grid",gap:6}}>
+        <div className="burger__welcome"><span className="ci-menu-portrait"><img src="/img/daniil-white-1.webp" width="88" height="88" alt=""/></span><div><strong>Куда отправимся?</strong><a href="/guide" className="textlink" onClick={()=>close()}>С чего начать? →</a></div></div>
+        <button type="button" className="btn btn--dark ci-menu-ask" style={{width:"100%",minHeight:46,justifyContent:"center",margin:"4px 0 8px"}} onClick={()=>{close();requestAnimationFrame(()=>dispatchEvent(new Event("ci-daniil-open")))}}><span aria-hidden="true" className="ci-menu-spark">✦</span> Спросить Даниила о разделе <span aria-hidden="true">→</span></button>
+        <div className="ci-menu-searchbox" style={{margin:"8px 0 14px",display:"grid",gap:6}}>
           <label htmlFor="ci-menu-search" style={{fontWeight:700}}>Найти раздел</label>
-          <input id="ci-menu-search" type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Например: Библия, игры, молитва" style={{width:"100%",minHeight:46,padding:"10px 12px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
+          <input id="ci-menu-search" type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Например: Библия, игры, молитва" style={{width:"100%",minHeight:46,padding:"10px 12px 10px 40px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
         </div>
         {words.length ? <nav className="ci-menu-groups" aria-label="Результаты поиска разделов">
           <p role="status" style={{margin:"4px 0 10px"}}>{results.length ? "Найдено: "+results.length : "Ничего не найдено. Попробуй другое слово."}</p>
@@ -76,10 +79,10 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
           <button type="button" className="btn btn--dark" onClick={()=>{setQuery("");panel.current?.querySelector<HTMLInputElement>("#ci-menu-search")?.focus()}}>Показать все разделы</button>
           <p><a className="textlink" href="/search" onClick={()=>close()}>Поиск по материалам сайта →</a></p>
         </nav> : <>
-        <div className="ci-menu-quick">{spaces.map(space=><a key={space.id} href={space.href} onClick={()=>close()}>{space.label}</a>)}<a href="/search" onClick={()=>close()}>Поиск</a><a href="/saved" onClick={()=>close()}>Избранное</a></div>
+        <div className="ci-menu-quick ci-menu-destinations">{spaces.map((space,index)=><a key={space.id} href={space.href} onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">{quickIcons[index] ?? "✧"}</span><span>{space.label}</span></a>)}<a href="/search" onClick={()=>close()}><span className="ci-menu-symbol ci-menu-search-icon" aria-hidden="true"/><span>Поиск</span></a><a href="/saved" onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">☆</span><span>Избранное</span></a></div>
         <nav className="ci-menu-groups" aria-label="Все разделы сайта">
           {navigationGroups.map(g=><details className="ci-menu-group" name="ci-menu-group" key={g.id} data-tone={g.tone}>
-            <summary><span><strong>{g.title}</strong><small>{g.description}</small></span><span className="ci-menu-chevron" aria-hidden="true">⌄</span></summary>
+            <summary><span className="ci-menu-symbol ci-menu-group-icon" aria-hidden="true">{groupIcon(g.title)}</span><span className="ci-menu-group-copy"><strong>{g.title}</strong><small>{g.description}</small></span><span className="ci-menu-chevron" aria-hidden="true">⌄</span></summary>
             <div className="ci-menu-links">{g.id==="materials"&&<><a href="/bible" onClick={()=>close()}>Библия<span aria-hidden="true">→</span></a><a href="/academy" onClick={()=>close()}>Школа единения со Христом<span aria-hidden="true">→</span></a></>}{g.id==="community"&&<><a href="/activities" onClick={()=>close()}>Игровая зона<span aria-hidden="true">→</span></a><a href="/activities?view=creative" onClick={()=>close()}>Творческая мастерская<span aria-hidden="true">→</span></a></>}{g.id==="contact"&&<a href={SUPPORT_URL} onClick={()=>close()}>Техподдержка<span aria-hidden="true">→</span></a>}{g.links.map(l=><a key={l.href} href={l.href} onClick={()=>close()}>{l.title}<span aria-hidden="true">→</span></a>)}</div>
           </details>)}
         </nav>
@@ -94,6 +97,54 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
           <a className="btn btn--accent" href="https://t.me/daniilbielikov" onClick={()=>close()}>Написать мне</a>
         </div>
       </div>
+      <style>{`
+        #burger-panel { overscroll-behavior: contain; scrollbar-width: thin; }
+        #burger-panel.is-open { animation: ci-menu-arrive .32s cubic-bezier(.2,.8,.2,1) both; }
+        .burger__back { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: ci-menu-fade .22s ease both; }
+        #burger-panel .burger__welcome { position:relative; isolation:isolate; overflow:hidden; min-height:100px; gap:12px; padding:12px; border-radius:24px; box-shadow:inset 0 1px 0 rgba(255,255,255,.25); }
+        #burger-panel .burger__welcome::before { content:""; position:absolute; z-index:-1; inset:0; pointer-events:none; background:radial-gradient(ellipse at 10% 35%,rgba(255,255,255,.36),transparent 56%),radial-gradient(ellipse at 100% 100%,rgba(155,132,203,.14),transparent 60%); }
+        #burger-panel .ci-menu-portrait { flex:0 0 88px; width:88px; height:88px; display:grid; place-items:center; position:relative; background:radial-gradient(circle,rgba(255,255,255,.6),transparent 70%); border-radius:50%; }
+        #burger-panel .ci-menu-portrait img { width:88px; height:88px; object-fit:contain; filter:drop-shadow(0 5px 5px rgba(63,41,61,.15)); animation:ci-menu-wave .58s cubic-bezier(.2,.8,.2,1) both; }
+        #burger-panel .burger__welcome strong { line-height:1.13; font-size:clamp(1.05rem,3.8vw,1.35rem); }
+        #burger-panel .burger__welcome .textlink { text-underline-offset:4px; }
+        #burger-panel .ci-menu-ask { gap:8px; border-radius:18px; box-shadow:0 5px 12px rgba(35,25,45,.12); font-weight:700; }
+        #burger-panel .ci-menu-spark { font-size:1.2em; color:inherit; }
+        #burger-panel .ci-menu-searchbox { position:relative; }
+        #burger-panel .ci-menu-searchbox::after { content:""; width:12px; height:12px; border:2px solid currentColor; border-radius:50%; position:absolute; left:15px; bottom:17px; opacity:.65; pointer-events:none; box-shadow:none; }
+        #burger-panel .ci-menu-searchbox::before { content:""; width:7px; height:2px; background:currentColor; position:absolute; left:26px; bottom:14px; transform:rotate(45deg); opacity:.65; pointer-events:none; z-index:1; }
+        #burger-panel .ci-menu-searchbox input:focus { outline:2px solid var(--accent,var(--ink)); outline-offset:2px; }
+        #burger-panel .ci-menu-destinations { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+        #burger-panel .ci-menu-destinations a { display:flex; align-items:center; justify-content:flex-start; gap:8px; min-width:0; min-height:50px; padding:8px 10px; text-align:left; font-size:.9rem; line-height:1.2; border-radius:16px; }
+        #burger-panel .ci-menu-destinations a > span:last-child { min-width:0; overflow-wrap:anywhere; }
+        #burger-panel .ci-menu-symbol { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; border-radius:11px; color:inherit; background:color-mix(in srgb,currentColor 8%,transparent); font-size:20px; font-weight:500; line-height:1; }
+        #burger-panel .ci-menu-search-icon { position:relative; }
+        #burger-panel .ci-menu-search-icon::before { content:""; width:10px; height:10px; border:1.8px solid currentColor; border-radius:50%; }
+        #burger-panel .ci-menu-search-icon::after { content:""; position:absolute; width:6px; height:1.8px; background:currentColor; transform:rotate(45deg); top:20px; left:19px; }
+        #burger-panel .ci-menu-group { border-radius:20px; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.16); transition:box-shadow .2s ease, transform .2s ease; }
+        #burger-panel .ci-menu-group summary { display:flex; align-items:center; justify-content:flex-start; gap:11px; padding:12px; }
+        #burger-panel .ci-menu-group-icon { flex-basis:40px; width:40px; height:40px; border-radius:14px; font-size:23px; }
+        #burger-panel .ci-menu-group-copy { flex:1; min-width:0; }
+        #burger-panel .ci-menu-group-copy strong { font-size:1.02rem; line-height:1.24; }
+        #burger-panel .ci-menu-group-copy small { line-height:1.35; font-size:.82rem; }
+        #burger-panel .ci-menu-chevron { flex:0 0 auto; transition:transform .24s ease; }
+        #burger-panel .ci-menu-group[open] .ci-menu-chevron { transform:rotate(180deg); }
+        #burger-panel .ci-menu-group[open] .ci-menu-links { animation:ci-menu-arrive .25s ease both; }
+        #burger-panel.is-open .ci-menu-destinations a { animation:ci-menu-arrive .28s ease both; }
+        #burger-panel.is-open .ci-menu-destinations a:nth-child(2n) { animation-delay:25ms; }
+        #burger-panel.is-open .ci-menu-group { animation:ci-menu-arrive .34s ease both; }
+        #burger-panel.is-open .ci-menu-group:nth-child(2) { animation-delay:35ms; }
+        #burger-panel.is-open .ci-menu-group:nth-child(3) { animation-delay:70ms; }
+        #burger-panel.is-open .ci-menu-group:nth-child(n+4) { animation-delay:105ms; }
+        #burger-panel :is(a,button,summary) { -webkit-tap-highlight-color:transparent; transition:transform .16s ease,box-shadow .18s ease; }
+        #burger-panel :is(.ci-menu-destinations a,.ci-menu-ask,.ci-menu-group summary):active { transform:scale(.975); }
+        #burger-panel :is(a,button,summary):focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+        @media(hover:hover) { #burger-panel .ci-menu-destinations a:hover,#burger-panel .ci-menu-ask:hover { transform:translateY(-2px); box-shadow:0 6px 14px rgba(35,25,45,.12); } #burger-panel .ci-menu-group:hover { box-shadow:0 5px 15px rgba(35,25,45,.1); } }
+        @keyframes ci-menu-arrive { from { opacity:0; transform:translateY(8px); } to {opacity:1;transform:translateY(0);} }
+        @keyframes ci-menu-fade { from {opacity:0;} to {opacity:1;} }
+        @keyframes ci-menu-wave { from {opacity:.65;transform:translateY(9px) rotate(-5deg);} to {opacity:1;transform:translateY(0) rotate(0);} }
+        @media(prefers-reduced-motion:reduce) { #burger-panel,#burger-panel *, .burger__back { animation:none !important; transition:none !important; transform:none !important; } }
+        html[data-motion=off] #burger-panel,html[data-motion=off] #burger-panel *,html[data-motion=off] .burger__back {animation:none !important;transition:none !important;}
+      `}</style>
     </div>
   )
 }
