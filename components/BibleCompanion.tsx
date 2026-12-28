@@ -70,9 +70,9 @@ const topicArt = [
   {image:"/img/daniil-celebrate.webp",tone:"family"},
   {image:"/img/daniil-role-teacher-still.webp",tone:"grace"},
   {image:"/img/daniil-role-prayer-still.webp",tone:"peace"},
-  {image:"/img/daniil-reading-still.webp",tone:"foundation"},
-  {image:"/img/daniil-role-prayer-still.webp",tone:"peace"},
-  {image:"/img/daniil-role-garden-still.webp",tone:"action"},
+  {image:"/img/daniil-discover-still.webp",tone:"foundation"},
+  {image:"/img/daniil-quiet-still.webp",tone:"peace"},
+  {image:"/img/daniil-bible-meadow.webp",tone:"action"},
 ] as const
 const related:Record<string,{title:string;place:Place}[]>={
   Основание:[{title:"Христос — основание",place:{book:46,chapter:3,verse:11}},{title:"Живые камни",place:{book:60,chapter:2,verse:5}}],
