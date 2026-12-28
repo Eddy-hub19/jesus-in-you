@@ -57,7 +57,10 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}
     }
-    const frame=requestAnimationFrame(()=>panel.current?.querySelector<HTMLElement>("a[href],summary")?.focus({preventScroll:true}))
+    const frame=requestAnimationFrame(()=>{
+      if(panel.current) panel.current.scrollTop=0
+      panel.current?.querySelector<HTMLElement>("a[href],summary")?.focus({preventScroll:true})
+    })
     addEventListener("keydown", k)
     document.documentElement.style.overflow = "hidden"
     return () => { cancelAnimationFrame(frame);removeEventListener("keydown", k); document.documentElement.style.overflow = previousOverflow }
