@@ -15,6 +15,7 @@ export default function DaniilToday(){
  const [day,setDay]=useState(""),[daily,setDaily]=useState<DailyState>(()=>cleanDaily(null,""))
  const [speaking,setSpeaking]=useState(false),[previewSpeaking,setPreviewSpeaking]=useState(false),[previewRevision,setPreviewRevision]=useState(0)
  const [response,setResponse]=useState<{id:ExpressionId;target:string;revision:number}|null>(null)
+ const [week,setWeek]=useState<Record<string,number>>({})
  const details=useRef<HTMLDetailsElement>(null)
  useEffect(()=>{
   function readPrefs(){try{setPrefs(cleanCompanion(JSON.parse(localStorage.getItem(COMPANION_KEY)||"null")))}catch{}}
@@ -34,6 +35,7 @@ export default function DaniilToday(){
  const answered=question.choices.includes(daily.answer||""),correct=daily.answer===question.answer
  const count=daily.completed.length+Number(correct)
  const recommendation=plan[1]
+ useEffect(()=>{if(!ready||!day)return;try{const raw=JSON.parse(localStorage.getItem(DAILY_KEY+"-week")||"{}");const entries=Object.entries(raw&&typeof raw==="object"?raw:{}).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&typeof value==="number"&&Number.isInteger(value)&&value>=0&&value<=3);const next=Object.fromEntries([...entries.filter(([date])=>date!==day),[day,count]].sort((a,b)=>String(b[0]).localeCompare(String(a[0]))).slice(0,7)) as Record<string,number>;setWeek(next);localStorage.setItem(DAILY_KEY+"-week",JSON.stringify(next))}catch{}},[ready,day,count])
  const prompt=count===3?"Здорово! Ты познакомился со всеми занятиями дня. Возвращайся, когда захочешь.":mood.greeting+" Сегодня предлагаю прочитать Слово, открыть интересный раздел и ответить на один вопрос."
  return <details ref={details} id="daniil-today" className={s.adventure+" "+s.today} open={open} onToggle={e=>setOpen(e.currentTarget.open)} data-no-sound>
   <summary className={s.adventureSummary}><span><strong>Сегодня с Даниилом</strong><small>{ready&&count===3?"Все занятия дня пройдены":ready&&count>0?count+" из 3 занятий":"Твой личный мини-маршрут"}</small></span><span className={s.adventureChevron} aria-hidden="true">⌄</span></summary>
@@ -52,6 +54,7 @@ export default function DaniilToday(){
       {answered&&<div className={s.quizReaction}><LivingDaniil fallback={mascotPose(expressionFor(expressionForAnswer(correct)).image)} waveOnView={false} gesture={response?.target==="quiz"&&response.id===expressionForAnswer(correct)?response.id:undefined} gestureKey={response?.revision}/><p role="status">{correct?"Верно! "+question.detail+" ("+question.ref+")":"Не беда, попробуй ещё раз. Подсказка: "+question.ref+"."}</p></div>}
       <a href={dailyQuestionLinks[questionIndex]}>Открыть главу Писания →</a>
     </section>
+    <section className={s.todayQuiz} aria-label="Моя неделя"><h3>Моя неделя</h3><div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gap:4}}>{Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const n=week[date]||0;return <div key={date} style={{textAlign:"center",display:"grid",gap:4,fontSize:".7rem"}}><span>{d.toLocaleDateString("ru",{weekday:"short"})}</span><div aria-label={date+": "+n+" из 3"} style={{height:32,border:"1px solid var(--line)",borderRadius:8,background:"var(--bg)",display:"flex",alignItems:"end",overflow:"hidden"}}><span style={{width:"100%",height:(n/3*100)+"%",background:"var(--accent)"}}/></div><span>{n}/3</span></div>})}</div><small>Твои отметки за последние семь дней. Без соревнования и оценок.</small></section>
     <details className={s.settings}><summary>Настроить моего Даниила</summary>
      <p>Характер общения</p><div className={s.todayMoods}>{companionMoods.map(m=><button key={m.id} type="button" className={s.guideChip} aria-pressed={prefs.mood===m.id} onClick={()=>{setPreviewSpeaking(false);setPreviewRevision(n=>n+1);savePrefs({...prefs,mood:m.id})}}><strong>{m.label}</strong><small>{m.description}</small></button>)}</div>
      <div className={s.moodPreview} aria-label="Предпросмотр характера Даниила">
