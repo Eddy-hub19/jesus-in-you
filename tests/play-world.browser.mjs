@@ -102,7 +102,7 @@ try{
   await map.getByRole("button",{name:"Учению апостолов, общению и молитве",exact:true}).click()
   assert.equal(await routeProgress.getAttribute("value"),"1")
   const journal=map.getByRole("progressbar",{name:"Общий прогресс путешествий"})
-  assert.equal(await journal.getAttribute("max"),"24")
+  assert.equal(await journal.getAttribute("max"),"30")
   assert.equal(await journal.getAttribute("value"),"2")
   await map.getByRole("button",{name:/Путь доверия/}).click()
   await map.getByRole("heading",{name:"Ной строит ковчег",exact:true}).waitFor()
@@ -147,6 +147,13 @@ try{
   await map.getByRole("heading",{name:"Филипп и путешественник",exact:true}).waitFor()
   await map.getByRole("button",{name:"Об Иисусе",exact:true}).click()
   assert.equal(await journal.getAttribute("value"),"10")
+  for(const name of [/Путь мудрости/,/Уроки Учителя/]){
+   await map.getByRole("button",{name}).click()
+   assert.equal(await routeProgress.getAttribute("max"),"3")
+   assert.equal(await routeProgress.getAttribute("value"),"0")
+   assert.equal(await journal.getAttribute("value"),"10")
+   await layout(page,map)
+  }
   await layout(page,map)
   await map.getByText("Карта библейских приключений",{exact:true}).click()
   await companion.getByRole("button",{name:/Играть вместе/}).click()
