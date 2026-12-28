@@ -61,7 +61,10 @@ const readings = [
     thought:"Мы можем приносить Богу свои заботы. Выбери одну и помолись о ней в своём темпе."},
   {title:"Новое творение",book:47,chapter:5,verse:17,from:17,to:21,question:"Кем становится человек во Христе?",options:["Новым творением","Своим собственным спасителем","Безгрешным по своим заслугам"],answer:0,hint:"Прочитай стих 17 и обрати внимание на выражение «во Христе».",thought:"Что означает для тебя новая жизнь во Христе?"},
   {title:"Молитва",book:40,chapter:6,verse:9,from:9,to:13,question:"Как Иисус учит обращаться к Богу?",options:["Как к далёкому судье","Как к Отцу","Как к безличной силе"],answer:1,hint:"Обрати внимание на начало молитвы в стихе 9.",thought:"Поблагодари Отца за возможность обращаться к Нему."},
-  {title:"Плод Духа",book:48,chapter:5,verse:22,from:22,to:23,question:"Что Павел называет плодом Духа?",options:["Славу перед людьми","Самодостаточность","Любовь, радость и мир"],answer:2,hint:"Прочитай первые три качества в стихе 22.",thought:"О каком качестве ты хотел бы молиться сегодня?"}
+  {title:"Плод Духа",book:48,chapter:5,verse:22,from:22,to:23,question:"Что Павел называет плодом Духа?",options:["Славу перед людьми","Самодостаточность","Любовь, радость и мир"],answer:2,hint:"Прочитай первые три качества в стихе 22.",thought:"О каком качестве ты хотел бы молиться сегодня?"},
+  {title:"Единство",book:43,chapter:17,verse:21,from:20,to:23,question:"О чём Иисус молится для верующих?",options:["О превосходстве друг над другом","О единстве","Об отсутствии трудностей"],answer:1,hint:"Обрати внимание на выражение «да будут все едино».",thought:"Как можно сегодня сохранить единство с братьями и сёстрами?"},
+  {title:"Надежда",book:60,chapter:1,verse:3,from:3,to:5,question:"Через какое событие Бог возродил нас к живой надежде?",options:["Воскресение Иисуса Христа","Наши успехи","Земное богатство"],answer:0,hint:"Прочитай конец стиха 3.",thought:"Как воскресение Христа меняет взгляд на будущее?"},
+  {title:"Служение",book:41,chapter:10,verse:45,from:42,to:45,question:"Для чего пришёл Сын Человеческий?",options:["Чтобы Ему служили","Чтобы искать почести","Чтобы послужить и отдать жизнь"],answer:2,hint:"Прочитай стих 45 полностью.",thought:"Какой простой поступок служения возможен сегодня?"}
 ]
 const topicArt = [
   {image:"/img/daniil-reading-still.webp",tone:"foundation"},
@@ -73,6 +76,9 @@ const topicArt = [
   {image:"/img/daniil-discover-still.webp",tone:"foundation"},
   {image:"/img/daniil-quiet-still.webp",tone:"peace"},
   {image:"/img/daniil-bible-meadow.webp",tone:"action"},
+  {image:"/img/daniil-support-heart-still.webp",tone:"love"},
+  {image:"/img/daniil-celebrate.webp",tone:"peace"},
+  {image:"/img/daniil-role-teacher-still.webp",tone:"action"},
 ] as const
 const related:Record<string,{title:string;place:Place}[]>={
   Основание:[{title:"Христос — основание",place:{book:46,chapter:3,verse:11}},{title:"Живые камни",place:{book:60,chapter:2,verse:5}}],
@@ -83,7 +89,10 @@ const related:Record<string,{title:string;place:Place}[]>={
   Мир:[{title:"Мир Христа",place:{book:43,chapter:14,verse:27}}],
   "Новое творение":[{title:"Новая жизнь",place:{book:45,chapter:6,verse:4}}],
   Молитва:[{title:"Молитва с благодарением",place:{book:50,chapter:4,verse:6}}],
-  "Плод Духа":[{title:"Пребывать во Христе",place:{book:43,chapter:15,verse:5}}]
+  "Плод Духа":[{title:"Пребывать во Христе",place:{book:43,chapter:15,verse:5}}],
+  Единство:[{title:"Единство Духа",place:{book:49,chapter:4,verse:3}}],
+  Надежда:[{title:"Бог надежды",place:{book:45,chapter:15,verse:13}}],
+  Служение:[{title:"Пример Христа",place:{book:43,chapter:13,verse:15}}]
 }
 const progressKey="ci-bible-companion-progress-v1"
 const label = (v:Place)=>BOOKS[v.book-1]+" "+v.chapter+":"+v.verse
