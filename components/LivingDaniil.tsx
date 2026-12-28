@@ -28,6 +28,8 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const [motion,setMotion]=useState<{id:ExpressionId;sequence:number}|null>(null),[loaded,setLoaded]=useState(false)
  const [greetingIndex,setGreetingIndex]=useState(0)
  const greeting=greetings[greetingIndex]
+ const [chosen,setChosen]=useState<ExpressionId|null>(null)
+ const [feedback,setFeedback]=useState("")
  const seen=useRef<string|null>(null),timer=useRef<number|undefined>(undefined),sequence=useRef(0)
  const stop=useCallback(()=>{if(timer.current!==undefined)window.clearTimeout(timer.current);timer.current=undefined;setMotion(null);setLoaded(false)},[])
  useEffect(()=>{
@@ -53,8 +55,10 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   const e=expressionFor(id)
   timer.current=window.setTimeout(stop,e.asset||roleGesture===id?6500:e.duration)
  },[permitted,speaking,stop,roleGesture])
+ const choose=(id:ExpressionId,label:string)=>{setChosen(id);setFeedback(label);play(id)}
  const desired=gesture||roleGesture||(waveOnView?"hello":null)
- const portrait=rolePortrait&&desired===roleGesture?`/img/daniil-role-${rolePortrait}-still.webp`:desired==="read"?"/img/daniil-reading-still.webp":desired==="discover"?(journeyPortrait?"/img/daniil-map-still.webp":"/img/daniil-discover-still.webp"):desired==="think"?"/img/daniil-thinking-still.webp":desired==="encourage"?(useSupport?"/img/daniil-support-heart-still.webp":"/img/daniil-encourage-still.webp"):desired==="quiet"?"/img/daniil-quiet-still.webp":fallback
+ const pose=interactive&&chosen?chosen:desired
+ const portrait=rolePortrait&&pose===roleGesture?`/img/daniil-role-${rolePortrait}-still.webp`:pose==="read"?"/img/daniil-reading-still.webp":pose==="discover"?(journeyPortrait?"/img/daniil-map-still.webp":"/img/daniil-discover-still.webp"):pose==="think"?"/img/daniil-thinking-still.webp":pose==="encourage"?(useSupport?"/img/daniil-support-heart-still.webp":"/img/daniil-encourage-still.webp"):pose==="quiet"?"/img/daniil-quiet-still.webp":fallback
  const token=desired?desired+":"+(rolePortrait||"classic")+":"+gestureKey:null
  useEffect(()=>{
   if(!permitted||speaking){stop();return}
@@ -68,10 +72,11 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   if(timer.current!==undefined)window.clearTimeout(timer.current)
   setLoaded(true);timer.current=window.setTimeout(stop,data.duration)
  }
- return <div ref={element} className={s.livingPortrait+" "+className} data-living={!!(loaded&&data?.asset)} data-interactive={interactive&&enabled} data-speaking={speaking&&permitted} data-reaction={active?.id||undefined}>
+ return <div ref={element} className={s.livingPortrait+" "+className} data-living={!!(loaded&&data?.asset)} data-interactive={interactive} data-speaking={speaking&&permitted} data-reaction={active?.id||undefined}>
   <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={portrait} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
   {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={stop} draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
-  {interactive&&enabled&&<button type="button" className={s.waveButton} onClick={()=>{play(greeting.id);setGreetingIndex(i=>(i+1)%greetings.length)}} disabled={!permitted||!!active||speaking} aria-label={greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%greetings.length)}} disabled={!!active||speaking} aria-label={greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&<span role="status" aria-live="polite" style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedback}</span>}
  </div>
 }
