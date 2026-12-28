@@ -86,15 +86,15 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  },[permitted,speaking,desired,token,play,stop])
  useEffect(()=>()=>{if(timer.current!==undefined)window.clearTimeout(timer.current)},[])
  const onLoad=()=>{
-  if(!active||!data||active.sequence!==sequence.current)return
+  if(!active||!data||loaded||active.sequence!==sequence.current)return
   if(timer.current!==undefined)window.clearTimeout(timer.current)
   setLoaded(true);timer.current=window.setTimeout(stop,data.duration)
  }
  return <div ref={element} className={s.livingPortrait+" "+className} data-living={!!(loaded&&data?.asset)} data-interactive={interactive} data-speaking={speaking&&permitted} data-reaction={active?.id||undefined}>
   <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={portrait} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
-  {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={()=>{if(active.sequence===sequence.current)stop()}} decoding="async" draggable={false}/>}
+  {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={()=>{if(active.sequence===sequence.current)stop()}} decoding="async" fetchPriority="low" draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
-  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%greetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} disabled={!!active||speaking} aria-label={greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%greetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
   {interactive&&<span role="status" aria-live="polite" style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedback}</span>}
  </div>
 }
