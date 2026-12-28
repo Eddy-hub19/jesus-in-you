@@ -35,6 +35,7 @@ export default function DaniilPlay({progress,onPlay}:{progress:Progress;onPlay:(
   <HeroChallenge/>
   <BibleAdventureMap/>
   <MercyAdventure/>
+ <ChronologyChallenge/>
   <small>{problem?"Не удалось прочитать или сохранить настройки в браузере.":"Выбранный формат и отметки игр учитываются только на этом устройстве. Все игры остаются доступны."}</small>
  </section>
 }
@@ -160,4 +161,22 @@ function BibleAdventureMap(){
    <small>{saved?"Отметки сохраняются только на этом устройстве.":"Не удалось сохранить отметки: они доступны до перезагрузки."} Миссии помогают изучать Писание, а не оценивают твою веру.</small>
   </div>}
  </details>
+}
+
+// Bible story ordering: three short rounds, with feedback and references.
+const timelineRounds=[
+ {title:"От призвания к обетованию",ref:"Бытие 12:1–4; 15:1–6; 21:1–3",events:["Бог призвал Аврама выйти из его земли","Бог обещал Авраму наследника","У Авраама и Сарры родился Исаак"],order:[2,0,1]},
+ {title:"Путь Моисея",ref:"Исход 3:1–12; 12:21–42; 14:21–31",events:["Бог призвал Моисея у горящего куста","Израиль вышел из Египта","Народ прошёл через море"],order:[1,2,0]},
+ {title:"Евангельская история",ref:"Луки 2:1–20; 3:21–22; 24:1–12",events:["Рождение Иисуса в Вифлееме","Крещение Иисуса","Женщины нашли гроб пустым"],order:[2,1,0]}
+] as const
+function ChronologyChallenge(){
+ const [round,setRound]=useState(0),[picked,setPicked]=useState<number[]>([]),[checked,setChecked]=useState(false),[revision,setRevision]=useState(0)
+ const finished=round===timelineRounds.length,item=timelineRounds[Math.min(round,timelineRounds.length-1)],correct=checked&&picked.every((value,index)=>value===index)
+ const message=finished?"Ты собрал все три истории! Открой указанные отрывки, чтобы прочитать их целиком.":correct?"Верно! События в правильном порядке.":checked?"Попробуй ещё раз: загляни в Писание и переставь события.":"Выбирай события по порядку — от первого к последнему."
+ function reset(){setPicked([]);setChecked(false);setRevision(n=>n+1)}
+ return <details style={{borderRadius:"28px 14px 28px 14px",border:"1px solid var(--line)",padding:"clamp(12px,3vw,20px)",background:"linear-gradient(130deg,color-mix(in srgb,var(--card),#87b6bd 16%),var(--card))"}}><summary style={{cursor:"pointer",fontWeight:700}}>Машина времени · собери историю</summary><div style={{display:"grid",gap:12,marginTop:16}}>
+ <div className={s.scene}><LivingDaniil fallback={mascotPose(correct||finished?6:checked?3:1)} gesture={correct||finished?"celebrate":checked?"encourage":"discover"} gestureKey={round+":"+revision+":"+checked} waveOnView={false}/><div aria-live="polite"><h3>{finished?"Путешествие завершено":item.title}</h3><p>{message}</p></div></div>
+ <progress value={round} max={timelineRounds.length} aria-label="Прогресс машины времени" style={{width:"100%",accentColor:"var(--accent-ink)"}}/>
+ {!finished&&<><small>{item.ref}</small><ol style={{display:"grid",gap:6,paddingInlineStart:24}}>{picked.map(value=><li key={value}>{item.events[value]}</li>)}</ol><div className={s.styles} role="group" aria-label="События для упорядочивания">{item.order.map(value=><button type="button" key={value} disabled={picked.includes(value)||checked} onClick={()=>setPicked(old=>[...old,value])}>{item.events[value]}</button>)}</div><div style={{display:"flex",flexWrap:"wrap",gap:8}}><button type="button" className={s.primary} disabled={picked.length!==3||checked} onClick={()=>setChecked(true)}>Проверить порядок</button><button type="button" className={s.primary} disabled={!picked.length} onClick={reset}>Начать этот раунд заново</button>{correct&&<button type="button" className={s.primary} onClick={()=>{setRound(n=>n+1);reset()}}>Следующая история →</button>}</div></>}
+ {finished&&<button type="button" className={s.primary} onClick={()=>{setRound(0);reset()}}>Сыграть снова</button>}</div></details>
 }
