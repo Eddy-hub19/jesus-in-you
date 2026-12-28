@@ -20,7 +20,7 @@ export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{m
   media.addEventListener("change",update);update()
   return()=>{observer.disconnect();media.removeEventListener("change",update)}
  },[])
- const [reaction,setReaction]=useState<"think"|"encourage"|"read"|null>(null)
+ const [reaction,setReaction]=useState<"think"|"encourage"|"read"|"discover"|"quiet"|null>(null)
  const pathname=usePathname()
  const [tour,setTour]=useState(false),[tourStep,setTourStep]=useState(0)
  const stops=[{title:"Библия",text:"Начни с Писания: выбери книгу, прочитай главу и открой мастерскую исследования.",href:"/bible"},{title:"Библейские приключения",text:"Проверь, как ты понял повествование, и возвращайся к указанным отрывкам.",href:"/activities"},{title:"О служении",text:"Познакомься с историей и служением — это свидетельство, а не замена личному познанию Христа.",href:"/about"},{title:"Оформление",text:"В верхней части сайта можно настроить тему или включить тихий режим для чтения.",href:"/"}]
@@ -29,7 +29,7 @@ export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{m
  const title=useRef<HTMLHeadingElement>(null)
  const id=history.at(-1)||"start",scene=dialogueScene(id),step=history.length-1
  const style=companionMood({mood}),portrait=step===0?style.previewImage:scene.image,text=step===0?style.greeting+" "+scene.text:scene.text
- const replies={think:"Давай без спешки. Выбери один вопрос, который сейчас важен, и открой подходящий раздел.",encourage:"Не нужно проходить всё сразу. Ты можешь сделать один маленький шаг и вернуться позже.",read:"Открой Писание и прочитай отрывок в контексте. Мультяшный помощник — только указатель."}
+ const replies={discover:pathname?.startsWith("/bible")?"Найди один стих, сравни его с ближайшим контекстом и запиши вопрос для дальнейшего исследования.":"Выбери одно направление: чтение, молитва или знакомство с жизнью служения.",quiet:"Можно остановиться. Открой Писание, прочитай небольшой отрывок и оставь себе время для молитвы.",think:"Давай без спешки. Выбери один вопрос, который сейчас важен, и открой подходящий раздел.",encourage:"Не нужно проходить всё сразу. Ты можешь сделать один маленький шаг и вернуться позже.",read:"Открой Писание и прочитай отрывок в контексте. Мультяшный помощник — только указатель."}
  const activeText=tour?currentTour.text:reaction?replies[reaction]:text
  useEffect(()=>{setReaction(null);setSpeaking(false);title.current?.focus({preventScroll:true})},[id])
  return <section className={s.dialogue} aria-labelledby="daniil-dialogue-title">
@@ -45,7 +45,8 @@ export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{m
   {step>0&&<div className={s.dialogueChoiceBubble}>Ты: {dialogueScene(history[history.length-2]).choices?.find(c=>c.next===id)?.label}</div>}
   {scene.choices&&<div className={s.dialogueOptions}>{scene.choices.map(c=><button type="button" key={c.next} onClick={()=>setHistory(old=>dialogueChoose(old,c.next))}>{c.label}<span aria-hidden="true">→</span></button>)}</div>}
   {scene.link&&<div className={s.dialogueOptions}><a className={s.inviteLink} href={scene.link.href} onClick={onNavigate}>{scene.link.label} →</a>{scene.extra&&<a className={s.guideChip} href={scene.extra.href} onClick={onNavigate}>{scene.extra.label} →</a>}</div>}
-  <div className={s.dialogueToolbar} aria-label="Реакции помощника">{([['think','Хочу подумать'],['encourage','Нужна поддержка'],['read','К Писанию']] as const).map(([key,label])=><button type="button" className={s.guideChip} key={key} aria-pressed={reaction===key} disabled={speaking} onClick={()=>{setReaction(old=>old===key?null:key);setReplay(n=>n+1)}}>{label}</button>)}</div>
+  <div className={s.dialogueToolbar} aria-label="Реакции помощника">{([['think','Хочу подумать'],['encourage','Нужна поддержка'],['read','К Писанию'],['discover','Хочу исследовать'],['quiet','Нужна тишина']] as const).map(([key,label])=><button type="button" className={s.guideChip} key={key} aria-pressed={reaction===key} disabled={speaking} onClick={()=>{setReaction(old=>old===key?null:key);setReplay(n=>n+1)}}>{label}</button>)}</div>
+  {reaction&&<div className={s.dialogueOptions}><a className={s.inviteLink} href={reaction==="quiet"?"/bible":reaction==="discover"?"/bible":reaction==="encourage"?"/prayer":"/bible"} onClick={onNavigate}>{reaction==="encourage"?"Перейти к молитве":"Открыть Библию"} →</a><button type="button" onClick={()=>setReaction(null)}>Вернуться к разговору</button></div>}
   </>}
   <GuideVoice text={(tour?currentTour.title:scene.title)+" "+activeText} styleMood={mood} onSpeakingChange={setSpeaking}/>
   <div className={s.dialogueToolbar}>{step>0?<button type="button" className={s.guideChip} onClick={()=>setHistory(old=>old.slice(0,-1))}>← Назад к выбору</button>:<button type="button" className={s.guideChip} onClick={onSuggestion}>Предложи занятие сам ✧</button>}</div>
