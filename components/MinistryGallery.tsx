@@ -9,12 +9,23 @@ const words = {
   it: ["Galleria del ministero", "Chiudi galleria", "Ingrandisci", "Riduci", "Foto precedente", "Foto successiva", "Scarica foto", "Scegli foto"],
   en: ["Ministry gallery", "Close gallery", "Zoom in", "Zoom out", "Previous photo", "Next photo", "Download photo", "Choose photo"],
 }
+const cinema = {
+  ru: { play: "▶ Автопоказ", pause: "Ⅱ Пауза", speed: "Темп", progress: "Прогресс альбома", slide: "Слайдшоу галереи", grid: "▦ Сетка", slideshow: "▣ Слайдшоу", seconds: "сек" },
+  uk: { play: "▶ Автопоказ", pause: "Ⅱ Пауза", speed: "Темп", progress: "Прогрес альбому", slide: "Слайдшоу галереї", grid: "▦ Сітка", slideshow: "▣ Слайдшоу", seconds: "с" },
+  it: { play: "▶ Riproduci", pause: "Ⅱ Pausa", speed: "Velocità", progress: "Avanzamento album", slide: "Presentazione fotografica", grid: "▦ Griglia", slideshow: "▣ Presentazione", seconds: "s" },
+  en: { play: "▶ Autoplay", pause: "Ⅱ Pause", speed: "Speed", progress: "Album progress", slide: "Gallery slideshow", grid: "▦ Grid", slideshow: "▣ Slideshow", seconds: "s" },
+}
+
 export default function MinistryGallery({ photos, lang = "ru", presentation = false }: { photos: { src: string; alt: string; download?: string }[]; lang?: keyof typeof words; presentation?: boolean }) {
   const t = words[lang]
+  const c = cinema[lang]
   const [zoom, setZoom] = useState(false)
   const [index, setIndex] = useState<number | null>(null)
   const [mode, setMode] = useState<"grid" | "slide">("grid")
   const [slide, setSlide] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [tempo, setTempo] = useState(5)
+  const presentationRef = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
   const touch = useRef<{ x: number; y: number } | null>(null)
@@ -30,7 +41,28 @@ export default function MinistryGallery({ photos, lang = "ru", presentation = fa
     if (index === null && el.open) el.close()
   }, [index])
 
-  const select = (i: number) => { setZoom(false); setIndex(i) }
+  useEffect(() => {
+    if (!playing || mode !== "slide" || index !== null || count < 2) return
+    const timer = window.setTimeout(() => setSlide(i => (i + 1) % count), tempo * 1000)
+    return () => window.clearTimeout(timer)
+  }, [playing, mode, index, count, tempo, slide])
+
+  useEffect(() => {
+    if (!playing) return
+    const stopWhenHidden = () => { if (document.hidden) setPlaying(false) }
+    document.addEventListener("visibilitychange", stopWhenHidden)
+    const el = presentationRef.current
+    const observer = el && typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(entries => {
+          if (entries.some(entry => !entry.isIntersecting)) setPlaying(false)
+        }, { threshold: 0.05 }) : null
+    if (el) observer?.observe(el)
+    return () => { document.removeEventListener("visibilitychange", stopWhenHidden); observer?.disconnect() }
+  }, [playing])
+
+  const advanceSlide = (direction: number) => { setPlaying(false); setSlide(i => (i + direction + count) % count) }
+  const chooseSlide = (i: number) => { setPlaying(false); setSlide(i) }
+  const select = (i: number) => { setPlaying(false); setZoom(false); setIndex(i) }
   const step = (direction: number) => { setZoom(false); setIndex(i => i === null || !count ? i : (i + direction + count) % count) }
   const close = () => { setZoom(false); setIndex(null) }
   const current = index !== null ? photos[index] : null
@@ -38,14 +70,14 @@ export default function MinistryGallery({ photos, lang = "ru", presentation = fa
 
   return <>
     {presentation && count > 1 && <div className={styles.modeSwitch} aria-label="Вид галереи">
-      <button type="button" aria-pressed={mode === "grid"} onClick={() => setMode("grid")}>▦ Сетка</button>
-      <button type="button" aria-pressed={mode === "slide"} onClick={() => setMode("slide")}>▣ Слайдшоу</button>
+      <button type="button" aria-pressed={mode === "grid"} onClick={() => { setPlaying(false); setMode("grid") }}>{c.grid}</button>
+      <button type="button" aria-pressed={mode === "slide"} onClick={() => setMode("slide")}>{c.slideshow}</button>
     </div>}
-    {presentation && mode === "slide" && count > 1 ? <div className={styles.presentation} tabIndex={0}
-      aria-label="Слайдшоу галереи"
+    {presentation && mode === "slide" && count > 1 ? <div ref={presentationRef} className={styles.presentation} tabIndex={0}
+      aria-label={c.slide}
       onKeyDown={e => {
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-          e.preventDefault(); setSlide(i => (i + (e.key === "ArrowRight" ? 1 : -1) + count) % count)
+          e.preventDefault(); advanceSlide(e.key === "ArrowRight" ? 1 : -1)
         }
       }}
       onTouchStart={e => { const t = e.touches[0]; slideTouch.current = { x: t.clientX, y: t.clientY } }}
@@ -53,7 +85,7 @@ export default function MinistryGallery({ photos, lang = "ru", presentation = fa
         const start = slideTouch.current, t = e.changedTouches[0]; slideTouch.current = null
         if (!start || !t) return
         const dx = t.clientX - start.x, dy = t.clientY - start.y
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) setSlide(i => (i + (dx < 0 ? 1 : -1) + count) % count)
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) advanceSlide(dx < 0 ? 1 : -1)
       }}
       onTouchCancel={() => { slideTouch.current = null }}>
       <button type="button" className={styles.slideImage} aria-label={photos[slide].alt}
@@ -75,7 +107,7 @@ export default function MinistryGallery({ photos, lang = "ru", presentation = fa
           if (!drag?.moved) return
           const dx = e.clientX - drag.x
           skipClick.current = true
-          if (Math.abs(dx) > 40) setSlide(i => (i + (dx < 0 ? 1 : -1) + count) % count)
+          if (Math.abs(dx) > 40) advanceSlide(dx < 0 ? 1 : -1)
           if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
           setTimeout(() => { skipClick.current = false }, 0)
         }}
@@ -88,14 +120,21 @@ export default function MinistryGallery({ photos, lang = "ru", presentation = fa
         <img key={photos[slide].src} src={photos[slide].src} alt="" draggable={false} />
       </button>
       <div className={styles.slideControls}>
-        <div aria-live="polite"><strong>{photos[slide].alt}</strong><span> {slide + 1} / {count}</span></div>
+        <div aria-live={playing ? "off" : "polite"}><strong>{photos[slide].alt}</strong><span> {slide + 1} / {count}</span></div>
         <div className={styles.arrows}>
-          <button type="button" aria-label={t[4]} onClick={() => setSlide(i => (i - 1 + count) % count)}>←</button>
-          <button type="button" aria-label={t[5]} onClick={() => setSlide(i => (i + 1) % count)}>→</button>
+          <button type="button" aria-label={t[4]} onClick={() => advanceSlide(-1)}>←</button>
+          <button type="button" aria-label={t[5]} onClick={() => advanceSlide(1)}>→</button>
         </div>
       </div>
+      <div className={styles.cinemaControls}>
+        <button type="button" className={styles.autoPlay} aria-pressed={playing} onClick={() => setPlaying(v => !v)}>{playing ? c.pause : c.play}</button>
+        <label className={styles.tempo}>{c.speed}<select aria-label={c.speed} value={tempo} onChange={e => setTempo(Number(e.target.value))}>
+          {[3, 5, 8, 12].map(seconds => <option key={seconds} value={seconds}>{seconds} {c.seconds}</option>)}
+        </select></label>
+        <progress className={styles.albumProgress} aria-label={c.progress} value={slide + 1} max={count} />
+      </div>
       <div className={styles.thumbnails}>{photos.map((photo, i) => <button key={photo.src + i} type="button"
-        aria-label={photo.alt} aria-current={slide === i ? "true" : undefined} onClick={() => setSlide(i)}>
+        aria-label={photo.alt} aria-current={slide === i ? "true" : undefined} onClick={() => chooseSlide(i)}>
         <img src={photo.src} alt="" loading="lazy" /></button>)}</div>
     </div> : <div className={styles.mosaic} data-count={count}>
       {photos.map((photo, i) => <button key={photo.src + i} type="button" className={styles.tile}
