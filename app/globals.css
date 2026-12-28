@@ -1927,3 +1927,15 @@ html[data-motion=off] .burger__panel{animation:none!important}
 @supports(content-visibility:auto){main:has(>nav[aria-label="Разделы медиатеки"]) article[id^="media-"]:nth-of-type(n+4){content-visibility:auto;contain-intrinsic-size:auto 360px}}
 html[data-motion=off]{scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.ci-fx-stars i,.ci-living-light::before,.ci-light-sample::before,.ci-fx-sample,.ci-fx-sample-card{animation:none!important;transition:none!important}}
+
+/* Living design 120: consistent, keyboard-friendly study and play workspaces. */
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,input,summary){min-block-size:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,a,input,summary):focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) progress{inline-size:100%;max-inline-size:100%;accent-color:var(--accent-ink)}
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) button[aria-pressed="true"]{outline:2px solid var(--accent-ink);outline-offset:-3px}
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(p,small,li){overflow-wrap:anywhere}
+#daniil-play details:not([open])>summary{cursor:pointer}
+@media(min-width:1024px){.burger__panel{width:min(1280px,calc(100vw - 48px));max-height:calc(100dvh - 128px)}.burger__panel .ci-menu-groups{gap:16px}.ci-appearance[open]{width:min(100%,1280px)}}
+@media(max-width:480px){:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) input[type=search]{font-size:16px}.ci-appearance-panel .ci-studio-actions{gap:8px}.ci-appearance-panel .ci-studio-actions>button{max-width:100%;white-space:normal}}
+@media(prefers-reduced-motion:reduce){:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,summary){transition:none!important;animation:none!important}}
+html[data-motion=off] :is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,summary){transition:none!important;animation:none!important}
