@@ -58,7 +58,10 @@ const readings = [
     question:"Что Павел советует делать, когда нас тревожат заботы?",
     options:["Скрывать чувства","Надеяться только на себя","Обращаться к Богу в молитве с благодарением"],answer:2,
     hint:"Посмотри, с чем Павел связывает прошения в стихе 6.",
-    thought:"Мы можем приносить Богу свои заботы. Выбери одну и помолись о ней в своём темпе."}
+    thought:"Мы можем приносить Богу свои заботы. Выбери одну и помолись о ней в своём темпе."},
+  {title:"Новое творение",book:47,chapter:5,verse:17,from:17,to:21,question:"Кем становится человек во Христе?",options:["Новым творением","Своим собственным спасителем","Безгрешным по своим заслугам"],answer:0,hint:"Прочитай стих 17 и обрати внимание на выражение «во Христе».",thought:"Что означает для тебя новая жизнь во Христе?"},
+  {title:"Молитва",book:40,chapter:6,verse:9,from:9,to:13,question:"Как Иисус учит обращаться к Богу?",options:["Как к далёкому судье","Как к Отцу","Как к безличной силе"],answer:1,hint:"Обрати внимание на начало молитвы в стихе 9.",thought:"Поблагодари Отца за возможность обращаться к Нему."},
+  {title:"Плод Духа",book:48,chapter:5,verse:22,from:22,to:23,question:"Что Павел называет плодом Духа?",options:["Славу перед людьми","Самодостаточность","Любовь, радость и мир"],answer:2,hint:"Прочитай первые три качества в стихе 22.",thought:"О каком качестве ты хотел бы молиться сегодня?"}
 ]
 const topicArt = [
   {image:"/img/daniil-reading-still.webp",tone:"foundation"},
@@ -67,6 +70,9 @@ const topicArt = [
   {image:"/img/daniil-celebrate.webp",tone:"family"},
   {image:"/img/daniil-role-teacher-still.webp",tone:"grace"},
   {image:"/img/daniil-role-prayer-still.webp",tone:"peace"},
+  {image:"/img/daniil-reading-still.webp",tone:"foundation"},
+  {image:"/img/daniil-role-prayer-still.webp",tone:"peace"},
+  {image:"/img/daniil-role-garden-still.webp",tone:"action"},
 ] as const
 const related:Record<string,{title:string;place:Place}[]>={
   Основание:[{title:"Христос — основание",place:{book:46,chapter:3,verse:11}},{title:"Живые камни",place:{book:60,chapter:2,verse:5}}],
@@ -74,7 +80,10 @@ const related:Record<string,{title:string;place:Place}[]>={
   Поступки:[{title:"Дом на камне",place:{book:40,chapter:7,verse:24}}],
   Сыновство:[{title:"Дети Божьи",place:{book:43,chapter:1,verse:12}},{title:"Дух Сына",place:{book:48,chapter:4,verse:6}}],
   Благодать:[{title:"Дар оправдания",place:{book:45,chapter:3,verse:24}}],
-  Мир:[{title:"Мир Христа",place:{book:43,chapter:14,verse:27}}]
+  Мир:[{title:"Мир Христа",place:{book:43,chapter:14,verse:27}}],
+  "Новое творение":[{title:"Новая жизнь",place:{book:45,chapter:6,verse:4}}],
+  Молитва:[{title:"Молитва с благодарением",place:{book:50,chapter:4,verse:6}}],
+  "Плод Духа":[{title:"Пребывать во Христе",place:{book:43,chapter:15,verse:5}}]
 }
 const progressKey="ci-bible-companion-progress-v1"
 const label = (v:Place)=>BOOKS[v.book-1]+" "+v.chapter+":"+v.verse
@@ -122,6 +131,12 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
   function reveal(){requestAnimationFrame(()=>scene.current?.scrollIntoView({block:"start"}))}
   const [reflection,setReflection]=useState<number|null>(null)
   const prompts=["Что этот отрывок открывает о Боге?", "Как прочитанное связано с твоей жизнью сегодня?", "О чём ты хотел бы поговорить с Богом в молитве?"]
+  const [note,setNote]=useState("")
+  const [noteStatus,setNoteStatus]=useState("")
+  const [showNote,setShowNote]=useState(false)
+  const noteKey="ci-bible-note-v1:"+chosen.book+":"+chosen.chapter+":"+chosen.verse
+  useEffect(()=>{try{setNote(localStorage.getItem(noteKey)||"")}catch{}},[noteKey])
+  const saveNote=()=>{try{if(note.trim())localStorage.setItem(noteKey,note);else localStorage.removeItem(noteKey);setNoteStatus("Сохранено на этом устройстве.")}catch{setNoteStatus("Не удалось сохранить заметку.")}}
   const [context,setContext]=useState(false)
   const [showRelated,setShowRelated]=useState(false)
   const [ask,setAsk]=useState(false)
@@ -152,8 +167,12 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
       <button type="button" aria-expanded={ask} onClick={()=>{setReflection(null);setAsk(!ask);setAnswer(null);reveal()}}>{ask?"К чтению":"Вопрос Даниила"}</button>
       <button type="button" aria-pressed={reflection!==null} onClick={()=>{setAsk(false);setAnswer(null);setReflection(reflection===null?0:null);reveal()}}>{reflection===null?"Размышлять с Даниилом":"Завершить размышление"}</button>
       {topic&&related[topic.title]&&<button type="button" aria-expanded={showRelated} onClick={()=>setShowRelated(v=>!v)}>{showRelated?"Скрыть связи":"Связанные места Писания"}</button>}
+      <button type="button" aria-expanded={showNote} onClick={()=>setShowNote(v=>!v)}>Моя заметка</button>
+      <button type="button" disabled={index<=0} onClick={()=>{if(index>0)select(locationOf(verses[index-1]))}}>← Стих</button>
+      <button type="button" disabled={index<0||index>=verses.length-1} onClick={()=>{if(index>=0&&index<verses.length-1)select(locationOf(verses[index+1]))}}>Стих →</button>
       <button type="button" onClick={()=>select(locationOf(chosen),"verse")}>В главу ↓</button>
     </div>
+    {showNote&&<div className={s.question}><label htmlFor="bible-personal-note">Личное размышление · {label(chosen)}</label><small>Хранится только в этом браузере, не отправляется на сайт. Не записывай чувствительные данные на общем устройстве.</small><textarea id="bible-personal-note" value={note} maxLength={4000} rows={4} onChange={e=>{setNote(e.target.value);setNoteStatus("")}} style={{width:"100%",padding:12,borderRadius:12,background:"var(--surface, transparent)",color:"inherit",font:"inherit",resize:"vertical"}}/><button type="button" onClick={saveNote}>Сохранить заметку</button><small role="status">{noteStatus}</small></div>}
     {showRelated&&topic&&<div className={s.question}><strong>Продолжи исследование</strong>{related[topic.title]?.map(r=><button type="button" key={label(r.place)} onClick={()=>select(r.place)}>{r.title} · {label(r.place)} →</button>)}</div>}
     {reflection!==null&&<div className={s.question} aria-label="Размышление над стихом">
       <div style={{display:"flex",alignItems:"center",gap:10}}><small>Шаг {reflection+1} из {prompts.length}</small><progress aria-label="Шаг размышления" value={reflection+1} max={prompts.length} style={{flex:1,minWidth:0,accentColor:"var(--accent-ink)"}}/></div>
@@ -166,7 +185,7 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
       {topic.options.map((option,i)=><button type="button" key={option} disabled={right&&answer!==i}
         aria-pressed={answer===i} onClick={()=>{setAnswer(i);if(i===topic.answer)onComplete(topic.title);reveal()}}>{answer===i?(right?"✓ ":"↻ "):""}{option}</button>)}
       {right&&next&&<button type="button" onClick={()=>{select(locationOf(next));document.getElementById("bible-companion")?.scrollIntoView({block:"start"})}}>Следующая тема · {next.title} →</button>}
-      {right&&!next&&<p role="status">Ты прошёл все шесть тем! Возвращайся к Писанию в своём темпе.</p>}
+      {right&&!next&&<p role="status">Ты прошёл все {readings.length} тем! Возвращайся к Писанию в своём темпе.</p>}
     </div>}
     <GuideVoice text={ask||reflection!==null?line:rows.map(v=>v.text).join(" ")} onSpeakingChange={setSpeaking} showSettings={false}
       playLabel={ask||reflection!==null?"▶ Послушать Даниила":"▶ Слушать отрывок"}/>
