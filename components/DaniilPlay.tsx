@@ -35,6 +35,7 @@ export default function DaniilPlay({progress,onPlay}:{progress:Progress;onPlay:(
   <HeroChallenge/>
   <BibleAdventureMap/>
   <MercyAdventure/>
+  <PeaceAdventure/>
  <ChronologyChallenge/>
   <ScriptureMatch/>
   <small>{problem?"Не удалось прочитать или сохранить настройки в браузере.":"Выбранный формат и отметки игр учитываются только на этом устройстве. Все игры остаются доступны."}</small>
@@ -202,4 +203,20 @@ const scripturePairs=[
 function ScriptureMatch(){
  const [index,setIndex]=useState(0),[choice,setChoice]=useState<number|null>(null);const done=index===scripturePairs.length,q=scripturePairs[Math.min(index,scripturePairs.length-1)],correct=choice===q.answer;
  return <details style={{borderRadius:24,border:"1px solid var(--line)",padding:16,background:"var(--card)"}}><summary style={{cursor:"pointer",fontWeight:700}}>Библейские связи · найди главу</summary><div style={{display:"grid",gap:12,marginTop:16}}><div className={s.scene}><LivingDaniil fallback={mascotPose(done||correct?6:1)} gesture={done||correct?"celebrate":choice!==null?"encourage":"think"} gestureKey={index+":"+choice} waveOnView={false}/><div aria-live="polite"><small>{done?"Все связи найдены":(index+1)+" из "+scripturePairs.length}</small><h3>{done?"Отличное путешествие!":q.prompt}</h3><p>{done?"Продолжай знакомиться с Писанием.":correct?q.note:choice!==null?"Не страшно, попробуем ещё раз!":"В какой главе находится этот отрывок?"}</p></div></div>{!done&&<><div className={s.styles} role="group" aria-label="Выбери главу">{q.choices.map((label,i)=><button type="button" key={label} disabled={correct} aria-pressed={choice===i} onClick={()=>setChoice(i)}>{label}</button>)}</div>{correct&&<><a href={q.href}>Открыть отрывок в Библии →</a><button type="button" className={s.primary} onClick={()=>{setIndex(i=>i+1);setChoice(null)}}>{index===scripturePairs.length-1?"Завершить":"Следующая связь →"}</button></>}</>}{done&&<button type="button" className={s.primary} onClick={()=>{setIndex(0);setChoice(null)}}>Начать заново</button>}</div></details>
+}
+
+const peaceScenes=[
+ {title:"Слова в групповом чате",description:"Друг резко ответил тебе в общем чате. Ты почувствовал обиду. Как поступишь?",ref:"Иакова 1:19–20",href:"/bible?book=59&chapter=1&verse=19",choices:[{label:"Взять паузу",response:"Ты не отвечаешь сразу. Пауза помогает отделить чувство обиды от того, что ты хочешь сказать.",gesture:"quiet"},{label:"Уточнить наедине",response:"Ты спрашиваешь друга, что он имел в виду, без обвинений. Но разговор может потребовать времени.",gesture:"think"}]},
+ {title:"Разговор после недоразумения",description:"Друг готов поговорить. Как начать разговор?",ref:"Ефесянам 4:25–32",href:"/bible?book=49&chapter=4&verse=25",choices:[{label:"Сказать, что мне было больно",response:"Ты честно рассказываешь о своей реакции, не пытаясь унизить друга.",gesture:"encourage"},{label:"Сначала выслушать его",response:"Ты даёшь другу возможность объяснить свою сторону. Затем можешь спокойно рассказать о своей.",gesture:"think"}]},
+ {title:"Что дальше?",description:"Один разговор не всегда разрешает всё. Что ты выберешь теперь?",ref:"Римлянам 12:17–21",href:"/bible?book=45&chapter=12&verse=17",choices:[{label:"Предложить примирение",response:"Ты делаешь шаг к миру, не требуя немедленного ответа. Примирение требует участия обеих сторон.",gesture:"encourage"},{label:"Сохранить уважительную дистанцию",response:"Ты отказываешься от мести, но оставляешь время и границы, если доверие ещё не восстановилось.",gesture:"quiet"}]}
+] as const
+function PeaceAdventure(){
+ const [step,setStep]=useState(0),[choice,setChoice]=useState<number|null>(null),[path,setPath]=useState<string[]>([]),[round,setRound]=useState(0)
+ const done=step===peaceScenes.length,scene=peaceScenes[Math.min(step,peaceScenes.length-1)],selected=choice===null?null:scene.choices[choice]
+ const gesture=done?"quiet":selected?.gesture??"discover"
+ return <details style={{borderRadius:24,border:"1px solid var(--line)",padding:16,background:"linear-gradient(145deg,color-mix(in srgb,var(--card),#9bbf9d 15%),var(--card))"}}><summary style={{cursor:"pointer",fontWeight:700}}>Мост мира · история твоих решений</summary><div style={{display:"grid",gap:12,marginTop:16}}>
+ <div className={s.scene}><LivingDaniil fallback={mascotPose(gesture==="quiet"?2:gesture==="think"?4:3)} gesture={gesture} gestureKey={round+":"+step+":"+choice} waveOnView={false}/><div aria-live="polite"><h3>{done?"Путь завершён":scene.title}</h3><p>{done?"Мир во Христе не требует от тебя управлять чужими реакциями. Подумай, какой мирный шаг доступен тебе сегодня.":selected?.response??scene.description}</p></div></div>
+ <progress value={step} max={peaceScenes.length} aria-label="Прогресс истории Мост мира" style={{width:"100%"}}/>
+ {!done?<><a href={scene.href}>Читать {scene.ref} →</a><div className={s.styles} role="group" aria-label="Решение в истории Мост мира">{scene.choices.map((option,i)=><button type="button" key={option.label} aria-pressed={choice===i} onClick={()=>setChoice(i)}>{option.label}</button>)}</div><button type="button" className={s.primary} disabled={!selected} onClick={()=>{if(!selected)return;setPath(old=>[...old,selected.label]);setChoice(null);setStep(n=>n+1)}}>{step===peaceScenes.length-1?"Завершить историю":"Следующая сцена →"}</button></>:<><h4>Твои решения</h4><ol>{path.map((item,i)=><li key={i}>{item}</li>)}</ol><button type="button" className={s.primary} onClick={()=>{setStep(0);setChoice(null);setPath([]);setRound(n=>n+1)}}>Пройти другой путь</button><a href="/prayer">Перейти к молитве →</a></>}
+ <small>Вымышленная ситуация для размышления. Без баллов и оценки веры. Выборы не сохраняются после закрытия страницы.</small></div></details>
 }
