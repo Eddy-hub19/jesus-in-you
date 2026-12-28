@@ -18,6 +18,9 @@ const greetings: {id:ExpressionId;label:string;feedback:string}[]=[
  {id:"encourage",label:"Ободри меня",feedback:"Ты не один!"},
  {id:"think",label:"Поразмышлять",feedback:"Думаю…"},
  {id:"celebrate",label:"Порадоваться",feedback:"Ура!"},
+ {id:"read",label:"Почитать вместе",feedback:"Откроем Писание вместе!"},
+ {id:"quiet",label:"Побыть в тишине",feedback:"Можно побыть в тишине."},
+ {id:"discover",label:"Исследовать",feedback:"Давай откроем что-то новое!"},
 ]
 const MOTION_QUERY="(prefers-reduced-motion: no-preference)"
 // GIF assets are requested only after the portrait is visible and motion is allowed.
@@ -76,7 +79,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={portrait} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
   {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={stop} draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
-  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%greetings.length)}} disabled={!!active||speaking} aria-label={greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%greetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} disabled={!!active||speaking} aria-label={greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
   {interactive&&<span role="status" aria-live="polite" style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedback}</span>}
  </div>
 }
