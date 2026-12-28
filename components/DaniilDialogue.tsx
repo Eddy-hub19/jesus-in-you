@@ -1,5 +1,6 @@
 "use client"
 import {useState,useRef,useEffect} from "react"
+import {usePathname} from "next/navigation"
 import {expressionForMood,expressionForPose} from "./mascot-expressions.mjs"
 import LivingDaniil from "./LivingDaniil"
 import GuideVoice from "./GuideVoice"
@@ -20,25 +21,33 @@ export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{m
   return()=>{observer.disconnect();media.removeEventListener("change",update)}
  },[])
  const [reaction,setReaction]=useState<"think"|"encourage"|"read"|null>(null)
+ const pathname=usePathname()
+ const [tour,setTour]=useState(false),[tourStep,setTourStep]=useState(0)
+ const stops=[{title:"Библия",text:"Начни с Писания: выбери книгу, прочитай главу и открой мастерскую исследования.",href:"/bible"},{title:"Библейские приключения",text:"Проверь, как ты понял повествование, и возвращайся к указанным отрывкам.",href:"/activities"},{title:"О служении",text:"Познакомься с историей и служением — это свидетельство, а не замена личному познанию Христа.",href:"/about"},{title:"Оформление",text:"В верхней части сайта можно настроить тему или включить тихий режим для чтения.",href:"/"}]
+ const contextIndex=stops.findIndex(item=>item.href!=="/"&&pathname?.startsWith(item.href))
+ const currentTour=stops[tourStep]
  const title=useRef<HTMLHeadingElement>(null)
  const id=history.at(-1)||"start",scene=dialogueScene(id),step=history.length-1
  const style=companionMood({mood}),portrait=step===0?style.previewImage:scene.image,text=step===0?style.greeting+" "+scene.text:scene.text
  const replies={think:"Давай без спешки. Выбери один вопрос, который сейчас важен, и открой подходящий раздел.",encourage:"Не нужно проходить всё сразу. Ты можешь сделать один маленький шаг и вернуться позже.",read:"Открой Писание и прочитай отрывок в контексте. Мультяшный помощник — только указатель."}
- const activeText=reaction?replies[reaction]:text
+ const activeText=tour?currentTour.text:reaction?replies[reaction]:text
  useEffect(()=>{setReaction(null);setSpeaking(false);title.current?.focus({preventScroll:true})},[id])
  return <section className={s.dialogue} aria-labelledby="daniil-dialogue-title">
   <div className={s.dialogueToolbar}><button type="button" className={s.guideChip} onClick={onClose}>← Все подсказки</button><button type="button" className={s.guideChip} disabled={step===0} onClick={()=>setHistory(["start"])}>Сначала ↻</button></div>
   <div className={s.dialogueScene} key={id} data-mood={portrait}>
-   <LivingDaniil fallback={mascotPose(portrait)} waveOnView={false} speaking={speaking} gestureKey={replay} gesture={reaction??(step===0?expressionForMood(mood):expressionForPose(portrait))}/>
-   <div><small>Даниил</small><h3 id="daniil-dialogue-title" ref={title} tabIndex={-1}>{scene.title}</h3><p aria-live="polite">{activeText}</p></div>
+   <LivingDaniil fallback={mascotPose(portrait)} waveOnView={false} speaking={speaking} gestureKey={replay} gesture={tour?"discover":reaction??(step===0?expressionForMood(mood):expressionForPose(portrait))}/>
+   <div><small>Даниил</small><h3 id="daniil-dialogue-title" ref={title} tabIndex={-1}>{tour?currentTour.title:scene.title}</h3><p aria-live="polite">{activeText}</p></div>
   </div>
-  <div className={s.dialogueToolbar}><small aria-live="polite">Шаг {step+1}</small>{canReplay&&<button type="button" className={s.guideChip} disabled={speaking} onClick={()=>setReplay(n=>n+1)}>Повторить жест ↻</button>}</div>
+  <div className={s.dialogueToolbar}><button type="button" className={s.guideChip} aria-expanded={tour} onClick={()=>{setTour(v=>!v);setTourStep(Math.max(0,contextIndex));setReplay(n=>n+1)}}>{tour?"Закрыть экскурсию":"Экскурсия по сайту"}</button></div>
+ {tour?<div className={s.dialogueOptions}><progress aria-label="Прогресс экскурсии" value={tourStep+1} max={stops.length}/><p>Остановка {tourStep+1} из {stops.length}</p><a className={s.inviteLink} href={currentTour.href} onClick={onNavigate}>Открыть: {currentTour.title} →</a><div className={s.dialogueToolbar}><button type="button" className={s.guideChip} disabled={tourStep===0} onClick={()=>{setTourStep(n=>n-1);setReplay(n=>n+1)}}>← Назад</button><button type="button" className={s.guideChip} onClick={()=>{if(tourStep===stops.length-1)setTour(false);else setTourStep(n=>n+1);setReplay(n=>n+1)}}>{tourStep===stops.length-1?"Завершить":"Далее →"}</button></div></div>:<>
+ <div className={s.dialogueToolbar}><small aria-live="polite">Шаг {step+1}</small>{canReplay&&<button type="button" className={s.guideChip} disabled={speaking} onClick={()=>setReplay(n=>n+1)}>Повторить жест ↻</button>}</div>
   {step>0&&<details><summary style={{cursor:"pointer",padding:"8px 0"}}>Наш разговор</summary><ol style={{display:"grid",gap:8,paddingInlineStart:24,marginBlock:8}}>{history.slice(0,-1).map((sceneId,index)=>{const previous=dialogueScene(sceneId),choice=previous.choices?.find(c=>c.next===history[index+1]);return <li key={sceneId+":"+index}><div><small>{previous.title}</small><div>{choice?.label}</div><button type="button" className={s.guideChip} onClick={()=>setHistory(old=>old.slice(0,index+1))}>Вернуться к этому выбору</button></div></li>})}</ol></details>}
   {step>0&&<div className={s.dialogueChoiceBubble}>Ты: {dialogueScene(history[history.length-2]).choices?.find(c=>c.next===id)?.label}</div>}
   {scene.choices&&<div className={s.dialogueOptions}>{scene.choices.map(c=><button type="button" key={c.next} onClick={()=>setHistory(old=>dialogueChoose(old,c.next))}>{c.label}<span aria-hidden="true">→</span></button>)}</div>}
   {scene.link&&<div className={s.dialogueOptions}><a className={s.inviteLink} href={scene.link.href} onClick={onNavigate}>{scene.link.label} →</a>{scene.extra&&<a className={s.guideChip} href={scene.extra.href} onClick={onNavigate}>{scene.extra.label} →</a>}</div>}
   <div className={s.dialogueToolbar} aria-label="Реакции помощника">{([['think','Хочу подумать'],['encourage','Нужна поддержка'],['read','К Писанию']] as const).map(([key,label])=><button type="button" className={s.guideChip} key={key} aria-pressed={reaction===key} disabled={speaking} onClick={()=>{setReaction(old=>old===key?null:key);setReplay(n=>n+1)}}>{label}</button>)}</div>
-  <GuideVoice text={scene.title+" "+activeText} styleMood={mood} onSpeakingChange={setSpeaking}/>
+  </>}
+  <GuideVoice text={(tour?currentTour.title:scene.title)+" "+activeText} styleMood={mood} onSpeakingChange={setSpeaking}/>
   <div className={s.dialogueToolbar}>{step>0?<button type="button" className={s.guideChip} onClick={()=>setHistory(old=>old.slice(0,-1))}>← Назад к выбору</button>:<button type="button" className={s.guideChip} onClick={onSuggestion}>Предложи занятие сам ✧</button>}</div>
   <small>Это интерактивный сценарий навигации, не разговор с настоящим Даниилом или ИИ. Выборы не сохраняются и не отправляются на сервер.</small>
  </section>
