@@ -188,6 +188,7 @@ html[data-motion=off] :is(.ci-fx-sample,.ci-fx-stars i),html[data-motion=off][da
 `
 export default function ThemeControls(){
  const pathname=usePathname()
+ useEffect(()=>{let frame=0;let attempts=0;const reveal=()=>{let id="";try{id=decodeURIComponent(window.location.hash.slice(1))}catch{return}if(!id)return;const target=document.getElementById(id);if(!target){if(attempts++<12)frame=requestAnimationFrame(reveal);return}const panel=target instanceof HTMLDetailsElement?target:target.closest("details");if(panel instanceof HTMLDetailsElement&&(panel.hasAttribute("data-ci-study-workspace")||panel.id==="bible-atlas"||panel.id==="scripture-tree"||panel.id==="daniil-play")){if(!panel.open){panel.open=true;frame=requestAnimationFrame(()=>target.scrollIntoView({block:"start",behavior:"auto"}))}}};const start=()=>{cancelAnimationFrame(frame);attempts=0;frame=requestAnimationFrame(reveal)};start();window.addEventListener("hashchange",start);window.addEventListener("popstate",start);return()=>{cancelAnimationFrame(frame);window.removeEventListener("hashchange",start);window.removeEventListener("popstate",start)}},[pathname])
  useEffect(()=>{const root=document.documentElement;const sync=()=>{root.dataset.ciTab=document.hidden?"hidden":"visible"};sync();document.addEventListener("visibilitychange",sync);return()=>{document.removeEventListener("visibilitychange",sync);delete root.dataset.ciTab}},[])
  const [focus,setFocus]=useState(false)
  useEffect(()=>{try{setFocus(sessionStorage.getItem("ci-focus-v1")==="on")}catch{}},[])
