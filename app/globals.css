@@ -1976,3 +1976,20 @@ html[data-motion=off] [data-ci-study-workspace] :is(button,summary){animation:no
 [data-ci-layer-preview] .ci-fx-sample{min-block-size:132px}
 @media(max-width:600px){[data-ci-layer-preview]{grid-template-columns:minmax(0,1fr)!important}[data-ci-study-workspace] [role=group]{flex-wrap:wrap;gap:8px}[data-ci-study-workspace] [role=group]>button{white-space:normal;overflow-wrap:anywhere}}
 @media(forced-colors:active){[data-ci-study-workspace]:target,[data-ci-study-workspace] button[aria-pressed=true]{outline:2px solid Highlight}[data-ci-layer-preview]>div:last-child{border:2px solid Highlight}}
+
+/* Living design 145: responsive scene surfaces and restrained transitions. */
+.ci-v145-panel{padding:clamp(10px,2vw,18px);border:1px solid var(--line);border-radius:18px;min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.ci-v145-panel[open]>summary{margin-block-end:12px}
+.ci-v145-scene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ci-v145-scene>div{display:grid;gap:8px;min-inline-size:0;border:1px solid var(--line);padding:10px;border-radius:16px;overflow:hidden}
+.ci-v145-scene>div:last-child{border-color:var(--accent-ink)}
+#scene-composer label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-block-size:44px}
+#scene-composer input[type=range]{accent-color:var(--accent-ink);min-inline-size:0;max-inline-size:100%;flex:1 1 120px}
+#scene-composer input[type=color]{min-block-size:40px;inline-size:60px}
+#gospel-timeline-game ol{padding-inline-start:24px;display:grid;gap:8px}
+#messiah-study [role=status],#gospel-timeline-game [role=status]{border-inline-start:3px solid var(--accent-ink);padding-inline-start:10px}
+@media(max-width:640px){.ci-v145-scene{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){html[data-motion=on] :is(.ci-v145-panel,#gospel-timeline-game) button{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}html[data-motion=on] :is(.ci-v145-panel,#gospel-timeline-game)[open]>div{animation:ci-v145-reveal .22s ease-out both}@keyframes ci-v145-reveal{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){:is(.ci-v145-panel,#gospel-timeline-game) *{animation:none!important;transition:none!important}}
+html[data-motion=off] :is(.ci-v145-panel,#gospel-timeline-game) *{animation:none!important;transition:none!important}
+@media(forced-colors:active){.ci-v145-scene>div:last-child{border:2px solid Highlight}}
