@@ -3,7 +3,7 @@
 
 
 
-import {useRef,useState} from "react"
+import {useEffect,useRef,useState} from "react"
 import LivingDaniil from "./LivingDaniil"
 import GuideVoice from "./GuideVoice"
 import {mascotPose} from "./mascot-journey.mjs"
@@ -68,6 +68,15 @@ const topicArt = [
   {image:"/img/daniil-role-teacher-still.webp",tone:"grace"},
   {image:"/img/daniil-role-prayer-still.webp",tone:"peace"},
 ] as const
+const related:Record<string,{title:string;place:Place}[]>={
+  Основание:[{title:"Христос — основание",place:{book:46,chapter:3,verse:11}},{title:"Живые камни",place:{book:60,chapter:2,verse:5}}],
+  Любовь:[{title:"Любовь в поступках",place:{book:62,chapter:3,verse:18}},{title:"Любовь Божья",place:{book:62,chapter:4,verse:19}}],
+  Поступки:[{title:"Дом на камне",place:{book:40,chapter:7,verse:24}}],
+  Сыновство:[{title:"Дети Божьи",place:{book:43,chapter:1,verse:12}},{title:"Дух Сына",place:{book:48,chapter:4,verse:6}}],
+  Благодать:[{title:"Дар оправдания",place:{book:45,chapter:3,verse:24}}],
+  Мир:[{title:"Мир Христа",place:{book:43,chapter:14,verse:27}}]
+}
+const progressKey="ci-bible-companion-progress-v1"
 const label = (v:Place)=>BOOKS[v.book-1]+" "+v.chapter+":"+v.verse
 const locationOf = (v:Place)=>({book:v.book,chapter:v.chapter,verse:v.verse})
 
@@ -78,7 +87,9 @@ export default function BibleCompanion(props:Props){
   const {chosen,open,toggle,error}=props
   const [completed,setCompleted]=useState<string[]>([])
   const [round,setRound]=useState(0)
-  const markComplete=(title:string)=>setCompleted(prev=>prev.includes(title)?prev:[...prev,title])
+  useEffect(()=>{try{const raw:unknown=JSON.parse(localStorage.getItem(progressKey)||"[]");if(Array.isArray(raw))setCompleted(readings.filter(r=>raw.includes(r.title)).map(r=>r.title))}catch{}},[])
+  const saveProgress=(values:string[])=>{setCompleted(values);try{localStorage.setItem(progressKey,JSON.stringify(values))}catch{}}
+  const markComplete=(title:string)=>{if(!completed.includes(title))saveProgress([...completed,title])}
   if(!open)return <div className={s.intro}>
     <LivingDaniil fallback={mascotPose(0)} gesture="hello" waveOnView={false}/>
     <div><h2>Открой Писание</h2><p>66 книг · два русских перевода</p>
@@ -90,7 +101,7 @@ export default function BibleCompanion(props:Props){
     <div style={{display:"grid",gap:5,minWidth:0}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
         <strong>Пройдено тем: {completed.length} из {readings.length}</strong>
-        {completed.length>0&&<button type="button" style={{minHeight:44}} onClick={()=>{setCompleted([]);setRound(n=>n+1)}}>Начать заново</button>}
+        {completed.length>0&&<button type="button" style={{minHeight:44}} onClick={()=>{saveProgress([]);setRound(n=>n+1)}}>Начать заново</button>}
       </div>
       <progress aria-label="Пройдено тем чтения" value={completed.length} max={readings.length} style={{width:"100%",accentColor:"var(--accent-ink)"}}/>
     </div>
@@ -112,6 +123,7 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
   const [reflection,setReflection]=useState<number|null>(null)
   const prompts=["Что этот отрывок открывает о Боге?", "Как прочитанное связано с твоей жизнью сегодня?", "О чём ты хотел бы поговорить с Богом в молитве?"]
   const [context,setContext]=useState(false)
+  const [showRelated,setShowRelated]=useState(false)
   const [ask,setAsk]=useState(false)
   const [answer,setAnswer]=useState<number|null>(null)
   const [speaking,setSpeaking]=useState(false)
@@ -139,8 +151,10 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
       {verses.length>1&&<button type="button" aria-expanded={context} onClick={()=>setContext(!context)}>{context?"Только стих":"Показать контекст"}</button>}
       <button type="button" aria-expanded={ask} onClick={()=>{setReflection(null);setAsk(!ask);setAnswer(null);reveal()}}>{ask?"К чтению":"Вопрос Даниила"}</button>
       <button type="button" aria-pressed={reflection!==null} onClick={()=>{setAsk(false);setAnswer(null);setReflection(reflection===null?0:null);reveal()}}>{reflection===null?"Размышлять с Даниилом":"Завершить размышление"}</button>
+      {topic&&related[topic.title]&&<button type="button" aria-expanded={showRelated} onClick={()=>setShowRelated(v=>!v)}>{showRelated?"Скрыть связи":"Связанные места Писания"}</button>}
       <button type="button" onClick={()=>select(locationOf(chosen),"verse")}>В главу ↓</button>
     </div>
+    {showRelated&&topic&&<div className={s.question}><strong>Продолжи исследование</strong>{related[topic.title]?.map(r=><button type="button" key={label(r.place)} onClick={()=>select(r.place)}>{r.title} · {label(r.place)} →</button>)}</div>}
     {reflection!==null&&<div className={s.question} aria-label="Размышление над стихом">
       <div style={{display:"flex",alignItems:"center",gap:10}}><small>Шаг {reflection+1} из {prompts.length}</small><progress aria-label="Шаг размышления" value={reflection+1} max={prompts.length} style={{flex:1,minWidth:0,accentColor:"var(--accent-ink)"}}/></div>
       <p>Остановись на мгновение. Ответь про себя — ничего записывать или отправлять не нужно.</p>
