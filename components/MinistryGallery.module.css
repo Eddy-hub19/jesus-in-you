@@ -48,9 +48,24 @@
 .modeSwitch button[aria-pressed=true]{background:#356779;color:#fff;border-color:#356779}
 .presentation{border:1px solid #93a6af66;border-radius:24px;padding:12px;background:var(--card);touch-action:pan-y}
 .slideImage{display:block;width:100%;height:clamp(210px,48vw,560px);padding:0;border:0;border-radius:16px;overflow:hidden;background:#18242d;cursor:zoom-in}
-.slideImage img{display:block;width:100%;height:100%;object-fit:contain;animation:galleryAppear .25s ease-out}
+.slideImage img{display:block;width:100%;height:100%;object-fit:contain;animation:galleryAppear .55s cubic-bezier(.2,.65,.25,1)}
 .slideControls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 0}
 .slideControls span{display:block;font-size:.9rem;opacity:.8}
 .modeSwitch button:focus-visible,.presentation:focus-visible,.slideImage:focus-visible{outline:3px solid #508aca;outline-offset:3px}
-@keyframes galleryAppear{from{opacity:.55}to{opacity:1}}
+@keyframes galleryAppear{from{opacity:.32;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.slideImage img{animation:none}}
+
+/* Living design 5.0 — opt-in, cinematic gallery playback */
+.cinemaControls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 4px 0;padding:12px;border:1px solid #93a6af66;border-radius:16px;background:var(--card);color:var(--ink)}
+.autoPlay,.tempo select{font:inherit;border:1px solid #819a9d;border-radius:999px;min-height:44px;padding:8px 14px;background:var(--card);color:var(--ink);cursor:pointer}
+.autoPlay{font-weight:650}
+.autoPlay[aria-pressed=true]{background:#356779;color:#fff;border-color:#356779}
+.tempo{display:flex;align-items:center;gap:8px;font-size:.88rem;white-space:nowrap}
+.tempo select{padding-inline:10px;max-width:100%}
+.albumProgress{accent-color:#508b97;flex:1 1 100px;min-width:80px;height:7px;overflow:hidden;border:0;border-radius:999px}
+.albumProgress::-webkit-progress-bar{background:#819a9d35;border-radius:999px}
+.albumProgress::-webkit-progress-value{background:#508b97;border-radius:999px}
+.albumProgress::-moz-progress-bar{background:#508b97;border-radius:999px}
+.autoPlay:focus-visible,.tempo select:focus-visible{outline:3px solid #508aca;outline-offset:3px}
+:global(html[data-motion="off"]) .slideImage img,:global(.homepage:has(#decor-motion-toggle:checked)) .slideImage img{animation:none}
+@media(max-width:640px){.cinemaControls{gap:8px;padding:10px;margin-inline:0}.autoPlay{flex:1 1 auto}.tempo{flex:0 1 auto}.albumProgress{flex-basis:100%}.slideControls{gap:8px}.slideControls .arrows{gap:5px}}
