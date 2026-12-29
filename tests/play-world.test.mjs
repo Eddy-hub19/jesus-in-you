@@ -21,12 +21,21 @@ test("companion immediately recommends each selected format, preserving existing
 test("parable questions use real Bible links and only one correct answer",()=>{
  const bible=JSON.parse(fs.readFileSync(new URL("../data/russian-open-bible.json",import.meta.url),"utf8"))
  const codes={40:"MAT",42:"LUK"}
- assert.equal(parables.length,4)
- assert.equal(new Set(parables.map(q=>q.id)).size,4)
+ assert.ok(parables.length>=7)
+ assert.equal(new Set(parables.map(q=>q.id)).size,parables.length)
+ for(const id of ["seed","sheep","house","father","samaritan","treasure","mustard"]) assert.ok(parables.some(q=>q.id===id))
+ assert.equal( parableAnswer("missing","invalid"),null)
  for(const q of parables){
   assert.equal(q.choices.filter(c=>c===q.answer).length,1)
   assert.equal(parableAnswer(q.id,q.answer).correct,true)
-  assert.equal(parableAnswer(q.id,q.choices.find(c=>c!==q.answer)).correct,false)
+  assert.ok(q.question.trim()&&q.hint.trim()&&q.detail.trim()&&q.ref.trim())
+  assert.equal(new Set(q.choices).size,q.choices.length)
+  for(const choice of q.choices){
+   const result=parableAnswer(q.id,choice)
+   assert.equal(result.correct,choice===q.answer)
+   assert.equal(result.href,q.href)
+   assert.equal(result.ref,q.ref)
+  }
   assert.equal(parableAnswer(q.id,"invalid"),null)
   const url=new URL(q.href,"https://christinyou.vercel.app")
   const book=codes[url.searchParams.get("book")]
