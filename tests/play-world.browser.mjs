@@ -1,6 +1,7 @@
 // Runs against the ordinary local CI build, with a stub database and a fresh test browser.
 import {createRequire} from "node:module"
 import assert from "node:assert/strict"
+import {DIALOGUE_EVENT} from "../components/mascot-dialogue.mjs"
 const {chromium}=createRequire(import.meta.url)("playwright")
 const url=process.env.QA_BASE_URL||"http://127.0.0.1:3000"
 const browser=await chromium.launch()
@@ -60,6 +61,30 @@ try{
   }
   for(const name of ['daniil-explorer-compass.gif','daniil-explorer-compass-still.webp','daniil-support-heart.gif','daniil-support-heart-still.webp',...['teacher','prayer','artist','garden'].flatMap(role=>[`daniil-role-${role}.gif`,`daniil-role-${role}-still.webp`])]){
    assert.ok((await home.request.get(url+'/img/'+name)).ok(),'New mascot asset must load: '+name)
+  }
+  {
+    const tour=home.locator("#site-tour[open]")
+    if(await tour.isVisible()){await home.keyboard.press("Escape");await tour.waitFor({state:"hidden"})}
+    await home.evaluate(event=>window.dispatchEvent(new Event(event)),DIALOGUE_EVENT)
+    const session=home.locator("#reading-session")
+    await session.locator("summary").click()
+    const progress=session.getByRole("progressbar",{name:"Этап чтения с Даниилом"})
+    await progress.waitFor()
+    assert.equal(await progress.getAttribute("max"),"2")
+    await session.getByRole("button",{name:"Глубокое чтение",exact:true}).click()
+    assert.equal(await progress.getAttribute("max"),"4")
+    for(let i=2;i<=4;i++){
+      await session.getByRole("button",{name:"Продолжить чтение",exact:true}).click()
+      assert.equal(await progress.getAttribute("value"),String(i))
+    }
+    await session.getByRole("button",{name:"Предыдущий этап",exact:true}).click()
+    assert.equal(await progress.getAttribute("value"),"3")
+    await session.getByRole("button",{name:"Найти утешение",exact:true}).click()
+    assert.equal(await progress.getAttribute("value"),"1")
+    assert.equal(await session.getByRole("link",{name:/Открыть/}).count(),1)
+    await layout(home,session)
+    await session.locator("summary").click()
+    await progress.waitFor({state:"detached"})
   }
   await home.close()
   const page=await context.newPage()
