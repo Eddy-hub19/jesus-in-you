@@ -14,6 +14,7 @@ import s from "./BibleCompanion.module.css"
 
 
 type Verse = Place & {text:string}
+type ContextScope = "passage"|"nearby"|"chapter"
 type Props = {
   open:boolean
   toggle:()=>void
@@ -105,6 +106,8 @@ export default function BibleCompanion(props:Props){
   const {chosen,open,toggle,error}=props
   const [completed,setCompleted]=useState<string[]>([])
   const [round,setRound]=useState(0)
+  const [context,setContext]=useState(false)
+  const [contextScope,setContextScope]=useState<ContextScope>("passage")
   useEffect(()=>{try{const raw:unknown=JSON.parse(localStorage.getItem(progressKey)||"[]");if(Array.isArray(raw))setCompleted(readings.filter(r=>raw.includes(r.title)).map(r=>r.title))}catch{}},[])
   const saveProgress=(values:string[])=>{setCompleted(values);try{localStorage.setItem(progressKey,JSON.stringify(values))}catch{}}
   const markComplete=(title:string)=>{if(!completed.includes(title))saveProgress([...completed,title])}
@@ -130,14 +133,14 @@ export default function BibleCompanion(props:Props){
     </div>
     <ReadingRoutes select={props.select}/>
     <BibleAtlas select={props.select}/><RouteAtlas select={props.select}/><BibleEncyclopedia select={props.select}/><ScriptureTree select={props.select}/><DoctrineMap select={props.select}/><ChristTeaching select={props.select}/><JesusQuestions select={props.select}/><ApostleWorkshop select={props.select}/><ChristTypes select={props.select}/><MessiahStudy select={props.select}/><MiraclesStudy select={props.select}/><PaulStudy select={props.select}/><SpiritStudy select={props.select}/><UnionStudy select={props.select}/><GreekStudy select={props.select}/><HebrewStudy select={props.select}/><WordContextRoom select={props.select}/><GenreStudy select={props.select}/><InterpretationRoom select={props.select}/><TheologyBridges select={props.select}/><TestamentMemory select={props.select}/><SalvationStory select={props.select}/><ScriptureNetwork select={props.select}/><BibleConnections select={props.select}/>
-    {chosen?.text?<Reading key={label(chosen)+props.edition+round} {...props} chosen={chosen} completed={completed} onComplete={markComplete}/>:<p role="status">{error?"Не удалось открыть главу. Выбери другую тему или повтори загрузку ниже.":chosen?"Здесь нет текста. Выбери соседний стих.":"Открываю отрывок…"}</p>}
+    {chosen?.text?<Reading key={label(chosen)+props.edition+round} {...props} chosen={chosen} completed={completed} onComplete={markComplete} context={context} setContext={setContext} contextScope={contextScope} setContextScope={setContextScope}/>:<p role="status">{error?"Не удалось открыть главу. Выбери другую тему или повтори загрузку ниже.":chosen?"Здесь нет текста. Выбери соседний стих.":"Открываю отрывок…"}</p>}
   </div>
 }
 
 
 
 
-function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props & {chosen:Verse;completed:string[];onComplete:(title:string)=>void}){
+function Reading({chosen,verses,edition,size,select,completed,onComplete,context,setContext,contextScope,setContextScope}:Props & {chosen:Verse;completed:string[];onComplete:(title:string)=>void;context:boolean;setContext:(value:boolean)=>void;contextScope:ContextScope;setContextScope:(value:ContextScope)=>void}){
   const scene=useRef<HTMLDivElement>(null)
   function reveal(){requestAnimationFrame(()=>scene.current?.scrollIntoView({block:"start"}))}
   const [reflection,setReflection]=useState<number|null>(null)
@@ -148,14 +151,17 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
   const noteKey="ci-bible-note-v1:"+chosen.book+":"+chosen.chapter+":"+chosen.verse
   useEffect(()=>{try{setNote(localStorage.getItem(noteKey)||"")}catch{}},[noteKey])
   const saveNote=()=>{try{if(note.trim())localStorage.setItem(noteKey,note);else localStorage.removeItem(noteKey);setNoteStatus("Сохранено на этом устройстве.")}catch{setNoteStatus("Не удалось сохранить заметку.")}}
-  const [context,setContext]=useState(false)
   const [showRelated,setShowRelated]=useState(false)
   const [ask,setAsk]=useState(false)
   const [answer,setAnswer]=useState<number|null>(null)
   const [speaking,setSpeaking]=useState(false)
   const topic=readings.find(r=>label(r)===label(chosen))
   const index=verses.findIndex(v=>v.verse===chosen.verse)
-  const rows=context?topic?verses.filter(v=>v.verse>=topic.from&&v.verse<=topic.to):verses.slice(Math.max(index-1,0),index+2):[chosen]
+  const chapterRows=verses.filter(v=>v.book===chosen.book&&v.chapter===chosen.chapter)
+  const nearbyIndex=chapterRows.findIndex(v=>v.verse===chosen.verse)
+  const contextRows=contextScope==="chapter"?chapterRows:contextScope==="nearby"?chapterRows.slice(Math.max(nearbyIndex-3,0),nearbyIndex+4):topic?chapterRows.filter(v=>v.verse>=topic.from&&v.verse<=topic.to):chapterRows.slice(Math.max(nearbyIndex-1,0),nearbyIndex+2)
+  const rows=context&&nearbyIndex>=0&&contextRows.length>0?contextRows:[chosen]
+  const rangeLabel=rows.length>1?BOOKS[chosen.book-1]+" "+chosen.chapter+":"+rows[0].verse+"–"+rows[rows.length-1].verse:label(chosen)
   const right=!!topic&&answer===topic.answer
   const gesture=reflection!==null?(reflection===2?"quiet":"think"):right?"celebrate":answer!==null?"encourage":ask?"think":context?"discover":topic?.title==="Мир"?"quiet":"read"
   const pose={celebrate:6,encourage:3,think:4,discover:1,read:2,quiet:0}[gesture]
@@ -169,12 +175,19 @@ function Reading({chosen,verses,edition,size,select,completed,onComplete}:Props 
       <LivingDaniil speaking={speaking} fallback={mascotPose(pose)} waveOnView={false} gesture={gesture} supportPortrait journeyPortrait rolePortrait={topic?.title==="Мир"?"prayer":topic?.title==="Благодать"?"teacher":undefined} gestureKey={gesture+String(answer)+":"+String(reflection)}/>
       <div role="status">{line}</div>
     </div>
+    {chapterRows.length>1&&<div className={s.question} aria-label="Навигация по контексту">
+      <div className={s.actions} role="group" aria-label="Глубина библейского контекста">
+        {([ ["passage","Отрывок"],["nearby","Соседние стихи"],["chapter","Вся глава"] ] as const).map(([scope,name])=><button type="button" key={scope} aria-pressed={context&&contextScope===scope} onClick={()=>{setContextScope(scope);setContext(true)}}>{name}</button>)}
+        <button type="button" aria-pressed={!context} onClick={()=>setContext(false)}>Один стих</button>
+      </div>
+      <label style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>Перейти к стиху <select aria-label="Номер стиха текущей главы" value={chosen.verse} onChange={e=>{const target=chapterRows.find(v=>v.verse===Number(e.target.value));if(target)select(locationOf(target))}} style={{minHeight:44,maxWidth:"100%",padding:"8px 12px",background:"var(--card)",color:"inherit",border:"1px solid var(--line)",borderRadius:10,font:"inherit"}}>{chapterRows.map(v=><option key={v.verse} value={v.verse}>{v.verse}</option>)}</select></label>
+      <small role="status">{rangeLabel} · {rows.length===1?"1 стих":"Стихов: "+rows.length}. Выделен стих {chosen.verse}.</small>
+    </div>}
     <div className={s.passage} data-context={context?"open":"single"} data-size={size}>
-      <strong>{label(chosen)} · {edition}</strong>
+      <strong>{rangeLabel} · {edition}</strong>
       {rows.map(v=><p key={v.verse} data-current={v.verse===chosen.verse}><sup>{v.verse}</sup> {v.text}</p>)}
     </div>
     <div className={s.actions}>
-      {verses.length>1&&<button type="button" aria-expanded={context} onClick={()=>setContext(!context)}>{context?"Только стих":"Показать контекст"}</button>}
       <button type="button" aria-expanded={ask} onClick={()=>{setReflection(null);setAsk(!ask);setAnswer(null);reveal()}}>{ask?"К чтению":"Вопрос Даниила"}</button>
       <button type="button" aria-pressed={reflection!==null} onClick={()=>{setAsk(false);setAnswer(null);setReflection(reflection===null?0:null);reveal()}}>{reflection===null?"Размышлять с Даниилом":"Завершить размышление"}</button>
       {topic&&related[topic.title]&&<button type="button" aria-expanded={showRelated} onClick={()=>setShowRelated(v=>!v)}>{showRelated?"Скрыть связи":"Связанные места Писания"}</button>}
