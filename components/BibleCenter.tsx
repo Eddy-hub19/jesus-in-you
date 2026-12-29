@@ -1,6 +1,6 @@
 "use client"
 
-import {useEffect,useRef,useState,type FormEvent} from "react"
+import {useEffect,useMemo,useRef,useState,type FormEvent} from "react"
 import {useSearchParams} from "next/navigation"
 import BibleCompanion from "./BibleCompanion"
 import {FavoriteVerseButton} from "./VerseFavorites"
@@ -42,7 +42,7 @@ export default function BibleCenter({userId}:{userId?:string}){
  const progress=bookProgress(read,place.book,chapters)
  const normalizeSearch=(value:string)=>value.toLocaleLowerCase("ru").replace(/ё/g,"е").trim()
  const query=normalizeSearch(chapterQuery)
- const chapterMatches=readable&&query.length>=2?verses.filter(v=>normalizeSearch(v.text).includes(query)):[]
+ const chapterMatches=useMemo(()=>readable&&query.length>=2?verses.filter(v=>normalizeSearch(v.text).includes(query)):[],[readable,query,verses])
  const matchIndex=chapterMatches.findIndex(v=>v.verse===place.verse)
  function moveMatch(direction:number){if(!chapterMatches.length)return;const next=matchIndex<0?(direction>0?0:chapterMatches.length-1):(matchIndex+direction+chapterMatches.length)%chapterMatches.length;openPassage(chapterMatches[next],"verse")}
  useEffect(()=>{setChapterQuery("")},[place.book,place.chapter,translation])
