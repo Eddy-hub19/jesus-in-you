@@ -9,3 +9,10 @@
 @media(max-width:639px){.preview{padding:7px;gap:5px}.head{font-size:.78rem}.head button{font-size:.72rem;min-height:29px;padding:3px 6px}.body{gap:5px}.frame{padding:5px}.miniPage{width:94%}.frame[data-format=compact] .miniPage{width:86%}.frame[data-format=reading] .miniPage{width:79%}.cards{gap:4px}.article,.guide{padding:5px}.portrait,.portrait img{width:30px;height:30px}.portrait{flex-basis:30px}.guide{gap:3px}.meta{grid-template-columns:minmax(68px,.55fr) minmax(0,1.45fr);gap:5px}.description{font-size:.68rem}.swatches span{font-size:.57rem;min-height:21px}.sound{min-height:30px}}
 @media(max-width:359px){.guide{flex-direction:column;align-items:flex-start}.portrait,.portrait img{width:25px;height:25px}.portrait{flex-basis:25px}.meta{grid-template-columns:1fr}.sound{grid-column:1}.swatches{max-width:145px}}
 @media(max-height:500px){.preview{position:static}}
+/* v230: keep the expanded live studio usable on mobile, desktop and with keyboard navigation. */
+.preview :is(button,summary,input):focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+.preview :is(summary,input[type=range]){touch-action:manipulation}
+.preview details[open]>*:not(summary){min-width:0}
+@media (min-width:900px) and (min-height:501px){.preview{max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-gutter:stable;padding:14px;gap:12px}.body{gap:12px}.frame{padding:12px}.cards{gap:8px}.article,.guide{padding:10px}.head button,.sound{min-height:40px}.description{font-size:.8rem}}
+@media (max-width:899px){.preview:has(details[open]){position:static}.preview details button{min-height:44px!important}.preview summary{min-height:44px;display:flex;align-items:center}.preview input[type=range]{min-height:36px}}
+@media (prefers-reduced-motion:reduce){.preview .portrait,.preview :global(.ci-fx-sample),.preview :global(.ci-fx-sample) *,.preview :global(.ci-fx-sample)::before,.preview :global(.ci-fx-sample)::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
