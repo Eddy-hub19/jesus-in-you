@@ -65,6 +65,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const [greetingIndex,setGreetingIndex]=useState(0)
  const greeting=orderedGreetings[greetingIndex]||orderedGreetings[0]
  const [chosen,setChosen]=useState<ExpressionId|null>(null)
+ const [manualOpen,setManualOpen]=useState(false)
  const [feedback,setFeedback]=useState("")
  const [feedbackVisible,setFeedbackVisible]=useState(false)
  useEffect(()=>{if(!feedback){setFeedbackVisible(false);return}setFeedbackVisible(true);const id=window.setTimeout(()=>setFeedbackVisible(false),4200);return ()=>window.clearTimeout(id)},[feedback,greetingIndex])
@@ -76,7 +77,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   const unobserve=element.current?subscribePortrait(element.current,setVisible):()=>{}
   return ()=>{unsubscribe();unobserve()}
  },[])
- useEffect(()=>{setGreetingIndex(0);setChosen(null);setFeedback("")},[pathname,rolePortrait])
+ useEffect(()=>{setGreetingIndex(0);setChosen(null);setFeedback("");setManualOpen(false)},[pathname,rolePortrait])
  const permitted=!paused&&canAnimateMascot({enabled,visible,pageVisible})
  const active=permitted&&!speaking?motion:null
  const base=active?expressionFor(active.id):null
@@ -112,6 +113,12 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={()=>{if(active.sequence===sequence.current)stop()}} decoding="async" fetchPriority="low" draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
   {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%orderedGreetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greeting.id==="hello"?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&<div style={{display:"grid",gap:4,justifyItems:"center",position:"relative",zIndex:4}}>
+   <button type="button" className={s.waveButton} aria-expanded={manualOpen} onClick={()=>setManualOpen(v=>!v)}>{manualOpen?"Скрыть реакции":"Выбрать реакцию"}</button>
+   {manualOpen&&<select aria-label="Реакция мультяшного Даниила" value="" disabled={!!active||speaking} onChange={event=>{const selected=orderedGreetings.find(g=>g.id===event.target.value);if(selected){choose(selected.id,selected.feedback);setManualOpen(false)}}} style={{maxWidth:"100%",fontSize:".75rem",background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:8,padding:4}}>
+    <option value="" disabled>Выбери действие</option>{orderedGreetings.map(g=><option key={g.id} value={g.id}>{g.label}</option>)}
+   </select>}
+  </div>}
   {interactive&&enabled&&<button type="button" className={s.motionPause} aria-label={paused?"Разрешить движение Даниила":"Остановить движение Даниила"} aria-pressed={paused} onClick={()=>{if(!paused)stop();setPaused(v=>!v);setFeedback(paused?"Движение разрешено.":"Движение остановлено; подсказки остаются доступны.")}}>{paused?"Продолжить":"Пауза"}</button>}
   {interactive&&<span role="status" aria-live="polite" style={feedbackVisible?{position:"absolute",bottom:"100%",left:"50%",transform:"translateX(-50%)",maxWidth:"min(220px,75vw)",width:"max-content",padding:"5px 9px",fontSize:".7rem",lineHeight:1.35,background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:12,boxShadow:"0 3px 12px #00000014",pointerEvents:"none",zIndex:3}:{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedback}</span>}
  </div>
