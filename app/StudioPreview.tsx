@@ -35,22 +35,24 @@ const scenes = [
 ] as const
 
 function SceneLab({prefs,context}:{prefs:LivePrefs;context:PreviewContext}){
- const [open,setOpen]=useState(false),[scene,setScene]=useState<(typeof scenes)[number]["id"]>("home"),[plain,setPlain]=useState(false),[reply,setReply]=useState(false),[wave,setWave]=useState(0)
+ const [open,setOpen]=useState(false),[scene,setScene]=useState<(typeof scenes)[number]["id"]>("home"),[plain,setPlain]=useState(false),[reply,setReply]=useState(false),[wave,setWave]=useState(0),[intensity,setIntensity]=useState(100)
+ const intensityFactor=intensity/100
  const item=scenes.find(x=>x.id===scene)||scenes[0]
  const effects=!plain&&prefs.decoration,still=context.motionOff
  const visual=effects?prefs.visual||"none":"none"
- const tokens={"--ci-fx-tempo":(prefs.tempo??24)+"s","--ci-gradient-start":prefs.gradientStart||"var(--accent)","--ci-fx-color":prefs.effectColor||"var(--accent)","--ci-fx-glow":(prefs.glow??55)/100,"--ci-fx-dots":(prefs.density??45)/100,"--ci-fx-depth":(prefs.depth??12)+"deg","--ci-fx-angle":(prefs.angle??135)+"deg","--ci-fx-scale":(prefs.scale??70)+"px",display:"block",minHeight:0,padding:12,animation:still?"none":undefined} as CSSProperties
+ const tokens={"--ci-fx-tempo":(prefs.tempo??24)+"s","--ci-gradient-start":prefs.gradientStart||"var(--accent)","--ci-fx-color":prefs.effectColor||"var(--accent)","--ci-fx-glow":(prefs.glow??55)/100*intensityFactor,"--ci-fx-dots":(prefs.density??45)/100*intensityFactor,"--ci-fx-depth":(prefs.depth??12)+"deg","--ci-fx-angle":(prefs.angle??135)+"deg","--ci-fx-scale":(prefs.scale??70)+"px",display:"block",minHeight:0,padding:12,animation:still?"none":undefined} as CSSProperties
  const button:CSSProperties={minHeight:36,whiteSpace:"normal",fontSize:".78rem"}
- return <details onToggle={e=>setOpen(e.currentTarget.open)} style={{borderTop:"1px solid var(--line)",paddingTop:7,minWidth:0}} data-ci-scene-lab="225">
+ return <details onToggle={e=>setOpen(e.currentTarget.open)} style={{borderTop:"1px solid var(--line)",paddingTop:7,minWidth:0}} data-ci-scene-lab="229">
   <summary style={{cursor:"pointer",fontWeight:650,fontSize:".84rem"}}>Проверить живую сцену</summary>
   {open&&<div style={{display:"grid",gap:8,marginTop:8,minWidth:0}}>
    <div role="group" aria-label="Раздел для предпросмотра" style={{display:"flex",flexWrap:"wrap",gap:4}}>
     {scenes.map(x=><button type="button" className="ci-theme-toggle" style={button} key={x.id} aria-pressed={x.id===scene} onClick={()=>{setScene(x.id);setReply(false)}}>{x.label}</button>)}
    </div>
    <button type="button" className="ci-theme-toggle" style={button} aria-pressed={plain} onClick={()=>setPlain(v=>!v)}>{plain?"Без эффектов · вернуть эффекты":"С эффектами · сравнить без них"}</button>
+   <div style={{display:"grid",gap:4}}><label htmlFor="ci-scene-intensity" style={{fontWeight:650,fontSize:".78rem"}}>Интенсивность света и частиц: {intensity}%</label><input id="ci-scene-intensity" type="range" min={0} max={100} step={5} value={intensity} disabled={!effects} onChange={e=>setIntensity(Number(e.currentTarget.value))} style={{width:"100%",accentColor:"var(--accent)"}}/><button type="button" className="ci-theme-toggle" style={button} disabled={intensity===100} onClick={()=>setIntensity(100)}>Вернуть исходную интенсивность</button><small>Пробная настройка только для этой сцены.</small></div>
    <div className="ci-fx-sample" data-visual={visual} data-texture={prefs.texture||"ribbon"} data-animate={!still&&prefs.animate?"on":"off"} style={tokens} aria-label="Образец выбранной страницы">
-    {effects&&prefs.livingLight&&<div aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none",opacity:(prefs.lightPower??72)/100,background:"radial-gradient(ellipse at 12% 18%, color-mix(in srgb, "+(({warm:"#e5af62",cool:"#82b9e8",rose:"#e7a5b7"} as Record<string,string>)[prefs.lightTone||""]||"var(--accent)")+" 40%, transparent), transparent 70%)",animation:!still&&prefs.lightPulse?"ci-fx-flow "+(prefs.lightTempo??20)+"s ease-in-out infinite alternate":undefined}} className="ci-draft-light"/>}
-    {visual==="particles"&&<div className="ci-fx-stars" aria-hidden="true">{Array.from({length:Math.max(0,Math.min(25,Math.round((prefs.density??45)/4)))},(_,i)=><i key={i} style={{left:(i*79+14)%100+"%",top:(i*43+9)%100+"%",animationDelay:-(i%7)+"s",animation:still?"none":undefined}}/>)}</div>}
+    {effects&&prefs.livingLight&&<div aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none",opacity:(prefs.lightPower??72)/100*intensityFactor,background:"radial-gradient(ellipse at 12% 18%, color-mix(in srgb, "+(({warm:"#e5af62",cool:"#82b9e8",rose:"#e7a5b7"} as Record<string,string>)[prefs.lightTone||""]||"var(--accent)")+" 40%, transparent), transparent 70%)",animation:!still&&prefs.lightPulse?"ci-fx-flow "+(prefs.lightTempo??20)+"s ease-in-out infinite alternate":undefined}} className="ci-draft-light"/>}
+    {visual==="particles"&&<div className="ci-fx-stars" aria-hidden="true">{Array.from({length:Math.max(0,Math.min(25,Math.round((prefs.density??45)*intensityFactor/4)))},(_,i)=><i key={i} style={{left:(i*79+14)%100+"%",top:(i*43+9)%100+"%",animationDelay:-(i%7)+"s",animation:still?"none":undefined}}/>)}</div>}
     <div className="ci-fx-sample-card" style={{padding:10,margin:"0 auto",width:prefs.format==="reading"?"78%":"100%",maxWidth:"100%",boxSizing:"border-box",borderRadius:prefs.shape==="square"?4:prefs.shape==="round"?24:12,fontSize:prefs.font==="xlarge"?"1.1rem":prefs.font==="large"?"1rem":".85rem",transform:still?"none":undefined}}>
      <strong>{item.title}</strong><small>{item.text}</small><span style={{color:"var(--accent-ink)",fontWeight:650}}>{item.action} →</span>
     </div>
