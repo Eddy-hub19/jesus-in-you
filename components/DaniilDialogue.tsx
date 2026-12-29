@@ -22,6 +22,7 @@ export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{m
  },[])
  const [reaction,setReaction]=useState<"think"|"encourage"|"read"|"discover"|"quiet"|"gratitude"|"question"|null>(null)
  const [expressionPhase,setExpressionPhase]=useState(0)
+ const [expressionMode,setExpressionMode]=useState<"auto"|"quiet"|"think"|"encourage">("auto")
  useEffect(()=>setExpressionPhase(0),[reaction])
  const pathname=usePathname()
  const [tour,setTour]=useState(false),[tourStep,setTourStep]=useState(0)
@@ -63,11 +64,12 @@ export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{m
  const activeText=quick?quickItem.text:life?lifeEntry.text:goal?currentGoal.text:practice?currentPractice.text:tour?currentTour.text:reaction?replies[reaction]:text
  useEffect(()=>{setReaction(null);setSpeaking(false);title.current?.focus({preventScroll:true})},[id])
  return <section className={s.dialogue} aria-labelledby="daniil-dialogue-title">
-  <div className={s.dialogueToolbar}><button type="button" className={s.guideChip} onClick={onClose}>← Все подсказки</button><button type="button" className={s.guideChip} disabled={step===0&&!reaction&&!practice&&!tour&&!goal&&!life&&!quick} onClick={()=>{setHistory(["start"]);setQuick(false);setLife(false);setReaction(null);setPractice(false);setTour(false);setGoal(false);setReplay(n=>n+1)}}>Сначала ↻</button></div>
-  <div className={s.dialogueScene} key={id} data-mood={portrait}>
-   <LivingDaniil fallback={mascotPose(portrait)} waveOnView={false} speaking={speaking} gestureKey={replay} gesture={quick?quickItem.gesture:life?lifeTopic.gesture:goal?goalGestures[goalIndex]:practice?practiceGestures[practiceStep]:tour?tourGestures[tourStep]:(reaction?expressiveSteps[reaction][expressionPhase]:null)??(step===0?expressionForMood(mood):expressionForPose(portrait))}/>
+  <div className={s.dialogueToolbar}><button type="button" className={s.guideChip} onClick={onClose}>← Все подсказки</button><button type="button" className={s.guideChip} disabled={step===0&&!reaction&&!practice&&!tour&&!goal&&!life&&!quick&&expressionMode==="auto"} onClick={()=>{setHistory(["start"]);setExpressionMode("auto");setQuick(false);setLife(false);setReaction(null);setPractice(false);setTour(false);setGoal(false);setReplay(n=>n+1)}}>Сначала ↻</button></div>
+  <div className={s.dialogueScene} key={id} data-mood={portrait} data-ci-expression-mode={expressionMode}>
+   <LivingDaniil fallback={mascotPose(portrait)} waveOnView={false} speaking={speaking} gestureKey={replay} gesture={expressionMode!=="auto"?expressionMode:quick?quickItem.gesture:life?lifeTopic.gesture:goal?goalGestures[goalIndex]:practice?practiceGestures[practiceStep]:tour?tourGestures[tourStep]:(reaction?expressiveSteps[reaction][expressionPhase]:null)??(step===0?expressionForMood(mood):expressionForPose(portrait))}/>
    <div><small>Даниил</small><h3 id="daniil-dialogue-title" ref={title} tabIndex={-1}>{activeTitle}</h3><p aria-live="polite">{activeText}</p></div>
   </div>
+  <details><summary style={{cursor:"pointer",padding:"8px 0"}}>Выразительность Даниила</summary><div role="group" aria-label="Стиль жестов" className={s.dialogueToolbar}>{([["auto","По ситуации"],["quiet","Спокойно"],["think","Внимательно"],["encourage","Радушно"]] as const).map(([mode,label])=><button type="button" key={mode} className={s.guideChip} aria-pressed={expressionMode===mode} disabled={speaking} onClick={()=>{setExpressionMode(mode);setReplay(n=>n+1)}}>{label}</button>)}</div><small>Поза меняется сразу; содержание разговора остаётся прежним.</small></details>
   <div className={s.dialogueToolbar}><button type="button" className={s.guideChip} aria-expanded={tour} onClick={()=>{setQuick(false);setLife(false);setGoal(false);setPractice(false);setTour(v=>!v);setTourFilter("");setTourStep(Math.max(0,contextIndex));setReplay(n=>n+1)}}>{tour?"Закрыть экскурсию":"Экскурсия по сайту"}</button></div>
  <div className={s.dialogueToolbar}><button type="button" className={s.guideChip} aria-expanded={practice} onClick={()=>{setQuick(false);setLife(false);setGoal(false);setTour(false);setPractice(v=>!v);setPracticeStep(0);setReplay(n=>n+1)}}>{practice?"Закрыть паузу":"Три шага с Писанием"}</button></div>
  <div className={s.dialogueToolbar}><button type="button" className={s.guideChip} aria-expanded={goal} onClick={()=>{setQuick(false);setLife(false);setTour(false);setPractice(false);setGoal(v=>!v);setReplay(n=>n+1)}}>{goal?"Закрыть выбор цели":"Чем займёмся сегодня?"}</button></div>
