@@ -8,6 +8,7 @@ import s from "./ActivityHub.module.css"
 import w from "./PlayWorld.module.css"
 export default function ParableGame({done}:{done:(id:"parable")=>void}){
  const [index,setIndex]=useState(0),[answer,setAnswer]=useState(""),[score,setScore]=useState(0),[hint,setHint]=useState(false),[finished,setFinished]=useState(false),[speaking,setSpeaking]=useState(false)
+ const [review,setReview]=useState<Record<string,string>>({})
  const heading=useRef<HTMLHeadingElement>(null)
  const q=parables[index],result=parableAnswer(q.id,answer)
  const text=finished?"Мы прошли все притчи! Спасибо за игру. Можно снова открыть их в Библии.":result?(result.correct?"Отлично! ":"Не страшно. Правильный ответ: "+result.answer+". ")+result.detail:q.question
@@ -17,12 +18,12 @@ export default function ParableGame({done}:{done:(id:"parable")=>void}){
   else{setIndex(n=>n+1);setAnswer("");setHint(false)}
   requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))
  }
- function restart(){setIndex(0);setAnswer("");setScore(0);setHint(false);setFinished(false);requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))}
+ function restart(){setIndex(0);setAnswer("");setScore(0);setHint(false);setFinished(false);setReview({});requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))}
  return <div className={s.detective} data-no-sound>
   <div className={s.detectiveTop}><span>{finished?"Все задания пройдены":("Притча "+(index+1)+" из "+parables.length)}</span><progress max={parables.length} value={finished?parables.length:index+Number(!!result)} aria-label="Прогресс игры"/></div>
   <div className={w.scene}><LivingDaniil fallback={mascotPose(finished||result?.correct?6:result?3:4)} waveOnView={false} gesture={finished||result?.correct?"celebrate":result?"encourage":"think"} gestureKey={index+"-"+(finished?"finish":answer)} speaking={speaking}/><div><h3 ref={heading} tabIndex={-1}>{finished?"Мы справились!":q.question}</h3><p>{finished?text:result?text:"Попробуй вспомнить историю. Можно открыть подсказку."}</p></div></div>
-  {finished?<><p>Верных ответов: {score} из {parables.length}. Это результат игры, не оценка веры.</p><button type="button" onClick={restart}>Играть ещё раз</button></>:<>
-    <div className={s.options}>{q.choices.map(c=><button key={c} disabled={!!result} className={result?(c===q.answer?s.correct:c===answer?s.incorrect:""):""} onClick={()=>{if(result)return;const r=parableAnswer(q.id,c);if(!r)return;setAnswer(c);if(r.correct)setScore(n=>n+1)}}>{c}</button>)}</div>
+  {finished?<><p>Верных ответов: {score} из {parables.length}. Это результат игры, не оценка веры.</p><details><summary>Разобрать ответы вместе с Даниилом</summary><ol>{parables.map(item=>{const chosen=review[item.id];const r=chosen?parableAnswer(item.id,chosen):null;return <li key={item.id}><p><strong>{item.question}</strong></p><p>{r?.correct?"Верно":"Стоит повторить"} · Твой ответ: {chosen||"—"}</p>{!r?.correct&&<p>Правильный ответ: {item.answer}</p>}{r&&<p>{r.detail}</p>}<a className={w.link} href={item.href} target="_blank" rel="noopener noreferrer">Читать {item.ref} ↗</a></li>})}</ol></details><button type="button" onClick={restart}>Играть ещё раз</button></>:<>
+    <div className={s.options}>{q.choices.map(c=><button key={c} disabled={!!result} className={result?(c===q.answer?s.correct:c===answer?s.incorrect:""):""} onClick={()=>{if(result)return;const r=parableAnswer(q.id,c);if(!r)return;setAnswer(c);setReview(prev=>({...prev,[q.id]:c}));if(r.correct)setScore(n=>n+1)}}>{c}</button>)}</div>
     {!result&&<button type="button" aria-expanded={hint} onClick={()=>setHint(x=>!x)}>{hint?"Скрыть подсказку":"Подсказка Даниила"}</button>}
     {hint&&!result&&<p role="status">{q.hint}</p>}
     <a className={w.link} href={q.href} target="_blank" rel="noopener noreferrer">Открыть {q.ref} ↗ (новая вкладка)</a>
