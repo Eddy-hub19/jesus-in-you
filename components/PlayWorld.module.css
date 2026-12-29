@@ -37,3 +37,22 @@
 .plantVisual{position:relative;isolation:isolate;width:100%;max-width:100px;padding-bottom:8px}
 .plantVisual:after{content:"";position:absolute;bottom:1px;left:14%;right:14%;height:13px;border-radius:50%;background:var(--tone-1,var(--peach));border:1px solid var(--line);z-index:-1}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){:global(html[data-motion=on]) .plantVisual[data-bloom=true]{animation:plant-bloom .55s ease-out both}@keyframes plant-bloom{0%{transform:scale(.88) translateY(3px)}50%{transform:scale(1.09) translateY(-2px)}100%{transform:none}}}
+
+/* Keep decision stories readable at any viewport and preserve keyboard focus. */
+.card .styles{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.card .styles button,.card details>summary{min-height:44px}
+.card details>summary{padding-block:10px;overflow-wrap:anywhere;line-height:1.45}
+.card details>summary:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px;border-radius:8px}
+.card .primary:disabled,.card .styles button:disabled{opacity:.65;cursor:not-allowed}
+.card progress{max-width:100%;accent-color:var(--accent-ink)}
+@media (forced-colors:active){.card .styles button[aria-pressed=true],.card .seeds button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.card details>summary:focus-visible{outline-color:Highlight}}
+
+.contextGame{border:1px solid var(--line);border-radius:var(--r-card,24px);padding:clamp(12px,3vw,20px);background:linear-gradient(145deg,color-mix(in srgb,var(--card),var(--accent) 10%),var(--card));min-width:0}
+.contextGame>summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.contextBody{display:grid;gap:12px;margin-top:12px;min-width:0}
+.contextBody .styles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.contextBody .styles button{align-content:center;min-height:64px;padding:12px;line-height:1.45}
+.contextBody .styles button[aria-pressed=true]:disabled{opacity:1}
+.contextActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:560px){.contextBody .styles{grid-template-columns:1fr}.contextActions>*{flex:1 1 100%}}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){:global(html[data-motion=on]) .contextBody .styles button:not(:disabled){transition:border-color .15s,background-color .15s}:global(html[data-motion=on]) .contextBody .styles button:not(:disabled):hover{border-color:var(--accent-ink)}}

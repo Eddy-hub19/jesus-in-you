@@ -15,7 +15,7 @@ type Session = {
   addEventListener:(type:string,cb:()=>void)=>void;end:()=>Promise<void>
 }
 type XR = {isSessionSupported:(mode:string)=>Promise<boolean>;requestSession:(mode:string,options:object)=>Promise<Session>}
-type XRGlobal = typeof globalThis & {navigator:Navigator & {xr?:XR};XRWebGLLayer?:new(session:Session,gl:WebGLRenderingContext)=>Layer}
+type XRGlobal = {navigator:{xr?:XR};XRWebGLLayer?:new(session:Session,gl:WebGLRenderingContext)=>Layer}
 
 export default function InteractiveBook({title,cover}:{title:string;cover?:string}) {
   const [open,setOpen]=useState(false),[available,setAvailable]=useState(false),[ar,setAr]=useState(false),[error,setError]=useState("")
@@ -24,7 +24,7 @@ export default function InteractiveBook({title,cover}:{title:string;cover?:strin
   const drag=useRef<{x:number;y:number}|null>(null), anglesRef=useRef(angles),drawRef=useRef<()=>void>(()=>{})
   anglesRef.current=angles
   useEffect(()=>{
-    const xr=(globalThis as XRGlobal).navigator.xr
+    const xr=(globalThis as unknown as XRGlobal).navigator.xr
     let live=true
     if(xr)void xr.isSessionSupported("immersive-ar").then(ok=>{if(live)setAr(ok)}).catch(()=>{})
     return ()=>{live=false}
@@ -48,7 +48,7 @@ export default function InteractiveBook({title,cover}:{title:string;cover?:strin
   useEffect(()=>{drawRef.current()},[angles])
   function turn(dx:number,dy:number){setAngles(a=>({x:Math.max(-1.4,Math.min(1.4,a.x+dy)),y:a.y+dx}))}
   async function place() {
-    const g=globalThis as XRGlobal,r=renderer.current
+    const g=globalThis as unknown as XRGlobal,r=renderer.current
     if(!g.navigator.xr||!g.XRWebGLLayer||!r||session.current)return
     setError("")
     let active:Session|null=null

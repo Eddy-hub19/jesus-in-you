@@ -18,8 +18,34 @@ const greetings: {id:ExpressionId;label:string;feedback:string}[]=[
  {id:"encourage",label:"Ободри меня",feedback:"Ты не один!"},
  {id:"think",label:"Поразмышлять",feedback:"Думаю…"},
  {id:"celebrate",label:"Порадоваться",feedback:"Ура!"},
+ {id:"read",label:"Почитать вместе",feedback:"Откроем Писание вместе!"},
+ {id:"quiet",label:"Побыть в тишине",feedback:"Можно побыть в тишине."},
+ {id:"discover",label:"Исследовать",feedback:"Давай откроем что-то новое!"},
 ]
 const MOTION_QUERY="(prefers-reduced-motion: no-preference)"
+type MotionSubscriber=(enabled:boolean,pageVisible:boolean)=>void
+const motionSubscribers=new Set<MotionSubscriber>()
+const portraitSubscribers=new Map<Element,(visible:boolean)=>void>()
+let motionMedia:MediaQueryList|null=null
+let stopMotionWatch:(()=>void)|null=null
+let portraitObserver:IntersectionObserver|null=null
+function subscribeMotion(callback:MotionSubscriber){
+ motionSubscribers.add(callback)
+ const media=motionMedia??(motionMedia=window.matchMedia(MOTION_QUERY))
+ // Respect browser Data Saver where the Network Information API is supported.
+ const connection=(navigator as Navigator & {connection?:EventTarget & {saveData?:boolean}}).connection
+ const allowed=()=>media.matches&&document.documentElement.dataset.motion==="on"&&!connection?.saveData
+ const update=()=>{const enabled=allowed(),visible=!document.hidden;motionSubscribers.forEach(fn=>fn(enabled,visible))}
+ if(!stopMotionWatch){const observer=new MutationObserver(update);observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]});media.addEventListener("change",update);document.addEventListener("visibilitychange",update);connection?.addEventListener("change",update);stopMotionWatch=()=>{observer.disconnect();media.removeEventListener("change",update);document.removeEventListener("visibilitychange",update);connection?.removeEventListener("change",update);stopMotionWatch=null;motionMedia=null}}
+ callback(allowed(),!document.hidden)
+ return ()=>{motionSubscribers.delete(callback);if(!motionSubscribers.size)stopMotionWatch?.()}
+}
+function subscribePortrait(element:Element,callback:(visible:boolean)=>void){
+ if(typeof IntersectionObserver==="undefined"){callback(false);return ()=>{}}
+ if(!portraitObserver)portraitObserver=new IntersectionObserver(entries=>{for(const entry of entries)portraitSubscribers.get(entry.target)?.(entry.isIntersecting&&entry.intersectionRatio>=.3)},{threshold:[0,.3]})
+ portraitSubscribers.set(element,callback);portraitObserver.observe(element)
+ return ()=>{portraitSubscribers.delete(element);portraitObserver?.unobserve(element);if(!portraitSubscribers.size){portraitObserver?.disconnect();portraitObserver=null}}
+}
 // GIF assets are requested only after the portrait is visible and motion is allowed.
 // Every gesture is finite; text and the selected original pose also work without motion.
 export default function LivingDaniil({fallback,interactive=false,speaking=false,waveOnView=true,className="",gesture,gestureKey=0,journeyPortrait=false,supportPortrait=false,rolePortrait}:{fallback:string;interactive?:boolean;speaking?:boolean;waveOnView?:boolean;className?:string;gesture?:ExpressionId;gestureKey?:number|string;journeyPortrait?:boolean;supportPortrait?:boolean;rolePortrait?:DaniilRole}){
@@ -30,19 +56,15 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const greeting=greetings[greetingIndex]
  const [chosen,setChosen]=useState<ExpressionId|null>(null)
  const [feedback,setFeedback]=useState("")
+ const [paused,setPaused]=useState(false)
  const seen=useRef<string|null>(null),timer=useRef<number|undefined>(undefined),sequence=useRef(0)
- const stop=useCallback(()=>{if(timer.current!==undefined)window.clearTimeout(timer.current);timer.current=undefined;setMotion(null);setLoaded(false)},[])
+ const stop=useCallback(()=>{sequence.current++;if(timer.current!==undefined)window.clearTimeout(timer.current);timer.current=undefined;setMotion(null);setLoaded(false)},[])
  useEffect(()=>{
-  const media=window.matchMedia(MOTION_QUERY)
-  const update=()=>{setEnabled(media.matches&&document.documentElement.dataset.motion==="on");setPageVisible(!document.hidden)}
-  const observer=new MutationObserver(update)
-  observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]})
-  media.addEventListener("change",update);document.addEventListener("visibilitychange",update);update()
-  const intersection=typeof IntersectionObserver!=="undefined"?new IntersectionObserver(entries=>setVisible(entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.3)),{threshold:[0,.3]}):null
-  if(element.current&&intersection)intersection.observe(element.current)
-  return()=>{observer.disconnect();intersection?.disconnect();media.removeEventListener("change",update);document.removeEventListener("visibilitychange",update)}
+  const unsubscribe=subscribeMotion((allowed,shown)=>{setEnabled(allowed);setPageVisible(shown)})
+  const unobserve=element.current?subscribePortrait(element.current,setVisible):()=>{}
+  return ()=>{unsubscribe();unobserve()}
  },[])
- const permitted=canAnimateMascot({enabled,visible,pageVisible})
+ const permitted=!paused&&canAnimateMascot({enabled,visible,pageVisible})
  const active=permitted&&!speaking?motion:null
  const base=active?expressionFor(active.id):null
  const useSupport=supportPortrait||journeyPortrait
@@ -68,15 +90,16 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  },[permitted,speaking,desired,token,play,stop])
  useEffect(()=>()=>{if(timer.current!==undefined)window.clearTimeout(timer.current)},[])
  const onLoad=()=>{
-  if(!active||!data){stop();return}
+  if(!active||!data||loaded||active.sequence!==sequence.current)return
   if(timer.current!==undefined)window.clearTimeout(timer.current)
   setLoaded(true);timer.current=window.setTimeout(stop,data.duration)
  }
  return <div ref={element} className={s.livingPortrait+" "+className} data-living={!!(loaded&&data?.asset)} data-interactive={interactive} data-speaking={speaking&&permitted} data-reaction={active?.id||undefined}>
   <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={portrait} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
-  {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={stop} draggable={false}/>}
+  {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={()=>{if(active.sequence===sequence.current)stop()}} decoding="async" fetchPriority="low" draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
-  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%greetings.length)}} disabled={!!active||speaking} aria-label={greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%greetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&enabled&&<button type="button" className={s.motionPause} aria-label={paused?"Разрешить движение Даниила":"Остановить движение Даниила"} aria-pressed={paused} onClick={()=>{if(!paused)stop();setPaused(v=>!v);setFeedback(paused?"Движение разрешено.":"Движение остановлено; подсказки остаются доступны.")}}>{paused?"Продолжить":"Пауза"}</button>}
   {interactive&&<span role="status" aria-live="polite" style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedback}</span>}
  </div>
 }

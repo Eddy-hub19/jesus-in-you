@@ -1900,3 +1900,108 @@ main:has(nav[aria-label="Личное пространство"]) #member-privac
 @media(max-width:480px){main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]{gap:10px;align-items:flex-start}main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]>div{min-width:0}main:has(nav[aria-label="Личное пространство"])>div[class$="_hero"]>img{max-width:74px}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){html[data-motion=on] #school-content [data-tone]:hover>img,html[data-motion=on] main:has(>nav[aria-label="Разделы медиатеки"])>aside:hover>img,html[data-motion=on] main:has(nav[aria-label="Личное пространство"]) [class$="_spaceGuide"]:hover>img{animation:ci-space-greeting .5s ease-out both}}
 @keyframes ci-space-greeting{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-3deg)}}
+
+/* Living design 25: desktop navigation workspace, mobile layout unchanged. */
+@media(min-width:1024px){
+ .burger__panel{left:24px;right:24px;margin-inline:auto;width:min(1100px,calc(100vw - 48px));max-width:100%;padding:clamp(20px,3vw,34px);max-height:calc(100dvh - 148px);box-sizing:border-box;transform-origin:50% 0}
+ .burger__panel .ci-menu-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+ .burger__panel .ci-menu-group summary{padding:18px;min-height:76px}
+ .burger__panel .burger__welcome{padding:20px}
+ .burger__panel .burger__grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .burger__panel :is(button,a,summary):focus-visible{outline:2px solid var(--accent-ink);outline-offset:-3px}
+}
+@media(prefers-reduced-motion:reduce){.burger__panel{animation:none!important}}
+html[data-motion=off] .burger__panel{animation:none!important}
+
+/* Living design 30: responsive workspaces, accessible controls and offscreen media rendering. */
+@media(min-width:1024px){
+ .ci-appearance[open]{width:min(100%,1180px);margin-inline:auto}
+ .ci-appearance[open] .ci-appearance-panel{padding:clamp(16px,2vw,28px);max-height:min(80dvh,900px);scrollbar-gutter:stable}
+ .ci-appearance[open] .ci-studio{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.burger__panel :is(a,button,summary),.ci-appearance-panel :is(button,select),#daniil-today button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.burger__panel :is(a,button,summary):focus-visible,.ci-appearance-panel :is(button,select,input,summary):focus-visible,#daniil-today :is(button,a,input,summary):focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.ci-appearance-panel :is(fieldset,select),.burger__panel :is(nav,.ci-menu-group){min-width:0;max-width:100%}
+#daniil-today input[type=checkbox]{accent-color:var(--accent-ink);inline-size:20px;block-size:20px;flex-shrink:0}
+@media(max-width:480px){.ci-appearance-panel select{width:100%;font-size:16px}.burger__panel{padding:12px;max-height:calc(100dvh - 128px)}.burger__panel .ci-menu-links a{overflow-wrap:anywhere;white-space:normal}}
+@supports(content-visibility:auto){main:has(>nav[aria-label="Разделы медиатеки"]) article[id^="media-"]:nth-of-type(n+4){content-visibility:auto;contain-intrinsic-size:auto 360px}}
+html[data-motion=off]{scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.ci-fx-stars i,.ci-living-light::before,.ci-light-sample::before,.ci-fx-sample,.ci-fx-sample-card{animation:none!important;transition:none!important}}
+
+/* Living design 120: consistent, keyboard-friendly study and play workspaces. */
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,input,summary){min-block-size:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,a,input,summary):focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) progress{inline-size:100%;max-inline-size:100%;accent-color:var(--accent-ink)}
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) button[aria-pressed="true"]{outline:2px solid var(--accent-ink);outline-offset:-3px}
+:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(p,small,li){overflow-wrap:anywhere}
+#daniil-play details:not([open])>summary{cursor:pointer}
+@media(min-width:1024px){.burger__panel{width:min(1280px,calc(100vw - 48px));max-height:calc(100dvh - 128px)}.burger__panel .ci-menu-groups{gap:16px}.ci-appearance[open]{width:min(100%,1280px)}}
+@media(max-width:480px){:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) input[type=search]{font-size:16px}.ci-appearance-panel .ci-studio-actions{gap:8px}.ci-appearance-panel .ci-studio-actions>button{max-width:100%;white-space:normal}}
+@media(prefers-reduced-motion:reduce){:is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,summary){transition:none!important;animation:none!important}}
+html[data-motion=off] :is(#doctrine-map,#daniil-play,[aria-labelledby="daniil-dialogue-title"]) :is(button,summary){transition:none!important;animation:none!important}
+
+/* Living design 125: flexible saved-style gallery and anchored study navigation. */
+.ci-appearance-panel .ci-fx-saved{flex-wrap:wrap;align-items:flex-start;min-width:0;gap:8px}
+.ci-appearance-panel .ci-fx-saved>div{flex:1 0 100%;max-inline-size:100%;box-sizing:border-box}
+.ci-appearance-panel .ci-fx-saved>button{max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
+:is(#doctrine-map,#scripture-tree,#parable-trail,#daniil-play){scroll-margin-block-start:clamp(90px,16vh,160px)}
+:is(#doctrine-map,#parable-trail) fieldset{min-inline-size:0}
+@media(max-width:480px){.ci-appearance-panel .ci-fx-saved>button:first-child{flex:1 1 100%;text-align:start}}
+
+/* Living design 130: shared study surfaces with accessible responsive controls. */
+[data-ci-study-workspace]{min-inline-size:0;max-inline-size:100%;box-sizing:border-box;color:var(--ink);background:var(--card);border-radius:18px}
+[data-ci-study-workspace]>summary{cursor:pointer;min-block-size:48px;display:list-item;padding-block:10px;overflow-wrap:anywhere;line-height:1.35}
+[data-ci-study-workspace][open]>summary{border-block-end:1px solid var(--line);margin-block-end:6px}
+[data-ci-study-workspace] :is(button,textarea,select){min-block-size:44px;max-inline-size:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+[data-ci-study-workspace] :is(button,a,summary,input,textarea,select):focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+[data-ci-study-workspace] button[aria-pressed=true]{outline:2px solid var(--accent-ink);outline-offset:-3px}
+[data-ci-study-workspace] :is(p,small,legend,label){overflow-wrap:anywhere;min-inline-size:0}
+[data-ci-study-workspace] progress{inline-size:100%;accent-color:var(--accent-ink)}
+[data-ci-study-workspace] textarea{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:10px;border-radius:12px}
+:is(#christ-teaching,#people-world){scroll-margin-block-start:clamp(90px,16vh,160px)}
+@media (min-width:900px){[data-ci-study-workspace] [role=group]{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}[data-ci-study-workspace] [role=group]>button{flex:1 1 140px}}
+@media (max-width:480px){[data-ci-study-workspace] textarea{font-size:16px}[data-ci-study-workspace] [role=group]>button{min-inline-size:0;max-inline-size:100%}}
+@media(prefers-reduced-motion:reduce){[data-ci-study-workspace] :is(button,summary){animation:none!important;transition:none!important}}
+html[data-motion=off] [data-ci-study-workspace] :is(button,summary){animation:none!important;transition:none!important}
+
+/* Living design 140: contextual destinations and layer previews. */
+:is(#christ-types,#prophets-journey,#atmosphere-layers,[data-ci-study-workspace][id]){scroll-margin-block-start:clamp(90px,16vh,160px)}
+[data-ci-study-workspace]:target{outline:2px solid var(--accent-ink);outline-offset:3px}
+[data-ci-study-workspace] > summary::marker{color:var(--accent-ink)}
+[data-ci-study-workspace] :is(button,input,textarea,select):disabled{cursor:not-allowed;opacity:.7}
+[data-ci-study-workspace] [role=group]>button[aria-pressed=true]{background:color-mix(in srgb,var(--card),var(--accent-ink) 12%);color:var(--ink)}
+[data-ci-study-workspace] :is(input[type=checkbox],input[type=radio]){accent-color:var(--accent-ink);inline-size:20px;block-size:20px;flex-shrink:0;vertical-align:middle}
+[data-ci-layer-preview]>div{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--card);overflow:hidden}
+[data-ci-layer-preview]>div:last-child{border-color:var(--accent-ink)}
+[data-ci-layer-preview] .ci-fx-sample{min-block-size:132px}
+@media(max-width:600px){[data-ci-layer-preview]{grid-template-columns:minmax(0,1fr)!important}[data-ci-study-workspace] [role=group]{flex-wrap:wrap;gap:8px}[data-ci-study-workspace] [role=group]>button{white-space:normal;overflow-wrap:anywhere}}
+@media(forced-colors:active){[data-ci-study-workspace]:target,[data-ci-study-workspace] button[aria-pressed=true]{outline:2px solid Highlight}[data-ci-layer-preview]>div:last-child{border:2px solid Highlight}}
+
+/* Living design 145: responsive scene surfaces and restrained transitions. */
+.ci-v145-panel{padding:clamp(10px,2vw,18px);border:1px solid var(--line);border-radius:18px;min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.ci-v145-panel[open]>summary{margin-block-end:12px}
+.ci-v145-scene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ci-v145-scene>div{display:grid;gap:8px;min-inline-size:0;border:1px solid var(--line);padding:10px;border-radius:16px;overflow:hidden}
+.ci-v145-scene>div:last-child{border-color:var(--accent-ink)}
+#scene-composer label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-block-size:44px}
+#scene-composer input[type=range]{accent-color:var(--accent-ink);min-inline-size:0;max-inline-size:100%;flex:1 1 120px}
+#scene-composer input[type=color]{min-block-size:40px;inline-size:60px}
+#gospel-timeline-game ol{padding-inline-start:24px;display:grid;gap:8px}
+#messiah-study [role=status],#gospel-timeline-game [role=status]{border-inline-start:3px solid var(--accent-ink);padding-inline-start:10px}
+@media(max-width:640px){.ci-v145-scene{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){html[data-motion=on] :is(.ci-v145-panel,#gospel-timeline-game) button{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}html[data-motion=on] :is(.ci-v145-panel,#gospel-timeline-game)[open]>div{animation:ci-v145-reveal .22s ease-out both}@keyframes ci-v145-reveal{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){:is(.ci-v145-panel,#gospel-timeline-game) *{animation:none!important;transition:none!important}}
+html[data-motion=off] :is(.ci-v145-panel,#gospel-timeline-game) *{animation:none!important;transition:none!important}
+@media(forced-colors:active){.ci-v145-scene>div:last-child{border:2px solid Highlight}}
+
+/* Living design 150: readable controls for new study and scene collections. */
+:is(#miracles-study,#parable-workshop,#scene-composer) [role=status]{border-inline-start:3px solid var(--accent-ink);padding-inline-start:10px}
+#scene-composer fieldset{display:grid;gap:10px;min-inline-size:0;margin:0}
+#scene-composer fieldset input{inline-size:100%;max-inline-size:100%;min-block-size:44px;box-sizing:border-box}
+#scene-composer fieldset .ci-studio-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#scene-composer fieldset .ci-studio-actions>strong{flex:1 1 100%;min-inline-size:0}
+#scene-composer fieldset .ci-studio-actions>button{flex:1 1 140px;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+:is(#miracles-study,#parable-workshop) :is(a,button):focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+@media(max-width:480px){#scene-composer fieldset input{font-size:16px}#scene-composer fieldset .ci-studio-actions>button{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){:is(#miracles-study,#parable-workshop) *{animation:none!important;transition:none!important}}
+html[data-motion=off] :is(#miracles-study,#parable-workshop) *{animation:none!important;transition:none!important}

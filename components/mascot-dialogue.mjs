@@ -3,15 +3,15 @@
 export const DIALOGUE_EVENT="ci-daniil-dialogue"
 export const scenes={
  start:{title:"Привет! О чём поговорим?",text:"Я помогу тебе выбрать, куда отправиться. Выбирай то, что хочется сейчас.",image:0,choices:[
-  {label:"Хочу познакомиться с сайтом",next:"discover"},{label:"Хочу читать и учиться",next:"read"},{label:"Хочу пообщаться и помолиться",next:"community"},{label:"Хочу поиграть и сотворить",next:"play"},{label:"Нужна помощь с сайтом",next:"help"}]},
+  {label:"Хочу познакомиться с сайтом",next:"discover"},{label:"Хочу читать и учиться",next:"read"},{label:"Хочу пообщаться и помолиться",next:"community"},{label:"Хочу поиграть и сотворить",next:"play"},{label:"Нужна помощь с сайтом",next:"help"},{label:"Помоги выбрать по времени",next:"time"},{label:"Хочу приблизиться ко Христу",next:"walk"}]},
  discover:{title:"Как здорово, что ты здесь!",text:"Можно познакомиться с историей служения или пройти экскурсию по всем главным разделам.",image:1,choices:[
   {label:"История Даниила",next:"story"},{label:"Во что верит Даниил?",next:"faith"},{label:"Экскурсия по сайту",next:"tour"}]},
  read:{title:"Давай откроем Слово!",text:"Подберём формат: короткое чтение, глубокое исследование или слушание.",image:4,choices:[
-  {label:"У меня всего несколько минут",next:"word"},{label:"Хочу исследовать тему",next:"study"},{label:"Предпочитаю слушать",next:"listen"}]},
+  {label:"У меня всего несколько минут",next:"word"},{label:"Хочу исследовать тему",next:"study"},{label:"Предпочитаю слушать",next:"listen"},{label:"Хочу сравнить связанные места",next:"connections"}]},
  community:{title:"Мы можем поддерживать друг друга",text:"Хочешь почитать свидетельство, попросить молитвы или познакомиться с сообществом?",image:3,choices:[
   {label:"Молитва",next:"prayer"},{label:"Свидетельства",next:"testimonies"},{label:"Общение в сообществе",next:"space"}]},
  play:{title:"Принимаешь дружеский вызов?",text:"Давай потренируем память, откроем новую главу или создадим что-нибудь красивое.",image:6,choices:[
-  {label:"Найти, где написано",next:"reference"},{label:"Угадать, кто сказал",next:"speaker"},{label:"Создать открытку",next:"creative"},{label:"Мини-квесты с Даниилом",next:"quests"},{label:"Узнать притчу",next:"parable"},{label:"Вырастить сад",next:"garden"},{label:"Все игры",next:"games"}]},
+  {label:"Найти, где написано",next:"reference"},{label:"Угадать, кто сказал",next:"speaker"},{label:"Создать открытку",next:"creative"},{label:"Мини-квесты с Даниилом",next:"quests"},{label:"Узнать притчу",next:"parable"},{label:"Вырастить сад",next:"garden"},{label:"Пройти библейское приключение",next:"adventure"},{label:"Все игры",next:"games"}]},
  help:{title:"Давай разберёмся",text:"Выбирай: найти материал, настроить внешний вид или обратиться за личной помощью.",image:2,choices:[
   {label:"Не могу найти материал",next:"search"},{label:"Настроить оформление",next:"design"},{label:"Сообщить о проблеме",next:"support"}]},
  story:{title:"Познакомимся поближе",text:"Здесь собраны личные свидетельства Даниила. Читай в удобном темпе.",image:1,link:{label:"Мои свидетельства",href:"/my-testimonies"}},
@@ -32,6 +32,14 @@ export const scenes={
  games:{title:"Пора поиграть!",text:"Выбери любую библейскую игру. Ошибаться можно, здесь ценится практика.",image:6,link:{label:"Игровая зона",href:"/activities"}},
  search:{title:"Найдём нужный материал",text:"Поиск помогает найти статьи, книги, темы и другие разделы сайта.",image:2,link:{label:"Поиск по сайту",href:"/search"}},
  design:{title:"Твой сайт, твои цвета",text:"Меняй личное оформление без изменения сайта для других людей.",image:5,link:{label:"Творческая мастерская",href:"/activities?view=creative"}},
+ time:{title:"Сколько времени у тебя есть?",text:"Не нужно проходить всё сразу. Выбери удобный ритм.",image:2,choices:[{label:"Пять минут",next:"word"},{label:"Десять–пятнадцать минут",next:"connections"},{label:"Хочу спокойно побыть наедине",next:"quiet"},{label:"Хочу творить",next:"creative"}]},
+ connections:{title:"Откроем связи Писания",text:"Попробуй изучать одну тему через несколько библейских отрывков. Сначала читай их в контексте.",image:4,link:{label:"Открыть Библию",href:"/bible"},extra:{label:"Библейское путешествие",href:"/bible-journey"}},
+ quiet:{title:"Путь без спешки",text:"Можно записать свои размышления в дневнике или открыть Писание. Выбор остаётся за тобой.",image:3,link:{label:"Личный дневник",href:"/journal"},extra:{label:"Открыть Библию",href:"/bible"}},
+ adventure:{title:"Готов к открытию?",text:"Попробуй пройти приключенческий квест в игровой зоне. Подсказки помогут обратиться к Писанию.",image:6,link:{label:"Открыть игровую зону",href:"/activities"}},
+ walk:{title:"Начнём с Христа",text:"Я могу предложить небольшой маршрут. Это подсказки для самостоятельного чтения и молитвы, а не духовный совет от настоящего человека.",image:3,choices:[{label:"Хочу узнать Иисуса",next:"knowJesus"},{label:"Хочу понять свою идентичность",next:"identityWalk"},{label:"Хочу научиться любить ближнего",next:"loveWalk"},{label:"Хочу остановиться и помолиться",next:"quiet"}]},
+ knowJesus:{title:"Посмотрим на Иисуса",text:"Начни с Евангелия от Иоанна: кто такой Христос, что Он говорит о Себе? Запиши один вопрос и прочитай главу целиком.",image:4,link:{label:"Открыть Библию",href:"/bible"},extra:{label:"Основы веры",href:"/faith"}},
+ identityWalk:{title:"Жизнь во Христе",text:"Прочитай Римлянам 8 и Ефесянам 1. Обрати внимание на усыновление, благодать и то, что Бог совершает во Христе.",image:4,link:{label:"Исследовать Писание",href:"/bible"},extra:{label:"Карта тем",href:"/topics"}},
+ loveWalk:{title:"Любовь в действии",text:"Прочитай Луки 10:25–37. Подумай, кому ты можешь помочь сегодня, без ожидания похвалы или награды.",image:3,link:{label:"Читать Библию",href:"/bible"},extra:{label:"Личный дневник",href:"/journal"}},
  support:{title:"Свяжись с настоящим Даниилом",text:"Если подсказки не помогли, напиши через техподдержку. Не отправляй пароли или коды.",image:3,link:{label:"Техподдержка",href:"/contact#tech-support"}}
 }
 export function dialogueScene(id){return Object.hasOwn(scenes,id)?scenes[id]:scenes.start}

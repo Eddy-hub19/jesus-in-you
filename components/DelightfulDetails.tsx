@@ -15,15 +15,43 @@ export default function DelightfulDetails() {
   useEffect(() => {
     const pointer = matchMedia("(hover: hover) and (pointer: fine)")
     const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-    if (pointer.matches && !reduced.matches) {
-      const move = (event: PointerEvent) => {
-        const node = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-cursor]") : null
-        const next = document.documentElement.dataset.motion === "off" ? "" : node?.dataset.cursor ?? ""
-        if (cursor.current && next) cursor.current.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0)`
-        if (next !== lastMode.current) { lastMode.current = next; setMode(next) }
+    let frame = 0
+    let pending: {x:number;y:number} | null = null
+    const clear = () => {
+      if (frame) cancelAnimationFrame(frame)
+      frame = 0; pending = null
+      if (lastMode.current) { lastMode.current = ""; setMode("") }
+    }
+    const flush = () => {
+      frame = 0
+      if (pending && cursor.current && lastMode.current && !document.hidden) {
+        cursor.current.style.transform = `translate3d(${pending.x}px,${pending.y}px,0)`
       }
-      document.addEventListener("pointermove", move, { passive: true })
-      return () => document.removeEventListener("pointermove", move)
+      pending = null
+    }
+    const move = (event: PointerEvent) => {
+      if (document.hidden || document.documentElement.dataset.motion === "off") { clear(); return }
+      const node = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-cursor]") : null
+      const next = node?.dataset.cursor ?? ""
+      if (!next) { clear(); return }
+      if (next !== lastMode.current) { lastMode.current = next; setMode(next) }
+      pending = {x:event.clientX,y:event.clientY}
+      if (!frame) frame = requestAnimationFrame(flush)
+    }
+    const sync = () => {
+      document.removeEventListener("pointermove", move)
+      clear()
+      if (pointer.matches && !reduced.matches && !document.hidden && document.documentElement.dataset.motion !== "off") document.addEventListener("pointermove", move, {passive:true})
+    }
+    const observer = new MutationObserver(sync)
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]})
+    pointer.addEventListener("change",sync); reduced.addEventListener("change",sync)
+    document.addEventListener("visibilitychange",sync); document.documentElement.addEventListener("pointerleave",clear); window.addEventListener("blur",clear)
+    sync()
+    return () => {
+      observer.disconnect(); pointer.removeEventListener("change",sync); reduced.removeEventListener("change",sync)
+      document.removeEventListener("visibilitychange",sync); document.documentElement.removeEventListener("pointerleave",clear); window.removeEventListener("blur",clear)
+      document.removeEventListener("pointermove",move); if(frame) cancelAnimationFrame(frame)
     }
   }, [])
 

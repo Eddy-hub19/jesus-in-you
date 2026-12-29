@@ -342,3 +342,58 @@
 .root[data-guide-scene] .scene .livingPortrait{border-radius:24px 12px 24px 12px;overflow:hidden;background:color-mix(in srgb,var(--card),var(--guide-tint) 13%)}
 .root[data-guide-scene] .scene .livingPortrait img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
 @media(max-width:639px){.root[data-guide-scene] .head img{width:52px;height:52px;border-radius:16px}.root[data-guide-scene] .head{gap:9px;padding:10px}}
+
+/* v65: spacious desktop dialogue, compact touch layout and reachable controls. */
+.panel{scroll-padding-top:90px;scroll-padding-bottom:16px;box-sizing:border-box}
+.panel .content,.dialogueScene>*,.dialogueToolbar>*{min-width:0}
+.dialogue a,.dialogue button{overflow-wrap:anywhere;white-space:normal;scroll-margin-block:12px}
+.dialogueToolbar button{min-height:44px;max-width:100%}
+.dialogueOptions button{line-height:1.4}
+.dialogue progress{width:100%;max-width:100%;accent-color:var(--accent-ink)}
+@media(min-width:900px){
+ .panel{width:min(560px,calc(100vw - 56px));max-height:min(78dvh,760px)}
+ .panel .content{padding:20px;gap:16px}
+ .dialogue{gap:15px}
+ .dialogueScene{grid-template-columns:clamp(120px,13vw,164px) minmax(0,1fr);gap:18px;padding:16px}
+ .dialogueScene h3{font-size:1.2rem}
+ .dialogueScene p{font-size:.98rem;line-height:1.55}
+ .dialogueOptions button{font-size:.95rem;min-height:48px}
+ .dialogueScene small,.dialogue>small{font-size:.82rem}
+}
+@media(max-width:639px){
+ .panel{width:min(360px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+ .dialogueToolbar{justify-content:flex-start}
+ .dialogueScene p{line-height:1.5}
+}
+@media(max-height:520px){.panel{max-height:52dvh;scroll-padding-top:76px}}
+
+/* v75: responsive guide controls and a viewport-safe desktop workspace. */
+.dialogueToolbar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dialogueOptions button:disabled{opacity:.55;cursor:default}
+.dialogueScene>div:last-child{min-width:0;overflow-wrap:anywhere}
+.dialogue progress{height:10px;display:block;margin:4px 0}
+@media(min-width:1100px){
+ .root:not([data-moved=true]) .panel{width:min(680px,calc(100vw - 56px));max-height:min(calc(100dvh - 244px - env(safe-area-inset-bottom)),820px)}
+ .dialogueScene{grid-template-columns:clamp(140px,14vw,200px) minmax(0,1fr);padding:20px;gap:22px}
+ .dialogueScene h3{font-size:1.35rem}
+ .dialogueOptions button{min-height:48px}
+}
+@media(max-height:600px){
+ .root:not([data-moved=true]){bottom:calc(65px + env(safe-area-inset-bottom))}
+ .root:not([data-moved=true]) .panel{max-height:min(65dvh,calc(100dvh - 150px - env(safe-area-inset-bottom)))}
+}
+@media(max-width:359px){
+ .dialogueToolbar{align-items:stretch}
+ .dialogueToolbar button{flex:1 1 125px}
+ .dialogueOptions button{padding-inline:10px}
+}
+
+.motionPause{position:absolute;top:0;right:0;z-index:2;max-width:100%;min-height:44px;padding:4px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.73rem;cursor:pointer;overflow-wrap:anywhere}
+.motionPause:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+
+/* v100: equal-width visitor choices and consistent keyboard/touch navigation. */
+.dialogueToolbar[aria-label="Цель визита"]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;align-items:stretch;width:100%}
+.dialogueToolbar[aria-label="Цель визита"] button{justify-content:center;text-align:center;min-height:48px;line-height:1.35}
+.dialogueChoiceBubble{box-sizing:border-box;overflow-wrap:anywhere;min-width:0}
+.dialogueOptions a{min-height:44px;display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box}
+@media (forced-colors:active){.dialogueToolbar button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}}
