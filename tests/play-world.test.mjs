@@ -21,9 +21,9 @@ test("companion immediately recommends each selected format, preserving existing
 test("parable questions use real Bible links and only one correct answer",()=>{
  const bible=JSON.parse(fs.readFileSync(new URL("../data/russian-open-bible.json",import.meta.url),"utf8"))
  const codes={40:"MAT",42:"LUK"}
- assert.ok(parables.length>=7)
+ assert.ok(parables.length>=10)
  assert.equal(new Set(parables.map(q=>q.id)).size,parables.length)
- for(const id of ["seed","sheep","house","father","samaritan","treasure","mustard"]) assert.ok(parables.some(q=>q.id===id))
+ for(const id of ["seed","sheep","house","father","samaritan","treasure","mustard","coin","pearl","two-sons"]) assert.ok(parables.some(q=>q.id===id))
  assert.equal( parableAnswer("missing","invalid"),null)
  for(const q of parables){
   assert.equal(q.choices.filter(c=>c===q.answer).length,1)
