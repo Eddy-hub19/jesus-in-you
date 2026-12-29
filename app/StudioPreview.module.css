@@ -16,3 +16,10 @@
 @media (min-width:900px) and (min-height:501px){.preview{max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-gutter:stable;padding:14px;gap:12px}.body{gap:12px}.frame{padding:12px}.cards{gap:8px}.article,.guide{padding:10px}.head button,.sound{min-height:40px}.description{font-size:.8rem}}
 @media (max-width:899px){.preview:has(details[open]){position:static}.preview details button{min-height:44px!important}.preview summary{min-height:44px;display:flex;align-items:center}.preview input[type=range]{min-height:36px}}
 @media (prefers-reduced-motion:reduce){.preview .portrait,.preview :global(.ci-fx-sample),.preview :global(.ci-fx-sample) *,.preview :global(.ci-fx-sample)::before,.preview :global(.ci-fx-sample)::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* v240: keep automatic previews readable in narrow containers and high-contrast mode. */
+.preview{container-type:inline-size}
+.top strong{min-width:0;overflow-wrap:anywhere}
+.preview button{max-width:100%;overflow-wrap:anywhere}
+@container (max-width:290px){.cards{grid-template-columns:minmax(0,1fr)}.meta{grid-template-columns:minmax(0,1fr)}.sound{grid-column:1}.head>div{max-width:100%}}
+@media (pointer:coarse){.preview button,.preview summary{min-height:44px!important}.preview input[type=range]{min-height:44px}}
+@media (forced-colors:active){.preview,.frame,.article,.guide,.sampleButton,.head button{border:1px solid CanvasText;box-shadow:none}.preview :is(button,summary,input):focus-visible{outline:2px solid Highlight}.swatches span{border:1px solid CanvasText}.ornament{display:none}}
