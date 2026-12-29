@@ -4,6 +4,7 @@
 
 
 import {useCallback,useEffect,useRef,useState} from "react"
+import {usePathname} from "next/navigation"
 import {canAnimateMascot} from "./mascot-journey.mjs"
 import {expressionFor,shouldPlayExpression,type ExpressionId} from "./mascot-expressions.mjs"
 import s from "./DaniilGuide.module.css"
@@ -22,6 +23,12 @@ const greetings: {id:ExpressionId;label:string;feedback:string}[]=[
  {id:"quiet",label:"Побыть в тишине",feedback:"Можно побыть в тишине."},
  {id:"discover",label:"Исследовать",feedback:"Давай откроем что-то новое!"},
 ]
+// The first manual reaction is relevant to the current section; home keeps its familiar greeting.
+function contextualGreetings(path:string,role?:DaniilRole){
+ const first:ExpressionId=role?roleGestures[role]:/^\/(bible(?:[-/]|$)|audio-bible|reading-plans|verse-memory)/.test(path)?"read":/^\/(activities|play)(?:[/-]|$)/.test(path)?"discover":/^\/(journal|faith|community)(?:[/-]|$)/.test(path)?"quiet":"hello"
+ const preferred=greetings.find(g=>g.id===first)!
+ return [preferred,...greetings.filter(g=>g.id!==first)]
+}
 const MOTION_QUERY="(prefers-reduced-motion: no-preference)"
 type MotionSubscriber=(enabled:boolean,pageVisible:boolean)=>void
 const motionSubscribers=new Set<MotionSubscriber>()
@@ -49,11 +56,13 @@ function subscribePortrait(element:Element,callback:(visible:boolean)=>void){
 // GIF assets are requested only after the portrait is visible and motion is allowed.
 // Every gesture is finite; text and the selected original pose also work without motion.
 export default function LivingDaniil({fallback,interactive=false,speaking=false,waveOnView=true,className="",gesture,gestureKey=0,journeyPortrait=false,supportPortrait=false,rolePortrait}:{fallback:string;interactive?:boolean;speaking?:boolean;waveOnView?:boolean;className?:string;gesture?:ExpressionId;gestureKey?:number|string;journeyPortrait?:boolean;supportPortrait?:boolean;rolePortrait?:DaniilRole}){
+ const pathname=usePathname()||"/"
+ const orderedGreetings=contextualGreetings(pathname,rolePortrait)
  const element=useRef<HTMLDivElement>(null)
  const [enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[pageVisible,setPageVisible]=useState(false)
  const [motion,setMotion]=useState<{id:ExpressionId;sequence:number}|null>(null),[loaded,setLoaded]=useState(false)
  const [greetingIndex,setGreetingIndex]=useState(0)
- const greeting=greetings[greetingIndex]
+ const greeting=orderedGreetings[greetingIndex]
  const [chosen,setChosen]=useState<ExpressionId|null>(null)
  const [feedback,setFeedback]=useState("")
  const [paused,setPaused]=useState(false)
@@ -64,6 +73,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   const unobserve=element.current?subscribePortrait(element.current,setVisible):()=>{}
   return ()=>{unsubscribe();unobserve()}
  },[])
+ useEffect(()=>{setGreetingIndex(0);setChosen(null);setFeedback("")},[pathname,rolePortrait])
  const permitted=!paused&&canAnimateMascot({enabled,visible,pageVisible})
  const active=permitted&&!speaking?motion:null
  const base=active?expressionFor(active.id):null
@@ -98,7 +108,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={portrait} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
   {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={()=>{if(active.sequence===sequence.current)stop()}} decoding="async" fetchPriority="low" draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
-  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%greetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greetingIndex===0?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%orderedGreetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greeting.id==="hello"?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
   {interactive&&enabled&&<button type="button" className={s.motionPause} aria-label={paused?"Разрешить движение Даниила":"Остановить движение Даниила"} aria-pressed={paused} onClick={()=>{if(!paused)stop();setPaused(v=>!v);setFeedback(paused?"Движение разрешено.":"Движение остановлено; подсказки остаются доступны.")}}>{paused?"Продолжить":"Пауза"}</button>}
   {interactive&&<span role="status" aria-live="polite" style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedback}</span>}
  </div>
