@@ -27,7 +27,8 @@ const greetings: {id:ExpressionId;label:string;feedback:string}[]=[
 function contextualGreetings(path:string,role?:DaniilRole){
  const first:ExpressionId=role?roleGestures[role]:/^\/(bible(?:[-/]|$)|audio-bible|reading-plans|verse-memory)/.test(path)?"read":/^\/(activities|play)(?:[/-]|$)/.test(path)?"discover":/^\/(journal|faith|community)(?:[/-]|$)/.test(path)?"quiet":"hello"
  const preferred=greetings.find(g=>g.id===first)!
- return [preferred,...greetings.filter(g=>g.id!==first)]
+ const hint=role==="teacher"?"Прочитай отрывок целиком, затем обрати внимание на его контекст.":role==="prayer"?"Можно остановиться и помолиться своими словами.":role==="artist"?"Попробуй один эффект и сравни его с исходным видом.":role==="garden"?"Выбери растение и ухаживай за ним в своём темпе.":/^\/(bible(?:[-/]|$)|audio-bible|reading-plans|verse-memory)/.test(path)?"Выбери главу и прочитай её в контексте.":/^\/(activities|play)(?:[/-]|$)/.test(path)?"Выбери игру; после ответа открой место Писания.":/^\/(journal|faith|community)(?:[/-]|$)/.test(path)?"Не спеши. Можно записать мысль или побыть в молитве.":/^\/(media|gallery|worship|sermons)(?:[/-]|$)/.test(path)?"Выбери материал, который хочешь посмотреть или послушать.":/^\/(books|blog|topics|church-history)(?:[/-]|$)/.test(path)?"Выбери тему и открывай материалы в своём темпе.":null
+ return [hint?{...preferred,feedback:hint}:preferred,...greetings.filter(g=>g.id!==first)]
 }
 const MOTION_QUERY="(prefers-reduced-motion: no-preference)"
 type MotionSubscriber=(enabled:boolean,pageVisible:boolean)=>void
