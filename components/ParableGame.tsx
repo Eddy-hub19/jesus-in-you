@@ -18,6 +18,7 @@ export default function ParableGame({done}:{done:(id:"parable")=>void}){
  const [index,setIndex]=useState(0),[answer,setAnswer]=useState(""),[score,setScore]=useState(0),[hint,setHint]=useState(false),[finished,setFinished]=useState(false),[speaking,setSpeaking]=useState(false)
  const [review,setReview]=useState<Record<string,string>>({})
  const [route,setRoute]=useState("all")
+ const [recall,setRecall]=useState(false),[choicesVisible,setChoicesVisible]=useState(false)
  const [challengeIds,setChallengeIds]=useState<string[]>([]),[reviewRefs,setReviewRefs]=useState(false)
  const referenceMode=route==="references"||(route==="review"&&reviewRefs)
  const questions=route==="all"?parables:route==="mix"||route==="review"||route==="references"?challengeIds.flatMap(id=>parables.filter(item=>item.id===id)):parables.filter(item=>routes.find(r=>r.id===route)?.ids.includes(item.id))
@@ -35,22 +36,23 @@ export default function ParableGame({done}:{done:(id:"parable")=>void}){
  function next(){
   if(!result)return
   if(index===questions.length-1){setFinished(true);if(route==="all")done("parable")}
-  else{setIndex(n=>n+1);setAnswer("");setHint(false)}
+  else{setIndex(n=>n+1);setAnswer("");setHint(false);setChoicesVisible(false)}
   requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))
  }
- function restart(){setIndex(0);setAnswer("");setScore(0);setHint(false);setFinished(false);setReview({});requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))}
+ function restart(){setIndex(0);setAnswer("");setScore(0);setHint(false);setFinished(false);setReview({});setChoicesVisible(false);requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))}
  return <div className={s.detective} data-no-sound>
   <label>Тематический маршрут
    <select value={route} onChange={e=>{const value=e.target.value;if(value==="mix"||value==="references")setChallengeIds(newMix());setRoute(value);restart()}} aria-describedby="parable-route-help">{routes.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}{route==="review"&&<option value="review">Повторение ошибок</option>}</select>
   </label>
   <small id="parable-route-help">Смена маршрута начинает новую игру. Для отметки общего прохождения выбери все притчи.</small>
+  <label><input type="checkbox" checked={recall} onChange={e=>{setRecall(e.target.checked);setChoicesVisible(false)}}/> Сначала вспомнить ответ самостоятельно</label>
   <div className={s.detectiveTop}><span>{finished?"Все задания пройдены":("Притча "+(index+1)+" из "+questions.length)}</span><progress max={questions.length} value={finished?questions.length:index+Number(!!result)} aria-label="Прогресс игры"/></div>
   <div className={w.scene}><LivingDaniil fallback={mascotPose(finished||result?.correct?6:result?3:4)} waveOnView={false} gesture={finished||result?.correct?"celebrate":result?"encourage":"think"} gestureKey={index+"-"+(finished?"finish":answer)} speaking={speaking}/><div><h3 ref={heading} tabIndex={-1}>{finished?"Мы справились!":promptFor(q)}</h3><p>{finished?text:result?text:referenceMode?"Выбери ссылку на отрывок. После ответа откроется сам текст.":"Попробуй вспомнить историю. Можно открыть подсказку."}</p></div></div>
   {finished?<><p>Верных ответов: {score} из {questions.length}. Это результат игры, не оценка веры.</p><details><summary>Разобрать ответы вместе с Даниилом</summary><ol>{questions.map(item=>{const chosen=review[item.id];const r=chosen?scoreFor(item,chosen):null;return <li key={item.id}><p><strong>{promptFor(item)}</strong></p><p>{r?.correct?"Верно":"Стоит повторить"} · Твой ответ: {chosen||"—"}</p>{!r?.correct&&<p>Правильный ответ: {correctFor(item)}</p>}{r&&<p>{r.detail}</p>}<a className={w.link} href={item.href} target="_blank" rel="noopener noreferrer">Читать {item.ref} ↗</a></li>})}</ol></details>{mistakes.length>0&&<button type="button" onClick={()=>{setChallengeIds(mistakes);setReviewRefs(referenceMode);setRoute("review");restart()}}>Повторить задания ({mistakes.length})</button>}<button type="button" onClick={()=>{if(route==="mix"||route==="references")setChallengeIds(newMix());restart()}}>{route==="mix"||route==="references"?"Новое путешествие":"Играть ещё раз"}</button></>:<>
-    <div className={s.options}>{options.map(c=><button key={c} disabled={!!result} className={result?(c===correctFor(q)?s.correct:c===answer?s.incorrect:""):""} onClick={()=>{if(result)return;const r=scoreFor(q,c);if(!r)return;setAnswer(c);setReview(prev=>({...prev,[q.id]:c}));if(r.correct)setScore(n=>n+1)}}>{c}</button>)}</div>
+    {recall&&!choicesVisible&&!result?<div data-ci-recall="258" className={s.feedback}><p>Попробуй ответить своими словами. Когда будешь готов, открой варианты и сравни их со своим ответом.</p><button type="button" onClick={()=>setChoicesVisible(true)}>Показать варианты ответа</button></div>:<div className={s.options}>{options.map(c=><button key={c} disabled={!!result} className={result?(c===correctFor(q)?s.correct:c===answer?s.incorrect:""):""} onClick={()=>{if(result)return;const r=scoreFor(q,c);if(!r)return;setAnswer(c);setReview(prev=>({...prev,[q.id]:c}));if(r.correct)setScore(n=>n+1)}}>{c}</button>)}</div>}
     {!result&&<button type="button" aria-expanded={hint} onClick={()=>setHint(x=>!x)}>{hint?"Скрыть подсказку":"Подсказка Даниила"}</button>}
     {hint&&!result&&<p role="status">{referenceMode?"Вспомни, в каком Евангелии описан этот эпизод. "+q.hint:q.hint}</p>}
-    {(!referenceMode||result)&&<a className={w.link} href={q.href} target="_blank" rel="noopener noreferrer">Открыть {q.ref} ↗ (новая вкладка)</a>}
+    {(!referenceMode||result)&&(!recall||choicesVisible||result)&&<a className={w.link} href={q.href} target="_blank" rel="noopener noreferrer">Открыть {q.ref} ↗ (новая вкладка)</a>}
     {result&&<div className={s.feedback} role="status"><strong>{result.correct?"Верный ответ!":"Ответ: "+result.answer}</strong><p>{result.detail}</p><button type="button" onClick={next}>{index===questions.length-1?"Завершить игру":"Следующая притча →"}</button></div>}
   </>}
   <GuideVoice text={text} onSpeakingChange={setSpeaking} showSettings={false} playLabel="▶ Послушать Даниила"/>
