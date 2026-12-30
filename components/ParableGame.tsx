@@ -21,6 +21,8 @@ export default function ParableGame({done}:{done:(id:"parable")=>void}){
  const [marked,setMarked]=useState<string[]>([])
  function toggleMarked(id:string){setMarked(prev=>prev.includes(id)?prev.filter(value=>value!==id):[...prev,id])}
  const [route,setRoute]=useState("all")
+ const [customIds,setCustomIds]=useState<string[]>([])
+ function toggleCustom(id:string){setCustomIds(prev=>prev.includes(id)?prev.filter(value=>value!==id):[...prev,id])}
  const [recall,setRecall]=useState(false),[choicesVisible,setChoicesVisible]=useState(false)
  const [challengeIds,setChallengeIds]=useState<string[]>([]),[reviewRefs,setReviewRefs]=useState(false)
  const studyMode=route==="study"
@@ -30,7 +32,7 @@ export default function ParableGame({done}:{done:(id:"parable")=>void}){
  const flexibleRoute=route==="mix"||route==="references"||studyMode
  const [readFirst,setReadFirst]=useState(false)
  const referenceMode=route==="references"||(route==="review"&&reviewRefs)
- const questions=route==="all"?parables:route==="mix"||route==="review"||route==="references"||studyMode?challengeIds.flatMap(id=>parables.filter(item=>item.id===id)):parables.filter(item=>routes.find(r=>r.id===route)?.ids.includes(item.id))
+ const questions=route==="all"?parables:route==="mix"||route==="review"||route==="custom"||route==="references"||studyMode?challengeIds.flatMap(id=>parables.filter(item=>item.id===id)):parables.filter(item=>routes.find(r=>r.id===route)?.ids.includes(item.id))
  function newMix(length=journeyLength){const ids=parables.map(item=>item.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}return ids.slice(0,Math.min(length,ids.length))}
  const heading=useRef<HTMLHeadingElement>(null)
  const q=questions[index]
@@ -52,10 +54,11 @@ export default function ParableGame({done}:{done:(id:"parable")=>void}){
  function restart(){setIndex(0);setAnswer("");setScore(0);setHint(false);setFinished(false);setReview({});setMarked([]);setChoicesVisible(false);setReadFirst(false);setOwnAnswer("");setOwnAnswers({});requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))}
  return <div className={s.detective} data-no-sound>
   <label>Тематический маршрут
-   <select value={route} onChange={e=>{const value=e.target.value;if(value==="mix"||value==="references"||value==="study")setChallengeIds(newMix());setRoute(value);restart()}} aria-describedby="parable-route-help">{routes.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}{route==="review"&&<option value="review">Повторение выбранных заданий</option>}</select>
+   <select value={route} onChange={e=>{const value=e.target.value;if(value==="mix"||value==="references"||value==="study")setChallengeIds(newMix());setRoute(value);restart()}} aria-describedby="parable-route-help">{routes.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}{route==="review"&&<option value="review">Повторение выбранных заданий</option>}{route==="custom"&&<option value="custom">Мой маршрут</option>}</select>
   </label>
   <small id="parable-route-help">Смена маршрута начинает новую игру. Для отметки общего прохождения выбери все притчи.</small>
   <div data-ci-journey-length="268"><label>Длина нового путешествия <select value={journeyLength} onChange={e=>setJourneyLength(Number(e.target.value))}>{[3,4,6,parables.length].filter((n,i,a)=>n<=parables.length&&a.indexOf(n)===i).map(n=><option key={n} value={n}>{n} притч</option>)}</select></label>{flexibleRoute&&<button type="button" onClick={()=>{setChallengeIds(newMix());restart()}}>Начать новый маршрут</button>}<small>Размер применяется к новому случайному маршруту, текущие ответы не меняются до запуска.</small></div>
+  <details data-ci-custom-route="283"><summary>Создать своё путешествие</summary><p>Выбери притчи и их порядок. Новый маршрут начнётся только после нажатия кнопки.</p><div style={{display:"grid",gap:8,maxHeight:300,overflowY:"auto"}}>{parables.map(item=><label key={item.id} style={{display:"flex",alignItems:"baseline",gap:8}}><input type="checkbox" checked={customIds.includes(item.id)} onChange={()=>toggleCustom(item.id)}/><span>{customIds.includes(item.id)?customIds.indexOf(item.id)+1+". ":""}{item.question} · {item.ref}</span></label>)}</div><small role="status">Выбрано: {customIds.length} из {parables.length}</small><div style={{display:"flex",flexWrap:"wrap",gap:8}}><button type="button" disabled={!customIds.length} onClick={()=>{setChallengeIds(customIds.slice());setRoute("custom");restart()}}>Начать мой маршрут</button><button type="button" onClick={()=>setCustomIds([])}>Очистить выбор</button></div></details>
   <label><input type="checkbox" checked={recall} onChange={e=>{setRecall(e.target.checked);setChoicesVisible(false)}}/> Сначала вспомнить ответ самостоятельно</label>
   <div className={s.detectiveTop}><span>{finished?"Все задания пройдены":("Притча "+(index+1)+" из "+questions.length)}</span><progress max={questions.length} value={finished?questions.length:index+Number(!!result)} aria-label="Прогресс игры"/></div>
   <details data-ci-journey-map="273"><summary>Карта путешествия · {Object.keys(review).length} из {questions.length}</summary><ol style={{display:"grid",gap:8,paddingInlineStart:24,marginBlock:10}}>{questions.map((item,i)=>{const visited=Boolean(review[item.id]);const current=!finished&&i===index;return <li key={item.id} aria-current={current?"step":undefined} data-current={current} data-visited={visited} style={{padding:8,borderRadius:10,border:"1px solid var(--line)",minWidth:0}}><strong>Станция {i+1}</strong> · {current?"Сейчас здесь":visited?"Пройдена":"Впереди"}{visited&&<><p style={{marginBlock:6}}>{item.question}</p><a className={w.link} href={item.href} target="_blank" rel="noopener noreferrer">Вернуться к {item.ref} ↗</a></>}{!visited&&current&&<p style={{marginBlock:6}}>Ответь на текущий вопрос, чтобы открыть станцию.</p>}</li>})}</ol><small>Карта показывает путь; результаты открываются после ответа. Она не позволяет пропускать задания.</small></details>
