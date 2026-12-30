@@ -86,6 +86,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const [feedback,setFeedback]=useState(""),[feedbackRevision,setFeedbackRevision]=useState(0)
  const reactionButton=useRef<HTMLButtonElement>(null)
  const [feedbackVisible,setFeedbackVisible]=useState(false)
+ const [keepFeedback,setKeepFeedback]=useState(false)
  useEffect(()=>{if(!feedback){setFeedbackVisible(false);return}setFeedbackVisible(true);const id=window.setTimeout(()=>setFeedbackVisible(false),feedback.length>75?8500:4200);return ()=>window.clearTimeout(id)},[feedback,feedbackRevision])
  const [paused,setPaused]=useState(false)
  const seen=useRef<string|null>(null),timer=useRef<number|undefined>(undefined),sequence=useRef(0)
@@ -95,7 +96,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   const unobserve=element.current?subscribePortrait(element.current,setVisible):()=>{}
   return ()=>{unsubscribe();unobserve()}
  },[])
- useEffect(()=>{setGreetingIndex(0);setChosen(null);setFeedback("");setManualOpen(false);setMomentKey("");setMomentStep(0)},[pathname,rolePortrait])
+ useEffect(()=>{setGreetingIndex(0);setChosen(null);setFeedback("");setKeepFeedback(false);setManualOpen(false);setMomentKey("");setMomentStep(0)},[pathname,rolePortrait])
  const permitted=!paused&&canAnimateMascot({enabled,visible,pageVisible})
  const active=permitted&&!speaking?motion:null
  const base=active?expressionFor(active.id):null
@@ -109,7 +110,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   const e=expressionFor(id)
   timer.current=window.setTimeout(stop,e.asset||roleGesture===id?6500:e.duration)
  },[permitted,speaking,stop,roleGesture])
- const choose=(id:ExpressionId,label:string)=>{setChosen(id);setFeedback(label);setFeedbackRevision(n=>n+1);play(id)}
+ const choose=(id:ExpressionId,label:string)=>{setKeepFeedback(false);setChosen(id);setFeedback(label);setFeedbackRevision(n=>n+1);play(id)}
  const desired=gesture||roleGesture||(waveOnView?"hello":null)
  const pose=interactive&&chosen?chosen:desired
  const portrait=rolePortrait&&pose===roleGesture?`/img/daniil-role-${rolePortrait}-still.webp`:pose==="read"?"/img/daniil-reading-still.webp":pose==="discover"?(journeyPortrait?"/img/daniil-map-still.webp":"/img/daniil-discover-still.webp"):pose==="think"?"/img/daniil-thinking-still.webp":pose==="encourage"?(useSupport?"/img/daniil-support-heart-still.webp":"/img/daniil-encourage-still.webp"):pose==="quiet"?"/img/daniil-quiet-still.webp":fallback
@@ -137,8 +138,9 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
     <option value="" disabled>Выбери действие</option><optgroup label="Реакции">{orderedGreetings.map(g=><option key={g.id} value={g.id}>{g.label}</option>)}</optgroup><optgroup label="Маленькие шаги">{availableMoments.map(g=><option key={g.key} value={g.key}>{g.label}</option>)}</optgroup>
    </select>}
   </div>}
-  {interactive&&moment&&<div style={{display:"grid",gap:6,width:"min(100%,220px)",padding:8,border:"1px solid var(--line)",borderRadius:12,background:"var(--card)",color:"var(--ink)",fontSize:".78rem",overflowWrap:"anywhere"}}><strong>{moment.label}</strong><p style={{margin:0}} aria-live="polite">{momentStep===0?moment.feedback:moment.next}</p><small>{moment.reference}</small><button type="button" className={s.waveButton} disabled={speaking||!!active} onClick={()=>{const step=momentStep===0?1:0;setMomentStep(step);choose(moment.id,step?moment.next:moment.feedback)}}>{momentStep===0?"Следующий шаг":"Повторить первый шаг"}</button><button type="button" className={s.waveButton} onClick={()=>{setMomentKey("");setFeedback("");requestAnimationFrame(()=>reactionButton.current?.focus({preventScroll:true}))}}>Завершить</button></div>}
+  {interactive&&moment&&<div style={{display:"grid",gap:6,width:"min(100%,220px)",padding:8,border:"1px solid var(--line)",borderRadius:12,background:"var(--card)",color:"var(--ink)",fontSize:".78rem",overflowWrap:"anywhere"}}><strong>{moment.label}</strong><small>Шаг {momentStep+1} из 2</small><p style={{margin:0}} aria-live="polite">{momentStep===0?moment.feedback:moment.next}</p><small>{moment.reference}</small><button type="button" className={s.waveButton} disabled={speaking||!!active} onClick={()=>{const step=momentStep===0?1:0;setMomentStep(step);choose(moment.id,step?moment.next:moment.feedback)}}>{momentStep===0?"Следующий шаг":"Повторить первый шаг"}</button><button type="button" className={s.waveButton} onClick={()=>{setMomentKey("");setFeedback("");requestAnimationFrame(()=>reactionButton.current?.focus({preventScroll:true}))}}>Завершить</button></div>}
+  {interactive&&!moment&&chosen&&feedback&&<div data-ci-daniil-replay="266" style={{display:"grid",gap:5,justifyItems:"center",maxWidth:"min(100%,220px)"}}><button type="button" className={s.waveButton} aria-expanded={keepFeedback} onClick={()=>setKeepFeedback(v=>!v)}>{keepFeedback?"Скрыть подсказку":"Последняя подсказка"}</button>{keepFeedback&&<div style={{padding:8,borderRadius:12,border:"1px solid var(--line)",background:"var(--card)",color:"var(--ink)",fontSize:".78rem",overflowWrap:"anywhere"}}><p style={{margin:0}}>{feedback}</p><button type="button" className={s.waveButton} disabled={speaking||!!active||!permitted} onClick={()=>play(chosen)}>Повторить жест</button></div>}</div>}
   {interactive&&enabled&&<button type="button" className={s.motionPause} aria-label={paused?"Разрешить движение Даниила":"Остановить движение Даниила"} aria-pressed={paused} onClick={()=>{if(!paused)stop();setPaused(v=>!v);setFeedback(paused?"Движение разрешено.":"Движение остановлено; подсказки остаются доступны.")}}>{paused?"Продолжить":"Пауза"}</button>}
-  {interactive&&!moment&&<span role="status" aria-live="polite" style={feedbackVisible?{position:"absolute",bottom:"100%",left:"50%",transform:"translateX(-50%)",maxWidth:"min(220px,75vw)",width:"max-content",padding:"5px 9px",fontSize:".7rem",lineHeight:1.35,background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:12,boxShadow:"0 3px 12px #00000014",pointerEvents:"none",zIndex:3}:{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedbackVisible?feedback:""}</span>}
+  {interactive&&!moment&&!keepFeedback&&<span role="status" aria-live="polite" style={feedbackVisible?{position:"absolute",bottom:"100%",left:"50%",transform:"translateX(-50%)",maxWidth:"min(220px,75vw)",width:"max-content",padding:"5px 9px",fontSize:".7rem",lineHeight:1.35,background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:12,boxShadow:"0 3px 12px #00000014",pointerEvents:"none",zIndex:3}:{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedbackVisible?feedback:""}</span>}
  </div>
 }
