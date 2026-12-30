@@ -7,3 +7,6 @@ export function cleanPassageRanges(raw:string|null|undefined,available:number[])
 export function cleanJourneyPresets(raw:string|null|undefined,available:string[]):JourneyPreset[]
 export function upsertJourneyPreset(presets:JourneyPreset[],name:string,ids:string[],available:string[]):JourneyPreset[]
 export function parseCompositionPalette(text:string):CompositionPalette|null
+export function sharedPassageRange(start:string|null,end:string|null,available:number[]):PassageRange|null
+export function serializeJourney(ids:string[],available:string[]):string
+export function parseJourneyCode(raw:unknown,available:string[]):string[]|null

@@ -45,3 +45,20 @@ export function parseCompositionPalette(text){
  }
  return Object.keys(colors).length===4?colors:null
 }
+
+// A shared range is accepted only if both endpoints exist in the loaded chapter.
+export function sharedPassageRange(start,end,available){
+ if(typeof start!=="string"||typeof end!=="string"||!/^\d{1,3}$/.test(start)||!/^\d{1,3}$/.test(end))return null
+ const first=Number(start),last=Number(end)
+ return first>0&&last>=first&&available.includes(first)&&available.includes(last)?{start:first,end:last}:null
+}
+// Export contains only public parable IDs, never scores, answers or account data.
+export function serializeJourney(ids,available){
+ const unique=[...new Set(ids)]
+ return unique.length&&unique.every(id=>available.includes(id))?"CI-PARABLE-1:"+unique.join(","):""
+}
+export function parseJourneyCode(raw,available){
+ if(typeof raw!=="string"||raw.length>512||!raw.trim().startsWith("CI-PARABLE-1:"))return null
+ const ids=raw.trim().slice("CI-PARABLE-1:".length).split(",")
+ return ids.length<=available.length&&new Set(ids).size===ids.length&&ids.every(id=>available.includes(id))?ids:null
+}
