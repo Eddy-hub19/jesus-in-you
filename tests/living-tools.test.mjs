@@ -79,3 +79,26 @@ test("quick reference destinations preserve validated Bible ranges",async()=>{
  assert.equal(referenceDestination("Ин. 1:4–2"),null)
  assert.equal(referenceDestination("благодать"),null)
 })
+
+test("cross-chapter passage collection ignores unrelated keys and invalid references",async()=>{
+ const {collectSavedRanges,PASSAGE_RANGES_PREFIX:p}=await import("../components/living-tools.mjs")
+ assert.deepEqual(collectSavedRanges([[p+"43:1",'[{"start":2,"end":4}]'],[p+"40:11",'[{"start":28,"end":30}]'],[p+"99:1",'[{"start":1,"end":3}]'],[p+"43:2",'[{"start":2,"end":999}]'],["private-note","[1]"]]),[{book:40,chapter:11,start:28,end:30},{book:43,chapter:1,start:2,end:4}])
+})
+test("shared journey study mode round trips while old codes and presets remain compatible",async()=>{
+ const {parseSharedJourney,serializeSharedJourney,upsertJourneyPreset,cleanJourneyPresets}=await import("../components/living-tools.mjs")
+ const ids=["coin","sheep"]
+ assert.deepEqual(parseSharedJourney(serializeSharedJourney(ids,ids,true),ids),{ids,study:true})
+ assert.deepEqual(parseSharedJourney("CI-PARABLE-1:coin,sheep",ids),{ids,study:false})
+ assert.equal(parseSharedJourney("CI-PARABLE-2:unknown:coin",ids),null)
+ assert.deepEqual(cleanJourneyPresets(JSON.stringify(upsertJourneyPreset([],"Study",ids,ids,true)),ids),[{name:"Study",ids,study:true}])
+})
+test("palette backup is strict and merge retains existing names and capacity",async()=>{
+ const {serializePaletteBackup,parsePaletteBackup,mergePaletteBackup}=await import("../components/living-tools.mjs")
+ const colors={background:"#f8e6db",accent:"#ad6047",start:"#edb499",end:"#e5c4db"}
+ const a=[{name:"Утро",colors}]
+ assert.deepEqual(parsePaletteBackup(serializePaletteBackup(a)),a)
+ assert.equal(parsePaletteBackup('{"format":"CI-PALETTES-1","palettes":[{"name":"bad","colors":{"accent":"url(test)"}}]}'),null)
+ const b=[{name:"утро",colors:{...colors,accent:"#ffffff"}},{name:"Вечер",colors}]
+ assert.deepEqual(mergePaletteBackup(a,b),{items:[...a,b[1]],added:1})
+ assert.equal(mergePaletteBackup(Array.from({length:6},(_,i)=>({name:"A"+i,colors})),b).added,0)
+})

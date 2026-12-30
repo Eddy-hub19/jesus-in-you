@@ -45,7 +45,7 @@ try{
   await guide.locator("summary").click()
   await guide.getByRole("button",{name:"Выбрать реакцию"}).click()
   await guide.getByRole("combobox",{name:"Реакция мультяшного Даниила"}).selectOption("welcome")
-  assert.equal(await guide.locator("[data-ci-moment-scripture]").getAttribute("href"),"/bible?book=40&chapter=11&verse=28")
+  assert.equal(await guide.locator("[data-ci-moment-scripture]").getAttribute("href"),"/bible?book=40&chapter=11&verse=28&end=30")
   console.log(width+"px: guided Scripture link passed")
   const studio=page.locator("summary").filter({hasText:"Студия оформления"}).first()
   await studio.click()
