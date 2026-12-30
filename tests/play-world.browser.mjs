@@ -1,6 +1,7 @@
 // Runs against the ordinary local CI build, with a stub database and a fresh test browser.
 import {createRequire} from "node:module"
 import assert from "node:assert/strict"
+import {parables as parableCatalog} from "../components/play-world.mjs"
 import {DIALOGUE_EVENT} from "../components/mascot-dialogue.mjs"
 const {chromium}=createRequire(import.meta.url)("playwright")
 const url=process.env.QA_BASE_URL||"http://127.0.0.1:3000"
@@ -341,14 +342,14 @@ try{
   await game.getByRole('button',{name:'Скрыть подсказку',exact:true}).click()
   await game.getByRole("button",{name:"Подсказка Даниила",exact:true}).click()
   await game.getByText("Иисус описывает семя, которое было принято и принесло урожай.",{exact:true}).waitFor()
-  const answers=["Каменистая почва","Позвал друзей и соседей разделить радость","На камне","Побежал навстречу и обнял его"]
+  const answers=parableCatalog.map((item,index)=>index===0?item.choices.find(choice=>choice!==item.answer):item.answer)
   for(let i=0;i<answers.length;i++){
    await game.getByRole("button",{name:answers[i],exact:true}).click()
    if(i===0)await game.getByText("Ответ: Добрая земля",{exact:true}).waitFor()
    await game.getByRole("button",{name:i===answers.length-1?"Завершить игру":"Следующая притча →",exact:true}).click()
   }
   await game.getByRole("heading",{name:"Мы справились!",exact:true}).waitFor()
-  await game.getByText("Верных ответов: 3 из 4. Это результат игры, не оценка веры.",{exact:true}).waitFor()
+  await game.getByText(`Верных ответов: ${parableCatalog.length-1} из ${parableCatalog.length}. Это результат игры, не оценка веры.`,{exact:true}).waitFor()
   await layout(page,game)
   await page.getByRole("navigation",{name:"Игры и творчество"}).getByRole("link",{name:/Сад добра/}).click()
   const garden=page.getByRole("region",{name:"Мой сад добра"})
