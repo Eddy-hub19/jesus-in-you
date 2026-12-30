@@ -383,7 +383,7 @@ try{
   const quiet=reader.locator('[data-reading-state="quiet"]')
   await quiet.locator('img[src="/img/daniil-role-prayer-still.webp"]').waitFor({state:'attached'})
   await layout(bible,quiet)
-  await reader.getByRole('button',{name:'Показать контекст',exact:true}).click()
+  await reader.getByRole('button',{name:'Соседние стихи',exact:true}).click()
   await reader.locator('[data-reading-state="discover"] img[src="/img/daniil-map-still.webp"]').waitFor({state:'attached'})
   const passage=reader.locator('[data-context="open"]')
   await passage.waitFor()
