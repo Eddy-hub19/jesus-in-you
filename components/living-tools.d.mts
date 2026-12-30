@@ -27,6 +27,7 @@ export function serializePaletteBackup(items:NamedPalette[]):string
 export function parsePaletteBackup(raw:unknown):NamedPalette[]|null
 export function mergePaletteBackup(current:NamedPalette[],incoming:NamedPalette[]):{items:NamedPalette[];added:number}
 
-export function filterSavedPassages(entries:SavedPassage[],book:number,query:string):SavedPassage[]
+export function filterSavedPassages(entries:SavedPassage[],book:number,query:string,testament?:"all"|"old"|"new"):SavedPassage[]
 export function formatSavedPassage(entry:SavedPassage):string
 export function appendJourneySelection(current:string[],incoming:string[],allowed:string[]):string[]
+export function restoreRemovedPalette(items:NamedPalette[],removed:NamedPalette,index:number):NamedPalette[]|null

@@ -146,12 +146,13 @@ export function mergePaletteBackup(current,incoming){
 }
 
 // Filter reference metadata only. A complete verse/range matches if it overlaps a saved passage.
-export function filterSavedPassages(entries,book,query){
+export function filterSavedPassages(entries,book,query,testament="all"){
  const term=typeof query==="string"?query.trim().toLocaleLowerCase("ru").replace(/[-—]/g,"–"):""
  const destination=referenceDestination(term)
  const verseSpecified=/\d{1,3}\s*[:.,]\s*\d{1,3}/.test(term)
  return entries.filter(entry=>{
   if(book&&entry.book!==book)return false
+  if(testament==="old"&&entry.book>39||testament==="new"&&entry.book<=39)return false
   if(!term)return true
   if(destination){
    const {place,end}=destination
@@ -166,4 +167,14 @@ export function formatSavedPassage(entry){
 export function appendJourneySelection(current,incoming,allowed){
  const valid=new Set(allowed)
  return [...new Set([...current,...incoming].filter(id=>valid.has(id)))]
+}
+
+// Undo only the last removed palette, without overwriting later edits.
+export function restoreRemovedPalette(items,removed,index){
+ const current=cleanPaletteLibrary(JSON.stringify(items))
+ const candidate=cleanPaletteLibrary(JSON.stringify([removed]))[0]
+ if(!candidate||current.length>=6||current.some(p=>p.name.toLocaleLowerCase("ru")===candidate.name.toLocaleLowerCase("ru")))return null
+ const next=current.slice()
+ next.splice(Math.max(0,Math.min(next.length,Number.isInteger(index)?index:next.length)),0,candidate)
+ return next
 }
