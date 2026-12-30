@@ -4,7 +4,7 @@ import {motion,useReducedMotion} from "motion/react";
 import {usePathname} from "next/navigation";
 import {createHarmony, type HarmonyMode} from "./theme-harmony.mjs";
 import {cleanStyle} from "@/components/activity-tools.mjs";
-import {parseCompositionPalette,restoreRemovedPalette,cleanPaletteLibrary,upsertPaletteLibrary,serializePaletteBackup,parsePaletteBackup,mergePaletteBackup,PALETTE_LIBRARY_KEY,type NamedPalette,type CompositionPalette} from "@/components/living-tools.mjs";
+import {contrastRatio,parseCompositionPalette,restoreRemovedPalette,cleanPaletteLibrary,upsertPaletteLibrary,serializePaletteBackup,parsePaletteBackup,mergePaletteBackup,PALETTE_LIBRARY_KEY,type NamedPalette,type CompositionPalette} from "@/components/living-tools.mjs";
 import SeasonalCelebration,{HOLIDAY_PREF} from "@/components/SeasonalCelebration";
 import {holidayFor,type Holiday} from "@/components/holiday-calendar.mjs";
 import StudioPreview from "./StudioPreview";
@@ -395,6 +395,7 @@ function PaletteLibrary({colors,onSelect}:{colors:CompositionPalette;onSelect:(c
  function persist(next:NamedPalette[]){try{localStorage.setItem(PALETTE_LIBRARY_KEY,JSON.stringify(next));setItems(next);setStatus("Коллекция сохранена в браузере.");return true}catch{setStatus("Не удалось сохранить коллекцию.");return false}}
  const existing=items.some(p=>p.name.toLocaleLowerCase("ru")===name.trim().toLocaleLowerCase("ru"))
  return <details data-ci-palette-library="304"><summary>Моя коллекция палитр · {items.length}/6</summary><div style={{display:"grid",gap:8,marginTop:8,minWidth:0}}>
+  <details data-ci-palette-contrast="329"><summary>Проверить сочетание цветов</summary><div style={{display:"grid",gap:8,marginTop:8}}>{[{label:"Акцент на фоне",foreground:colors.accent},{label:"Тёмный текст",foreground:"#000000"},{label:"Светлый текст",foreground:"#ffffff"}].map(item=>{const ratio=contrastRatio(item.foreground,colors.background)??0;return <div key={item.label} style={{display:"grid",gap:4}}><div style={{background:colors.background,color:item.foreground,padding:12,border:"1px solid var(--line)",borderRadius:8}}>Пример текста</div><small>{item.label} · {ratio.toFixed(2)}:1 · {ratio>=4.5?"Достаточно для обычного текста":ratio>=3?"Только для крупного текста":"Низкий контраст"}</small></div>})}<small>Расчёт для сплошных цветов без градиентов, фактуры и света. Это подсказка для выбора палитры, не проверка доступности всей страницы.</small></div></details>
   <label>Название палитры<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} placeholder="Например: Утренний свет" style={{display:"block",width:"100%",boxSizing:"border-box",color:"var(--ink)",background:"var(--card)",border:"1px solid var(--line)",padding:8,borderRadius:8,font:"inherit"}}/></label>
   <button type="button" className="ci-theme-toggle" disabled={!ready||!name.trim()||(items.length>=6&&!existing)} onClick={()=>persist(upsertPaletteLibrary(items,name,colors))}>{existing?"Обновить палитру":"Сохранить палитру в коллекцию"}</button>
   {items.length>1&&<label data-ci-palette-sort="319"><input type="checkbox" checked={alphabetical} onChange={e=>setAlphabetical(e.target.checked)}/> Сортировать по названию</label>}
