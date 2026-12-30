@@ -2029,3 +2029,18 @@ html[data-motion=off] :is(#miracles-study,#parable-workshop) *{animation:none!im
 @media(prefers-reduced-motion:reduce){:is([data-ci-passage-study],[data-ci-recall],[data-ci-composition-motion]) *{animation:none!important;transition:none!important}}
 html[data-motion=off] :is([data-ci-passage-study],[data-ci-recall],[data-ci-composition-motion]) *{animation:none!important;transition:none!important}
 @media(forced-colors:active){:is([data-ci-passage-study],[data-ci-recall],[data-ci-composition-motion]) :is(button,a,summary,input,select,[tabindex]):focus-visible{outline:2px solid Highlight;outline-offset:3px}}
+/* Living design 265: contextual reading and layered controls. */
+[data-ci-passage-context]{border-inline-start:3px solid var(--line);padding:10px 12px;min-inline-size:0;background:var(--bg);border-radius:8px;line-height:1.55;overflow-wrap:anywhere}
+[data-ci-passage-context] p{margin-block:6px}
+[data-ci-passage-study] textarea{min-block-size:88px;resize:vertical;max-inline-size:100%}
+:is([data-ci-study-trail],[data-ci-composition-layers]){min-inline-size:0;max-inline-size:100%;box-sizing:border-box;overflow-wrap:anywhere}
+[data-ci-study-trail] a{display:inline-flex;align-items:center;min-block-size:44px;max-inline-size:100%}
+[data-ci-study-trail] button{min-block-size:44px;white-space:normal}
+[data-ci-composition-layers] label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-block-size:44px}
+[data-ci-composition-layers] input[type=checkbox]{inline-size:20px;block-size:20px;accent-color:var(--accent-ink,var(--accent))}
+[data-ci-composition-layers] input:disabled{opacity:.55;cursor:not-allowed}
+:is([data-ci-passage-study],[data-ci-study-trail],[data-ci-composition-layers]) :is(textarea,button,a,input):focus-visible{outline:2px solid var(--accent-ink,var(--accent));outline-offset:3px}
+@media(max-width:600px){[data-ci-passage-study] textarea{font-size:16px}[data-ci-composition-layers] input[type=range]{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){:is([data-ci-study-trail],[data-ci-composition-layers]) *{animation:none!important;transition:none!important}}
+html[data-motion=off] :is([data-ci-study-trail],[data-ci-composition-layers]) *{animation:none!important;transition:none!important}
+@media(forced-colors:active){[data-ci-passage-context]{border-inline-start-color:CanvasText}:is([data-ci-passage-study],[data-ci-study-trail],[data-ci-composition-layers]) :is(textarea,button,a,input):focus-visible{outline:2px solid Highlight}}
