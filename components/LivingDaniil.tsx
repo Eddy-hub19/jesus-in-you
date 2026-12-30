@@ -78,7 +78,10 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const [enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[pageVisible,setPageVisible]=useState(false)
  const [motion,setMotion]=useState<{id:ExpressionId;sequence:number}|null>(null),[loaded,setLoaded]=useState(false)
  const [greetingIndex,setGreetingIndex]=useState(0)
- const greeting=orderedGreetings[greetingIndex]||orderedGreetings[0]
+ const [quickMode,setQuickMode]=useState<"context"|ExpressionId>("context")
+ const [autoGreeting,setAutoGreeting]=useState(true)
+ const [preferencesOpen,setPreferencesOpen]=useState(false)
+ const greeting=quickMode==="context"?(orderedGreetings[greetingIndex]||orderedGreetings[0]):(orderedGreetings.find(g=>g.id===quickMode)||orderedGreetings[0])
  const [chosen,setChosen]=useState<ExpressionId|null>(null)
  const [manualOpen,setManualOpen]=useState(false),[momentKey,setMomentKey]=useState(""),[momentStep,setMomentStep]=useState(0)
  const availableMoments=momentsFor(pathname,rolePortrait)
@@ -117,10 +120,10 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const token=desired?desired+":"+(rolePortrait||"classic")+":"+gestureKey:null
  useEffect(()=>{
   if(!permitted||speaking){stop();return}
-  if(desired&&shouldPlayExpression({permitted,speaking,token,seen:seen.current})){
+  if((!interactive||autoGreeting)&&desired&&shouldPlayExpression({permitted,speaking,token,seen:seen.current})){
    seen.current=token;play(desired)
   }
- },[permitted,speaking,desired,token,play,stop])
+ },[permitted,speaking,desired,token,play,stop,interactive,autoGreeting])
  useEffect(()=>()=>{if(timer.current!==undefined)window.clearTimeout(timer.current)},[])
  const onLoad=()=>{
   if(!active||!data||loaded||active.sequence!==sequence.current)return
@@ -131,7 +134,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   <img key={data&&!data.asset?active?.sequence:"still"} className={s.livingStill} src={portrait} alt="" width="160" height="160" decoding="async" loading="lazy" draggable={false}/>
   {data?.asset&&active&&<img key={active.sequence} className={s.livingWave} src={data.asset} alt="" width="160" height="160" onLoad={onLoad} onError={()=>{if(active.sequence===sequence.current)stop()}} decoding="async" fetchPriority="low" draggable={false}/>}
   {active?.id==="celebrate"&&<span className={s.joySparkles} aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>}
-  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;setMomentKey("");choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%orderedGreetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greeting.id==="hello"?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
+  {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;setMomentKey("");choose(greeting.id,greeting.feedback);if(quickMode==="context")setGreetingIndex(i=>(i+1)%orderedGreetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greeting.id==="hello"?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
   {interactive&&<div style={{display:"grid",gap:4,justifyItems:"center",position:"relative",zIndex:4}}>
    <button type="button" ref={reactionButton} className={s.waveButton} aria-expanded={manualOpen} onClick={()=>setManualOpen(v=>!v)}>{manualOpen?"Скрыть реакции":"Выбрать реакцию"}</button>
    {manualOpen&&<select aria-label="Реакция мультяшного Даниила" value="" disabled={!!active||speaking} onChange={event=>{const selected=availableMoments.find(g=>g.key===event.target.value)||orderedGreetings.find(g=>g.id===event.target.value);if(selected){setMomentKey("key" in selected?selected.key:"");setMomentStep(0);choose(selected.id,selected.feedback);setManualOpen(false);requestAnimationFrame(()=>reactionButton.current?.focus({preventScroll:true}))}}} style={{maxWidth:"100%",fontSize:".75rem",background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:8,padding:4}}>
@@ -140,7 +143,8 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   </div>}
   {interactive&&moment&&<div style={{display:"grid",gap:6,width:"min(100%,220px)",padding:8,border:"1px solid var(--line)",borderRadius:12,background:"var(--card)",color:"var(--ink)",fontSize:".78rem",overflowWrap:"anywhere"}}><strong>{moment.label}</strong><small>Шаг {momentStep+1} из 2</small><p style={{margin:0}} aria-live="polite">{momentStep===0?moment.feedback:moment.next}</p><small>{moment.reference}</small><button type="button" className={s.waveButton} disabled={speaking||!!active} onClick={()=>{const step=momentStep===0?1:0;setMomentStep(step);choose(moment.id,step?moment.next:moment.feedback)}}>{momentStep===0?"Следующий шаг":"Повторить первый шаг"}</button><button type="button" className={s.waveButton} onClick={()=>{setMomentKey("");setFeedback("");requestAnimationFrame(()=>reactionButton.current?.focus({preventScroll:true}))}}>Завершить</button></div>}
   {interactive&&!moment&&chosen&&feedback&&<div data-ci-daniil-replay="266" style={{display:"grid",gap:5,justifyItems:"center",maxWidth:"min(100%,220px)"}}><button type="button" className={s.waveButton} aria-expanded={keepFeedback} onClick={()=>setKeepFeedback(v=>!v)}>{keepFeedback?"Скрыть подсказку":"Последняя подсказка"}</button>{keepFeedback&&<div style={{padding:8,borderRadius:12,border:"1px solid var(--line)",background:"var(--card)",color:"var(--ink)",fontSize:".78rem",overflowWrap:"anywhere"}}><p style={{margin:0}}>{feedback}</p><button type="button" className={s.waveButton} disabled={speaking||!!active||!permitted} onClick={()=>play(chosen)}>Повторить жест</button></div>}</div>}
-  {interactive&&enabled&&<button type="button" className={s.motionPause} aria-label={paused?"Разрешить движение Даниила":"Остановить движение Даниила"} aria-pressed={paused} onClick={()=>{if(!paused)stop();setPaused(v=>!v);setFeedback(paused?"Движение разрешено.":"Движение остановлено; подсказки остаются доступны.")}}>{paused?"Продолжить":"Пауза"}</button>}
+  {interactive&&<div data-ci-daniil-preferences="271" style={{display:"grid",gap:5,justifyItems:"center",maxWidth:"min(100%,220px)"}}><button type="button" className={s.waveButton} aria-expanded={preferencesOpen} onClick={()=>setPreferencesOpen(v=>!v)}>{preferencesOpen?"Скрыть настройки":"Настроить Даниила"}</button>{preferencesOpen&&<div style={{display:"grid",gap:6,padding:8,border:"1px solid var(--line)",borderRadius:12,background:"var(--card)",color:"var(--ink)",fontSize:".78rem"}}><label>Быстрое действие<select value={quickMode} onChange={e=>{const value=e.target.value;if(value==="context"||orderedGreetings.some(g=>g.id===value)){setQuickMode(value as "context"|ExpressionId);setGreetingIndex(0)}}} style={{display:"block",maxWidth:"100%",font:"inherit",background:"var(--card)",color:"var(--ink)"}}><option value="context">По разделу (сменяются)</option>{orderedGreetings.map(g=><option key={g.id} value={g.id}>{g.label}</option>)}</select></label><label><input type="checkbox" checked={autoGreeting} onChange={e=>{setAutoGreeting(e.target.checked);if(!e.target.checked)stop()}}/> Автоматические жесты</label><small>Настройки этого персонажа действуют, пока он открыт. Ручные реакции остаются доступны.</small></div>}</div>}
+  {interactive&&enabled&&<button type="button" className={s.motionPause} aria-label={paused?"Разрешить движение Даниила":"Остановить движение Даниила"} aria-pressed={paused} onClick={()=>{if(!paused)stop();setPaused(v=>!v);if(!chosen)setFeedback(paused?"Движение разрешено.":"Движение остановлено; подсказки остаются доступны.")}}>{paused?"Продолжить":"Пауза"}</button>}
   {interactive&&!moment&&!keepFeedback&&<span role="status" aria-live="polite" style={feedbackVisible?{position:"absolute",bottom:"100%",left:"50%",transform:"translateX(-50%)",maxWidth:"min(220px,75vw)",width:"max-content",padding:"5px 9px",fontSize:".7rem",lineHeight:1.35,background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:12,boxShadow:"0 3px 12px #00000014",pointerEvents:"none",zIndex:3}:{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedbackVisible?feedback:""}</span>}
  </div>
 }
