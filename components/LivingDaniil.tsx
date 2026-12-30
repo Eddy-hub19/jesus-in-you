@@ -28,6 +28,16 @@ const guidedMoments: {key:string;id:ExpressionId;label:string;feedback:string;ne
  {key:"pause",id:"quiet",label:"Мне нужна пауза",feedback:"Не спеши. Сделай паузу и обратись ко Христу в простой молитве.",next:"Поблагодари Бога за Его милость. Пусть пауза останется добровольной и без спешки.",reference:"Флп. 4:6–7"},
  {key:"next",id:"discover",label:"Хочу сделать шаг",feedback:"Выбери одно небольшое доброе дело, которое можешь сделать сегодня.",next:"Выбери конкретного человека, которому можешь помочь, и помолись о нём.",reference:"Гал. 6:10"},
 ]
+const contextualMoments: (typeof guidedMoments[number]&{section:string})[]=[
+ {section:"bible",key:"context",id:"read",label:"Разобраться в контексте",feedback:"Прочитай стих вместе с тем, что написано до и после него. Кто говорит и к кому?",next:"Отметь, что говорит сам текст, и отдели это от собственных предположений.",reference:"Деян. 17:11"},
+ {section:"play",key:"practice",id:"think",label:"Понять ответ в игре",feedback:"Не спеши выбирать вариант. Попробуй вспомнить библейскую историю.",next:"После ответа открой указанный отрывок и проверь, что ты понял.",reference:"Иак. 1:22"},
+ {section:"prayer",key:"gratitude",id:"quiet",label:"Минута благодарности",feedback:"Вспомни одно доброе обстоятельство сегодняшнего дня и поблагодари Бога.",next:"Если хочешь, помолись о человеке, которому сегодня нужна поддержка.",reference:"1 Фес. 5:18"},
+ {section:"studio",key:"design",id:"discover",label:"Создать спокойное оформление",feedback:"Выбери один цвет и сравни его с исходной темой.",next:"Проверь, легко ли читать текст. Оставь эффект только если он помогает.",reference:"1 Кор. 14:40"},
+]
+function momentsFor(path:string,role?:DaniilRole){
+ const section=role==="artist"?"studio":role==="teacher"?"bible":role==="prayer"?"prayer":/^\/(bible(?:[-/]|$)|audio-bible|reading-plans|verse-memory)/.test(path)?"bible":/^\/(activities|play)(?:[/-]|$)/.test(path)?"play":/^\/(journal|faith|community)(?:[/-]|$)/.test(path)?"prayer":""
+ return [...contextualMoments.filter(item=>item.section===section),...guidedMoments]
+}
 // The first manual reaction is relevant to the current section; home keeps its familiar greeting.
 function contextualGreetings(path:string,role?:DaniilRole){
  const first:ExpressionId=role?roleGestures[role]:/^\/(bible(?:[-/]|$)|audio-bible|reading-plans|verse-memory)/.test(path)?"read":/^\/(activities|play)(?:[/-]|$)/.test(path)?"discover":/^\/(journal|faith|community)(?:[/-]|$)/.test(path)?"quiet":"hello"
@@ -71,7 +81,8 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const greeting=orderedGreetings[greetingIndex]||orderedGreetings[0]
  const [chosen,setChosen]=useState<ExpressionId|null>(null)
  const [manualOpen,setManualOpen]=useState(false),[momentKey,setMomentKey]=useState(""),[momentStep,setMomentStep]=useState(0)
- const moment=guidedMoments.find(g=>g.key===momentKey)
+ const availableMoments=momentsFor(pathname,rolePortrait)
+ const moment=availableMoments.find(g=>g.key===momentKey)
  const [feedback,setFeedback]=useState(""),[feedbackRevision,setFeedbackRevision]=useState(0)
  const reactionButton=useRef<HTMLButtonElement>(null)
  const [feedbackVisible,setFeedbackVisible]=useState(false)
@@ -122,12 +133,12 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;setMomentKey("");choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%orderedGreetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greeting.id==="hello"?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
   {interactive&&<div style={{display:"grid",gap:4,justifyItems:"center",position:"relative",zIndex:4}}>
    <button type="button" ref={reactionButton} className={s.waveButton} aria-expanded={manualOpen} onClick={()=>setManualOpen(v=>!v)}>{manualOpen?"Скрыть реакции":"Выбрать реакцию"}</button>
-   {manualOpen&&<select aria-label="Реакция мультяшного Даниила" value="" disabled={!!active||speaking} onChange={event=>{const selected=guidedMoments.find(g=>g.key===event.target.value)||orderedGreetings.find(g=>g.id===event.target.value);if(selected){setMomentKey("key" in selected?selected.key:"");setMomentStep(0);choose(selected.id,selected.feedback);setManualOpen(false);requestAnimationFrame(()=>reactionButton.current?.focus({preventScroll:true}))}}} style={{maxWidth:"100%",fontSize:".75rem",background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:8,padding:4}}>
-    <option value="" disabled>Выбери действие</option><optgroup label="Реакции">{orderedGreetings.map(g=><option key={g.id} value={g.id}>{g.label}</option>)}</optgroup><optgroup label="Маленькие шаги">{guidedMoments.map(g=><option key={g.key} value={g.key}>{g.label}</option>)}</optgroup>
+   {manualOpen&&<select aria-label="Реакция мультяшного Даниила" value="" disabled={!!active||speaking} onChange={event=>{const selected=availableMoments.find(g=>g.key===event.target.value)||orderedGreetings.find(g=>g.id===event.target.value);if(selected){setMomentKey("key" in selected?selected.key:"");setMomentStep(0);choose(selected.id,selected.feedback);setManualOpen(false);requestAnimationFrame(()=>reactionButton.current?.focus({preventScroll:true}))}}} style={{maxWidth:"100%",fontSize:".75rem",background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:8,padding:4}}>
+    <option value="" disabled>Выбери действие</option><optgroup label="Реакции">{orderedGreetings.map(g=><option key={g.id} value={g.id}>{g.label}</option>)}</optgroup><optgroup label="Маленькие шаги">{availableMoments.map(g=><option key={g.key} value={g.key}>{g.label}</option>)}</optgroup>
    </select>}
   </div>}
   {interactive&&moment&&<div style={{display:"grid",gap:6,width:"min(100%,220px)",padding:8,border:"1px solid var(--line)",borderRadius:12,background:"var(--card)",color:"var(--ink)",fontSize:".78rem",overflowWrap:"anywhere"}}><strong>{moment.label}</strong><p style={{margin:0}} aria-live="polite">{momentStep===0?moment.feedback:moment.next}</p><small>{moment.reference}</small><button type="button" className={s.waveButton} disabled={speaking||!!active} onClick={()=>{const step=momentStep===0?1:0;setMomentStep(step);choose(moment.id,step?moment.next:moment.feedback)}}>{momentStep===0?"Следующий шаг":"Повторить первый шаг"}</button><button type="button" className={s.waveButton} onClick={()=>{setMomentKey("");setFeedback("");requestAnimationFrame(()=>reactionButton.current?.focus({preventScroll:true}))}}>Завершить</button></div>}
   {interactive&&enabled&&<button type="button" className={s.motionPause} aria-label={paused?"Разрешить движение Даниила":"Остановить движение Даниила"} aria-pressed={paused} onClick={()=>{if(!paused)stop();setPaused(v=>!v);setFeedback(paused?"Движение разрешено.":"Движение остановлено; подсказки остаются доступны.")}}>{paused?"Продолжить":"Пауза"}</button>}
-  {interactive&&<span role="status" aria-live="polite" style={feedbackVisible?{position:"absolute",bottom:"100%",left:"50%",transform:"translateX(-50%)",maxWidth:"min(220px,75vw)",width:"max-content",padding:"5px 9px",fontSize:".7rem",lineHeight:1.35,background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:12,boxShadow:"0 3px 12px #00000014",pointerEvents:"none",zIndex:3}:{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedbackVisible?feedback:""}</span>}
+  {interactive&&!moment&&<span role="status" aria-live="polite" style={feedbackVisible?{position:"absolute",bottom:"100%",left:"50%",transform:"translateX(-50%)",maxWidth:"min(220px,75vw)",width:"max-content",padding:"5px 9px",fontSize:".7rem",lineHeight:1.35,background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:12,boxShadow:"0 3px 12px #00000014",pointerEvents:"none",zIndex:3}:{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{feedbackVisible?feedback:""}</span>}
  </div>
 }
