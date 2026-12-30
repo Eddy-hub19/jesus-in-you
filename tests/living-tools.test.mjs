@@ -121,3 +121,20 @@ test("appending themed routes preserves existing order and valid unique IDs",asy
  assert.deepEqual(appendJourneySelection(first,["sheep","unknown","father","coin"],["sheep","father","coin"]),["coin","sheep","father"])
  assert.deepEqual(first,["coin","sheep"])
 })
+test("testament filtering combines with book and exact verse search",async()=>{
+ const {filterSavedPassages}=await import("../components/living-tools.mjs")
+ const a={book:1,chapter:1,start:1,end:3},b={book:39,chapter:1,start:1,end:2},c={book:40,chapter:1,start:1,end:4}
+ assert.deepEqual(filterSavedPassages([a,b,c],0,"","old"),[a,b])
+ assert.deepEqual(filterSavedPassages([a,b,c],0,"","new"),[c])
+ assert.deepEqual(filterSavedPassages([a,b,c],0,"Мф. 1:2","old"),[])
+ assert.deepEqual(filterSavedPassages([a,b,c],40,"Мф. 1:2","new"),[c])
+})
+test("undo palette deletion restores position without overwriting existing names or exceeding capacity",async()=>{
+ const {restoreRemovedPalette}=await import("../components/living-tools.mjs")
+ const colors={background:"#f8e6db",accent:"#ad6047",start:"#edb499",end:"#e5c4db"}
+ const a={name:"Утро",colors},b={name:"Вечер",colors},c={name:"Ночь",colors}
+ assert.deepEqual(restoreRemovedPalette([a,c],b,1),[a,b,c])
+ assert.equal(restoreRemovedPalette([a,{name:"вечер",colors}],b,1),null)
+ assert.equal(restoreRemovedPalette(Array.from({length:6},(_,i)=>({name:"A"+i,colors})),b,1),null)
+ assert.equal(restoreRemovedPalette([a],{name:"bad",colors:{}},0),null)
+})

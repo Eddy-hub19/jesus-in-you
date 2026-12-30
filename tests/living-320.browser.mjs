@@ -52,7 +52,7 @@ try{
   await library.getByRole("searchbox",{name:"Поиск по сохранённым ссылкам"}).fill("Ин. 1:12")
   assert.equal(await library.getByRole("button",{name:"Копировать список ссылок (0)"}).isEnabled(),false)
   await library.getByRole("searchbox",{name:"Поиск по сохранённым ссылкам"}).fill("")
-  await library.getByRole("combobox").selectOption("40")
+  await library.getByLabel("Книга").selectOption("40")
   assert.equal(await library.getByRole("link",{name:"Иоанна 1:2–4"}).count(),0)
   await library.getByRole("link",{name:"Матфея 11:28–30"}).click()
   await page.waitForURL(/\/bible\?book=40&chapter=11&verse=28&translation=synodal&end=30/)
