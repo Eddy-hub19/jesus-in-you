@@ -48,3 +48,34 @@ test("portable journey codes round trip ordered IDs and reject unknown, duplicat
  assert.equal(serializeJourney(["unknown"],allowed),"")
  for(const bad of ["CI-PARABLE-1:coin,coin","CI-PARABLE-1:unknown","CI-PARABLE-1:","https://example.test","CI-PARABLE-1:<script>",null])assert.equal(parseJourneyCode(bad,allowed),null)
 })
+
+test("interactive Daniil preferences validate known reactions and explicit booleans",async()=>{
+ const {parseDaniilPrefs}=await import("../components/living-tools.mjs")
+ assert.deepEqual(parseDaniilPrefs('{"quickMode":"quiet","autoGreeting":false}',["quiet"]),{quickMode:"quiet",autoGreeting:false})
+ for(const raw of [null,"{}",'{"quickMode":"bad","autoGreeting":true}','{"quickMode":"quiet","autoGreeting":"false"}'])assert.equal(parseDaniilPrefs(raw,["quiet"]),null)
+})
+test("passage windows keep the number of available verses and respect boundaries",async()=>{
+ const {shiftPassageWindow}=await import("../components/living-tools.mjs")
+ const a=[1,2,4,5,7]
+ assert.deepEqual(shiftPassageWindow(a,{start:1,end:4},1),{start:2,end:5})
+ assert.deepEqual(shiftPassageWindow(a,{start:2,end:5},-1),{start:1,end:4})
+ assert.equal(shiftPassageWindow(a,{start:4,end:7},1),null)
+ assert.equal(shiftPassageWindow(a,{start:1,end:4},-1),null)
+ assert.equal(shiftPassageWindow(a,{start:1,end:3},1),null)
+})
+test("named palette collection rejects invalid colors and duplicate names and is bounded",async()=>{
+ const {cleanPaletteLibrary,upsertPaletteLibrary}=await import("../components/living-tools.mjs")
+ const colors={background:"#f8e6db",accent:"#ad6047",start:"#edb499",end:"#e5c4db"}
+ const a=[{name:"Утро",colors}]
+ assert.deepEqual(upsertPaletteLibrary(a,"утро",{...colors,accent:"#ffffff"}),[{name:"утро",colors:{...colors,accent:"#ffffff"}}])
+ assert.deepEqual(cleanPaletteLibrary(JSON.stringify([{name:"Утро",colors},{name:"утро",colors},{name:"Bad",colors:{...colors,accent:"url(test)"}}])),a)
+ assert.equal(cleanPaletteLibrary(JSON.stringify(Array.from({length:10},(_,i)=>({name:"Палитра "+i,colors})))).length,6)
+})
+test("quick reference destinations preserve validated Bible ranges",async()=>{
+ const {referenceDestination}=await import("../components/bible-navigation.mjs")
+ assert.equal(referenceDestination("Ин. 1:2–4").href,"/bible?book=43&chapter=1&verse=2&end=4")
+ assert.equal(referenceDestination("Рим. 8").href,"/bible?book=45&chapter=8&verse=1")
+ assert.equal(referenceDestination("1 Кор. 13:4").href,"/bible?book=46&chapter=13&verse=4")
+ assert.equal(referenceDestination("Ин. 1:4–2"),null)
+ assert.equal(referenceDestination("благодать"),null)
+})
