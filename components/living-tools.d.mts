@@ -26,3 +26,7 @@ export function parseSharedJourney(raw:unknown,available:string[]):{ids:string[]
 export function serializePaletteBackup(items:NamedPalette[]):string
 export function parsePaletteBackup(raw:unknown):NamedPalette[]|null
 export function mergePaletteBackup(current:NamedPalette[],incoming:NamedPalette[]):{items:NamedPalette[];added:number}
+
+export function filterSavedPassages(entries:SavedPassage[],book:number,query:string):SavedPassage[]
+export function formatSavedPassage(entry:SavedPassage):string
+export function appendJourneySelection(current:string[],incoming:string[],allowed:string[]):string[]

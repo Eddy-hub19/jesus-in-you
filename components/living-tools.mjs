@@ -1,3 +1,4 @@
+import {BOOKS,referenceDestination} from "./bible-navigation.mjs"
 // Device-only, bounded state for optional reading and game tools.
 export const JOURNEY_PRESETS_KEY="christinyou:parable-presets:v1"
 export const PASSAGE_RANGES_PREFIX="christinyou:passage-ranges:v1:"
@@ -142,4 +143,27 @@ export function parsePaletteBackup(raw){
 export function mergePaletteBackup(current,incoming){
  const existing=cleanPaletteLibrary(JSON.stringify(current)),added=cleanPaletteLibrary(JSON.stringify([...existing,...incoming]))
  return {items:added,added:added.length-existing.length}
+}
+
+// Filter reference metadata only. A complete verse/range matches if it overlaps a saved passage.
+export function filterSavedPassages(entries,book,query){
+ const term=typeof query==="string"?query.trim().toLocaleLowerCase("ru").replace(/[-—]/g,"–"):""
+ const destination=referenceDestination(term)
+ const verseSpecified=/\d{1,3}\s*[:.,]\s*\d{1,3}/.test(term)
+ return entries.filter(entry=>{
+  if(book&&entry.book!==book)return false
+  if(!term)return true
+  if(destination){
+   const {place,end}=destination
+   return entry.book===place.book&&entry.chapter===place.chapter&&(!verseSpecified||entry.start<=(end??place.verse)&&entry.end>=place.verse)
+  }
+  return formatSavedPassage(entry).toLocaleLowerCase("ru").includes(term)
+ })
+}
+export function formatSavedPassage(entry){
+ return BOOKS[entry.book-1]+" "+entry.chapter+":"+entry.start+(entry.end===entry.start?"":"–"+entry.end)
+}
+export function appendJourneySelection(current,incoming,allowed){
+ const valid=new Set(allowed)
+ return [...new Set([...current,...incoming].filter(id=>valid.has(id)))]
 }

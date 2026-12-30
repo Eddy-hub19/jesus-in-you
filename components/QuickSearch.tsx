@@ -7,6 +7,8 @@ import {referenceDestination,BOOKS} from "./bible-navigation.mjs"
 import s from "./QuickSearch.module.css"
 
 const RECENT="christinyou-quick-search-v1"
+const PAUSE_HISTORY="christinyou-quick-search-paused-v1"
+function historyPaused(){try{return sessionStorage.getItem(PAUSE_HISTORY)==="1"}catch{return false}}
 const pages=[
   ...sitePages.filter(p=>!["/academy","/discipleship","/faith-foundations"].includes(p.href)),
   ...topics.map(t=>({title:t.title,href:"/topics/"+t.slug,description:t.description+" "+t.words.join(" "),kind:"Раздел"})),
@@ -20,12 +22,12 @@ function recent():string[]{
 function save(items:string[]){try{sessionStorage.setItem(RECENT,JSON.stringify(items.slice(0,5)))}catch{}}
 export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
   const dialog=useRef<HTMLDialogElement>(null),input=useRef<HTMLInputElement>(null),trigger=useRef<HTMLButtonElement>(null)
-  const [query,setQuery]=useState(""),[history,setHistory]=useState<string[]>([])
+  const [query,setQuery]=useState(""),[history,setHistory]=useState<string[]>([]),[paused,setPaused]=useState(false)
   const q=query.trim()
   const scripture=referenceDestination(q)
   const matches=q.length>=2?conceptSearch(pages,q,6).results:[]
   function open(){
-    setHistory(recent());setQuery("")
+    setHistory(recent());setPaused(historyPaused());setQuery("")
     if(!dialog.current?.open)dialog.current?.showModal()
     requestAnimationFrame(()=>input.current?.focus())
   }
@@ -41,7 +43,7 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
     addEventListener("keydown",key);return ()=>removeEventListener("keydown",key)
   },[])
   function go(href:string,term?:string){
-    if(term&&term.length>=2){const next=[term,...recent().filter(x=>x.toLocaleLowerCase("ru")!==term.toLocaleLowerCase("ru"))];save(next);setHistory(next)}
+    if(!paused&&term&&term.length>=2){const next=[term,...recent().filter(x=>x.toLocaleLowerCase("ru")!==term.toLocaleLowerCase("ru"))];save(next);setHistory(next)}
     dialog.current?.close();navigate(href)
   }
   function navigateResults(e:ReactKeyboardEvent<HTMLDialogElement>){
@@ -79,7 +81,7 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
             {matches.length ? <ul>{matches.map(p=><li key={p.href}><button type="button" data-ci-search-result="page" onClick={()=>go(p.href,q)}><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span></button></li>)}</ul> : <p>Подходящих разделов нет.</p>}
             <button type="button" className={s.all} data-ci-search-result="all" onClick={()=>go("/search?q="+encodeURIComponent(q),q)}>Искать во всех материалах →</button>
           </> : <>
-            <h3>Частые переходы</h3>
+            <label data-ci-history-pause="320" style={{display:"flex",gap:8,alignItems:"center",fontSize:".85rem"}}><input type="checkbox" checked={paused} onChange={e=>{const value=e.target.checked;setPaused(value);try{sessionStorage.setItem(PAUSE_HISTORY,value?"1":"0")}catch{}}}/> Не запоминать новые запросы в этой вкладке</label><small>Существующая история сохраняется, пока её не очистишь.</small><h3>Частые переходы</h3>
             <div className={s.chips}>{[["/topics","Карта тем"],["/sermons","Проповеди"],["/my-testimonies","Свидетельства"],["/saved","Моя библиотека"]].map(([href,label])=><button type="button" key={href} onClick={()=>go(href)}>{label} →</button>)}</div>
             {history.length>0&&<><div className={s.historyHead}><h3>Недавние запросы</h3><button type="button" onClick={()=>{save([]);setHistory([])}}>Очистить</button></div>
               <div className={s.chips}>{history.map(term=><span key={term} style={{display:"inline-flex",maxWidth:"100%",gap:2}}><button type="button" onClick={()=>{setQuery(term);input.current?.focus()}}>{term}</button><button type="button" aria-label={"Убрать запрос "+term} onClick={()=>{const next=history.filter(item=>item!==term);save(next);setHistory(next);input.current?.focus()}}>×</button></span>)}</div></>}
