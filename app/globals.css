@@ -2015,3 +2015,17 @@ html[data-motion=off] :is(#miracles-study,#parable-workshop) *{animation:none!im
 @media (pointer:coarse){.ci-appearance-panel input[type=color]{min-inline-size:56px;min-block-size:44px}.ci-appearance-panel input[type=range]{min-block-size:48px}}
 @media (forced-colors:active){:is(.ci-appearance-panel,.burger__panel,#daniil-play,[data-ci-study-workspace]) :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid Highlight;outline-offset:3px}:is(.ci-appearance-panel,.burger__panel,#daniil-play,[data-ci-study-workspace]) button[aria-pressed=true]{border:2px solid Highlight}[data-ci-composition-preview]>div{border:1px solid CanvasText;padding:8px}}
 @media (prefers-reduced-transparency:reduce){.header,.burger__panel,.ci-appearance-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)}}
+/* Living design 260: shared accessible controls for passage, recall and motion tools. */
+:is([data-ci-passage-study],[data-ci-recall],[data-ci-composition-motion]){min-inline-size:0;max-inline-size:100%;box-sizing:border-box;overflow-wrap:anywhere;scroll-margin-block-start:clamp(90px,16vh,160px)}
+[data-ci-passage-study] summary{min-block-size:44px;line-height:1.45;padding-block:8px;box-sizing:border-box}
+[data-ci-passage-study] select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-block-size:44px;max-inline-size:100%}
+:is([data-ci-passage-study],[data-ci-recall],[data-ci-composition-motion]) :is(button,a,summary,input,select,[tabindex]):focus-visible{outline:2px solid var(--accent-ink,var(--accent));outline-offset:3px}
+:is([data-ci-passage-study],[data-ci-recall]) button{min-block-size:44px;max-inline-size:100%;white-space:normal}
+[data-ci-passage-study] [tabindex="0"]{overscroll-behavior:contain;scrollbar-gutter:stable;line-height:1.65;padding-inline:4px}
+[data-ci-composition-motion] label{min-block-size:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+[data-ci-composition-motion] input[type=checkbox]{inline-size:20px;block-size:20px;accent-color:var(--accent-ink)}
+[data-ci-composition-motion] input:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){[data-ci-passage-study] select{font-size:16px}[data-ci-passage-study] [tabindex="0"]{max-height:min(320px,45dvh)!important}[data-ci-composition-motion] input[type=range]{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){:is([data-ci-passage-study],[data-ci-recall],[data-ci-composition-motion]) *{animation:none!important;transition:none!important}}
+html[data-motion=off] :is([data-ci-passage-study],[data-ci-recall],[data-ci-composition-motion]) *{animation:none!important;transition:none!important}
+@media(forced-colors:active){:is([data-ci-passage-study],[data-ci-recall],[data-ci-composition-motion]) :is(button,a,summary,input,select,[tabindex]):focus-visible{outline:2px solid Highlight;outline-offset:3px}}
