@@ -23,6 +23,11 @@ const greetings: {id:ExpressionId;label:string;feedback:string}[]=[
  {id:"quiet",label:"Побыть в тишине",feedback:"Можно побыть в тишине."},
  {id:"discover",label:"Исследовать",feedback:"Давай откроем что-то новое!"},
 ]
+const guidedMoments: {key:string;id:ExpressionId;label:string;feedback:string}[]=[
+ {key:"focus",id:"read",label:"Хочу сосредоточиться на Слове",feedback:"Начни с небольшого отрывка. Прочитай его дважды и отметь главную мысль."},
+ {key:"pause",id:"quiet",label:"Мне нужна пауза",feedback:"Не спеши. Сделай паузу и обратись ко Христу в простой молитве."},
+ {key:"next",id:"discover",label:"Хочу сделать шаг",feedback:"Выбери одно небольшое доброе дело, которое можешь сделать сегодня."},
+]
 // The first manual reaction is relevant to the current section; home keeps its familiar greeting.
 function contextualGreetings(path:string,role?:DaniilRole){
  const first:ExpressionId=role?roleGestures[role]:/^\/(bible(?:[-/]|$)|audio-bible|reading-plans|verse-memory)/.test(path)?"read":/^\/(activities|play)(?:[/-]|$)/.test(path)?"discover":/^\/(journal|faith|community)(?:[/-]|$)/.test(path)?"quiet":"hello"
@@ -69,7 +74,7 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const [feedback,setFeedback]=useState(""),[feedbackRevision,setFeedbackRevision]=useState(0)
  const reactionButton=useRef<HTMLButtonElement>(null)
  const [feedbackVisible,setFeedbackVisible]=useState(false)
- useEffect(()=>{if(!feedback){setFeedbackVisible(false);return}setFeedbackVisible(true);const id=window.setTimeout(()=>setFeedbackVisible(false),4200);return ()=>window.clearTimeout(id)},[feedback,feedbackRevision])
+ useEffect(()=>{if(!feedback){setFeedbackVisible(false);return}setFeedbackVisible(true);const id=window.setTimeout(()=>setFeedbackVisible(false),feedback.length>75?8500:4200);return ()=>window.clearTimeout(id)},[feedback,feedbackRevision])
  const [paused,setPaused]=useState(false)
  const seen=useRef<string|null>(null),timer=useRef<number|undefined>(undefined),sequence=useRef(0)
  const stop=useCallback(()=>{sequence.current++;if(timer.current!==undefined)window.clearTimeout(timer.current);timer.current=undefined;setMotion(null);setLoaded(false)},[])
@@ -116,8 +121,8 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
   {interactive&&<button type="button" className={s.waveButton} onClick={()=>{if(active||speaking)return;choose(greeting.id,greeting.feedback);setGreetingIndex(i=>(i+1)%orderedGreetings.length)}} title={feedback||"Выбери следующую реакцию Даниила"} aria-busy={!!active} aria-disabled={!!active||speaking} aria-label={active?"Даниил выполняет реакцию":speaking?"Даниил говорит":greeting.id==="hello"?"Помахать мультяшному Даниилу":greeting.label}>{active?(greetings.find(g=>g.id===active.id)?.feedback||"Даниил") :greeting.label}</button>}
   {interactive&&<div style={{display:"grid",gap:4,justifyItems:"center",position:"relative",zIndex:4}}>
    <button type="button" ref={reactionButton} className={s.waveButton} aria-expanded={manualOpen} onClick={()=>setManualOpen(v=>!v)}>{manualOpen?"Скрыть реакции":"Выбрать реакцию"}</button>
-   {manualOpen&&<select aria-label="Реакция мультяшного Даниила" value="" disabled={!!active||speaking} onChange={event=>{const selected=orderedGreetings.find(g=>g.id===event.target.value);if(selected){choose(selected.id,selected.feedback);setManualOpen(false);requestAnimationFrame(()=>reactionButton.current?.focus({preventScroll:true}))}}} style={{maxWidth:"100%",fontSize:".75rem",background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:8,padding:4}}>
-    <option value="" disabled>Выбери действие</option>{orderedGreetings.map(g=><option key={g.id} value={g.id}>{g.label}</option>)}
+   {manualOpen&&<select aria-label="Реакция мультяшного Даниила" value="" disabled={!!active||speaking} onChange={event=>{const selected=guidedMoments.find(g=>g.key===event.target.value)||orderedGreetings.find(g=>g.id===event.target.value);if(selected){choose(selected.id,selected.feedback);setManualOpen(false);requestAnimationFrame(()=>reactionButton.current?.focus({preventScroll:true}))}}} style={{maxWidth:"100%",fontSize:".75rem",background:"var(--card)",color:"var(--ink)",border:"1px solid var(--line)",borderRadius:8,padding:4}}>
+    <option value="" disabled>Выбери действие</option><optgroup label="Реакции">{orderedGreetings.map(g=><option key={g.id} value={g.id}>{g.label}</option>)}</optgroup><optgroup label="Маленькие шаги">{guidedMoments.map(g=><option key={g.key} value={g.key}>{g.label}</option>)}</optgroup>
    </select>}
   </div>}
   {interactive&&enabled&&<button type="button" className={s.motionPause} aria-label={paused?"Разрешить движение Даниила":"Остановить движение Даниила"} aria-pressed={paused} onClick={()=>{if(!paused)stop();setPaused(v=>!v);setFeedback(paused?"Движение разрешено.":"Движение остановлено; подсказки остаются доступны.")}}>{paused?"Продолжить":"Пауза"}</button>}
