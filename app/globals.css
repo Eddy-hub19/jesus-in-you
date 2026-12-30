@@ -2076,3 +2076,20 @@ html[data-motion=off] :is([data-ci-passage-workbook],[data-ci-journey-length],[d
 @media(prefers-reduced-motion:reduce){:is([data-ci-passage-recall],[data-ci-journey-map],[data-ci-daniil-preferences],[data-ci-atmosphere-recipes]) *{animation:none!important;transition:none!important}}
 html[data-motion=off] :is([data-ci-passage-recall],[data-ci-journey-map],[data-ci-daniil-preferences],[data-ci-atmosphere-recipes]) *{animation:none!important;transition:none!important}
 @media(forced-colors:active){[data-ci-journey-map] li[data-current=true]{outline:2px solid Highlight}:is([data-ci-passage-recall],[data-ci-journey-map],[data-ci-daniil-preferences],[data-ci-atmosphere-recipes]) :is(button,input,select,a,summary):focus-visible{outline:2px solid Highlight}}
+/* Living design 285: accessible custom routes and color compositions. */
+:is([data-ci-custom-route],[data-ci-composition-variants],[data-ci-composition-blend]){min-inline-size:0;max-inline-size:100%;box-sizing:border-box;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:12px;padding:12px}
+[data-ci-custom-route] summary{cursor:pointer;min-block-size:44px;padding-block:10px;box-sizing:border-box}
+[data-ci-custom-route] label{min-block-size:44px;padding:6px;border-radius:8px;box-sizing:border-box}
+[data-ci-custom-route] label:has(input:checked){background:var(--peach)}
+[data-ci-custom-route] input[type=checkbox]{flex-shrink:0;inline-size:20px;block-size:20px;accent-color:var(--accent-ink,var(--accent))}
+:is([data-ci-custom-route],[data-ci-composition-variants],[data-ci-composition-blend]) button{min-block-size:44px;max-inline-size:100%;white-space:normal}
+[data-ci-composition-blend] select{max-inline-size:100%;min-block-size:44px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px}
+[data-ci-composition-blend] input[type=range]{max-inline-size:100%;accent-color:var(--accent-ink,var(--accent))}
+[data-ci-passage-study] mark{border-radius:3px;padding-inline:1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+[data-ci-passage-study] input[type=search]{min-block-size:44px}
+progress[aria-label="Шаги выбранного сценария"]{inline-size:100%;accent-color:var(--accent-ink,var(--accent))}
+:is([data-ci-custom-route],[data-ci-composition-variants],[data-ci-composition-blend],[data-ci-passage-study]) :is(button,input,select,summary):focus-visible{outline:2px solid var(--accent-ink,var(--accent));outline-offset:3px}
+@media(max-width:600px){[data-ci-composition-blend] select,[data-ci-passage-study] input[type=search]{font-size:16px}[data-ci-composition-blend] label{display:grid;gap:6px}[data-ci-custom-route] label{align-items:flex-start!important}}
+@media(prefers-reduced-motion:reduce){:is([data-ci-custom-route],[data-ci-composition-variants],[data-ci-composition-blend]) *{animation:none!important;transition:none!important}}
+html[data-motion=off] :is([data-ci-custom-route],[data-ci-composition-variants],[data-ci-composition-blend]) *{animation:none!important;transition:none!important}
+@media(forced-colors:active){[data-ci-passage-study] mark{background:Highlight!important;color:HighlightText!important}:is([data-ci-custom-route],[data-ci-composition-variants],[data-ci-composition-blend],[data-ci-passage-study]) :is(button,input,select,summary):focus-visible{outline:2px solid Highlight}}
