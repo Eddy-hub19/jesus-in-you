@@ -138,3 +138,28 @@ test("undo palette deletion restores position without overwriting existing names
  assert.equal(restoreRemovedPalette(Array.from({length:6},(_,i)=>({name:"A"+i,colors})),b,1),null)
  assert.equal(restoreRemovedPalette([a],{name:"bad",colors:{}},0),null)
 })
+test("journey collection backup round trips and merges without replacing existing routes",async()=>{
+ const {serializeJourneyBackup,parseJourneyBackup,mergeJourneyBackup}=await import("../components/living-tools.mjs")
+ const allowed=["coin","sheep","father"],a={name:"Мои притчи",ids:["coin","sheep"],study:true},b={name:"Другой",ids:["father"]}
+ assert.deepEqual(parseJourneyBackup(serializeJourneyBackup([a,b],allowed),allowed),[a,b])
+ assert.deepEqual(mergeJourneyBackup([a],[{name:"мои притчи",ids:["father"]},b],allowed),{items:[a,b],added:1})
+ assert.equal(parseJourneyBackup(JSON.stringify({format:"CI-JOURNEYS-1",routes:[{name:"X",ids:["coin","bad"]}]}),allowed),null)
+ assert.equal(parseJourneyBackup(JSON.stringify({format:"CI-JOURNEYS-1",routes:[{name:"X",ids:["coin","coin"]}]}),allowed),null)
+ assert.equal(parseJourneyBackup("not json",allowed),null)
+ const full=Array.from({length:5},(_,i)=>({name:"A"+i,ids:["coin"]}))
+ assert.equal(mergeJourneyBackup(full,[b],allowed).added,0)
+})
+test("opaque sRGB contrast math handles identical, black-white and invalid HEX",async()=>{
+ const {contrastRatio}=await import("../components/living-tools.mjs")
+ assert.equal(contrastRatio("#000000","#ffffff"),21)
+ assert.equal(contrastRatio("#FFFFFF","#000000"),21)
+ assert.equal(contrastRatio("#123456","#123456"),1)
+ assert.ok(Math.abs(contrastRatio("#777777","#ffffff")-4.478)<0.002)
+ assert.equal(contrastRatio("#fff","#123456"),null)
+})
+test("favorite guided moment accepts known keys only",async()=>{
+ const {validFavoriteMoment}=await import("../components/living-tools.mjs")
+ assert.equal(validFavoriteMoment("welcome",["welcome","focus"]),"welcome")
+ assert.equal(validFavoriteMoment("unknown",["welcome"]),"")
+ assert.equal(validFavoriteMoment(null,["welcome"]),"")
+})
