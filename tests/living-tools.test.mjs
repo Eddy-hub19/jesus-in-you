@@ -102,3 +102,22 @@ test("palette backup is strict and merge retains existing names and capacity",as
  assert.deepEqual(mergePaletteBackup(a,b),{items:[...a,b[1]],added:1})
  assert.equal(mergePaletteBackup(Array.from({length:6},(_,i)=>({name:"A"+i,colors})),b).added,0)
 })
+
+test("saved library accepts abbreviated chapter queries and overlapping verse ranges",async()=>{
+ const {filterSavedPassages,formatSavedPassage}=await import("../components/living-tools.mjs")
+ const a={book:43,chapter:1,start:2,end:4},b={book:40,chapter:11,start:28,end:30},c={book:43,chapter:2,start:4,end:5}
+ const many=[a,b,c]
+ assert.deepEqual(filterSavedPassages(many,0,"Ин. 1"),[a])
+ assert.deepEqual(filterSavedPassages(many,0,"John 1:3"),[a])
+ assert.deepEqual(filterSavedPassages(many,0,"Ин. 1:4–6"),[a])
+ assert.deepEqual(filterSavedPassages(many,0,"Ин. 1:5"),[])
+ assert.deepEqual(filterSavedPassages(many,40,"Ин. 1"),[])
+ assert.deepEqual(filterSavedPassages(many,0,"Иоанна"),[a,c])
+ assert.equal(formatSavedPassage(b),"Матфея 11:28–30")
+})
+test("appending themed routes preserves existing order and valid unique IDs",async()=>{
+ const {appendJourneySelection}=await import("../components/living-tools.mjs")
+ const first=["coin","sheep"]
+ assert.deepEqual(appendJourneySelection(first,["sheep","unknown","father","coin"],["sheep","father","coin"]),["coin","sheep","father"])
+ assert.deepEqual(first,["coin","sheep"])
+})
