@@ -1,0 +1,9 @@
+export type PassageRange={start:number;end:number}
+export type JourneyPreset={name:string;ids:string[]}
+export type CompositionPalette={background:string;accent:string;start:string;end:string}
+export const JOURNEY_PRESETS_KEY:string
+export const PASSAGE_RANGES_PREFIX:string
+export function cleanPassageRanges(raw:string|null|undefined,available:number[]):PassageRange[]
+export function cleanJourneyPresets(raw:string|null|undefined,available:string[]):JourneyPreset[]
+export function upsertJourneyPreset(presets:JourneyPreset[],name:string,ids:string[],available:string[]):JourneyPreset[]
+export function parseCompositionPalette(text:string):CompositionPalette|null

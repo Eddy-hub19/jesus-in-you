@@ -1,0 +1,47 @@
+// Device-only, bounded state for optional reading and game tools.
+export const JOURNEY_PRESETS_KEY="christinyou:parable-presets:v1"
+export const PASSAGE_RANGES_PREFIX="christinyou:passage-ranges:v1:"
+function readArray(raw){try{const value=JSON.parse(raw??"[]");return Array.isArray(value)?value:[]}catch{return []}}
+export function cleanPassageRanges(raw,available){
+ const verses=new Set(available),seen=new Set(),out=[]
+ for(const value of readArray(raw)){
+  if(!value||!Number.isInteger(value.start)||!Number.isInteger(value.end)||value.end<value.start||!verses.has(value.start)||!verses.has(value.end))continue
+  const key=value.start+":"+value.end
+  if(seen.has(key))continue
+  seen.add(key);out.push({start:value.start,end:value.end})
+  if(out.length===12)break
+ }
+ return out
+}
+export function cleanJourneyPresets(raw,available){
+ const valid=new Set(available),seen=new Set(),out=[]
+ for(const value of readArray(raw)){
+  if(typeof value?.name!=="string"||!Array.isArray(value.ids))continue
+  const name=value.name.trim().slice(0,32),key=name.toLocaleLowerCase("ru")
+  const ids=[...new Set(value.ids.filter(id=>typeof id==="string"&&valid.has(id)))]
+  if(!name||!ids.length||seen.has(key))continue
+  seen.add(key);out.push({name,ids})
+  if(out.length===5)break
+ }
+ return out
+}
+export function upsertJourneyPreset(presets,name,ids,available){
+ const cleaned=typeof name==="string"?name.trim().slice(0,32):""
+ if(!cleaned)return cleanJourneyPresets(JSON.stringify(presets),available)
+ const key=cleaned.toLocaleLowerCase("ru")
+ return cleanJourneyPresets(JSON.stringify([{name:cleaned,ids},...presets.filter(p=>p.name.toLocaleLowerCase("ru")!==key)]),available)
+}
+export function parseCompositionPalette(text){
+ if(typeof text!=="string"||text.length>500)return null
+ const entries=text.trim().split(/\r?\n/).filter(line=>line.trim())
+ const labels=new Map([["фон","background"],["акцент","accent"],["начало градиента","start"],["конец градиента","end"]])
+ const colors={}
+ if(entries.length!==4)return null
+ for(const entry of entries){
+  const match=entry.match(/^\s*([^:]+):\s*(#[0-9a-f]{6})\s*$/i)
+  const key=match&&labels.get(match[1].trim().toLocaleLowerCase("ru"))
+  if(!key||Object.hasOwn(colors,key))return null
+  colors[key]=match[2].toLowerCase()
+ }
+ return Object.keys(colors).length===4?colors:null
+}
