@@ -23,11 +23,13 @@ function save(items:string[]){try{sessionStorage.setItem(RECENT,JSON.stringify(i
 export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
   const dialog=useRef<HTMLDialogElement>(null),input=useRef<HTMLInputElement>(null),trigger=useRef<HTMLButtonElement>(null)
   const [query,setQuery]=useState(""),[history,setHistory]=useState<string[]>([]),[paused,setPaused]=useState(false)
+  const [scope,setScope]=useState<"all"|"topics"|"pages">("all"),[limit,setLimit]=useState(6)
   const q=query.trim()
   const scripture=referenceDestination(q)
-  const matches=q.length>=2?conceptSearch(pages,q,6).results:[]
+  const scopedPages=pages.filter(p=>scope==="all"||(scope==="topics"?p.href.startsWith("/topics/"):!p.href.startsWith("/topics/")))
+  const matches=q.length>=2?conceptSearch(scopedPages,q,limit):{total:0,results:[]}
   function open(){
-    setHistory(recent());setPaused(historyPaused());setQuery("")
+    setHistory(recent());setPaused(historyPaused());setQuery("");setScope("all");setLimit(6)
     if(!dialog.current?.open)dialog.current?.showModal()
     requestAnimationFrame(()=>input.current?.focus())
   }
@@ -71,14 +73,15 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
           <button type="button" className={s.close} onClick={()=>dialog.current?.close()} aria-label="Закрыть поиск">×</button></header>
         <form onSubmit={e=>{e.preventDefault();if(q.length>=2)go(scripture?.href||"/search?q="+encodeURIComponent(q),q)}}>
           <label htmlFor="quick-search-input" className="sr-only">Что ищем?</label>
-          <input ref={input} id="quick-search-input" type="search" value={query} onChange={e=>setQuery(e.target.value)} minLength={2} maxLength={100} placeholder="Раздел, книга, тема…" autoComplete="off"/>
+          <input ref={input} id="quick-search-input" type="search" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}} minLength={2} maxLength={100} placeholder="Раздел, книга, тема…" autoComplete="off"/>
           <button type="submit" disabled={q.length<2}>{scripture?"В Библию →":"Найти →"}</button>
         </form>
         <label data-ci-history-pause="320" style={{display:"flex",gap:8,alignItems:"center",fontSize:".85rem"}}><input type="checkbox" checked={paused} onChange={e=>{const value=e.target.checked;setPaused(value);try{sessionStorage.setItem(PAUSE_HISTORY,value?"1":"0")}catch{}}}/> Не запоминать новые запросы в этой вкладке</label><small>Настройка относится только к списку недавних запросов. При обычном поиске запрос может остаться в адресе страницы и истории браузера.</small><div className={s.results} aria-live="polite">
           {q.length>=2 ? <>
             {scripture&&<div data-ci-quick-scripture="305"><h3>Место Писания</h3><button type="button" className={s.all} data-ci-search-result="scripture" onClick={()=>go(scripture.href,q)}>Открыть {BOOKS[scripture.place.book-1]} {scripture.place.chapter}:{scripture.place.verse}{scripture.end!==null&&scripture.end!==scripture.place.verse?"–"+scripture.end:""} в Библии →</button><small>Переход сохраняет диапазон стихов; используется выбранный перевод.</small></div>}
-            <h3>Быстрые переходы</h3><small data-ci-search-keys="310">↑ ↓ выбрать результат · Enter открыть · Esc закрыть</small>
-            {matches.length ? <ul>{matches.map(p=><li key={p.href}><button type="button" data-ci-search-result="page" onClick={()=>go(p.href,q)}><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span></button></li>)}</ul> : <p>Подходящих разделов нет.</p>}
+            <h3>Быстрые переходы</h3><div data-ci-search-scope="330" className={s.chips} role="group" aria-label="Область быстрых переходов">{([["all","Всё"],["pages","Разделы"],["topics","Темы"]] as const).map(([value,label])=><button type="button" key={value} aria-pressed={scope===value} style={scope===value?{outline:"2px solid var(--accent-ink)",outlineOffset:-2}:undefined} onClick={()=>{setScope(value);setLimit(6)}}>{label}</button>)}</div><small role="status">Найдено переходов: {matches.total}</small><small data-ci-search-keys="310">↑ ↓ выбрать результат · Enter открыть · Esc закрыть</small>
+            {matches.results.length ? <ul>{matches.results.map(p=><li key={p.href}><button type="button" data-ci-search-result="page" onClick={()=>go(p.href,q)}><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span></button></li>)}</ul> : <p>Подходящих разделов нет.</p>}
+            {matches.total>limit&&<button type="button" className={s.all} onClick={()=>setLimit(n=>n+6)}>Показать ещё переходы</button>}
             <button type="button" className={s.all} data-ci-search-result="all" onClick={()=>go("/search?q="+encodeURIComponent(q),q)}>Искать во всех материалах →</button>
           </> : <>
             <h3>Частые переходы</h3>

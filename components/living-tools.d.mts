@@ -31,3 +31,9 @@ export function filterSavedPassages(entries:SavedPassage[],book:number,query:str
 export function formatSavedPassage(entry:SavedPassage):string
 export function appendJourneySelection(current:string[],incoming:string[],allowed:string[]):string[]
 export function restoreRemovedPalette(items:NamedPalette[],removed:NamedPalette,index:number):NamedPalette[]|null
+export function serializeJourneyBackup(items:JourneyPreset[],allowed:string[]):string
+export function parseJourneyBackup(raw:unknown,allowed:string[]):JourneyPreset[]|null
+export function mergeJourneyBackup(current:JourneyPreset[],incoming:JourneyPreset[],allowed:string[]):{items:JourneyPreset[];added:number}
+export function contrastRatio(a:string,b:string):number|null
+export const DANIIL_FAVORITE_MOMENT_KEY:string
+export function validFavoriteMoment(raw:unknown,allowed:string[]):string

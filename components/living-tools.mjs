@@ -178,3 +178,38 @@ export function restoreRemovedPalette(items,removed,index){
  next.splice(Math.max(0,Math.min(next.length,Number.isInteger(index)?index:next.length)),0,candidate)
  return next
 }
+
+// Backups carry route names, public question IDs and study mode, never answers or scores.
+export function serializeJourneyBackup(items,allowed){
+ return JSON.stringify({format:"CI-JOURNEYS-1",routes:cleanJourneyPresets(JSON.stringify(items),allowed)},null,2)
+}
+export function parseJourneyBackup(raw,allowed){
+ if(typeof raw!=="string"||raw.length>10000)return null
+ try{
+  const value=JSON.parse(raw)
+  if(value?.format!=="CI-JOURNEYS-1"||!Array.isArray(value.routes)||value.routes.length>5)return null
+  const routes=cleanJourneyPresets(JSON.stringify(value.routes),allowed)
+  if(routes.length!==value.routes.length||routes.some((route,i)=>route.ids.length!==value.routes[i].ids.length))return null
+  return routes
+ }catch{return null}
+}
+export function mergeJourneyBackup(current,incoming,allowed){
+ const existing=cleanJourneyPresets(JSON.stringify(current),allowed)
+ const items=cleanJourneyPresets(JSON.stringify([...existing,...incoming]),allowed)
+ return {items,added:items.length-existing.length}
+}
+
+// Contrast of opaque six-digit sRGB swatches, not the actual page after effects.
+export function contrastRatio(a,b){
+ const luminance=color=>{
+  if(typeof color!=="string"||!/^#[0-9a-f]{6}$/i.test(color))return null
+  const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4)
+  return 0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2]
+ }
+ const x=luminance(a),y=luminance(b)
+ return x===null||y===null?null:(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)
+}
+export const DANIIL_FAVORITE_MOMENT_KEY="christinyou:daniil-favorite-moment:v1"
+export function validFavoriteMoment(raw,allowed){
+ return typeof raw==="string"&&allowed.includes(raw)?raw:""
+}
