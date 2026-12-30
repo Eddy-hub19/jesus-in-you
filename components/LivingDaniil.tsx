@@ -54,12 +54,19 @@ let stopMotionWatch:(()=>void)|null=null
 let portraitObserver:IntersectionObserver|null=null
 function subscribeMotion(callback:MotionSubscriber){
  motionSubscribers.add(callback)
- const media=motionMedia??(motionMedia=window.matchMedia(MOTION_QUERY))
+ const media=motionMedia??(motionMedia=typeof window.matchMedia==="function"?window.matchMedia(MOTION_QUERY):null)
  // Respect browser Data Saver where the Network Information API is supported.
  const connection=(navigator as Navigator & {connection?:EventTarget & {saveData?:boolean}}).connection
- const allowed=()=>media.matches&&document.documentElement.dataset.motion==="on"&&!connection?.saveData
+ const allowed=()=>!!media?.matches&&typeof MutationObserver!=="undefined"&&document.documentElement.dataset.motion==="on"&&!connection?.saveData
  const update=()=>{const enabled=allowed(),visible=!document.hidden;motionSubscribers.forEach(fn=>fn(enabled,visible))}
- if(!stopMotionWatch){const observer=new MutationObserver(update);observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]});media.addEventListener("change",update);document.addEventListener("visibilitychange",update);connection?.addEventListener("change",update);stopMotionWatch=()=>{observer.disconnect();media.removeEventListener("change",update);document.removeEventListener("visibilitychange",update);connection?.removeEventListener("change",update);stopMotionWatch=null;motionMedia=null}}
+ if(!stopMotionWatch){
+  const observer=typeof MutationObserver!=="undefined"?new MutationObserver(update):null
+  observer?.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]})
+  const modernMedia=typeof media?.addEventListener==="function"&&typeof media?.removeEventListener==="function"
+  if(modernMedia)media?.addEventListener("change",update);else media?.addListener?.(update)
+  document.addEventListener("visibilitychange",update);connection?.addEventListener?.("change",update)
+  stopMotionWatch=()=>{observer?.disconnect();if(modernMedia)media?.removeEventListener("change",update);else media?.removeListener?.(update);document.removeEventListener("visibilitychange",update);connection?.removeEventListener?.("change",update);stopMotionWatch=null;motionMedia=null}
+ }
  callback(allowed(),!document.hidden)
  return ()=>{motionSubscribers.delete(callback);if(!motionSubscribers.size)stopMotionWatch?.()}
 }
