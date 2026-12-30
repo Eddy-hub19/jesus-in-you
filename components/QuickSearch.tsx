@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react"
 import { topics } from "@/lib/topics"
 import { sitePages } from "@/lib/site-search.mjs"
 import { conceptSearch } from "@/lib/concept-search.mjs"
@@ -44,12 +44,25 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
     if(term&&term.length>=2){const next=[term,...recent().filter(x=>x.toLocaleLowerCase("ru")!==term.toLocaleLowerCase("ru"))];save(next);setHistory(next)}
     dialog.current?.close();navigate(href)
   }
+  function navigateResults(e:ReactKeyboardEvent<HTMLDialogElement>){
+    if(q.length<2||!["ArrowDown","ArrowUp"].includes(e.key))return
+    const results=Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>("[data-ci-search-result]")??[])
+    if(!results.length)return
+    const target=e.target as HTMLElement
+    if(target!==input.current&&!results.includes(target as HTMLButtonElement))return
+    e.preventDefault()
+    const index=results.indexOf(target as HTMLButtonElement)
+    if(target===input.current){results[e.key==="ArrowDown"?0:results.length-1]?.focus();return}
+    const next=index+(e.key==="ArrowDown"?1:-1)
+    if(next<0||next>=results.length)input.current?.focus();else results[next]?.focus()
+  }
   return <>
     <button ref={trigger} type="button" className={s.trigger} onClick={open} aria-haspopup="dialog" aria-label="Открыть быстрый поиск" title="Поиск · Ctrl/⌘ K">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Поиск</span>
     </button>
     <dialog ref={dialog} className={s.dialog} aria-labelledby="quick-search-title"
       onClose={()=>trigger.current?.focus({preventScroll:true})}
+      onKeyDown={navigateResults}
       onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
       <div className={s.inner}>
         <header><div><p>Навигация по сайту</p><h2 id="quick-search-title">Быстрый поиск</h2></div>
@@ -61,10 +74,10 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
         </form>
         <div className={s.results} aria-live="polite">
           {q.length>=2 ? <>
-            {scripture&&<div data-ci-quick-scripture="305"><h3>Место Писания</h3><button type="button" className={s.all} onClick={()=>go(scripture.href,q)}>Открыть {BOOKS[scripture.place.book-1]} {scripture.place.chapter}:{scripture.place.verse}{scripture.end!==null&&scripture.end!==scripture.place.verse?"–"+scripture.end:""} в Библии →</button><small>Переход сохраняет диапазон стихов; используется выбранный перевод.</small></div>}
-            <h3>Быстрые переходы</h3>
-            {matches.length ? <ul>{matches.map(p=><li key={p.href}><button type="button" onClick={()=>go(p.href,q)}><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span></button></li>)}</ul> : <p>Подходящих разделов нет.</p>}
-            <button type="button" className={s.all} onClick={()=>go("/search?q="+encodeURIComponent(q),q)}>Искать во всех материалах →</button>
+            {scripture&&<div data-ci-quick-scripture="305"><h3>Место Писания</h3><button type="button" className={s.all} data-ci-search-result="scripture" onClick={()=>go(scripture.href,q)}>Открыть {BOOKS[scripture.place.book-1]} {scripture.place.chapter}:{scripture.place.verse}{scripture.end!==null&&scripture.end!==scripture.place.verse?"–"+scripture.end:""} в Библии →</button><small>Переход сохраняет диапазон стихов; используется выбранный перевод.</small></div>}
+            <h3>Быстрые переходы</h3><small data-ci-search-keys="310">↑ ↓ выбрать результат · Enter открыть · Esc закрыть</small>
+            {matches.length ? <ul>{matches.map(p=><li key={p.href}><button type="button" data-ci-search-result="page" onClick={()=>go(p.href,q)}><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span></button></li>)}</ul> : <p>Подходящих разделов нет.</p>}
+            <button type="button" className={s.all} data-ci-search-result="all" onClick={()=>go("/search?q="+encodeURIComponent(q),q)}>Искать во всех материалах →</button>
           </> : <>
             <h3>Частые переходы</h3>
             <div className={s.chips}>{[["/topics","Карта тем"],["/sermons","Проповеди"],["/my-testimonies","Свидетельства"],["/saved","Моя библиотека"]].map(([href,label])=><button type="button" key={href} onClick={()=>go(href)}>{label} →</button>)}</div>

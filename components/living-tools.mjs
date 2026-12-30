@@ -20,16 +20,16 @@ export function cleanJourneyPresets(raw,available){
   const name=value.name.trim().slice(0,32),key=name.toLocaleLowerCase("ru")
   const ids=[...new Set(value.ids.filter(id=>typeof id==="string"&&valid.has(id)))]
   if(!name||!ids.length||seen.has(key))continue
-  seen.add(key);out.push({name,ids})
+  seen.add(key);out.push({name,ids,...(value.study===true?{study:true}:{})})
   if(out.length===5)break
  }
  return out
 }
-export function upsertJourneyPreset(presets,name,ids,available){
+export function upsertJourneyPreset(presets,name,ids,available,study=false){
  const cleaned=typeof name==="string"?name.trim().slice(0,32):""
  if(!cleaned)return cleanJourneyPresets(JSON.stringify(presets),available)
  const key=cleaned.toLocaleLowerCase("ru")
- return cleanJourneyPresets(JSON.stringify([{name:cleaned,ids},...presets.filter(p=>p.name.toLocaleLowerCase("ru")!==key)]),available)
+ return cleanJourneyPresets(JSON.stringify([{name:cleaned,ids,...(study===true?{study:true}:{})},...presets.filter(p=>p.name.toLocaleLowerCase("ru")!==key)]),available)
 }
 export function parseCompositionPalette(text){
  if(typeof text!=="string"||text.length>500)return null
@@ -96,4 +96,50 @@ export function upsertPaletteLibrary(list,name,colors){
  const cleaned=typeof name==="string"?name.trim().slice(0,32):""
  if(!cleaned)return cleanPaletteLibrary(JSON.stringify(list))
  return cleanPaletteLibrary(JSON.stringify([{name:cleaned,colors},...list.filter(p=>p.name.toLocaleLowerCase("ru")!==cleaned.toLocaleLowerCase("ru"))]))
+}
+
+// Collect reference-only records across chapters. Actual availability is checked by the reader.
+export function collectSavedRanges(entries){
+ const groups=[]
+ for(const [key,raw] of entries){
+  if(typeof key!=="string"||!key.startsWith(PASSAGE_RANGES_PREFIX))continue
+  const match=key.slice(PASSAGE_RANGES_PREFIX.length).match(/^([1-9]\d?):([1-9]\d{0,2})$/)
+  if(!match)continue
+  const book=Number(match[1]),chapter=Number(match[2])
+  if(book>66||chapter>200)continue
+  for(const range of cleanPassageRanges(raw,Array.from({length:200},(_,i)=>i+1)))groups.push({book,chapter,...range})
+ }
+ return groups.sort((a,b)=>a.book-b.book||a.chapter-b.chapter||a.start-b.start||a.end-b.end)
+}
+export const SAVED_RANGES_EVENT="ci-saved-passage-ranges"
+
+
+// Version 1 remains compatible; version 2 additionally records the chosen study mode.
+export function serializeSharedJourney(ids,available,study=false){
+ const base=serializeJourney(ids,available)
+ return base&&study?"CI-PARABLE-2:study:"+base.slice("CI-PARABLE-1:".length):base
+}
+export function parseSharedJourney(raw,available){
+ if(typeof raw!=="string"||raw.length>512)return null
+ const text=raw.trim(),study=text.startsWith("CI-PARABLE-2:study:")
+ const ids=parseJourneyCode(study?"CI-PARABLE-1:"+text.slice("CI-PARABLE-2:study:".length):text,available)
+ return ids?{ids,study}:null
+}
+
+// A portable palette backup consists exclusively of names and four validated colors.
+export function serializePaletteBackup(items){
+ return JSON.stringify({format:"CI-PALETTES-1",palettes:cleanPaletteLibrary(JSON.stringify(items))},null,2)
+}
+export function parsePaletteBackup(raw){
+ if(typeof raw!=="string"||raw.length>5000)return null
+ try{
+  const value=JSON.parse(raw)
+  if(value?.format!=="CI-PALETTES-1"||!Array.isArray(value.palettes)||value.palettes.length>6)return null
+  const palettes=cleanPaletteLibrary(JSON.stringify(value.palettes))
+  return palettes.length===value.palettes.length?palettes:null
+ }catch{return null}
+}
+export function mergePaletteBackup(current,incoming){
+ const existing=cleanPaletteLibrary(JSON.stringify(current)),added=cleanPaletteLibrary(JSON.stringify([...existing,...incoming]))
+ return {items:added,added:added.length-existing.length}
 }

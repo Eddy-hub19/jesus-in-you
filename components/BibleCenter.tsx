@@ -7,7 +7,7 @@ import {FavoriteVerseButton} from "./VerseFavorites"
 import {CHAPTERS_KEY,parseReadChapters} from "./ecosystem.mjs"
 import {BOOKS,CODES,PLACE_KEY,RECENT_KEY,READER_PREF_KEY,parseReference,validPlace,bibleHref,parseRecent,rememberPassage,bookProgress,parseReaderPrefs,type Place,type ReaderSize} from "./bible-navigation.mjs"
 import s from "./StudySpace.module.css"
-import {cleanPassageRanges,sharedPassageRange,shiftPassageWindow,PASSAGE_RANGES_PREFIX,type PassageRange} from "./living-tools.mjs"
+import {cleanPassageRanges,sharedPassageRange,shiftPassageWindow,collectSavedRanges,SAVED_RANGES_EVENT,PASSAGE_RANGES_PREFIX,type SavedPassage,type PassageRange} from "./living-tools.mjs"
 import {RUSSIAN_EDITIONS,translationOf,editionInfo,TRANSLATION_KEY,passageHref,referenceFor,type Translation} from "./bible-editions.mjs"
 
 const EDITIONS=[["web","English · World English Bible"],["asv","English · ASV 1901"],["riveduta","Italiano · Riveduta Luzzi 1924"],["rv1909","Español · Reina-Valera 1909"],["leningrad","עברית · Ленинградский кодекс (ВЗ)"]]
@@ -53,6 +53,20 @@ function PassageHighlights({text,term}:{text:string;term:string}){
  return <>{parts.map((part,i)=>i%2?<mark key={i} style={{background:"var(--peach)",color:"var(--ink)",borderBottom:"2px solid var(--accent)"}}>{part}</mark>:part)}</>
 }
 
+function SavedPassageLibrary({translation}:{translation:Translation}){
+ const [entries,setEntries]=useState<SavedPassage[]>([]),[ready,setReady]=useState(false),[error,setError]=useState(false),[book,setBook]=useState(0),[limit,setLimit]=useState(20)
+ useEffect(()=>{
+  function refresh(){try{const records:[string,string|null][]=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(PASSAGE_RANGES_PREFIX))records.push([key,localStorage.getItem(key)])}setEntries(collectSavedRanges(records));setReady(true);setError(false)}catch{setError(true)}}
+  refresh();addEventListener(SAVED_RANGES_EVENT,refresh);addEventListener("storage",refresh)
+  return ()=>{removeEventListener(SAVED_RANGES_EVENT,refresh);removeEventListener("storage",refresh)}
+ },[])
+ const books=[...new Set(entries.map(entry=>entry.book))]
+ const filtered=book?entries.filter(entry=>entry.book===book):entries
+ return <details data-ci-saved-passage-library="307" style={{border:"1px solid var(--line)",borderRadius:14,padding:12,margin:"10px 0",background:"var(--card)"}}><summary style={{cursor:"pointer",fontWeight:650}}>Моя библиотека отрывков · {entries.length}</summary><div style={{display:"grid",gap:8,marginTop:8}}>
+  <small>Сохранённые номера стихов из всех глав в этом браузере. При открытии проверяется наличие стихов в выбранном переводе.</small>
+  {error?<p role="status">Хранилище браузера недоступно.</p>:!ready?<p role="status">Загрузка…</p>:!entries.length?<p>Сохрани отрывок при изучении любой главы, чтобы он появился здесь.</p>:<><label>Книга <select value={book} onChange={e=>{setBook(Number(e.target.value));setLimit(20)}}><option value={0}>Все книги</option>{books.map(id=><option key={id} value={id}>{BOOKS[id-1]}</option>)}</select></label><div className={s.actions}>{filtered.slice(0,limit).map(entry=><a key={[entry.book,entry.chapter,entry.start,entry.end].join(":")} href={passageHref({book:entry.book,chapter:entry.chapter,verse:entry.start},translation)+"&end="+entry.end}>{BOOKS[entry.book-1]} {entry.chapter}:{entry.start}{entry.end===entry.start?"":"–"+entry.end}</a>)}</div><small role="status">Показано {Math.min(limit,filtered.length)} из {filtered.length}</small>{filtered.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+20)}>Показать ещё отрывки</button>}</>}
+ </div></details>
+}
 function PassageStudy({verses,label,edition,chapterKey,translation,shared}:{verses:Verse[];label:string;edition:string;chapterKey:string;translation:Translation;shared:PassageRange|null}){
  const [start,setStart]=useState(shared?.start??verses[0]?.verse??1)
  const [end,setEnd]=useState(shared?.end??verses[Math.min(2,verses.length-1)]?.verse??start)
@@ -76,7 +90,7 @@ function PassageStudy({verses,label,edition,chapterKey,translation,shared}:{vers
   catch{setRangeStatus("Хранилище браузера недоступно.")}
  },[rangeKey,verses])
  function writeRanges(next:PassageRange[]){
-  try{const clean=cleanPassageRanges(JSON.stringify(next),verses.map(v=>v.verse));localStorage.setItem(rangeKey,JSON.stringify(clean));setSavedRanges(clean);setRangeStatus("Список обновлён на этом устройстве.")}
+  try{const clean=cleanPassageRanges(JSON.stringify(next),verses.map(v=>v.verse));localStorage.setItem(rangeKey,JSON.stringify(clean));setSavedRanges(clean);window.dispatchEvent(new Event(SAVED_RANGES_EVENT));setRangeStatus("Список обновлён на этом устройстве.")}
   catch{setRangeStatus("Не удалось сохранить список.")}
  }
  const rangeSaved=savedRanges.some(r=>r.start===first&&r.end===last)
@@ -239,7 +253,7 @@ export default function BibleCenter({userId}:{userId?:string}){
     <button type="button" aria-expanded={showRecent} onClick={()=>setShowRecent(v=>!v)}>Недавние места {recent.length?"("+recent.length+")":""} {showRecent?"↑":"↓"}</button>
     <button type="button" aria-expanded={showChapters} onClick={()=>setShowChapters(v=>!v)}>Карта глав {showChapters?"↑":"↓"}</button>
    </div>
-   <details style={{border:"1px solid var(--line)",borderRadius:14,padding:12,margin:"10px 0",background:"var(--card)"}}><summary style={{cursor:"pointer",fontWeight:650}}>Моя карта чтения Библии</summary><p className={s.muted}>Отмеченные главы по книгам. Здесь нет соревнования — возвращайся к Слову в своём темпе.</p><div className={s.actions} role="group" aria-label="Фильтр книг">{[["started","Начатые"],["old","Ветхий Завет"],["new","Новый Завет"]].map(([key,label])=><button type="button" key={key} aria-pressed={mapFilter===key} onClick={()=>setMapFilter(key)}>{label}</button>)}</div><div style={{display:"grid",gap:8,gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,180px),1fr))",marginTop:10}}>{BOOKS.map((name,i)=>({name,book:i+1,count:read.filter(key=>key.startsWith((i+1)+":")).length})).filter(b=>mapFilter==="started"?b.count>0:mapFilter==="old"?b.book<=39:b.book>39).map(b=><button type="button" key={b.book} onClick={()=>openPassage({book:b.book,chapter:1,verse:1},"chapter")} style={{textAlign:"left",padding:10,minHeight:44}}>{b.name}<small style={{display:"block"}}>Глав отмечено: {b.count}</small></button>)}</div>{mapFilter==="started"&&!read.length&&<p className={s.muted}>Отметь первую прочитанную главу, чтобы начать карту.</p>}</details>
+   <SavedPassageLibrary translation={translation}/><details style={{border:"1px solid var(--line)",borderRadius:14,padding:12,margin:"10px 0",background:"var(--card)"}}><summary style={{cursor:"pointer",fontWeight:650}}>Моя карта чтения Библии</summary><p className={s.muted}>Отмеченные главы по книгам. Здесь нет соревнования — возвращайся к Слову в своём темпе.</p><div className={s.actions} role="group" aria-label="Фильтр книг">{[["started","Начатые"],["old","Ветхий Завет"],["new","Новый Завет"]].map(([key,label])=><button type="button" key={key} aria-pressed={mapFilter===key} onClick={()=>setMapFilter(key)}>{label}</button>)}</div><div style={{display:"grid",gap:8,gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,180px),1fr))",marginTop:10}}>{BOOKS.map((name,i)=>({name,book:i+1,count:read.filter(key=>key.startsWith((i+1)+":")).length})).filter(b=>mapFilter==="started"?b.count>0:mapFilter==="old"?b.book<=39:b.book>39).map(b=><button type="button" key={b.book} onClick={()=>openPassage({book:b.book,chapter:1,verse:1},"chapter")} style={{textAlign:"left",padding:10,minHeight:44}}>{b.name}<small style={{display:"block"}}>Глав отмечено: {b.count}</small></button>)}</div>{mapFilter==="started"&&!read.length&&<p className={s.muted}>Отметь первую прочитанную главу, чтобы начать карту.</p>}</details>
    {showRecent&&<div className={s.bibleRecent}>{recent.length?recent.map(p=><button type="button" key={p.book+":"+p.chapter} onClick={()=>openPassage(p,"verse")}>{passageLabel(p)} →</button>):<small>Открой главу — здесь появится место чтения.</small>}{recent.length>0&&<button type="button" onClick={clearRecent}>Очистить недавние</button>}</div>}
    {showChapters&&<><p className={s.muted}>{BOOKS[place.book-1]} · ✓ означает прочитанную главу</p><div className={s.bibleChapters}>{chapters.length?chapters.map(n=><button type="button" key={n} aria-label={"Глава "+n+(read.includes(place.book+":"+n)?", прочитана":"")} aria-current={n===place.chapter?"location":undefined} data-read={read.includes(place.book+":"+n)} onClick={()=>openPassage({book:place.book,chapter:n,verse:1},"chapter")}>{n}{read.includes(place.book+":"+n)&&<span aria-hidden="true">✓</span>}</button>):<small>Карта станет доступна после загрузки главы.</small>}</div></>}
    <small className={s.muted}>История и отметки сохраняются только в этом браузере, доступны на общем устройстве и не публикуются.{storageReady&&!readStorage?" Хранилище недоступно.":""}</small>

@@ -1,11 +1,11 @@
 export type PassageRange={start:number;end:number}
-export type JourneyPreset={name:string;ids:string[]}
+export type JourneyPreset={name:string;ids:string[];study?:true}
 export type CompositionPalette={background:string;accent:string;start:string;end:string}
 export const JOURNEY_PRESETS_KEY:string
 export const PASSAGE_RANGES_PREFIX:string
 export function cleanPassageRanges(raw:string|null|undefined,available:number[]):PassageRange[]
 export function cleanJourneyPresets(raw:string|null|undefined,available:string[]):JourneyPreset[]
-export function upsertJourneyPreset(presets:JourneyPreset[],name:string,ids:string[],available:string[]):JourneyPreset[]
+export function upsertJourneyPreset(presets:JourneyPreset[],name:string,ids:string[],available:string[],study?:boolean):JourneyPreset[]
 export function parseCompositionPalette(text:string):CompositionPalette|null
 export function sharedPassageRange(start:string|null,end:string|null,available:number[]):PassageRange|null
 export function serializeJourney(ids:string[],available:string[]):string
@@ -17,3 +17,12 @@ export type NamedPalette={name:string;colors:CompositionPalette}
 export const PALETTE_LIBRARY_KEY:string
 export function cleanPaletteLibrary(raw:string|null|undefined):NamedPalette[]
 export function upsertPaletteLibrary(list:NamedPalette[],name:string,colors:CompositionPalette):NamedPalette[]
+export type SavedPassage=PassageRange&{book:number;chapter:number}
+export function collectSavedRanges(entries:Iterable<[string,string|null]>):SavedPassage[]
+export const SAVED_RANGES_EVENT:string
+
+export function serializeSharedJourney(ids:string[],available:string[],study?:boolean):string
+export function parseSharedJourney(raw:unknown,available:string[]):{ids:string[];study:boolean}|null
+export function serializePaletteBackup(items:NamedPalette[]):string
+export function parsePaletteBackup(raw:unknown):NamedPalette[]|null
+export function mergePaletteBackup(current:NamedPalette[],incoming:NamedPalette[]):{items:NamedPalette[];added:number}
