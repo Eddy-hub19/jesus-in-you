@@ -33,3 +33,18 @@ test("guided mascot Scripture links resolve to the intended chapter and opening 
  assert.equal(bibleHref(parseReference("1 Фес. 5:18")),"/bible?book=52&chapter=5&verse=18")
  assert.equal(bibleHref(parseReference("Деян. 17:11")),"/bible?book=44&chapter=17&verse=11")
 })
+
+test("shared passage links validate exact available integer verse endpoints",async()=>{
+ const {sharedPassageRange}=await import("../components/living-tools.mjs")
+ assert.deepEqual(sharedPassageRange("2","4",[1,2,3,4]),{start:2,end:4})
+ assert.deepEqual(sharedPassageRange("2","2",[1,2,3,4]),{start:2,end:2})
+ for(const [a,b] of [["4","2"],["2","99"],["2.0","4"],["2","4x"],[null,"3"],["0","2"]])assert.equal(sharedPassageRange(a,b,[1,2,3,4]),null)
+})
+test("portable journey codes round trip ordered IDs and reject unknown, duplicate or unsafe tokens",async()=>{
+ const {serializeJourney,parseJourneyCode}=await import("../components/living-tools.mjs")
+ const allowed=["sheep","father","coin"]
+ assert.equal(serializeJourney(["coin","sheep"],allowed),"CI-PARABLE-1:coin,sheep")
+ assert.deepEqual(parseJourneyCode(" CI-PARABLE-1:coin,sheep ",allowed),["coin","sheep"])
+ assert.equal(serializeJourney(["unknown"],allowed),"")
+ for(const bad of ["CI-PARABLE-1:coin,coin","CI-PARABLE-1:unknown","CI-PARABLE-1:","https://example.test","CI-PARABLE-1:<script>",null])assert.equal(parseJourneyCode(bad,allowed),null)
+})
