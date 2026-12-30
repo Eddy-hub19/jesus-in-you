@@ -12,3 +12,5 @@ export function parseRecent(value:string|null):Place[]
 export function rememberPassage(list:Place[],p:Place):Place[]
 export function bookProgress(read:string[],book:number,chapters:number[]):{total:number;completed:number}
 export function parseReaderPrefs(value:string|null):{size:ReaderSize;edition:string}
+
+export function referenceDestination(value:unknown):{place:Place;end:number|null;href:string}|null

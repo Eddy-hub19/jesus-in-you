@@ -62,3 +62,38 @@ export function parseJourneyCode(raw,available){
  const ids=raw.trim().slice("CI-PARABLE-1:".length).split(",")
  return ids.length<=available.length&&new Set(ids).size===ids.length&&ids.every(id=>available.includes(id))?ids:null
 }
+
+export const DANIIL_PREFS_KEY="christinyou:daniil-interactive-preferences:v1"
+export function parseDaniilPrefs(raw,allowed){
+ try{
+  const p=JSON.parse(raw??"null")
+  if(!p||typeof p.autoGreeting!=="boolean"||typeof p.quickMode!=="string"||!["context",...allowed].includes(p.quickMode))return null
+  return {quickMode:p.quickMode,autoGreeting:p.autoGreeting}
+ }catch{return null}
+}
+// Move a fixed-width window over actual verse numbers rather than inventing missing verses.
+export function shiftPassageWindow(available,range,direction){
+ const verses=[...new Set(available.filter(v=>Number.isInteger(v)&&v>0))].sort((a,b)=>a-b)
+ const first=verses.indexOf(range.start),last=verses.indexOf(range.end)
+ if(first<0||last<first||![-1,1].includes(direction))return null
+ const width=last-first+1,next=Math.max(0,Math.min(verses.length-width,first+direction))
+ if(next===first)return null
+ return {start:verses[next],end:verses[next+width-1]}
+}
+export const PALETTE_LIBRARY_KEY="christinyou:composition-palettes:v1"
+export function cleanPaletteLibrary(raw){
+ const keys=["background","accent","start","end"],seen=new Set(),out=[]
+ for(const value of readArray(raw)){
+  if(typeof value?.name!=="string"||!value.colors||!keys.every(key=>typeof value.colors[key]==="string"&&/^#[a-f0-9]{6}$/i.test(value.colors[key])))continue
+  const name=value.name.trim().slice(0,32),key=name.toLocaleLowerCase("ru")
+  if(!name||seen.has(key))continue
+  seen.add(key);out.push({name,colors:Object.fromEntries(keys.map(key=>[key,value.colors[key].toLowerCase()]))})
+  if(out.length===6)break
+ }
+ return out
+}
+export function upsertPaletteLibrary(list,name,colors){
+ const cleaned=typeof name==="string"?name.trim().slice(0,32):""
+ if(!cleaned)return cleanPaletteLibrary(JSON.stringify(list))
+ return cleanPaletteLibrary(JSON.stringify([{name:cleaned,colors},...list.filter(p=>p.name.toLocaleLowerCase("ru")!==cleaned.toLocaleLowerCase("ru"))]))
+}

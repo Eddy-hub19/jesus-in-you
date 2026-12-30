@@ -10,3 +10,10 @@ export function parseCompositionPalette(text:string):CompositionPalette|null
 export function sharedPassageRange(start:string|null,end:string|null,available:number[]):PassageRange|null
 export function serializeJourney(ids:string[],available:string[]):string
 export function parseJourneyCode(raw:unknown,available:string[]):string[]|null
+export const DANIIL_PREFS_KEY:string
+export function parseDaniilPrefs(raw:string|null|undefined,allowed:string[]):{quickMode:string;autoGreeting:boolean}|null
+export function shiftPassageWindow(available:number[],range:PassageRange,direction:number):PassageRange|null
+export type NamedPalette={name:string;colors:CompositionPalette}
+export const PALETTE_LIBRARY_KEY:string
+export function cleanPaletteLibrary(raw:string|null|undefined):NamedPalette[]
+export function upsertPaletteLibrary(list:NamedPalette[],name:string,colors:CompositionPalette):NamedPalette[]

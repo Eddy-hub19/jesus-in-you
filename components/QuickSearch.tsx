@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { topics } from "@/lib/topics"
 import { sitePages } from "@/lib/site-search.mjs"
 import { conceptSearch } from "@/lib/concept-search.mjs"
+import {referenceDestination,BOOKS} from "./bible-navigation.mjs"
 import s from "./QuickSearch.module.css"
 
 const RECENT="christinyou-quick-search-v1"
@@ -21,6 +22,7 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
   const dialog=useRef<HTMLDialogElement>(null),input=useRef<HTMLInputElement>(null),trigger=useRef<HTMLButtonElement>(null)
   const [query,setQuery]=useState(""),[history,setHistory]=useState<string[]>([])
   const q=query.trim()
+  const scripture=referenceDestination(q)
   const matches=q.length>=2?conceptSearch(pages,q,6).results:[]
   function open(){
     setHistory(recent());setQuery("")
@@ -52,13 +54,14 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
       <div className={s.inner}>
         <header><div><p>Навигация по сайту</p><h2 id="quick-search-title">Быстрый поиск</h2></div>
           <button type="button" className={s.close} onClick={()=>dialog.current?.close()} aria-label="Закрыть поиск">×</button></header>
-        <form onSubmit={e=>{e.preventDefault();if(q.length>=2)go("/search?q="+encodeURIComponent(q),q)}}>
+        <form onSubmit={e=>{e.preventDefault();if(q.length>=2)go(scripture?.href||"/search?q="+encodeURIComponent(q),q)}}>
           <label htmlFor="quick-search-input" className="sr-only">Что ищем?</label>
           <input ref={input} id="quick-search-input" type="search" value={query} onChange={e=>setQuery(e.target.value)} minLength={2} maxLength={100} placeholder="Раздел, книга, тема…" autoComplete="off"/>
-          <button type="submit" disabled={q.length<2}>Найти →</button>
+          <button type="submit" disabled={q.length<2}>{scripture?"В Библию →":"Найти →"}</button>
         </form>
         <div className={s.results} aria-live="polite">
           {q.length>=2 ? <>
+            {scripture&&<div data-ci-quick-scripture="305"><h3>Место Писания</h3><button type="button" className={s.all} onClick={()=>go(scripture.href,q)}>Открыть {BOOKS[scripture.place.book-1]} {scripture.place.chapter}:{scripture.place.verse}{scripture.end!==null&&scripture.end!==scripture.place.verse?"–"+scripture.end:""} в Библии →</button><small>Переход сохраняет диапазон стихов; используется выбранный перевод.</small></div>}
             <h3>Быстрые переходы</h3>
             {matches.length ? <ul>{matches.map(p=><li key={p.href}><button type="button" onClick={()=>go(p.href,q)}><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span></button></li>)}</ul> : <p>Подходящих разделов нет.</p>}
             <button type="button" className={s.all} onClick={()=>go("/search?q="+encodeURIComponent(q),q)}>Искать во всех материалах →</button>
