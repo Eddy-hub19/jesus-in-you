@@ -82,7 +82,7 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
             <h3>Частые переходы</h3>
             <div className={s.chips}>{[["/topics","Карта тем"],["/sermons","Проповеди"],["/my-testimonies","Свидетельства"],["/saved","Моя библиотека"]].map(([href,label])=><button type="button" key={href} onClick={()=>go(href)}>{label} →</button>)}</div>
             {history.length>0&&<><div className={s.historyHead}><h3>Недавние запросы</h3><button type="button" onClick={()=>{save([]);setHistory([])}}>Очистить</button></div>
-              <div className={s.chips}>{history.map(term=><button type="button" key={term} onClick={()=>{setQuery(term);input.current?.focus()}}>{term}</button>)}</div></>}
+              <div className={s.chips}>{history.map(term=><span key={term} style={{display:"inline-flex",maxWidth:"100%",gap:2}}><button type="button" onClick={()=>{setQuery(term);input.current?.focus()}}>{term}</button><button type="button" aria-label={"Убрать запрос "+term} onClick={()=>{const next=history.filter(item=>item!==term);save(next);setHistory(next);input.current?.focus()}}>×</button></span>)}</div></>}
           </>}
         </div>
       </div>
