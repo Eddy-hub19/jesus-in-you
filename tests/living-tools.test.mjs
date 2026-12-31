@@ -163,3 +163,12 @@ test("favorite guided moment accepts known keys only",async()=>{
  assert.equal(validFavoriteMoment("unknown",["welcome"]),"")
  assert.equal(validFavoriteMoment(null,["welcome"]),"")
 })
+test("route rename preserves order, study mode and refuses a duplicate destination name",async()=>{
+ const {renameJourneyPreset}=await import("../components/living-tools.mjs")
+ const a={name:"Первый",ids:["coin","sheep"],study:true},b={name:"Другой",ids:["sheep"]}
+ assert.deepEqual(renameJourneyPreset([a,b],"Первый","Новый",["coin","sheep"]),[{...a,name:"Новый"},b])
+ assert.equal(renameJourneyPreset([a,b],"Первый","другой",["coin","sheep"]),null)
+ assert.equal(renameJourneyPreset([a,b],"Missing","New",["coin","sheep"]),null)
+ assert.equal(renameJourneyPreset([a,b],"Первый"," ",["coin","sheep"]),null)
+ assert.equal(a.name,"Первый")
+})
