@@ -49,9 +49,9 @@ const verdict = (s: number, n: number) => {
 
 type Mood = "hello" | "think" | "celebrate" | "encourage" | "quiet" | "read" | "discover"
 function QuizDaniil({mood,children,gestureKey=0}:{mood:Mood;children:ReactNode;gestureKey?:number|string}){
- const poses={hello:0,think:4,celebrate:6,encourage:3,quiet:2,read:2,discover:1}
+ const poses={hello:"hello",think:"think",celebrate:"celebrate",encourage:"guide",quiet:"quiet",read:"read",discover:"guide"}
  return <div style={{display:"grid",gridTemplateColumns:"clamp(72px,22%,128px) minmax(0,1fr)",alignItems:"center",gap:"clamp(8px,2vw,18px)",margin:"12px 0",textAlign:"left",minWidth:0}}>
-  <div style={{borderRadius:"50%",background:"radial-gradient(ellipse at center,color-mix(in srgb,var(--accent),transparent 65%),transparent 72%)",minWidth:0}}><LivingDaniil fallback={mascotPose(poses[mood])} gesture={mood} supportPortrait gestureKey={gestureKey} waveOnView={false}/></div>
+  <div style={{borderRadius:"50%",background:"radial-gradient(ellipse at center,color-mix(in srgb,var(--accent),transparent 65%),transparent 72%)",minWidth:0}}><img className="personal-pose quiz-original-pose" key={gestureKey+":"+mood} src={"/img/daniil-original-"+poses[mood]+".webp"} alt="" width={128} height={128}/></div>
   <div style={{minWidth:0,overflowWrap:"anywhere",borderRadius:"24px 24px 24px 5px",padding:"clamp(12px,3vw,20px)",background:"linear-gradient(125deg,color-mix(in srgb,var(--card),var(--accent) 10%),var(--card))",border:"1px solid var(--line)",color:"var(--ink)",boxShadow:"0 8px 26px #0000000c"}}><strong style={{display:"block",fontSize:".8rem",color:"var(--accent-ink)",marginBottom:5}}>Даниил</strong>{children}</div>
  </div>
 }
@@ -62,14 +62,15 @@ const Heart = () => (
 )
 
 
-export default function Quiz() {
+export default function Quiz({manual=false,onDismiss}:{manual?:boolean;onDismiss?:()=>void}={}) {
   const [daily, setDaily] = useState<ReturnType<typeof dailyReading> | null>(null)
   const [dailyOpen, setDailyOpen] = useState(false)
   const seenDay = useRef("")
   const [peek, setPeek] = useState<"hidden" | "shown" | "fab">("hidden")
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(manual)
   const [all, setAll] = useState<QuizData[] | null>(null)
   const [loadErr, setLoadErr] = useState(false)
+  const [loadAttempt,setLoadAttempt]=useState(0)
   const [qz, setQz] = useState<QuizData | null>(null)
   const [run, setRun] = useState<Run[]>([])
   const [i, setI] = useState(-1)
@@ -91,7 +92,7 @@ export default function Quiz() {
 
 
   useEffect(() => {
-    if (location.pathname !== "/" || new URLSearchParams(location.search).has("quiz")) return
+    if (manual || location.pathname !== "/" || new URLSearchParams(location.search).has("quiz")) return
     let last = ""
     const refresh = () => {
       const reading = dailyReading()
@@ -117,6 +118,7 @@ export default function Quiz() {
 
 
   useEffect(() => {
+    if(manual)return
     const q = new URLSearchParams(location.search).get("quiz")
     if (q === "open") { setOpen(true); return }
     if (q === "peek") { setPeek("shown"); return }
@@ -140,7 +142,7 @@ export default function Quiz() {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: QuizData[]) => { if (!Array.isArray(d) || !d.length) throw 0; setAll(d); setQz(d.length === 1 ? d[0] : null); setI(-1) })
       .catch(() => setLoadErr(true))
-  }, [open, all])
+  }, [open, all, loadAttempt])
 
 
   const begin = (z: QuizData) => { setHintOpen(false); setReflect(false); setStreak(0); setQz(z); setRun(prepare(z)); setI(0); setPickN(null); setScore(0); setMissed([]); setPractice(false) }
@@ -204,7 +206,7 @@ export default function Quiz() {
       )}
 
 
-      <dialog ref={dlg} className={`qz ${styles.experience}`} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === dlg.current) setOpen(false) }} aria-label="Викторина">
+      <dialog ref={dlg} className={`qz ${styles.experience}`} onClose={() => {setOpen(false);onDismiss?.()}} onClick={(e) => { if (e.target === dlg.current) setOpen(false) }} aria-label="Викторина">
         <div className="qz__in">
           <div className="qz__top">
             <span className="label">Викторина{qz ? ` · ${qz.title}` : ""}</span>
@@ -217,7 +219,7 @@ export default function Quiz() {
               {loadErr ? (
                 <>
                   <p>Не получилось загрузить викторину.</p>
-                  <button className="btn btn--accent" onClick={() => { setLoadErr(false); setAll(null); setOpen(false); setTimeout(() => setOpen(true), 0) }}>Попробовать ещё раз</button>
+                  <button className="btn btn--accent" onClick={() => { setLoadErr(false); setAll(null); setLoadAttempt(n=>n+1) }}>Попробовать ещё раз</button>
                 </>
               ) : (
                 <p>Загружаю…</p>
