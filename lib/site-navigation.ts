@@ -1,3 +1,4 @@
+import { isPublicHref } from "./public-scope.mjs"
 export type Visit = {url:string; y:number}
 export function localSiteUrl(value:string) {
   return /^\/(?!\/)[^\s\\]*$/.test(value) && value.length<1000
@@ -17,23 +18,24 @@ export function parseVisits(value:unknown):Visit[] {
 }
 
 // One catalogue for the header, navigation cards, menu and local suggestions.
-export const navigationGroups = [
+const fullNavigationGroups = [
   {id:"about",title:"Обо мне и служение",description:"Знакомство, история и мой путь",icon:"person",tone:"coral",links:[
     {href:"/ministry",title:"Обо мне и служение"},{href:"/about",title:"Мой путь с Богом"},{href:"/faith",title:"Во что я верю"},{href:"/ministry-hub",title:"Портфолио служения"},{href:"/my-testimonies",title:"Мои свидетельства"},{href:"/ministry-hub#timeline",title:"Хронология служения"},
   ]},
   {id:"materials",title:"Библиотека",description:"Статьи, книги и библейские темы",icon:"book",tone:"sky",links:[
-    {href:"/blog?view=feed",title:"Новые материалы · общая лента"},{href:"/b/otkroveniya",title:"Откровения от Духа"},{href:"/blog",title:"Блог и статьи"},{href:"/books",title:"Книги"},{href:"/topics",title:"Карта тем и коллекции"},{href:"/sermons",title:"Серии проповедей"},{href:"/archive",title:"Архив служения"},{href:"/word",title:"Слово и молитва дня"},{href:"/saved",title:"Мой путь · личная библиотека"},{href:"/bible-search",title:"Поиск по Библии"},{href:"/bible-lexicon",title:"Библейский словарь"},{href:"/reading-plans",title:"Планы чтения"},
+    {href:"/b/otkroveniya",title:"Откровения от Духа"},{href:"/blog",title:"Блог · все публикации"},{href:"/books",title:"Книги"},{href:"/topics",title:"Карта тем и коллекции"},{href:"/sermons",title:"Серии проповедей"},{href:"/archive",title:"Архив служения"},{href:"/word",title:"Слово и молитва дня"},{href:"/saved",title:"Мой путь · личная библиотека"},{href:"/bible-search",title:"Поиск по Библии"},{href:"/bible-lexicon",title:"Библейский словарь"},{href:"/reading-plans",title:"Планы чтения"},
   ]},
   {id:"media",title:"Медиа",description:"Видео, фото, аудио и прославление",icon:"path",tone:"gold",links:[
     {href:"/media",title:"Медиатека"},{href:"/gallery",title:"Фотогалерея"},{href:"/media?type=video&source=tiktok#tiktok",title:"Видео TikTok"},{href:"/audio-journey",title:"Аудиоистория служения"},{href:"/worship",title:"Прославление"},{href:"/audio-bible",title:"Аудио-Библия"},{href:"/visual-search",title:"Визуальный поиск"},
   ]},
   {id:"community",title:"Сообщество",description:"Вопросы, молитва и общение",icon:"testimony",tone:"sage",links:[
-    {href:"/account",title:"Мой аккаунт"},{href:"/account?view=feed",title:"Лента сообщества"},{href:"/questions",title:"Вопросы и обсуждения"},{href:"/questions#prayers",title:"Молитвенные нужды"},{href:"/community-testimonies",title:"Свидетельства сообщества"},{href:"/#testimonies",title:"Поделиться свидетельством"},{href:"/#community-chat",title:"Чат и социальные сети"},{href:"/journal",title:"Личный молитвенный дневник"},{href:"/feeds",title:"Подписки RSS"},
+    {href:"/account",title:"Мой аккаунт"},{href:"/account?view=feed",title:"Лента сообщества"},{href:"/questions",title:"Вопросы и обсуждения"},{href:"/questions#prayers",title:"Молитвенные нужды"},{href:"/community-testimonies",title:"Свидетельства сообщества"},{href:"/journal",title:"Личный молитвенный дневник"},{href:"/feeds",title:"Подписки RSS"},
   ]},
   {id:"contact",title:"Связаться",description:"Приглашения, поддержка и помощь",icon:"contact",tone:"plum",links:[
-    {href:"/contact",title:"Связаться с Даниилом"},{href:"/invite",title:"Пригласить на служение"},{href:"/#connect-ministry",title:"Контакты и молитва"},{href:"/#support",title:"Поддержать проект"},{href:"/guide",title:"Помощник по материалам"},{href:"/?tour=1#site-tour",title:"Знакомство с сайтом"},{href:"/install",title:"Установить сайт как приложение"},{href:"/search",title:"Поиск по сайту"},
+    {href:"/contact",title:"Связаться с Даниилом"},{href:"/invite",title:"Пригласить на служение"},{href:"/#connect-ministry",title:"Контакты и молитва"},{href:"/contact#tech-support",title:"Сообщить об ошибке"},{href:"/install",title:"Установить сайт как приложение"},{href:"/search",title:"Поиск по сайту"},
   ]}
 ] as const
+export const navigationGroups = fullNavigationGroups.map(group=>({...group,links:group.links.filter(link=>isPublicHref(link.href))}))
 
 // A visitor chooses a destination, not a diagnosis or an imposed spiritual course.
 export const visitorJourneys = [
