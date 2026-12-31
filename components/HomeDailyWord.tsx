@@ -24,10 +24,11 @@ export default function HomeDailyWord({initial}:{initial:DailyWord|null}){
   return ()=>{alive=false;clearInterval(timer);document.removeEventListener("visibilitychange",onVisible)}
  },[initial?.date])
  if(!word)return <section id="daily-word" className="daily-home"><h2>Слово и молитва дня</h2><a href="/word">Открыть архив →</a></section>
- return <section id="daily-word" className="daily-home" aria-labelledby="daily-home-title" data-word-date={word.date}>
-  <div className="personal-section-head"><h2 id="daily-home-title">Слово и молитва дня<span className="dot">.</span></h2><time dateTime={word.date}>{new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(word.date+"T12:00:00Z"))}</time></div>
-  <div className="daily-home-body"><img src="/img/daniil-original-read.webp" className="personal-pose" width={180} height={180} loading="lazy" decoding="async" alt=""/>
-   <div><h3>{word.title}</h3><blockquote>«{word.verse}»<cite>{word.reference} · Синодальный перевод</cite></blockquote><p>{word.explanation}</p><div className="daily-prayer"><strong>Молитва дня</strong><p>{word.prayer}</p></div><div className="daily-home-links"><a className="textlink" href={"/word/"+word.date}>Размышление и вопросы →</a><a className="textlink" href="/word">Архив слов →</a></div></div>
-  </div>
+ return <section id="daily-word" className="daily-home compact-daily" aria-labelledby="daily-home-title" data-word-date={word.date}>
+  <div className="daily-compact-heading"><img src="/img/daniil-original-read.webp" className="personal-pose" width={80} height={80} loading="lazy" decoding="async" alt=""/><div><h2 id="daily-home-title">Слово и молитва дня<span className="dot">.</span></h2><time dateTime={word.date}>{new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(word.date+"T12:00:00Z"))}</time></div></div>
+  <blockquote>«{word.verse}»<cite>{word.reference} · Синодальный перевод</cite></blockquote>
+  <div className="daily-prayer"><strong>Молитва дня</strong><p>{word.prayer}</p></div>
+  <details className="compact-daily-more"><summary>Размышление</summary><p>{word.explanation}</p><a className="textlink" href={"/word/"+word.date}>Читать полностью →</a><a className="textlink" href="/word">Архив слов →</a></details>
+  <div className="compact-daily-actions"><button type="button" className="btn btn--dark" onClick={()=>window.dispatchEvent(new Event("ci-quiz-open"))}>Пройти викторину</button><button type="button" className="textlink" onClick={()=>window.dispatchEvent(new Event("ci-daniil-open"))}>Спросить Даниила →</button></div>
  </section>
 }
