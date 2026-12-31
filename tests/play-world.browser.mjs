@@ -1,6 +1,7 @@
 // Runs against the ordinary local CI build, with a stub database and a fresh test browser.
 import {createRequire} from "node:module"
 import assert from "node:assert/strict"
+import {parables as parableCatalog} from "../components/play-world.mjs"
 import {DIALOGUE_EVENT} from "../components/mascot-dialogue.mjs"
 const {chromium}=createRequire(import.meta.url)("playwright")
 const url=process.env.QA_BASE_URL||"http://127.0.0.1:3000"
@@ -341,14 +342,14 @@ try{
   await game.getByRole('button',{name:'Скрыть подсказку',exact:true}).click()
   await game.getByRole("button",{name:"Подсказка Даниила",exact:true}).click()
   await game.getByText("Иисус описывает семя, которое было принято и принесло урожай.",{exact:true}).waitFor()
-  const answers=["Каменистая почва","Позвал друзей и соседей разделить радость","На камне","Побежал навстречу и обнял его"]
+  const answers=parableCatalog.map((item,index)=>index===0?item.choices.find(choice=>choice!==item.answer):item.answer)
   for(let i=0;i<answers.length;i++){
    await game.getByRole("button",{name:answers[i],exact:true}).click()
    if(i===0)await game.getByText("Ответ: Добрая земля",{exact:true}).waitFor()
    await game.getByRole("button",{name:i===answers.length-1?"Завершить игру":"Следующая притча →",exact:true}).click()
   }
   await game.getByRole("heading",{name:"Мы справились!",exact:true}).waitFor()
-  await game.getByText("Верных ответов: 3 из 4. Это результат игры, не оценка веры.",{exact:true}).waitFor()
+  await game.getByText(`Верных ответов: ${parableCatalog.length-1} из ${parableCatalog.length}. Это результат игры, не оценка веры.`,{exact:true}).waitFor()
   await layout(page,game)
   await page.getByRole("navigation",{name:"Игры и творчество"}).getByRole("link",{name:/Сад добра/}).click()
   const garden=page.getByRole("region",{name:"Мой сад добра"})
@@ -382,13 +383,16 @@ try{
   const quiet=reader.locator('[data-reading-state="quiet"]')
   await quiet.locator('img[src="/img/daniil-role-prayer-still.webp"]').waitFor({state:'attached'})
   await layout(bible,quiet)
-  await reader.getByRole('button',{name:'Показать контекст',exact:true}).click()
+  await reader.getByRole('button',{name:'Соседние стихи',exact:true}).click()
   await reader.locator('[data-reading-state="discover"] img[src="/img/daniil-map-still.webp"]').waitFor({state:'attached'})
   const passage=reader.locator('[data-context="open"]')
   await passage.waitFor()
   assert.ok(await passage.locator('p').count()>1,'Context should show neighboring verses')
   await layout(bible,passage)
   await topics.getByRole('button',{name:/^Благодать Ефесянам/}).click()
+  await reader.getByRole('button',{name:'Соседние стихи',exact:true}).waitFor()
+  assert.equal(await reader.getByRole('button',{name:'Соседние стихи',exact:true}).getAttribute('aria-pressed'),'true','Context depth persists between topics')
+  await reader.getByRole('button',{name:'Один стих',exact:true}).click()
   await reader.locator('[data-reading-state="read"] img[src="/img/daniil-role-teacher-still.webp"]').waitFor({state:'attached'})
   await reader.getByRole('button',{name:'Вопрос Даниила',exact:true}).click()
   await reader.locator('[data-reading-state="think"] img[src="/img/daniil-thinking-still.webp"]').waitFor({state:'attached'})
@@ -1113,21 +1117,21 @@ try{
   }
   {
     const composition=appearance.locator("#composition-board")
-    await composition.locator("summary").click()
+    await composition.locator(":scope > summary").click()
     const base=composition.getByRole("group",{name:"Цветовая основа композиции"})
     await base.getByRole("button",{name:"Тихая лагуна",exact:true}).click()
     await composition.getByRole("group",{name:"Графический мотив"}).getByRole("button",{name:"Созвездие",exact:true}).click()
     const preview=composition.locator("[data-ci-composition-preview] .ci-fx-sample").last()
     assert.equal(await preview.getAttribute("data-texture"),"gradient-dots")
     assert.equal(await preview.evaluate(el=>el.style.getPropertyValue("--ci-gradient-start")),"#9cc9c1")
-    await composition.getByRole("slider",{name:"Выразительность композиции"}).fill("45")
+    await composition.getByRole("slider",{name:/Выразительность узора/}).fill("45")
     assert.equal(await preview.evaluate(el=>el.style.getPropertyValue("--ci-fx-glow")),"0.45")
     await composition.getByRole("button",{name:"Развернуть цветовой переход",exact:true}).click()
     assert.equal(await preview.evaluate(el=>el.style.getPropertyValue("--ci-gradient-start")),"#7f9ece")
     await composition.getByRole("checkbox",{name:"Ночной вид композиции"}).check()
     await layout(studioPage,composition)
     await composition.getByRole("button",{name:"Добавить композицию в черновик",exact:true}).click()
-    await composition.locator("summary").click()
+    await composition.locator(":scope > summary").click()
     await preview.waitFor({state:"detached"})
   }
   {

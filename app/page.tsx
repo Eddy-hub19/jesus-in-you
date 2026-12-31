@@ -150,7 +150,7 @@ export default async function Home() {
                   ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
               ></a>
               
-              <a className="btn btn--lg btn--dark" href="https://t.me/cuoredidio"
+              <a className="btn btn--lg btn--dark" href="https://t.me/nuovacreatura"
                 ><svg className="ico" aria-hidden="true"><use href="#i-chat" /></svg> Заходите в чат
                 <span className="circ" style={{ background: "rgba(255, 255, 255, 0.14)" }}
                   ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
@@ -167,6 +167,16 @@ export default async function Home() {
       </section>
       <HomeChapterNav/>
       <HomeQuickLinks/>
+        <section className="container daily-path" aria-labelledby="daily-path-title">
+          <style>{".daily-path{padding-block:24px;color:var(--ink)}.daily-path h2{margin-bottom:6px}.daily-path>p{margin:0 0 16px}.daily-path__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.daily-path__grid details{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}.daily-path__grid summary{cursor:pointer;padding:18px;min-height:44px;font-weight:700;line-height:1.55}.daily-path__grid summary:focus-visible,.daily-path__grid a:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-3px}.daily-path__grid details[open] summary{border-bottom:1px solid var(--line)}.daily-path__body{padding:16px;display:grid;gap:12px}.daily-path__body p{margin:0}.daily-path__body a{display:block;padding:8px 0;overflow-wrap:anywhere}.daily-path__grid details[open] .daily-path__body{animation:daily-path-in .22s ease-out}@keyframes daily-path-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}@media(max-width:700px){.daily-path__grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.daily-path__grid details[open] .daily-path__body{animation:none}}"}</style>
+          <h2 id="daily-path-title">Время со Христом<span className="dot">.</span></h2>
+          <p>Выбери посильный шаг на сегодня — без обязательств и без гонки за достижениями.</p>
+          <div className="daily-path__grid">
+            <details><summary>2 минуты · остановиться</summary><div className="daily-path__body"><p>Прочитай стих дня и поблагодари Бога за то, что Он рядом.</p><a className="textlink" href="/word">Слово и молитва дня →</a></div></details>
+            <details><summary>10 минут · изучить Писание</summary><div className="daily-path__body"><p>Прочитай отрывок в контексте и подумай, что он открывает о Христе.</p><a className="textlink" href="/bible">Открыть Библию →</a><a className="textlink" href="/bible-parallel">Сравнить переводы →</a><a className="textlink" href="/verse-memory">Запомнить стих →</a></div></details>
+            <details><summary>15 минут · применить</summary><div className="daily-path__body"><p>Выбери практический шаг, запиши размышление или поделись вопросом с общиной.</p><a className="textlink" href="/journal">Личный дневник →</a><a className="textlink" href="/activities">Библейские задания →</a><a className="textlink" href="https://t.me/nuovacreatura" target="_blank" rel="noopener noreferrer">Общение в чате ↗</a></div></details>
+          </div>
+        </section>
       <details className="home-extra" id="home-directory">
         <summary>Все разделы и возможности</summary>
       <div className="container"><p><a className="textlink" href="/saved">Мой путь · личные подборки →</a> · <a className="textlink" href="/guide">Помощник по материалам →</a></p></div>
@@ -272,7 +282,7 @@ export default async function Home() {
               <h3>Не пропускай новые материалы</h3>
               <p>Следи за публикациями, видео и новостями служения в социальных сетях. Подпишись там, где тебе удобнее.</p>
               <div className="chips" style={{marginTop:"auto",display:"flex",flexWrap:"wrap",gap:8}}><a className="btn btn--dark" href="https://t.me/cuoredidio">Telegram</a><a className="btn btn--dark" href="https://www.instagram.com/daniil.bielikov56">Instagram</a><a className="btn btn--dark" href="https://www.tiktok.com/@godsgracewithme">TikTok</a></div>
-              <a className="textlink" href="https://t.me/vstuplenie777_bot" target="_blank" rel="noopener noreferrer">Войти в чат ↗</a>
+              <a className="textlink" href="https://t.me/nuovacreatura" target="_blank" rel="noopener noreferrer">Войти в чат ↗</a>
             </article>
             <article className="story__card" style={{padding:24,display:"flex",flexDirection:"column",gap:12}}>
               <img src="/img/logo-heart.png" width={64} height={64} alt="" style={{borderRadius:18}} />
@@ -292,7 +302,7 @@ export default async function Home() {
       
       <section className="chat" id="community-chat" aria-label="Чаты">
         <div className="container">
-          <a className="chatbar reveal" href="https://t.me/vstuplenie777_bot">
+          <a className="chatbar reveal" href="https://t.me/nuovacreatura">
             <svg className="chatbar__ico" aria-hidden="true"><use href="#i-chat" /></svg>
             <span className="chatbar__t"><b>{t.chat_title}</b><span>{t.chat_text}</span></span>
             <span className="go" aria-hidden="true"><svg><use href="#i-arrow" /></svg></span>

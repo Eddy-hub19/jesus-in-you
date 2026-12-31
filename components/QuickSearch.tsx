@@ -1,11 +1,14 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react"
 import { topics } from "@/lib/topics"
 import { sitePages } from "@/lib/site-search.mjs"
 import { conceptSearch } from "@/lib/concept-search.mjs"
+import {referenceDestination,BOOKS} from "./bible-navigation.mjs"
 import s from "./QuickSearch.module.css"
 
 const RECENT="christinyou-quick-search-v1"
+const PAUSE_HISTORY="christinyou-quick-search-paused-v1"
+function historyPaused(){try{return sessionStorage.getItem(PAUSE_HISTORY)==="1"}catch{return false}}
 const pages=[
   ...sitePages.filter(p=>!["/academy","/discipleship","/faith-foundations"].includes(p.href)),
   ...topics.map(t=>({title:t.title,href:"/topics/"+t.slug,description:t.description+" "+t.words.join(" "),kind:"Раздел"})),
@@ -19,11 +22,15 @@ function recent():string[]{
 function save(items:string[]){try{sessionStorage.setItem(RECENT,JSON.stringify(items.slice(0,5)))}catch{}}
 export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
   const dialog=useRef<HTMLDialogElement>(null),input=useRef<HTMLInputElement>(null),trigger=useRef<HTMLButtonElement>(null)
-  const [query,setQuery]=useState(""),[history,setHistory]=useState<string[]>([])
+  const [query,setQuery]=useState(""),[history,setHistory]=useState<string[]>([]),[paused,setPaused]=useState(false)
+  const [scope,setScope]=useState<"all"|"topics"|"pages">("all"),[limit,setLimit]=useState(6)
   const q=query.trim()
-  const matches=q.length>=2?conceptSearch(pages,q,6).results:[]
+  const scripture=referenceDestination(q)
+  const scopedPages=pages.filter(p=>scope==="all"||(scope==="topics"?p.href.startsWith("/topics/"):!p.href.startsWith("/topics/")))
+  const matches=q.length>=2?conceptSearch(scopedPages,q,limit):{total:0,results:[]}
   function open(){
-    setHistory(recent());setQuery("")
+    if(dialog.current?.open){input.current?.focus();return}
+    setHistory(recent());setPaused(historyPaused());setQuery("");setScope("all");setLimit(6)
     if(!dialog.current?.open)dialog.current?.showModal()
     requestAnimationFrame(()=>input.current?.focus())
   }
@@ -39,8 +46,20 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
     addEventListener("keydown",key);return ()=>removeEventListener("keydown",key)
   },[])
   function go(href:string,term?:string){
-    if(term&&term.length>=2){const next=[term,...recent().filter(x=>x.toLocaleLowerCase("ru")!==term.toLocaleLowerCase("ru"))];save(next);setHistory(next)}
+    if(!paused&&term&&term.length>=2){const next=[term,...recent().filter(x=>x.toLocaleLowerCase("ru")!==term.toLocaleLowerCase("ru"))];save(next);setHistory(next)}
     dialog.current?.close();navigate(href)
+  }
+  function navigateResults(e:ReactKeyboardEvent<HTMLDialogElement>){
+    if(q.length<2||!["ArrowDown","ArrowUp"].includes(e.key))return
+    const results=Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>("[data-ci-search-result]")??[])
+    if(!results.length)return
+    const target=e.target as HTMLElement
+    if(target!==input.current&&!results.includes(target as HTMLButtonElement))return
+    e.preventDefault()
+    const index=results.indexOf(target as HTMLButtonElement)
+    if(target===input.current){results[e.key==="ArrowDown"?0:results.length-1]?.focus();return}
+    const next=index+(e.key==="ArrowDown"?1:-1)
+    if(next<0||next>=results.length)input.current?.focus();else results[next]?.focus()
   }
   return <>
     <button ref={trigger} type="button" className={s.trigger} onClick={open} aria-haspopup="dialog" aria-label="Открыть быстрый поиск" title="Поиск · Ctrl/⌘ K">
@@ -48,25 +67,29 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
     </button>
     <dialog ref={dialog} className={s.dialog} aria-labelledby="quick-search-title"
       onClose={()=>trigger.current?.focus({preventScroll:true})}
+      onKeyDown={navigateResults}
       onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
       <div className={s.inner}>
         <header><div><p>Навигация по сайту</p><h2 id="quick-search-title">Быстрый поиск</h2></div>
           <button type="button" className={s.close} onClick={()=>dialog.current?.close()} aria-label="Закрыть поиск">×</button></header>
-        <form onSubmit={e=>{e.preventDefault();if(q.length>=2)go("/search?q="+encodeURIComponent(q),q)}}>
+        <form onSubmit={e=>{e.preventDefault();if(q.length>=2)go(scripture?.href||"/search?q="+encodeURIComponent(q),q)}}>
           <label htmlFor="quick-search-input" className="sr-only">Что ищем?</label>
-          <input ref={input} id="quick-search-input" type="search" value={query} onChange={e=>setQuery(e.target.value)} minLength={2} maxLength={100} placeholder="Раздел, книга, тема…" autoComplete="off"/>
-          <button type="submit" disabled={q.length<2}>Найти →</button>
+          <input ref={input} id="quick-search-input" type="search" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}} minLength={2} maxLength={100} placeholder="Раздел, книга, тема…" autoComplete="off"/>
+          <button type="submit" disabled={q.length<2}>{scripture?"В Библию →":"Найти →"}</button>
         </form>
-        <div className={s.results} aria-live="polite">
+        {query&&<button type="button" data-ci-clear-query="335" className={s.all} onClick={()=>{setQuery("");setScope("all");setLimit(6);input.current?.focus()}}>Очистить текущий запрос</button>}
+        <label data-ci-history-pause="320" style={{display:"flex",gap:8,alignItems:"center",fontSize:".85rem"}}><input type="checkbox" checked={paused} onChange={e=>{const value=e.target.checked;setPaused(value);try{sessionStorage.setItem(PAUSE_HISTORY,value?"1":"0")}catch{}}}/> Не запоминать новые запросы в этой вкладке</label><small>Настройка относится только к списку недавних запросов. При обычном поиске запрос может остаться в адресе страницы и истории браузера.</small><div className={s.results} aria-live="polite">
           {q.length>=2 ? <>
-            <h3>Быстрые переходы</h3>
-            {matches.length ? <ul>{matches.map(p=><li key={p.href}><button type="button" onClick={()=>go(p.href,q)}><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span></button></li>)}</ul> : <p>Подходящих разделов нет.</p>}
-            <button type="button" className={s.all} onClick={()=>go("/search?q="+encodeURIComponent(q),q)}>Искать во всех материалах →</button>
+            {scripture&&<div data-ci-quick-scripture="305"><h3>Место Писания</h3><button type="button" className={s.all} data-ci-search-result="scripture" onClick={()=>go(scripture.href,q)}>Открыть {BOOKS[scripture.place.book-1]} {scripture.place.chapter}:{scripture.place.verse}{scripture.end!==null&&scripture.end!==scripture.place.verse?"–"+scripture.end:""} в Библии →</button><small>Переход сохраняет диапазон стихов; используется выбранный перевод.</small></div>}
+            <h3>Быстрые переходы</h3><div data-ci-search-scope="330" className={s.chips} role="group" aria-label="Область быстрых переходов">{([["all","Всё"],["pages","Разделы"],["topics","Темы"]] as const).map(([value,label])=><button type="button" key={value} aria-pressed={scope===value} style={scope===value?{outline:"2px solid var(--accent-ink)",outlineOffset:-2}:undefined} onClick={()=>{setScope(value);setLimit(6)}}>{label}</button>)}</div><small role="status">Найдено переходов: {matches.total}</small><small data-ci-search-keys="310">↑ ↓ выбрать результат · Enter открыть · Esc закрыть</small>
+            {matches.results.length ? <ul>{matches.results.map(p=><li key={p.href}><button type="button" data-ci-search-result="page" onClick={()=>go(p.href,q)}><strong>{p.title}</strong><small>{p.description}</small><span aria-hidden="true">→</span></button></li>)}</ul> : <p>Подходящих разделов нет.</p>}
+            {matches.total>limit&&<button type="button" className={s.all} onClick={()=>setLimit(n=>n+6)}>Показать ещё переходы</button>}
+            <button type="button" className={s.all} data-ci-search-result="all" onClick={()=>go("/search?q="+encodeURIComponent(q),q)}>Искать во всех материалах →</button>
           </> : <>
             <h3>Частые переходы</h3>
             <div className={s.chips}>{[["/topics","Карта тем"],["/sermons","Проповеди"],["/my-testimonies","Свидетельства"],["/saved","Моя библиотека"]].map(([href,label])=><button type="button" key={href} onClick={()=>go(href)}>{label} →</button>)}</div>
             {history.length>0&&<><div className={s.historyHead}><h3>Недавние запросы</h3><button type="button" onClick={()=>{save([]);setHistory([])}}>Очистить</button></div>
-              <div className={s.chips}>{history.map(term=><button type="button" key={term} onClick={()=>{setQuery(term);input.current?.focus()}}>{term}</button>)}</div></>}
+              <div className={s.chips}>{history.map(term=><span key={term} style={{display:"inline-flex",maxWidth:"100%",gap:2}}><button type="button" onClick={()=>{setQuery(term);input.current?.focus()}}>{term}</button><button type="button" aria-label={"Убрать запрос "+term} onClick={()=>{const next=history.filter(item=>item!==term);save(next);setHistory(next);input.current?.focus()}}>×</button></span>)}</div></>}
           </>}
         </div>
       </div>

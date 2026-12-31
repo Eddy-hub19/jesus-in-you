@@ -18,6 +18,14 @@ export function parseReference(value){
  const p={book,chapter,verse}
  return validPlace(p)&&inRange(end,verse,200)?p:null
 }
+// Opt-in range navigation; older callers of parseReference keep their single-verse behavior.
+export function referenceDestination(value){
+ const place=parseReference(value)
+ if(!place)return null
+ const last=value.trim().match(/[-–—]\s*(\d{1,3})$/u)
+ const end=last?Number(last[1]):null
+ return {place,end,href:bibleHref(place)+(end!==null?"&end="+end:"")}
+}
 export function bibleHref(p){return validPlace(p)?`/bible?book=${p.book}&chapter=${p.chapter}&verse=${p.verse}`:"/bible"}
 export function parseRecent(value){
  try{const a=JSON.parse(value??"[]");if(!Array.isArray(a))return [];const seen=new Set(),rows=[];for(const p of a){if(!validPlace(p))continue;const key=p.book+":"+p.chapter;if(seen.has(key))continue;seen.add(key);rows.push({book:p.book,chapter:p.chapter,verse:p.verse});if(rows.length===8)break}return rows}catch{return []}

@@ -9,6 +9,7 @@ import { ListeningProvider } from "@/components/ListeningPlayer"
 import { SITE_URL } from "@/lib/site"
 import DelightfulDetails from "@/components/DelightfulDetails"
 import DaniilGuide from "@/components/DaniilGuide"
+import SkipToContent from "@/components/SkipToContent"
 import AdventureCheckpoint from "@/components/AdventureCheckpoint"
 
 const TITLE = "Христос в тебе — вера, жизнь, служение"
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="no-js" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: 'document.body.classList.remove("no-js")' }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <SkipToContent />
         <ThemeControls />
         <ListeningProvider>
           <Suspense fallback={null}><AdventureCheckpoint/></Suspense>

@@ -44,7 +44,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
   const [scene,setScene]=useState<keyof typeof scenes>("start")
   const activeScene=scenes[query.trim()?"search":scene]
   const words = normalize(query.trim()).split(/\s+/).filter(Boolean)
-  const results = words.length ? searchable.filter(item=>words.every(word=>normalize(`${item.title} ${item.category} ${item.keywords}`).includes(word))) : []
+  const results = words.length ? searchable.filter(item=>words.every(word=>normalize(`${item.title} ${item.category} ${item.keywords}`).includes(word))).map(item=>{const title=normalize(item.title),phrase=words.join(" ");return {item,score:(title===phrase?100:title.startsWith(phrase)?50:0)+words.reduce((sum,word)=>sum+(title.includes(word)?10:0),0)}}).sort((a,b)=>b.score-a.score).map(x=>x.item) : []
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const opener = useRef<HTMLElement|null>(null)
@@ -91,12 +91,12 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
         <button type="button" className="btn btn--dark ci-menu-ask" style={{width:"100%",minHeight:46,justifyContent:"center",margin:"4px 0 8px"}} onClick={()=>{close();requestAnimationFrame(()=>dispatchEvent(new Event("ci-daniil-open")))}}><span aria-hidden="true" className="ci-menu-spark">✦</span> Спросить Даниила о разделе <span aria-hidden="true">→</span></button>
         <div className="ci-menu-searchbox" style={{margin:"8px 0 14px",display:"grid",gap:6}}>
           <label htmlFor="ci-menu-search" style={{fontWeight:700}}>Найти раздел</label>
-          <input id="ci-menu-search" type="search" value={query} onFocus={()=>setScene("search")} onChange={event=>setQuery(event.target.value)} placeholder="Например: Библия, игры, молитва" style={{width:"100%",minHeight:46,padding:"10px 12px 10px 40px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
+          <input id="ci-menu-search" type="search" value={query} onFocus={()=>setScene("search")} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&results.length){event.preventDefault();panel.current?.querySelector<HTMLAnchorElement>("nav[aria-label=\"Результаты поиска разделов\"] a")?.focus()}}} aria-describedby={words.length?"ci-menu-search-help":undefined} placeholder="Например: Библия, игры, молитва" style={{width:"100%",minHeight:46,padding:"10px 12px 10px 40px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
         </div>
         </div>
         <div className="ci-menu-content-column">
         {words.length ? <nav className="ci-menu-groups" aria-label="Результаты поиска разделов">
-          <p role="status" style={{margin:"4px 0 10px"}}>{results.length ? "Найдено: "+results.length : "Ничего не найдено. Попробуй другое слово."}</p>
+          <p id="ci-menu-search-help" role="status" style={{margin:"4px 0 10px"}}>{results.length ? "Найдено: "+results.length+". Enter — перейти к первому результату." : "Ничего не найдено. Попробуй другое слово."}</p>
           <div className="ci-menu-links">{results.map(item=><a key={item.href} href={item.href} onClick={()=>close()}><span><strong>{item.title}</strong><small style={{display:"block",marginTop:4,fontWeight:400}}>{item.category}</small></span><span aria-hidden="true">→</span></a>)}</div>
           <button type="button" className="btn btn--dark" onClick={()=>{setQuery("");panel.current?.querySelector<HTMLInputElement>("#ci-menu-search")?.focus()}}>Показать все разделы</button>
           <p><a className="textlink" href="/search" onClick={()=>close()}>Поиск по материалам сайта →</a></p>
@@ -115,7 +115,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
           <a href="/#top" onClick={()=>close()}>Наверх ↑</a>
         </div>
         <div className="burger__cta">
-          <a className="btn btn--dark" href="https://t.me/cuoredidio" onClick={()=>close()}>Войти в чат</a>
+          <a className="btn btn--dark" href="https://t.me/nuovacreatura" onClick={()=>close()}>Войти в чат</a>
           <a className="btn btn--accent" href="https://t.me/daniilbielikov" onClick={()=>close()}>Написать мне</a>
         </div>
         </div>
@@ -169,7 +169,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
         @keyframes ci-menu-wave { from {opacity:.65;transform:translateY(9px) rotate(-5deg);} to {opacity:1;transform:translateY(0) rotate(0);} }
         #burger-panel .ci-menu-guide-column,#burger-panel .ci-menu-content-column {display:contents;}
         @media(min-width:1000px) {
-          #burger-panel.is-open { position:fixed; inset:88px 24px 24px; width:auto; max-width:1280px; height:auto; max-height:none; margin-inline:auto; display:grid; grid-template-columns:minmax(260px,.68fr) minmax(0,1.32fr); align-items:start; gap:24px; padding:24px; border-radius:28px; overflow:auto; }
+          #burger-panel.is-open { position:fixed; inset:88px 24px 24px; width:auto; max-width:1440px; height:auto; max-height:none; margin-inline:auto; display:grid; grid-template-columns:minmax(260px,.68fr) minmax(0,1.32fr); align-items:start; gap:24px; padding:24px; border-radius:28px; overflow:auto; }
           #burger-panel .ci-menu-guide-column {display:grid; gap:10px; min-width:0; position:sticky; top:0;}
           #burger-panel .ci-menu-content-column {display:grid; gap:12px; min-width:0;}
           #burger-panel .burger__welcome {min-height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px; padding:18px;}
