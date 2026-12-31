@@ -1124,7 +1124,7 @@ try{
     const preview=composition.locator("[data-ci-composition-preview] .ci-fx-sample").last()
     assert.equal(await preview.getAttribute("data-texture"),"gradient-dots")
     assert.equal(await preview.evaluate(el=>el.style.getPropertyValue("--ci-gradient-start")),"#9cc9c1")
-    await composition.getByRole("slider",{name:"Выразительность композиции"}).fill("45")
+    await composition.getByRole("slider",{name:/Выразительность узора/}).fill("45")
     assert.equal(await preview.evaluate(el=>el.style.getPropertyValue("--ci-fx-glow")),"0.45")
     await composition.getByRole("button",{name:"Развернуть цветовой переход",exact:true}).click()
     assert.equal(await preview.evaluate(el=>el.style.getPropertyValue("--ci-gradient-start")),"#7f9ece")
