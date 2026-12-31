@@ -86,12 +86,12 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
       <button ref={button} type="button" className={`burger__btn${open ? " is-open" : ""}`} aria-label={open ? "Закрыть меню" : "Открыть меню"} aria-expanded={open} aria-controls="burger-panel" onClick={()=>open?close(true):show()}><span/><span/><span/></button>
       {open && <div className="burger__back" onClick={()=>close(true)}/>}
       <div ref={panel} className={`burger__panel${open ? " is-open" : ""}`} id="burger-panel" hidden={!open}>
+        <button type="button" className="ci-menu-close" aria-label="Закрыть главное меню" onClick={()=>close(true)}>×</button>
         <div className="ci-menu-guide-column">
-        <div className="burger__welcome"><span className="ci-menu-portrait"><img key={activeScene.image} src={activeScene.image} width="88" height="88" alt=""/></span><div className="ci-menu-scene-copy"><div aria-live="polite" aria-atomic="true"><strong>{activeScene.title}</strong>{activeScene.line&&<small>{activeScene.line}</small>}</div><a href="/guide" className="textlink" onClick={()=>close()}>С чего начать? →</a></div></div>
-        <button type="button" className="btn btn--dark ci-menu-ask" style={{width:"100%",minHeight:46,justifyContent:"center",margin:"4px 0 8px"}} onClick={()=>{close();requestAnimationFrame(()=>dispatchEvent(new Event("ci-daniil-open")))}}><span aria-hidden="true" className="ci-menu-spark">✦</span> Спросить Даниила о разделе <span aria-hidden="true">→</span></button>
-        <div className="ci-menu-searchbox" style={{margin:"8px 0 14px",display:"grid",gap:6}}>
-          <label htmlFor="ci-menu-search" style={{fontWeight:700}}>Найти раздел</label>
-          <input id="ci-menu-search" type="search" value={query} onFocus={()=>setScene("search")} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&results.length){event.preventDefault();panel.current?.querySelector<HTMLAnchorElement>("nav[aria-label=\"Результаты поиска разделов\"] a")?.focus()}}} aria-describedby={words.length?"ci-menu-search-help":undefined} placeholder="Например: Библия, игры, молитва" style={{width:"100%",minHeight:46,padding:"10px 12px 10px 40px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
+        <div className="burger__welcome"><span className="ci-menu-portrait"><img key={activeScene.image} src={activeScene.image} width="88" height="88" alt=""/></span><div className="ci-menu-scene-copy"><div aria-live="polite" aria-atomic="true"><strong>{activeScene.title}</strong>{activeScene.line&&<small>{activeScene.line}</small>}</div><button type="button" className="textlink ci-menu-inline-ask" onClick={()=>{close();requestAnimationFrame(()=>dispatchEvent(new Event("ci-daniil-open")))}}>Спросить Даниила →</button></div></div>
+        <div className="ci-menu-searchbox" >
+
+          <input id="ci-menu-search" type="search" value={query} onFocus={()=>setScene("search")} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&results.length){event.preventDefault();panel.current?.querySelector<HTMLAnchorElement>("nav[aria-label=\"Результаты поиска разделов\"] a")?.focus()}}} aria-describedby={words.length?"ci-menu-search-help":undefined} aria-label="Найти раздел" placeholder="Найти раздел…" style={{width:"100%",minHeight:46,padding:"10px 12px 10px 40px",border:"1px solid var(--line)",borderRadius:14,background:"var(--card)",color:"var(--ink)",fontSize:"1rem"}} />
         </div>
         </div>
         <div className="ci-menu-content-column">
@@ -101,7 +101,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
           <button type="button" className="btn btn--dark" onClick={()=>{setQuery("");panel.current?.querySelector<HTMLInputElement>("#ci-menu-search")?.focus()}}>Показать все разделы</button>
           <p><a className="textlink" href="/search" onClick={()=>close()}>Поиск по материалам сайта →</a></p>
         </nav> : <>
-        <div className="ci-menu-quick ci-menu-destinations">{spaces.map((space,index)=><a key={space.id} href={space.href} onFocus={()=>setScene(sceneFor(space.label+" "+space.href))} onPointerEnter={e=>{if(e.pointerType==="mouse")setScene(sceneFor(space.label+" "+space.href))}} onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">{quickIcons[index] ?? "✧"}</span><span>{space.label}</span></a>)}<a href="/search" onFocus={()=>setScene("search")} onPointerEnter={()=>setScene("search")} onClick={()=>close()}><span className="ci-menu-symbol ci-menu-search-icon" aria-hidden="true"/><span>Поиск</span></a></div>
+        <div className="ci-menu-quick ci-menu-destinations">{spaces.map((space,index)=><a key={space.id} href={space.href} onFocus={()=>setScene(sceneFor(space.label+" "+space.href))} onPointerEnter={e=>{if(e.pointerType==="mouse")setScene(sceneFor(space.label+" "+space.href))}} onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">{quickIcons[index] ?? "✧"}</span><span>{space.label}</span></a>)}</div>
         <nav className="ci-menu-groups" aria-label="Все разделы сайта">
           {navigationGroups.map(g=><details className="ci-menu-group" name="ci-menu-group" key={g.id} data-tone={g.tone}>
             <summary onFocus={()=>setScene(sceneFor(g.title))} onPointerEnter={e=>{if(e.pointerType==="mouse")setScene(sceneFor(g.title))}} onClick={()=>setScene(sceneFor(g.title))}><span className="ci-menu-symbol ci-menu-group-icon" aria-hidden="true">{groupIcon(g.title)}</span><span className="ci-menu-group-copy"><strong>{g.title}</strong><small>{g.description}</small></span><span className="ci-menu-chevron" aria-hidden="true">⌄</span></summary>
@@ -112,7 +112,7 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
         <div className="ci-menu-quick ci-menu-utilities">
           <button type="button" onClick={()=>{close();dispatchEvent(new Event("ci-dock-back"))}}>← Назад</button>
           <button type="button" aria-pressed={sound} onClick={()=>{dispatchEvent(new Event("ci-dock-sound"));setSound(v=>!v)}}>Звук: {sound?"вкл.":"выкл."}</button>
-          <a href="/#top" onClick={()=>close()}>Наверх ↑</a>
+          <a href="/search" onClick={()=>close()}>Поиск ↗</a>
         </div>
         <div className="burger__cta">
           <a className="btn btn--dark" href="https://t.me/nuovacreatura" onClick={()=>close()}>Войти в чат</a>
@@ -187,6 +187,34 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
           #burger-panel .ci-menu-group-copy strong {font-size:1.13rem;}
           #burger-panel .ci-menu-group-copy small {font-size:.9rem;}
           #burger-panel .ci-menu-group[open] .ci-menu-links {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px;}
+        }
+        #burger-panel .ci-menu-close{position:absolute;right:13px;top:13px;z-index:2;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+        #burger-panel .ci-menu-inline-ask{background:none;border:0;padding:0;text-align:inherit;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
+        #burger-panel .ci-menu-searchbox{margin:8px 0}
+        @media(max-width:999px){
+          #burger-panel.is-open{position:fixed;inset:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));width:auto;max-width:none;height:max-content;max-height:calc(100dvh - max(16px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));padding:10px;overflow:auto;box-sizing:border-box;margin:0}
+          #burger-panel .burger__welcome{min-height:64px;padding:5px 48px 5px 7px;gap:8px;border-radius:20px}
+          #burger-panel .ci-menu-portrait,#burger-panel .ci-menu-portrait img{width:50px;height:50px;flex-basis:50px}
+          #burger-panel .burger__welcome strong{font-size:1rem;margin:0}
+          #burger-panel .ci-menu-scene-copy{gap:0}
+          #burger-panel .ci-menu-scene-copy small{display:none}
+          #burger-panel .ci-menu-inline-ask{min-height:28px!important;font-size:.81rem}
+          #burger-panel .ci-menu-searchbox input{font-size:16px!important;min-height:44px!important;padding-block:6px!important}
+          #burger-panel .ci-menu-destinations{gap:6px;margin:0 0 8px}
+          #burger-panel .ci-menu-destinations a{min-height:44px;padding:5px 7px;gap:6px;font-size:.84rem;border-radius:13px}
+          #burger-panel .ci-menu-symbol{width:26px;height:26px;flex-basis:26px;font-size:17px}
+          #burger-panel .ci-menu-groups[aria-label="Все разделы сайта"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+          #burger-panel .ci-menu-group{margin:0;border-radius:14px}
+          #burger-panel .ci-menu-group summary{min-height:52px;padding:6px 7px;gap:5px}
+          #burger-panel .ci-menu-group-copy strong{font-size:.84rem;line-height:1.15;overflow-wrap:anywhere}
+          #burger-panel .ci-menu-group-copy small{display:none}
+          #burger-panel .ci-menu-group-icon{width:25px;height:25px;flex-basis:25px;font-size:17px}
+          #burger-panel .ci-menu-group[open]{grid-column:1/-1}
+          #burger-panel .ci-menu-group:last-child:not([open]){grid-column:1/-1}
+          #burger-panel .ci-menu-utilities{gap:5px;margin:8px 0 0}
+          #burger-panel .ci-menu-utilities :is(a,button){min-height:44px;padding:5px;font-size:.78rem}
+          #burger-panel .burger__cta{gap:6px;margin-top:6px}
+          #burger-panel .burger__cta .btn{min-height:44px;padding:5px;font-size:.83rem}
         }
         @media(prefers-reduced-motion:reduce) { #burger-panel,#burger-panel *, .burger__back { animation:none !important; transition:none !important; transform:none !important; } }
         html[data-motion=off] #burger-panel,html[data-motion=off] #burger-panel *,html[data-motion=off] .burger__back {animation:none !important;transition:none !important;}
