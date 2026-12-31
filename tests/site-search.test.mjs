@@ -35,8 +35,10 @@ test("search includes personal stories, books and recordings without mixing filt
  assert.equal(searchSite(items,"покаяние","Книга").total,1)
  assert.equal(searchSite(items,"покаяние","Запись").total,1)
 })
-test("search indexes the Bible, games and individual autobiography chapters",()=>{
- for(const [query,href] of [["Библия","/bible"],["Моё пространство","/account"],["Игры и викторины","/activities"],["отчим","/about#lyubov"],["бабушки","/about#detstvo"],["сохранил мою жизнь на дороге","/my-testimonies#zashchita"]]){
+test("search indexes autobiography chapters without archived sections",()=>{
+ for(const [query,href] of [["отчим","/about#lyubov"],["бабушки","/about#detstvo"],["сохранил мою жизнь на дороге","/my-testimonies#zashchita"]]){
   assert.equal(searchSite(sitePages,query).results[0]?.href,href,query)
  }
 })
+
+ test("archived sections are excluded from public search",async()=>{const {isPublicHref,archivedPaths}=await import("../lib/public-scope.mjs");for(const path of archivedPaths)assert.equal(isPublicHref("/"+path+"/nested?x=1"),false);assert.ok(sitePages.every(p=>isPublicHref(p.href)));assert.ok(isPublicHref("/blog"));})
