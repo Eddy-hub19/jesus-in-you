@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import HomeQuickLinks from "./HomeQuickLinks"
-import HomeContent from "@/components/HomeContent"
+import {sitePages} from "@/lib/site-search.mjs"
 import HomeDailyWord from "@/components/HomeDailyWord"
 import {getDailyWord,todayInItaly} from "@/lib/daily-word"
 import HeroContours from "@/components/HeroContours"
@@ -10,12 +10,13 @@ import {isPublicHref} from "@/lib/public-scope.mjs"
 import { getCards } from "@/lib/cards"
 import { getSections } from "@/lib/sections"
 import { getStories } from "@/lib/stories"
+import {getTexts,FIELDS} from "@/lib/texts"
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { type: "website", locale: "ru_RU", siteName: "Христос в тебе", url: "/" } }
 export const revalidate = 60
 
 export default async function Home() {
-  const [cards, sections, stories] = await Promise.all([getCards(),getSections(),getStories()])
+  const [cards, sections, stories,t] = await Promise.all([getCards(),getSections(),getStories(),getTexts()])
   const dream = cards.find(c=>/сны|сновидения|пророчества/i.test(c.title)&&c.content?.length&&c.slug)
   const dreamSection=sections.findIndex(c=>/сны|сновидения|пророчества/i.test(c.title))
   const dreamStory=stories.findIndex(c=>/сны|сновидения|пророчества/i.test(c.title))
@@ -24,7 +25,8 @@ export default async function Home() {
   const revelationsHref=revelation?"/b/otkroveniya":"/blog?view=feed&kind=revelation"
   const unavailable=/школ[аыуе]|академи|урок[аиов]|игровой мир|личное пространство|изучение божьего слова/i
   const materials=[
-    ...cards.filter(c=>c.link.startsWith("/b/")&&isPublicHref(c.link)&&!unavailable.test(c.title)).map(c=>({title:c.title,href:c.link})),
+    ...cards.filter(c=>!c.link.startsWith("#")&&isPublicHref(c.link)&&!unavailable.test(c.title)).map(c=>({title:c.title,href:c.link,text:c.text})),
+    ...sitePages.filter(p=>isPublicHref(p.href)&&!unavailable.test(p.title)).map(p=>({title:p.title,href:p.href,text:p.description})),
     ...stories.flatMap((s,i)=>!unavailable.test(s.title)?[{title:s.title,href:"/read/story/"+i}]:[]),
     ...sections.flatMap((s,i)=>!unavailable.test(s.title)?[{title:s.title,href:"/read/section/"+i}]:[])
   ]
@@ -57,6 +59,6 @@ export default async function Home() {
         </div>
       </div>
     </section>
-    <HomeQuickLinks dreamsHref={dreamsHref} revelationsHref={revelationsHref} materials={materials} daily={<HomeDailyWord initial={getDailyWord(todayInItaly())}/>} content={<HomeContent cards={cards} stories={stories} sections={sections}/>}/>
+    <HomeQuickLinks dreamsHref={dreamsHref} revelationsHref={revelationsHref} materials={materials} daily={<HomeDailyWord initial={getDailyWord(todayInItaly())}/>} support={t.support_details!==FIELDS.find(f=>f.key==="support_details")?.def?{title:t.support_title,text:t.support_text,details:t.support_details}:undefined}/>
   </main><Footer/><MainScript/></>
 }

@@ -27,13 +27,13 @@ export default function PersonalGuide(){
    if(document.hidden)return
    try{if(localStorage.getItem(KEY)===dateInItaly())return;localStorage.setItem(KEY,dateInItaly())}catch{}
    setInvitation(true)
-  },12000)
+  },20000)
   return()=>clearTimeout(timer)
  },[pathname])
  if(pathname.startsWith("/admin")||!isPublicHref(pathname))return null
  const pose=invitation?"read":pathname.startsWith("/word")||pathname.startsWith("/blog")||pathname.startsWith("/books")?"read":pathname.startsWith("/my-testimonies")?"quiet":pathname.startsWith("/about")?"think":pathname.startsWith("/ministry")?"guide":"hello"
  return <div className="personal-guide">
-  {!quiz&&(open||invitation)&&<div className="personal-guide-panel" role="region" aria-label="Даниил — проводник"><div className="guide-panel-heading"><strong>{invitation?"Привет! Есть минутка?":"Куда хочешь перейти?"}</strong><button type="button" aria-label="Закрыть предложение Даниила" onClick={()=>{closeInvitation();setOpen(false)}}>×</button></div>{invitation&&<p>Почитай стих дня и помолись вместе со мной или проверь свои знания Писания.</p>}<a href={pathname==="/"?"#daily-word":"/#daily-word"} onClick={()=>{closeInvitation();setOpen(false)}}>Стих и молитва дня →</a><button className="guide-quiz-link" type="button" onClick={launchQuiz}>Пройти викторину →</button>{!invitation&&<><a href="/about" onClick={()=>setOpen(false)}>Мой путь с Богом →</a><a href="/my-testimonies" onClick={()=>setOpen(false)}>Мои свидетельства →</a><a href="/blog" onClick={()=>setOpen(false)}>Блог →</a><a href="/contact" onClick={()=>setOpen(false)}>Связаться →</a></>}</div>}
+  {!quiz&&(open||invitation)&&<div className="personal-guide-panel" role="region" aria-label="Даниил — проводник"><div className="guide-panel-heading"><strong>{invitation?"Привет! Есть минутка?":"Куда хочешь перейти?"}</strong><button type="button" aria-label="Закрыть предложение Даниила" onClick={()=>{closeInvitation();setOpen(false)}}>×</button></div>{invitation&&<p>Стих дня или небольшая викторина?</p>}<a href={pathname==="/"?"#daily-word":"/#daily-word"} onClick={()=>{closeInvitation();setOpen(false)}}>Стих и молитва дня →</a><button className="guide-quiz-link" type="button" onClick={launchQuiz}>Пройти викторину →</button>{!invitation&&<><a href="/about" onClick={()=>setOpen(false)}>Мой путь с Богом →</a><a href="/my-testimonies" onClick={()=>setOpen(false)}>Мои свидетельства →</a><a href="/blog" onClick={()=>setOpen(false)}>Блог →</a><a href="/contact" onClick={()=>setOpen(false)}>Связаться →</a></>}</div>}
   {!quiz&&<button type="button" aria-label={open||invitation?"Закрыть проводника":"Открыть проводника по сайту"} aria-expanded={open||invitation} onClick={()=>{if(invitation){closeInvitation();setOpen(false)}else setOpen(v=>!v)}}><img className="personal-pose" key={pose} src={"/img/daniil-original-"+pose+".webp"} alt="" width={60} height={60} decoding="async" loading="lazy"/></button>}
   {quiz&&<Quiz manual onDismiss={()=>setQuiz(false)}/>}
  </div>
