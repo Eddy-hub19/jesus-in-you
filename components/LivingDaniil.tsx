@@ -162,8 +162,9 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  const choose=(id:ExpressionId,label:string)=>{setKeepFeedback(false);setChosen(id);setFeedback(label);setFeedbackRevision(n=>n+1);play(id)}
  const desired=gesture||roleGesture||(waveOnView?"hello":null)
  const pose=active?.id||(interactive&&chosen?chosen:desired)
- const originalPoses:Record<ExpressionId,string>={hello:"hello",read:"read",think:"think",celebrate:"celebrate",quiet:"quiet",discover:"guide",encourage:"guide"}
- const portrait=pose?`/img/daniil-original-${originalPoses[pose]}.webp`:fallback
+ const useSupport=supportPortrait||journeyPortrait
+ // These established URLs now contain the new reference-derived portraits.
+ const portrait=rolePortrait&&pose===roleGesture?`/img/daniil-role-${rolePortrait}-still.webp`:pose==="read"?"/img/daniil-reading-still.webp":pose==="discover"?(journeyPortrait?"/img/daniil-map-still.webp":"/img/daniil-discover-still.webp"):pose==="think"?"/img/daniil-thinking-still.webp":pose==="encourage"?(useSupport?"/img/daniil-support-heart-still.webp":"/img/daniil-encourage-still.webp"):pose==="quiet"?"/img/daniil-quiet-still.webp":pose==="celebrate"?"/img/daniil-celebrate.webp":pose==="hello"?"/img/daniil-wave-still.webp":fallback
 
  const token=desired?desired+":"+(rolePortrait||"classic")+":"+gestureKey:null
  useEffect(()=>{
