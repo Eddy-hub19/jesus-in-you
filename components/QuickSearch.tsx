@@ -50,7 +50,14 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
   },[])
   function go(href:string,term?:string){
     if(!paused&&term&&term.length>=2){const next=[term,...recent().filter(x=>x.toLocaleLowerCase("ru")!==term.toLocaleLowerCase("ru"))];save(next);setHistory(next)}
-    dialog.current?.close();navigate(href)
+    dialog.current?.close()
+    const destination=new URL(href,location.href)
+    if(destination.origin===location.origin&&destination.pathname===location.pathname&&destination.search===location.search&&destination.hash){
+      if(location.hash===destination.hash)window.dispatchEvent(new HashChangeEvent("hashchange"))
+      else location.hash=destination.hash
+      return
+    }
+    navigate(href)
   }
   function navigateResults(e:ReactKeyboardEvent<HTMLDialogElement>){
     if(q.length<2||!["ArrowDown","ArrowUp"].includes(e.key))return
