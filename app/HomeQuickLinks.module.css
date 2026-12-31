@@ -268,3 +268,19 @@ a.tile:focus-visible,.shortcuts a:focus-visible,.email:focus-visible{outline:2px
  .directory335 .group335>summary.tile:is([data-layout=portrait],[data-layout=compact]){grid-template-columns:60px minmax(0,1fr) 30px;grid-template-areas:"art copy arrow";min-height:86px;align-items:center}
  .directory335 .group335>summary.tile:is([data-layout=portrait],[data-layout=compact]) .art{width:60px;height:60px}
 }
+
+/* v348: reading takes place in a small modal; stories are above the fold. */
+.home335{gap:16px;padding-top:4px}
+.home335 :global(.compact-shortcuts){padding:0;gap:10px;min-height:44px;align-items:center}
+.home335 :global(.personal-section-head){margin:0}
+.home335 .carousel335.tile{margin-top:6px;min-height:130px;padding:12px 18px;grid-template-columns:minmax(0,1fr) 112px}
+.home335 :global(.personal-carousel-dots){margin-top:0}
+@media(max-width:700px){
+ .home335 :global(.compact-shortcuts){font-size:.78rem;gap:8px;justify-content:space-between}
+ .home335 .carousel335.tile{grid-template-columns:minmax(0,1fr) 83px;min-height:114px;padding:10px 12px;gap:8px}
+ .home335 .carousel335 .copy h3{font-size:19px;margin:0}
+ .home335 .carousel335 .copy p{font-size:13px;margin:4px 0;line-height:1.3}
+ .home335 .carousel335 .copy a{font-size:13px;padding:0;min-height:44px}
+ .home335 :global(.personal-carousel-dots button){height:28px;min-height:28px}
+ .home335 :global(.personal-carousel-dots button::after){height:7px;top:10px}
+}
