@@ -2352,3 +2352,6 @@ html:has(.daily-popup[open]){overflow:hidden}
 
 .compact-mobile-share{display:none}
 @media(max-width:700px){.compact-mobile-share{display:block}}
+/* Keep the expanded menu above the independent reading bar and floating guide. */
+body:has(#burger-panel.is-open) .header{z-index:90}
+body:has(#burger-panel.is-open) :is(.ci-reading-settings,.personal-guide){visibility:hidden;pointer-events:none}
