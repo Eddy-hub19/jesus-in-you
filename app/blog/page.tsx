@@ -26,7 +26,7 @@ const feedHref=(kind:string,query:string,topic:string,page=1)=>{
   return "/blog?"+p.toString()
 }
 const kindLabels={article:"Статья",revelation:"Откровение",word:"Слово дня",sermon:"Проповедь",testimony:"Свидетельство"} as const
-const kindArt={article:"/img/daniil-white-2.webp",revelation:"/img/daniil-white-1.webp",word:"/img/daniil-white-2.webp",sermon:"/img/daniil-white-1.webp",testimony:"/img/daniil-white-1.webp"} as const
+const kindArt={article:"/img/daniil-original-read.webp",revelation:"/img/daniil-original-think.webp",word:"/img/daniil-original-read.webp",sermon:"/img/daniil-original-think.webp",testimony:"/img/daniil-original-think.webp"} as const
 function postEntry(post:Post):Publication {
   const text=post.blocks?.flatMap(b=>b.t==="text"?[b.v]:[]).join(" ") || plain(post.html)
   const photo=post.media.find(m=>m.type==="photo"&&m.url)?.url
@@ -67,8 +67,8 @@ async function UnifiedFeed({posts,params}:{posts:Post[];params:Params}) {
 
 export default async function Blog({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
-  const source=params.source==="telegram"?"telegram":undefined
-  const all = (await loadPosts()).filter(post=>!source||post.source===source)
+  const source=undefined
+  const all = (await loadPosts()).filter(post=>!post.hidden)
   const feed=params.view==="feed"&&!source
   const theme = feed ? "plain" : await getBlogTheme()
   const type: BlogType = blogTypes.find(([key]) => key === params.type)?.[0] ?? "all"
@@ -95,11 +95,11 @@ export default async function Blog({ searchParams }: { searchParams: Promise<Par
           <div className="container">
             <div className="sec-head reveal">
               <div>
-                <h1 className="sec-title">{source?"Telegram-блог":"Блог"}<span className="dot">.</span></h1>
-                <p>{source?"Опубликованные посты из Telegram":"Статьи и заметки о жизни с Богом"}</p>
+                <h1 className="sec-title">Блог<span className="dot">.</span></h1>
+                <p>Статьи, размышления и публикации из Telegram в одном месте.</p>
               </div>
             </div>
-            <nav className="ci-feed-switch ci-feed-views" aria-label="Вид публикаций"><a href="/blog?view=feed" aria-current={feed?"page":undefined}>Общая лента</a><a href="/blog" aria-current={!feed&&!source?"page":undefined}>Статьи блога</a><a href="/blog?source=telegram" aria-current={source?"page":undefined}>Telegram-блог</a></nav>
+            <nav className="ci-feed-switch ci-feed-views" aria-label="Вид публикаций"><a href="/blog?view=feed" aria-current={feed?"page":undefined}>Общая лента</a><a href="/blog" aria-current={!feed&&!source?"page":undefined}>Все посты</a></nav>
             {feed?<UnifiedFeed posts={all} params={params}/>:<>
             <p><a className="textlink" href="/feeds">Подписаться через RSS →</a></p>
             <BlogCatalogFilters type={type} query={query} source={source} />
