@@ -55,26 +55,25 @@ type Tile = {title:string;text:string;href?:string;image:number|string;tone:stri
 
 // One short entrance per visit; use a still image when reduced motion is requested.
 function CardPortrait({source,motion,animation}:{source:string;motion?:Tile["motion"];animation?:string}){
-  const ref=useRef<HTMLSpanElement>(null),[playing,setPlaying]=useState(false),[entered,setEntered]=useState(false)
+  const ref=useRef<HTMLSpanElement>(null),[entered,setEntered]=useState(false)
   useEffect(()=>{
     const node=ref.current;if(!node||!motion||typeof IntersectionObserver==="undefined")return
     const reduce=matchMedia("(prefers-reduced-motion: reduce)")
     const allowed=()=>!reduce.matches&&document.documentElement.dataset.motion!=="off"
-    let timer:ReturnType<typeof setTimeout>|undefined,alive=true
-    let preload:HTMLImageElement|undefined
+    
     const observer=new IntersectionObserver(entries=>{
       if(!entries.some(entry=>entry.isIntersecting))return
       observer.disconnect();if(!allowed())return
-      setEntered(true);if(animation){preload=new Image();preload.onload=()=>{if(!alive||!allowed())return;setPlaying(true);timer=setTimeout(()=>setPlaying(false),1400)};preload.src=animation}
+      setEntered(true)
     },{threshold:.65})
     observer.observe(node)
-    function stop(){if(!allowed()){setPlaying(false);setEntered(false);if(timer)clearTimeout(timer)}}
+    function stop(){if(!allowed())setEntered(false)}
     const settings=new MutationObserver(stop)
     settings.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]})
     reduce.addEventListener("change",stop)
-    return()=>{alive=false;observer.disconnect();settings.disconnect();reduce.removeEventListener("change",stop);if(preload)preload.onload=null;if(timer)clearTimeout(timer)}
+    return()=>{observer.disconnect();settings.disconnect();reduce.removeEventListener("change",stop)}
   },[animation,motion])
-  return <span ref={ref} className={s.art} data-card-motion={motion} data-entered={entered?"yes":undefined}><img src={playing&&animation?animation:source} alt="" width={160} height={160} loading="lazy" decoding="async" /></span>
+  return <span ref={ref} className={s.art} data-card-motion={motion} data-entered={entered?"yes":undefined}><img src={source} alt="" width={160} height={160} loading="lazy" decoding="async" /></span>
 }
 
 
@@ -116,7 +115,7 @@ const collectionLayouts = {
 function Tiles({items,collection}:{items:Tile[];collection:keyof typeof collectionLayouts}) {
   return <div className={s.grid} data-collection={collection}>{items.map((card,index)=>{
     if(collection==="directions" && card.href==="/bible") return <a key={card.title} href={card.href} className="home-meadow-link" data-layout="strip" data-tone={card.tone}>
-      <img src="/img/daniil-bible-meadow.webp" alt="Даниил с открытой Библией на солнечном лугу" width={1100} height={733} loading="lazy" decoding="async" />
+      <img src="/img/daniil-original-read.webp" alt="Даниил читает Библию" width={384} height={384} loading="lazy" decoding="async" />
       <span className="home-meadow-copy"><strong>Библия</strong><small>Открой Писание, читай и размышляй вместе с Даниилом.</small><span className="home-meadow-action">Открыть Библию <span aria-hidden="true">→</span></span></span>
     </a>
     const layout=collectionLayouts[collection][index]??"strip"
@@ -150,7 +149,7 @@ export default function HomeQuickLinks() {
   return <>
     <style>{`
       .home-meadow-link{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,34px);background:linear-gradient(115deg,color-mix(in srgb,#9ebd9c 18%,var(--card)),var(--card));border:1px solid var(--line);border-radius:26px 26px 12px 26px;padding:clamp(10px,2vw,18px);color:var(--ink);text-decoration:none;overflow:hidden;min-width:0}
-      .home-meadow-link>img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:20px 20px 9px 20px;transition:transform .35s ease}
+      .home-meadow-link>img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:radial-gradient(ellipse at center,#f4e3c9 0%,transparent 78%);border-radius:20px 20px 9px 20px;transition:transform .35s ease}
       .home-meadow-copy{display:grid;gap:10px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
       .home-meadow-copy>strong{font-size:clamp(23px,3vw,35px);line-height:1.15;color:var(--ink)}
       .home-meadow-copy>small{font-size:clamp(15px,1.6vw,18px);line-height:1.5;color:var(--ink)}
@@ -169,7 +168,6 @@ export default function HomeQuickLinks() {
           <p>Открой библейские путешествия, игры и викторины.</p>
           <div className={s.adventureActions}>
             <a href="/activities">Играть и проходить викторины →</a>
-            <a href="/activities#daniil-play">К приключениям →</a>
           </div>
         </div>
         <div className={s.adventureStops}>

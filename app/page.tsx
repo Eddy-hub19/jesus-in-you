@@ -34,7 +34,6 @@ import MinistryTimeline from "@/components/MinistryTimeline"
 import SiteIntroduction from "@/components/SiteIntroduction"
 import SectionFlipCard from "@/components/SectionFlipCard"
 import showcaseStyles from "@/components/MinistryShowcase.module.css"
-import VisitorRoutes from "@/components/VisitorRoutes"
 import HomeQuickLinks from "./HomeQuickLinks"
 
 function isLessonBlock(title: string, body: string) {
@@ -167,21 +166,10 @@ export default async function Home() {
       </section>
       <HomeChapterNav/>
       <HomeQuickLinks/>
-        <section className="container daily-path" aria-labelledby="daily-path-title">
-          <style>{".daily-path{padding-block:24px;color:var(--ink)}.daily-path h2{margin-bottom:6px}.daily-path>p{margin:0 0 16px}.daily-path__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.daily-path__grid details{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}.daily-path__grid summary{cursor:pointer;padding:18px;min-height:44px;font-weight:700;line-height:1.55}.daily-path__grid summary:focus-visible,.daily-path__grid a:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-3px}.daily-path__grid details[open] summary{border-bottom:1px solid var(--line)}.daily-path__body{padding:16px;display:grid;gap:12px}.daily-path__body p{margin:0}.daily-path__body a{display:block;padding:8px 0;overflow-wrap:anywhere}.daily-path__grid details[open] .daily-path__body{animation:daily-path-in .22s ease-out}@keyframes daily-path-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}@media(max-width:700px){.daily-path__grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.daily-path__grid details[open] .daily-path__body{animation:none}}"}</style>
-          <h2 id="daily-path-title">Время со Христом<span className="dot">.</span></h2>
-          <p>Выбери посильный шаг на сегодня — без обязательств и без гонки за достижениями.</p>
-          <div className="daily-path__grid">
-            <details><summary>2 минуты · остановиться</summary><div className="daily-path__body"><p>Прочитай стих дня и поблагодари Бога за то, что Он рядом.</p><a className="textlink" href="/word">Слово и молитва дня →</a></div></details>
-            <details><summary>10 минут · изучить Писание</summary><div className="daily-path__body"><p>Прочитай отрывок в контексте и подумай, что он открывает о Христе.</p><a className="textlink" href="/bible">Открыть Библию →</a><a className="textlink" href="/bible-parallel">Сравнить переводы →</a><a className="textlink" href="/verse-memory">Запомнить стих →</a></div></details>
-            <details><summary>15 минут · применить</summary><div className="daily-path__body"><p>Выбери практический шаг, запиши размышление или поделись вопросом с общиной.</p><a className="textlink" href="/journal">Личный дневник →</a><a className="textlink" href="/activities">Библейские задания →</a><a className="textlink" href="https://t.me/nuovacreatura" target="_blank" rel="noopener noreferrer">Общение в чате ↗</a></div></details>
-          </div>
-        </section>
       <details className="home-extra" id="home-directory">
         <summary>Все разделы и возможности</summary>
       <div className="container"><p><a className="textlink" href="/saved">Мой путь · личные подборки →</a> · <a className="textlink" href="/guide">Помощник по материалам →</a></p></div>
       <div className="container"><PersonalShelf compact/></div>
-      <VisitorRoutes />
       <HomeNavigation />
       <VisualGuide/>
       <style>{".home-featured{padding:36px 0 24px}.home-featured__head{margin-bottom:20px}.home-featured__head h2{margin:0 0 6px}.home-featured__head p{margin:0;color:var(--ink)}.home-featured__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.home-featured__grid .card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border:1px solid #b9cddd;border-radius:20px;background:#e8f2fb;box-shadow:none}.home-featured__grid .card:nth-child(3n+2){background:#e5f2e9;border-color:#b4d2bf}.home-featured__grid .card:nth-child(3n){background:#f0eafa;border-color:#d0bee6}.home-featured__grid .card h3,.home-featured__grid .card p{margin:0;overflow-wrap:anywhere;color:#202b31}.home-featured__grid .card p{flex:1}.home-featured__grid .card__link{display:inline-flex;align-items:center;gap:6px;width:auto;height:auto;min-height:36px;padding:6px 12px;border-radius:20px;color:#fff;background:#263f54}.home-featured__more{margin-top:16px}.home-featured__more summary{cursor:pointer;font-weight:700;padding:10px 0}.home-featured__more[open] summary{margin-bottom:8px}[data-theme=dark] .home-featured__grid .card,.dark .home-featured__grid .card{background:#263747;border-color:#43596c}[data-theme=dark] .home-featured__grid .card h3,[data-theme=dark] .home-featured__grid .card p,.dark .home-featured__grid .card h3,.dark .home-featured__grid .card p{color:#f3f5f7}@media(max-width:900px){.home-featured__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.home-featured{padding:24px 0 16px}.home-featured__grid{grid-template-columns:1fr;gap:12px}.home-featured__grid .card{padding:16px}}"}</style>
