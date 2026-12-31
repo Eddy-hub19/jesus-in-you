@@ -35,3 +35,8 @@ test("search includes personal stories, books and recordings without mixing filt
  assert.equal(searchSite(items,"покаяние","Книга").total,1)
  assert.equal(searchSite(items,"покаяние","Запись").total,1)
 })
+test("search indexes the Bible, games and individual autobiography chapters",()=>{
+ for(const [query,href] of [["Библия","/bible"],["Моё пространство","/account"],["Игры и викторины","/activities"],["отчим","/my-testimonies#lyubov"],["бабушки","/my-testimonies#detstvo"],["сохранил мою жизнь на дороге","/my-testimonies#zashchita"]]){
+  assert.equal(searchSite(sitePages,query).results[0]?.href,href,query)
+ }
+})

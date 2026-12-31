@@ -1020,6 +1020,18 @@ try{
   for(const name of ["hello","read","think","celebrate","quiet","guide"]){
     assert.ok((await settingsPage.request.get(url+"/img/daniil-original-"+name+".webp")).ok())
   }
+  const storyPage=await context.newPage()
+  await storyPage.goto(url+"/my-testimonies#detstvo")
+  await storyPage.locator("#detstvo-text").waitFor({state:"visible"})
+  assert.equal(await storyPage.locator("article#detstvo,article#lyubov,article#zashchita,article#prizvanie,article#radost").count(),5)
+  await storyPage.locator("#lyubov").getByRole("button",{name:"Читать свидетельство →"}).click()
+  await storyPage.locator("#lyubov-text").waitFor({state:"visible"})
+  await storyPage.getByRole("button",{name:"Открыть быстрый поиск"}).click()
+  const qs=storyPage.getByRole("dialog",{name:"Быстрый поиск"})
+  await qs.getByRole("searchbox").fill("отчим")
+  await qs.getByRole("button",{name:/Когда я думал, что любовь нужно заслужить/}).click()
+  await storyPage.waitForURL("**/my-testimonies#lyubov")
+  await storyPage.locator("#lyubov-text").waitFor({state:"visible"})
   await context.close()
   console.log("Play world: "+(mobile?"390px touch viewport":"1366px desktop viewport")+" passed")
  }

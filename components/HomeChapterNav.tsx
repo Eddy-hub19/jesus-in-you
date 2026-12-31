@@ -8,10 +8,6 @@ const chapters=[
   {id:"blog",label:"Публикации"},
   {id:"connect-ministry",label:"Связь"},
   {id:"home-directory",label:"Все разделы"},
-  {id:"home-ministry",label:"Служение"},
-  {id:"home-community",label:"Общение"},
-  {id:"home-library",label:"Материалы"},
-  {id:"home-support",label:"Поддержка"},
 ]
 function revealTarget(id:string) {
   const target=document.getElementById(id)
