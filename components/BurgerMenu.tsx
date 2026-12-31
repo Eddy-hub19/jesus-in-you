@@ -1,5 +1,5 @@
 "use client"
-import {spaces} from "./ecosystem.mjs"
+import {publicSpaces as spaces,isPublicHref} from "@/lib/public-scope.mjs"
 
 import { useEffect, useRef, useState } from "react"
 import { navigationGroups } from "@/lib/site-navigation"
@@ -18,22 +18,22 @@ const directSections = [
   {href:"/guide",title:"С чего начать?",category:"Помощь",keywords:"первый раз новичок навигация"},
   {href:SUPPORT_URL,title:"Техподдержка",category:"Помощь",keywords:"ошибка помощь"},
 ]
-const searchable = [...directSections, ...navigationGroups.flatMap(g=>g.links.map(l=>({href:l.href,title:l.title,category:g.title,keywords:g.description})))].filter((item,i,items)=>items.findIndex(other=>other.href===item.href)===i)
+const searchable = [...directSections, ...navigationGroups.flatMap(g=>g.links.map(l=>({href:l.href,title:l.title,category:g.title,keywords:g.description})))].filter((item,i,items)=>isPublicHref(item.href)&&items.findIndex(other=>other.href===item.href)===i)
 const normalize = (value:string) => value.toLocaleLowerCase("ru").replace(/ё/g,"е")
 
 const quickIcons = ["⌂", "♡", "✧", "▤"]
 const groupIcon = (title: string) => /служение/i.test(title) ? "♡" : /библиотека/i.test(title) ? "▤" : /медиа/i.test(title) ? "▷" : /сообщество/i.test(title) ? "✦" : /контакт/i.test(title) ? "↗" : "✧"
 
 const scenes = {
-  start: {image:"/img/daniil-white-1.webp",title:"Куда отправимся?",line:""},
-  bible: {image:"/img/daniil-reading-still.webp",title:"Откроем Писание?",line:"Читай, размышляй и открывай контекст."},
+  start: {image:"/img/daniil-original-hello.webp",title:"Куда отправимся?",line:""},
+  bible: {image:"/img/daniil-original-read.webp",title:"Откроем Писание?",line:"Читай, размышляй и открывай контекст."},
   school: {image:"/img/daniil-role-teacher-still.webp",title:"Будем учиться вместе",line:"Выбери урок и двигайся в своём темпе."},
-  personal: {image:"/img/daniil-support-heart-still.webp",title:"Твоё пространство",line:"Дневник, профиль и сохранённые материалы."},
-  ministry: {image:"/img/daniil-map-still.webp",title:"Познакомимся ближе?",line:"История, служение и материалы."},
-  library: {image:"/img/daniil-reading-still.webp",title:"Есть что исследовать!",line:"Книги, статьи и библейские темы."},
-  media: {image:"/img/daniil-discover-still.webp",title:"Посмотрим и послушаем",line:"Фото, видео и аудиоматериалы."},
-  community: {image:"/img/daniil-support-heart-still.webp",title:"Мы не одни",line:"Общение, молитва и совместные активности."},
-  search: {image:"/img/daniil-thinking-still.webp",title:"Давай найдём нужное",line:"Введи тему или название раздела."},
+  personal: {image:"/img/daniil-original-quiet.webp",title:"Твоё пространство",line:"Дневник, профиль и сохранённые материалы."},
+  ministry: {image:"/img/daniil-original-guide.webp",title:"Познакомимся ближе?",line:"История, служение и материалы."},
+  library: {image:"/img/daniil-original-read.webp",title:"Есть что исследовать!",line:"Книги, статьи и библейские темы."},
+  media: {image:"/img/daniil-original-celebrate.webp",title:"Посмотрим и послушаем",line:"Фото, видео и аудиоматериалы."},
+  community: {image:"/img/daniil-original-quiet.webp",title:"Мы не одни",line:"Общение, молитва и совместные активности."},
+  search: {image:"/img/daniil-original-think.webp",title:"Давай найдём нужное",line:"Введи тему или название раздела."},
 } as const
 const sceneFor = (value:string):keyof typeof scenes => /библиотек|materials/i.test(value)?"library":/библия|\/bible/i.test(value)?"bible":/школ|academy/i.test(value)?"school":/пространств|избран|account|saved/i.test(value)?"personal":/медиа/i.test(value)?"media":/сообщество|контакт|community/i.test(value)?"community":/поиск|search/i.test(value)?"search":"ministry"
 
@@ -101,11 +101,11 @@ export default function BurgerMenu({ base: _base = "" }: { base?: string }) {
           <button type="button" className="btn btn--dark" onClick={()=>{setQuery("");panel.current?.querySelector<HTMLInputElement>("#ci-menu-search")?.focus()}}>Показать все разделы</button>
           <p><a className="textlink" href="/search" onClick={()=>close()}>Поиск по материалам сайта →</a></p>
         </nav> : <>
-        <div className="ci-menu-quick ci-menu-destinations">{spaces.map((space,index)=><a key={space.id} href={space.href} onFocus={()=>setScene(sceneFor(space.label+" "+space.href))} onPointerEnter={e=>{if(e.pointerType==="mouse")setScene(sceneFor(space.label+" "+space.href))}} onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">{quickIcons[index] ?? "✧"}</span><span>{space.label}</span></a>)}<a href="/search" onFocus={()=>setScene("search")} onPointerEnter={()=>setScene("search")} onClick={()=>close()}><span className="ci-menu-symbol ci-menu-search-icon" aria-hidden="true"/><span>Поиск</span></a><a href="/saved" onFocus={()=>setScene("personal")} onPointerEnter={()=>setScene("personal")} onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">☆</span><span>Избранное</span></a></div>
+        <div className="ci-menu-quick ci-menu-destinations">{spaces.map((space,index)=><a key={space.id} href={space.href} onFocus={()=>setScene(sceneFor(space.label+" "+space.href))} onPointerEnter={e=>{if(e.pointerType==="mouse")setScene(sceneFor(space.label+" "+space.href))}} onClick={()=>close()}><span className="ci-menu-symbol" aria-hidden="true">{quickIcons[index] ?? "✧"}</span><span>{space.label}</span></a>)}<a href="/search" onFocus={()=>setScene("search")} onPointerEnter={()=>setScene("search")} onClick={()=>close()}><span className="ci-menu-symbol ci-menu-search-icon" aria-hidden="true"/><span>Поиск</span></a></div>
         <nav className="ci-menu-groups" aria-label="Все разделы сайта">
           {navigationGroups.map(g=><details className="ci-menu-group" name="ci-menu-group" key={g.id} data-tone={g.tone}>
             <summary onFocus={()=>setScene(sceneFor(g.title))} onPointerEnter={e=>{if(e.pointerType==="mouse")setScene(sceneFor(g.title))}} onClick={()=>setScene(sceneFor(g.title))}><span className="ci-menu-symbol ci-menu-group-icon" aria-hidden="true">{groupIcon(g.title)}</span><span className="ci-menu-group-copy"><strong>{g.title}</strong><small>{g.description}</small></span><span className="ci-menu-chevron" aria-hidden="true">⌄</span></summary>
-            <div className="ci-menu-links">{g.id==="materials"&&<><a href="/bible" onClick={()=>close()}>Библия<span aria-hidden="true">→</span></a><a href="/academy" onClick={()=>close()}>Школа единения со Христом<span aria-hidden="true">→</span></a></>}{g.id==="community"&&<><a href="/activities" onClick={()=>close()}>Игровая зона<span aria-hidden="true">→</span></a><a href="/activities?view=creative" onClick={()=>close()}>Творческая мастерская<span aria-hidden="true">→</span></a></>}{g.id==="contact"&&<a href={SUPPORT_URL} onClick={()=>close()}>Техподдержка<span aria-hidden="true">→</span></a>}{g.links.map(l=><a key={l.href} href={l.href} onClick={()=>close()}>{l.title}<span aria-hidden="true">→</span></a>)}</div>
+            <div className="ci-menu-links">{g.id==="contact"&&<a href={SUPPORT_URL} onClick={()=>close()}>Техподдержка<span aria-hidden="true">→</span></a>}{g.links.map(l=><a key={l.href} href={l.href} onClick={()=>close()}>{l.title}<span aria-hidden="true">→</span></a>)}</div>
           </details>)}
         </nav>
         </>}

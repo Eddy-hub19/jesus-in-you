@@ -1,5 +1,4 @@
-import {spaces} from "./ecosystem.mjs"
-import Quiz from "./Quiz"
+import {publicSpaces as spaces} from "@/lib/public-scope.mjs"
 import ToTop from "./ToTop"
 import BurgerMenu from "./BurgerMenu"
 import Lightbox from "./Lightbox"
@@ -82,31 +81,30 @@ export function Footer({ base = "" }: { base?: string }) {
           <span>Христос в тебе<span className="dot">.</span></span>
         </a>
         <nav className="fnav" aria-label="Меню в подвале">
-          <a href="/?tour=1#site-tour">Знакомство с сайтом</a>
+          
           <a href="/install">Установить приложение</a>
           <a href="/ministry">Обо мне и служение</a>
           <a href="/faith">Во что я верю</a>
           <a href="/about">Мой путь с Богом</a>
           <a href="/my-testimonies">Мои свидетельства</a>
-          <a href={`${base}#blog`}>Блог</a>
+          <a href="/blog">Блог</a>
 
           <a href="/search">Поиск</a>
           <a href="/books">Книги</a>
-          <a href="/bible">Библия</a>
-          <a href="/account">Моё пространство</a>
-          <a href="/academy">Школа единения со Христом</a>
+          
+          
+          
           <a href="/media">Медиатека</a>
           <a href="/topics">Карта тем</a>
           <a href="/sermons">Проповеди</a>
-          <a href="/saved">Моя библиотека</a>
+          
           <a href="/worship">Прославление</a>
           <a href="/feeds">RSS-подписки</a>
           <a href="/language/uk" lang="uk">Українська</a><a href="/language/it" lang="it">Italiano</a><a href="/language/en" lang="en">English</a>
           <a href="/contact">Связаться</a>
           <a href={SUPPORT_URL}>Техподдержка</a>
           <a href={"mailto:"+SUPPORT_EMAIL} style={{overflowWrap:"anywhere"}}>{SUPPORT_EMAIL}</a>
-          <a href={`${base}#support`}>Поддержать</a
-          >
+          <a href="/contact">Предложить улучшение</a>
         </nav>
         <div className="social">
           
@@ -137,7 +135,6 @@ export function Footer({ base = "" }: { base?: string }) {
 
 export const MainScript = () => (
   <>
-    <Quiz />
     <ToTop />
     <Lightbox />
   </>

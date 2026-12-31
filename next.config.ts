@@ -1,3 +1,4 @@
+import { archivedPaths } from "./lib/public-scope.mjs"
 import type { NextConfig } from "next"
 
 const supa = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : "https://*.supabase.co"
@@ -47,10 +48,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [
-      {source:"/account",has:[{type:"query",key:"view",value:"bible"}],destination:"/bible",permanent:false},
-      {source:"/school",destination:"/academy",permanent:false},
-      {source:"/account",has:[{type:"query",key:"view",value:"school"}],destination:"/academy?section=programs",permanent:false},
-      {source:"/faith-foundations",destination:"/academy?section=programs&course=new",permanent:false},
+      ...archivedPaths.map(path=>({source:"/"+path+"/:rest*",destination:"/",permanent:false})),
     ]
   },
   async headers() {

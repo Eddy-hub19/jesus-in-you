@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    id: "/", name: "Христос в тебе", short_name: "Христос в тебе", description: "Библия, духовное обучение, молитва, служение и христианские материалы.",
+    id: "/", name: "Христос в тебе", short_name: "Христос в тебе", description: "Личная история, свидетельства, служение и размышления о жизни со Христом.",
     start_url: "/", scope: "/", display: "standalone", lang: "ru", background_color: "#FDF9F3", theme_color: "#FDF9F3",
     icons: [
       { src: "/img/logo-heart.png", sizes: "256x256", type: "image/png", purpose: "any" },
@@ -9,9 +9,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/pwa-icon", sizes: "192x192", type: "image/png", purpose: "any" },
     ],
     shortcuts: [
-      { name: "Читать Библию", url: "/audio-bible" },
-      { name: "Избранные стихи", url: "/favorite-verses" },
-      { name: "Запоминать Писание", url: "/verse-memory" },
+      { name: "Мой путь с Богом", url: "/about" },
+      { name: "Мои свидетельства", url: "/my-testimonies" },
+      { name: "Блог", url: "/blog" },
       { name: "Медиатека", url: "/media" },
     ],
   };

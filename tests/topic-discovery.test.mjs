@@ -36,7 +36,7 @@ test("grouped navigation preserves core destinations and uses unique local links
   const links=navigationGroups.flatMap(g=>g.links.map(l=>l.href))
   assert.equal(new Set(links).size,links.length)
   for(const href of links)assert.equal(localSiteUrl(href),true,href)
-  for(const href of ["/about","/ministry","/ministry-hub","/blog","/books","/media","/questions","/questions#prayers","/topics","/sermons","/saved","/worship","/my-testimonies","/#testimonies","/#connect-ministry","/#support","/search","/feeds","/install","/b/otkroveniya"])assert.ok(links.includes(href),href)
+  for(const href of ["/about","/ministry","/ministry-hub","/blog","/books","/media","/questions","/questions#prayers","/topics","/sermons","/worship","/my-testimonies","/#connect-ministry","/contact#tech-support","/search","/feeds","/install","/b/otkroveniya"])assert.ok(links.includes(href),href)
 })
 
 test("visitor journeys preserve real destinations and distinct routes",async()=>{
