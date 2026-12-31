@@ -1,6 +1,6 @@
 // Fixed, optional mini-quests. Only quest IDs and progress are stored locally.
 export const QUEST_KEY="christinyou:daniil-quests:v1"
-export const QUEST_URL="/#daniil-quests"
+export const QUEST_URL="/activities#daniil-play"
 export const quests=[
  {id:"scripture",title:"Библейский детектив",description:"Три вопроса, три истории Писания. Открывай контекст вместе с Даниилом.",image:4,steps:[
   {id:"vine",title:"Лоза и ветви",kind:"quiz",prompt:"Кого Иисус называет истинной виноградной лозой в своей беседе с учениками?",options:[{id:"jesus",label:"Самого Себя"},{id:"disciples",label:"Ученики"},{id:"temple",label:"Храм"}],correct:"jesus",hint:"Прочитай начало 15-й главы Евангелия от Иоанна.",feedback:"Верно! Иисус — лоза, а ученики — ветви. Он призывает пребывать в Нём.",ref:"Ин. 15:1–5",href:"/bible?book=43&chapter=15&verse=5"},

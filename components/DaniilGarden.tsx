@@ -73,7 +73,7 @@ export default function DaniilGarden(){
    <div className={s.scene}><LivingDaniil fallback={mascotPose(gesture==="celebrate"?6:gesture==="think"?4:gesture==="encourage"?3:0)} gesture={gesture} gestureKey={revision} speaking={speaking} waveOnView={false}/><div aria-live="polite"><h3>Даниил в саду</h3><p>{message}</p></div></div>
    {counts.blooming===6&&<p role="status" className={s.milestone}>🌼 Весь сад расцвёл! Теперь можно создавать новые сочетания.</p>}
    <GuideVoice text={message} onSpeakingChange={setSpeaking} showSettings={false} playLabel="▶ Послушать Даниила"/>
-   <div className={s.links}><a href="/activities">Вернуться к играм →</a><a href="/#daniil-quests">Мини-квесты →</a></div>
+   <div className={s.links}><a href="/activities">Вернуться к играм →</a><a href="/activities#daniil-play">Мини-квесты →</a></div>
    <small>{problem?"Сохранение на устройстве недоступно; изменения могут исчезнуть после обновления.":"Сад и игровой прогресс сохраняются в этом браузере. Это творческая игра, не показатель духовной жизни."}</small>
   </>}
  </section>

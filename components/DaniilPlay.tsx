@@ -25,7 +25,7 @@ export default function DaniilPlay({progress,onPlay}:{progress:Progress;onPlay:(
  const rec=playRecommendation(prefs,progress),mood=companionMood(companion)
  const text=mood.greeting+" "+rec.text
  return <section id="daniil-play" className={s.card} aria-labelledby="daniil-play-title" data-no-sound data-play-focused>
-  <div className={s.header}><div><h2 id="daniil-play-title">Твоё приключение с Даниилом</h2><p>Выбери, чем хочешь заняться. Я сразу покажу идею игры.</p></div><a href="/#daniil-today">Настроить характер Даниила →</a></div>
+  <div className={s.header}><div><h2 id="daniil-play-title">Твоё приключение с Даниилом</h2><p>Выбери, чем хочешь заняться. Я сразу покажу идею игры.</p></div></div>
   <div className={s.styles} role="group" aria-label="Любимый формат игры">{playStyles.map(style=><button type="button" key={style.id} onClick={()=>choose(style.id)} aria-pressed={prefs.style===style.id}><strong>{style.label}</strong><small>{style.description}</small></button>)}</div>
   <div className={s.scene} data-mood={mood.id}>
    <LivingDaniil fallback={mascotPose(rec.image)} gesture={mood.id==="calm"?expressionForMood(mood.id):expressionForPose(rec.image)} gestureKey={revision+"-"+rec.title} speaking={speaking} waveOnView={false}/>

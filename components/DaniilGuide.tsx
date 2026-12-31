@@ -99,22 +99,6 @@ function bounds(){return {x:Math.max(1,window.innerWidth-SIZE-2*EDGE),y:Math.max
 function fromRatio(p:Point){const b=bounds();return {x:Math.round(EDGE+clamp(p.x,0,1)*b.x),y:Math.round(EDGE+clamp(p.y,0,1)*b.y)}}
 function toRatio(p:Point){const b=bounds();return {x:clamp((p.x-EDGE)/b.x,0,1),y:clamp((p.y-EDGE)/b.y,0,1)}}
 function valid(p:unknown):p is Point{return !!p&&typeof p==="object"&&Number.isFinite((p as Point).x)&&Number.isFinite((p as Point).y)}
-const livingRoute=[
- {id:"scripture",label:"Исследовать Писание",description:"Открыть связи между библейскими темами",href:"/bible?guide=daniil#bible-companion"},
- {id:"expedition",label:"Закрепить в приключении",description:"Пройти библейские задания",href:"/activities#bible-expedition"},
- {id:"studio",label:"Создать свою атмосферу",description:"Настроить эффект в студии оформления",href:""},
- {id:"daily",label:"Продолжить свой день",description:"Личные занятия и размышления",href:DAILY_URL}
-] as const
-const ROUTE_PROGRESS="christinyou-living-route-v40"
-function LivingRoute({onNavigate}:{onNavigate:()=>void}){
- const [done,setDone]=useState<string[]>([])
- useEffect(()=>{try{const data:unknown=JSON.parse(sessionStorage.getItem(ROUTE_PROGRESS)||"[]");if(Array.isArray(data))setDone(livingRoute.filter(item=>data.includes(item.id)).map(item=>item.id))}catch{}},[])
- function save(next:string[]){setDone(next);try{sessionStorage.setItem(ROUTE_PROGRESS,JSON.stringify(next))}catch{}}
- return <details className={s.settings}><summary>Мой живой маршрут · {done.length} из {livingRoute.length}</summary><div style={{display:"grid",gap:10,marginTop:10}}>
- <progress aria-label="Отмеченные шаги маршрута" value={done.length} max={livingRoute.length} style={{width:"100%",accentColor:"var(--accent)"}}/>
- {livingRoute.map(item=><div key={item.id} style={{display:"grid",gap:5,padding:10,border:"1px solid var(--line)",borderRadius:14,background:"var(--card)"}}><strong>{item.label}</strong><small>{item.description}</small><div style={{display:"flex",flexWrap:"wrap",gap:6,alignItems:"center"}}>{item.href?<Link className={s.guideChip} href={item.href} onClick={onNavigate}>Открыть →</Link>:<button type="button" className={s.guideChip} onClick={()=>{onNavigate();requestAnimationFrame(()=>window.dispatchEvent(new Event("ci-studio-open")))}}>Открыть студию →</button>}<label style={{display:"inline-flex",gap:5,alignItems:"center",minHeight:44}}><input type="checkbox" checked={done.includes(item.id)} onChange={e=>save(e.target.checked?[...done,item.id]:done.filter(id=>id!==item.id))}/> Готово</label></div></div>)}
- <small>Отмечай шаги в любом порядке. Прогресс хранится только в текущем сеансе браузера.</small><button type="button" className={s.guideChip} onClick={()=>save([])}>Начать маршрут заново</button></div></details>
-}
 export default function DaniilGuide(){
   const path=usePathname(),params=useSearchParams(),source=params.get("source")||params.get("view")||""
   const management=path.startsWith("/admin")||path.startsWith("/api")||(path==="/media"&&params.get("manage")==="1")
@@ -251,7 +235,6 @@ export default function DaniilGuide(){
         <details className={s.settings}><summary>Даниил, чего хочется сейчас?</summary><div style={{display:"grid",gap:8,marginTop:8}}>{visitorIntents.map(intent=><button type="button" className={s.guideChip} key={intent.label} aria-pressed={reply?.title===intent.title} onClick={()=>{setReply({title:intent.title,text:intent.text,href:intent.href,label:intent.link,image:intent.image});setGestureReplay(n=>n+1)}}>{intent.label}</button>)}{reply&&visitorIntents.some(intent=>intent.title===reply.title)&&<div style={{display:"grid",gap:6,padding:10,borderRadius:12,background:"var(--card)"}}><strong>Как продолжим?</strong><button type="button" className={s.guideChip} onClick={()=>{setReply({title:"Я рядом в путешествии",text:"Выбирай следующее действие в своём темпе. Откроем короткий маршрут по сайту?",href:DAILY_URL,label:"Мой день с Даниилом",image:1});setGestureReplay(n=>n+1)}}>Предложи маленький шаг</button><button type="button" className={s.guideChip} onClick={()=>{setReply(null);setGestureReplay(n=>n+1)}}>Выбрать другое настроение</button></div>}<small>Выбор не сохраняется и не отправляется. Это готовые подсказки, а не ответы живого человека.</small></div></details>
         <details className={s.settings}><summary>Как Даниил может помочь здесь?</summary><p>{role.scene==="bible"?"Могу предложить прочитать контекст главы или открыть библейский маршрут.":role.scene==="games"?"Выбирай игру или небольшое приключение, а если устал — сделай паузу.":role.scene==="personal"?"Здесь можно вернуться к своему маршруту без спешки.":"Могу подсказать, с какого материала начать знакомство."}</p><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{quickActions.map(action=><button type="button" key={action.href} className={s.guideChip} onClick={()=>{setReply({title:action.label,text:"Открой этот раздел в удобном темпе. Я помогу с навигацией, если понадобится.",href:action.href,label:action.label,image:2});setGestureReplay(n=>n+1)}}>{action.label}</button>)}</div></details><nav aria-label="Быстрые действия в разделе" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(126px,100%),1fr))",gap:8}}>{quickActions.map(action=><Link className={s.guideChip} key={action.href} href={action.href} onClick={()=>{setReply(null);setOpen(false)}} style={{minHeight:44,display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",textDecoration:"none",whiteSpace:"normal",overflowWrap:"anywhere"}}>{action.label} →</Link>)}</nav>
         
-        <LivingRoute onNavigate={()=>setOpen(false)}/><details className={s.settings}><summary>Мой маршрут и оформление</summary><div style={{display:"grid",gap:7,marginTop:8}}><Link className={s.guideChip} href={DAILY_URL} onClick={()=>setOpen(false)}>Мой день и неделя →</Link><Link className={s.guideChip} href="/activities#daniil-play" onClick={()=>setOpen(false)}>Библейские приключения →</Link><Link className={s.guideChip} href="/#daniil-expressions" onClick={()=>setOpen(false)}>Лаборатория эмоций →</Link><button type="button" className={s.guideChip} onClick={()=>{setOpen(false);requestAnimationFrame(()=>window.dispatchEvent(new Event("ci-studio-open")))}}>Изменить атмосферу сайта →</button></div></details>
         <button type="button" className={s.dialogueLaunch} onClick={()=>setDialogue(true)}><span>Помоги мне выбрать</span><small>Несколько простых вопросов</small></button>
         
         {reply&&<button className={s.guideChip} onClick={()=>setReply(null)} type="button">Что в этом разделе?</button>}
@@ -268,7 +251,7 @@ export default function DaniilGuide(){
         <a className={s.support} href={QUEST_URL} onClick={()=>setOpen(false)}>Мини-квесты с Даниилом →</a>
         <a className={s.support} href="/activities#daniil-play" onClick={()=>setOpen(false)}>Играть с Даниилом →</a>
         <a className={s.support} href="/activities?view=garden" onClick={()=>setOpen(false)}>Сад добра →</a>
-        <a className={s.support} href="/#daniil-expressions" onClick={()=>setOpen(false)}>Живой Даниил · попробовать жесты →</a>
+        
         <a className={s.support} href={TOUR_URL} onClick={()=>setOpen(false)}>↻ Начать знакомство с сайтом заново</a>
         <a className={s.support} href={SUPPORT_URL} onClick={()=>setOpen(false)}>🛟 Техподдержка · написать Даниилу →</a>
         </div></details>

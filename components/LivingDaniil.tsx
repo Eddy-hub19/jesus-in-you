@@ -149,21 +149,22 @@ export default function LivingDaniil({fallback,interactive=false,speaking=false,
  useEffect(()=>{setGreetingIndex(0);setChosen(null);setFeedback("");setKeepFeedback(false);setManualOpen(false);setMomentKey("");setMomentStep(0)},[pathname,rolePortrait])
  const permitted=!paused&&canAnimateMascot({enabled,visible,pageVisible})
  const active=permitted&&!speaking?motion:null
- const base=active?expressionFor(active.id):null
- const useSupport=supportPortrait||journeyPortrait
  const roleGesture=rolePortrait?roleGestures[rolePortrait]:undefined
- const data=base&&rolePortrait&&active?.id===roleGesture?{...base,asset:`/img/daniil-role-${rolePortrait}.gif`,duration:1440}:base&&useSupport&&active?.id==="encourage"?{...base,asset:"/img/daniil-support-heart.gif",duration:1440}:base&&journeyPortrait&&active?.id==="discover"?{...base,asset:"/img/daniil-map.gif",duration:1600}:base
+ // One reference-derived character for every reaction, with CSS motion instead of older incompatible GIFs.
+ const data=active?{...expressionFor(active.id),asset:null}:null
  const play=useCallback((id:ExpressionId)=>{
   if(!permitted||speaking)return
   if(timer.current!==undefined)window.clearTimeout(timer.current)
   setLoaded(false);setMotion({id,sequence:++sequence.current})
   const e=expressionFor(id)
-  timer.current=window.setTimeout(stop,e.asset||roleGesture===id?6500:e.duration)
+  timer.current=window.setTimeout(stop,e.duration)
  },[permitted,speaking,stop,roleGesture])
  const choose=(id:ExpressionId,label:string)=>{setKeepFeedback(false);setChosen(id);setFeedback(label);setFeedbackRevision(n=>n+1);play(id)}
  const desired=gesture||roleGesture||(waveOnView?"hello":null)
- const pose=interactive&&chosen?chosen:desired
- const portrait=rolePortrait&&pose===roleGesture?`/img/daniil-role-${rolePortrait}-still.webp`:pose==="read"?"/img/daniil-reading-still.webp":pose==="discover"?(journeyPortrait?"/img/daniil-map-still.webp":"/img/daniil-discover-still.webp"):pose==="think"?"/img/daniil-thinking-still.webp":pose==="encourage"?(useSupport?"/img/daniil-support-heart-still.webp":"/img/daniil-encourage-still.webp"):pose==="quiet"?"/img/daniil-quiet-still.webp":fallback
+ const pose=active?.id||(interactive&&chosen?chosen:desired)
+ const originalPoses:Record<ExpressionId,string>={hello:"hello",read:"read",think:"think",celebrate:"celebrate",quiet:"quiet",discover:"guide",encourage:"guide"}
+ const portrait=pose?`/img/daniil-original-${originalPoses[pose]}.webp`:fallback
+
  const token=desired?desired+":"+(rolePortrait||"classic")+":"+gestureKey:null
  useEffect(()=>{
   if(!permitted||speaking){stop();return}

@@ -2,7 +2,7 @@
 export const COMPANION_KEY="christinyou-daniil-companion-v1"
 export const DAILY_KEY="christinyou-daniil-today-v1"
 export const COMPANION_EVENT="ci-daniil-companion"
-export const DAILY_URL="/#daniil-today"
+export const DAILY_URL="/word"
 export const companionMoods=[
  {id:"calm",label:"Спокойный",description:"Мягко, без спешки",greeting:"Давай найдём тихую минутку.",prefix:"В своём темпе.",previewImage:4,previewTitle:"Тихая минутка",rate:.9,pitch:1},
  {id:"friendly",label:"Дружелюбный",description:"Тёплый и общительный",greeting:"Рад, что ты здесь! Что откроем вместе?",prefix:"",previewImage:0,previewTitle:"Рад тебя видеть!",rate:1.04,pitch:1.12},
