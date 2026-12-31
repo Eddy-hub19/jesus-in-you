@@ -1117,7 +1117,7 @@ try{
   }
   {
     const composition=appearance.locator("#composition-board")
-    await composition.locator("summary").click()
+    await composition.locator(":scope > summary").click()
     const base=composition.getByRole("group",{name:"Цветовая основа композиции"})
     await base.getByRole("button",{name:"Тихая лагуна",exact:true}).click()
     await composition.getByRole("group",{name:"Графический мотив"}).getByRole("button",{name:"Созвездие",exact:true}).click()
@@ -1131,7 +1131,7 @@ try{
     await composition.getByRole("checkbox",{name:"Ночной вид композиции"}).check()
     await layout(studioPage,composition)
     await composition.getByRole("button",{name:"Добавить композицию в черновик",exact:true}).click()
-    await composition.locator("summary").click()
+    await composition.locator(":scope > summary").click()
     await preview.waitFor({state:"detached"})
   }
   {
