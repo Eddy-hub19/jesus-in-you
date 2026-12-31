@@ -87,7 +87,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<{q
       <label>Категория<select name="kind" defaultValue={kind}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
       <button type="submit">Найти</button>
     </form>
-    <p><a href="/bible-search">Искать стих в Библии →</a> · <a href="/guide">Помощник по материалам →</a></p>
+    <p><a href="/blog">Все публикации →</a></p>
     {!q&&<section aria-label="Примеры поиска"><h2>Попробуйте найти</h2><div className={styles.facets}>
       {["Благодать","Молитва","Служение","Покаяние"].map(term=><a key={term} href={"/search?q="+encodeURIComponent(term)}>{term} →</a>)}
     </div></section>}
