@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import HomeQuickLinks from "./HomeQuickLinks"
+import HomeContent from "@/components/HomeContent"
+import HomeDailyWord from "@/components/HomeDailyWord"
+import {getDailyWord,todayInItaly} from "@/lib/daily-word"
 import HeroContours from "@/components/HeroContours"
 import ShareSite from "@/components/ShareSite"
 import {isPublicHref} from "@/lib/public-scope.mjs"
@@ -54,6 +57,6 @@ export default async function Home() {
         </div>
       </div>
     </section>
-    <HomeQuickLinks dreamsHref={dreamsHref} revelationsHref={revelationsHref} materials={materials}/>
+    <HomeQuickLinks dreamsHref={dreamsHref} revelationsHref={revelationsHref} materials={materials} daily={<HomeDailyWord initial={getDailyWord(todayInItaly())}/>} content={<HomeContent cards={cards} stories={stories} sections={sections}/>}/>
   </main><Footer/><MainScript/></>
 }

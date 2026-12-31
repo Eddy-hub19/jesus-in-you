@@ -4,7 +4,7 @@ import Story from "@/components/Story"
 import { readingPreview } from "@/lib/reading-preview"
 import type { Story as StoryData } from "@/lib/story-types"
 
-const characters = ["/img/daniil-white-0.webp", "/img/daniil-white-1.webp", "/img/daniil-white-2.webp"]
+const characters = ["/img/daniil-original-quiet.webp", "/img/daniil-original-think.webp", "/img/daniil-original-guide.webp"]
 
 export default function StorySection({ story, index, primary = false }: { story: StoryData; index: number; primary?: boolean }) {
   const minutes = Math.max(1, Math.ceil(story.body.trim().split(/\s+/).length / 180))
