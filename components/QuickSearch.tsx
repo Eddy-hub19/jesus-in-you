@@ -29,6 +29,7 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
   const scopedPages=pages.filter(p=>scope==="all"||(scope==="topics"?p.href.startsWith("/topics/"):!p.href.startsWith("/topics/")))
   const matches=q.length>=2?conceptSearch(scopedPages,q,limit):{total:0,results:[]}
   function open(){
+    if(dialog.current?.open){input.current?.focus();return}
     setHistory(recent());setPaused(historyPaused());setQuery("");setScope("all");setLimit(6)
     if(!dialog.current?.open)dialog.current?.showModal()
     requestAnimationFrame(()=>input.current?.focus())
@@ -76,6 +77,7 @@ export default function QuickSearch({navigate}:{navigate:(href:string)=>void}) {
           <input ref={input} id="quick-search-input" type="search" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}} minLength={2} maxLength={100} placeholder="Раздел, книга, тема…" autoComplete="off"/>
           <button type="submit" disabled={q.length<2}>{scripture?"В Библию →":"Найти →"}</button>
         </form>
+        {query&&<button type="button" data-ci-clear-query="335" className={s.all} onClick={()=>{setQuery("");setScope("all");setLimit(6);input.current?.focus()}}>Очистить текущий запрос</button>}
         <label data-ci-history-pause="320" style={{display:"flex",gap:8,alignItems:"center",fontSize:".85rem"}}><input type="checkbox" checked={paused} onChange={e=>{const value=e.target.checked;setPaused(value);try{sessionStorage.setItem(PAUSE_HISTORY,value?"1":"0")}catch{}}}/> Не запоминать новые запросы в этой вкладке</label><small>Настройка относится только к списку недавних запросов. При обычном поиске запрос может остаться в адресе страницы и истории браузера.</small><div className={s.results} aria-live="polite">
           {q.length>=2 ? <>
             {scripture&&<div data-ci-quick-scripture="305"><h3>Место Писания</h3><button type="button" className={s.all} data-ci-search-result="scripture" onClick={()=>go(scripture.href,q)}>Открыть {BOOKS[scripture.place.book-1]} {scripture.place.chapter}:{scripture.place.verse}{scripture.end!==null&&scripture.end!==scripture.place.verse?"–"+scripture.end:""} в Библии →</button><small>Переход сохраняет диапазон стихов; используется выбранный перевод.</small></div>}

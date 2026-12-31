@@ -37,3 +37,5 @@ export function mergeJourneyBackup(current:JourneyPreset[],incoming:JourneyPrese
 export function contrastRatio(a:string,b:string):number|null
 export const DANIIL_FAVORITE_MOMENT_KEY:string
 export function validFavoriteMoment(raw:unknown,allowed:string[]):string
+export function renameJourneyPreset(items:JourneyPreset[],from:string,to:string,allowed:string[]):JourneyPreset[]|null
+export const DANIIL_FAVORITE_EVENT:string

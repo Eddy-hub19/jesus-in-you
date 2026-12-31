@@ -213,3 +213,13 @@ export const DANIIL_FAVORITE_MOMENT_KEY="christinyou:daniil-favorite-moment:v1"
 export function validFavoriteMoment(raw,allowed){
  return typeof raw==="string"&&allowed.includes(raw)?raw:""
 }
+
+// Rename a saved route in place, keeping the order and study mode intact.
+export function renameJourneyPreset(items,from,to,allowed){
+ const current=cleanJourneyPresets(JSON.stringify(items),allowed)
+ const name=typeof to==="string"?to.trim().slice(0,32):""
+ const existing=current.find(p=>p.name===from)
+ if(!existing||!name||current.some(p=>p!==existing&&p.name.toLocaleLowerCase("ru")===name.toLocaleLowerCase("ru")))return null
+ return current.map(p=>p===existing?{...p,name}:p)
+}
+export const DANIIL_FAVORITE_EVENT="ci-daniil-favorite-moment"
