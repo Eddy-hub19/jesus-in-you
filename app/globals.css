@@ -2309,3 +2309,49 @@ html[data-motion=off] .restored-hero :is(.hero__tilt,.hero-orbit,.float){animati
 @media(max-width:480px){.compact-home{gap:24px}.compact-group>summary{grid-template-columns:52px minmax(0,1fr) 30px;padding:9px 10px;gap:10px;min-height:76px}.compact-group>summary img{width:52px;height:52px}.compact-home .personal-section-head h2{font-size:clamp(22px,6.1vw,28px)}.compact-home .personal-carousel-controls{gap:5px}.compact-home .personal-carousel-controls button{width:40px;height:40px}.compact-daily-actions{gap:4px 12px}.compact-daily-actions .btn{font-size:.87rem}.compact-home .personal-slide .textlink{min-height:44px;display:inline-flex;align-items:center}}
 
 .compact-group{scroll-margin-top:155px}.compact-support{padding:16px;overflow-wrap:anywhere}.compact-support ul{padding:0;margin:8px 0}.compact-support li{padding:6px 0}.compact-support img{width:160px;height:160px;max-width:100%;object-fit:contain}
+
+/* v348: compact first-screen hero and daily popup */
+.daily-open-link{font:inherit;font-weight:650;color:var(--accent-ink);background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+.daily-popup{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--line);border-radius:26px 14px 26px 14px;padding:18px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px #0005;font-size:15px;line-height:1.45;overscroll-behavior:contain}
+.daily-popup::backdrop{background:#1b171760;backdrop-filter:blur(3px)}
+.daily-popup-heading{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;gap:9px;align-items:center;margin-bottom:12px}
+.daily-popup-heading img{width:52px;height:52px;object-fit:contain}
+.daily-popup-heading h2{font-size:19px;line-height:1.2;margin:0 0 4px;letter-spacing:-.02em}
+.daily-popup-heading time{font-size:12px;color:var(--muted-strong)}
+.daily-popup-heading button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;cursor:pointer}
+.daily-popup blockquote{margin:0 0 11px;padding:0 0 0 10px;border-left:3px solid var(--accent);font-size:15px;line-height:1.45}
+.daily-popup blockquote cite{display:block;font-size:12px;font-style:normal;color:var(--muted-strong);margin-top:5px}
+.daily-popup-prayer{padding:9px 11px;background:var(--bg);border-radius:12px;border:1px solid var(--line)}
+.daily-popup-prayer p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.daily-popup .compact-daily-more{margin-top:3px}
+.daily-popup .compact-daily-more p{font-size:14px;margin:0 0 6px}
+.daily-popup-actions{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px}
+.daily-popup-actions .btn{min-height:44px;padding:8px 12px;font-size:13px}
+.daily-popup-actions .textlink{font-size:13px;min-height:44px;display:inline-flex;align-items:center}
+html:has(.daily-popup[open]){overflow:hidden}
+.homepage #hero{padding-block:14px 18px}
+.homepage #hero .hero__grid{gap:14px}
+.homepage #hero .hero__art{max-width:min(38vw,320px)}
+.homepage #hero .hero__text{gap:6px 12px}
+.homepage #hero .hero__sub{font-size:clamp(.95rem,1.4vw,1.1rem);line-height:1.4;margin:0}
+.homepage #hero h1{font-size:clamp(38px,5.3vw,72px);line-height:.98;margin:0}
+@media(max-width:700px){
+ .homepage #hero{padding-block:12px 10px}
+ .homepage #hero .hero__grid{grid-template-columns:minmax(0,1fr) minmax(105px,37%);gap:8px;align-items:center}
+ .homepage #hero .hero__art{order:2;max-width:100%;width:100%;margin:0}
+ .homepage #hero .hero__art .float{display:none}
+ .homepage #hero .hero__text{order:1;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ .homepage #hero h1{font-size:clamp(34px,9vw,54px);line-height:.98;letter-spacing:-.05em}
+ .homepage #hero .hero__sub{font-size:.88rem;line-height:1.38}
+ .homepage #hero .hero__cta{gap:4px;display:flex;flex-direction:column;align-items:flex-start}
+ .homepage #hero .hero__cta .btn{min-height:44px;padding:5px 9px;font-size:.78rem;gap:5px}
+ .homepage #hero .hero__cta .circ{width:23px;height:23px}
+ .homepage #hero .hero__cta .ico{width:16px;height:16px}
+ .homepage #hero .hero__text > .textlink,.homepage #hero .hero__text > div:not(.hero__cta),.homepage #hero .hero__text > p:not(.hero__sub){display:none}
+}
+
+.compact-mobile-share{display:none}
+@media(max-width:700px){.compact-mobile-share{display:block}}
+/* Keep the expanded menu above the independent reading bar and floating guide. */
+body:has(#burger-panel.is-open) .header{z-index:90}
+body:has(#burger-panel.is-open) :is(.ci-reading-settings,.personal-guide){visibility:hidden;pointer-events:none}
