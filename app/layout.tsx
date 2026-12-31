@@ -5,12 +5,10 @@ import ReadingSettings from "./ReadingSettings"
 import Script from "next/script"
 import { Suspense } from "react"
 import SiteDock from "@/components/SiteDock"
+import PersonalGuide from "@/components/PersonalGuide"
 import { ListeningProvider } from "@/components/ListeningPlayer"
 import { SITE_URL } from "@/lib/site"
-import DelightfulDetails from "@/components/DelightfulDetails"
-import DaniilGuide from "@/components/DaniilGuide"
 import SkipToContent from "@/components/SkipToContent"
-import AdventureCheckpoint from "@/components/AdventureCheckpoint"
 
 const TITLE = "Христос в тебе — вера, жизнь, служение"
 const DESC = "Личный сайт Даниила «Христос в тебе». История веры, служение, христианские книги, свидетельства и размышления о жизни со Христом."
@@ -49,11 +47,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SkipToContent />
         <ReadingSettings />
         <ListeningProvider>
-          <Suspense fallback={null}><AdventureCheckpoint/></Suspense>
           {children}
-          <Suspense fallback={null}><SiteDock/><DaniilGuide/></Suspense>
+          <Suspense fallback={null}><SiteDock/><PersonalGuide/></Suspense>
         </ListeningProvider>
-        <DelightfulDetails />
         <Script src="/main.js" strategy="afterInteractive"/>
       </body>
     </html>

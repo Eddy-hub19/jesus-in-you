@@ -2114,3 +2114,40 @@ html[data-motion=off] :is([data-ci-custom-route],[data-ci-composition-variants],
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* Personal editorial homepage: lightweight illustrations and no mounted hidden product widgets. */
+.personal-home .hero{padding-block:clamp(20px,4vw,48px)}
+.personal-home .hero__art .disc{inset:2%}
+.personal-home .hero__art .halo{box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 15%,transparent)}
+.personal-home-content{display:grid;gap:clamp(26px,5vw,52px);padding-block:24px 48px}
+.personal-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.personal-section-head h2,.personal-contact h2{margin:0;font-size:clamp(25px,3vw,38px)}
+.personal-carousel-controls{display:flex;gap:8px;flex-shrink:0}
+.personal-carousel-controls button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 22px var(--font);cursor:pointer}
+.personal-slide{display:grid;grid-template-columns:clamp(105px,25vw,220px) minmax(0,1fr);align-items:center;gap:clamp(14px,3vw,36px);padding:clamp(15px,3vw,28px);border:1px solid var(--line);border-radius:26px;margin-top:16px;background:color-mix(in srgb,var(--accent) 8%,var(--card));min-width:0}
+.personal-slide h3{font-size:clamp(21px,3vw,33px);margin:0 0 8px;overflow-wrap:anywhere}
+.personal-slide p{margin:0 0 12px;color:var(--muted-strong);line-height:1.55}
+.personal-slide img{width:100%;height:auto;object-fit:contain}
+.personal-carousel-dots{display:flex;justify-content:center;gap:4px;padding-top:8px}
+.personal-carousel-dots button{width:44px;height:30px;background:transparent;border:0;cursor:pointer;position:relative}
+.personal-carousel-dots button::after{content:"";position:absolute;inset:10px 16px;border-radius:8px;background:var(--line)}
+.personal-carousel-dots button[aria-pressed=true]::after{background:var(--accent-ink);inset-inline:11px}
+.personal-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.personal-card{display:grid;grid-template-columns:80px minmax(0,1fr) 20px;align-items:center;gap:12px;min-width:0;min-height:110px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--card);text-decoration:none;color:var(--ink)}
+.personal-card img{width:80px;height:80px;object-fit:contain}
+.personal-card strong{display:block;font-size:clamp(16px,2vw,20px);line-height:1.25}
+.personal-card small{display:block;font-size:.92rem;color:var(--muted-strong);margin-top:5px}
+.personal-card>span{color:var(--accent-ink)}
+.personal-card:hover,.personal-card:focus-visible{border-color:var(--accent-ink)}
+.personal-contact{border-top:1px solid var(--line);padding-top:24px}
+.personal-contact>div{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:12px}
+@media(max-width:620px){.personal-card-grid{grid-template-columns:1fr}.personal-card{grid-template-columns:70px minmax(0,1fr) 20px;min-height:92px;padding:10px}.personal-card img{width:70px;height:70px}.personal-slide{grid-template-columns:95px minmax(0,1fr);gap:10px}.personal-slide h3{font-size:20px}.personal-slide p{font-size:14px}.personal-home .hero__art{max-width:min(92vw,460px)}}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=off]) .personal-slide .personal-pose,html:not([data-motion=off]) .personal-card:is(:hover,:focus-visible) .personal-pose{animation:personal-gesture .75s ease-out both;transform-origin:50% 90%}}
+@keyframes personal-gesture{0%{transform:translateY(4px) rotate(-2deg)}55%{transform:translateY(-3px) rotate(2deg)}100%{transform:none}}
+
+.personal-guide{position:fixed;right:14px;bottom:100px;z-index:76;display:grid;justify-items:end;gap:8px}
+.personal-guide>button{width:60px;height:60px;display:grid;place-items:center;overflow:hidden;padding:0;border:2px solid var(--card);border-radius:50%;background:var(--card);box-shadow:0 4px 14px #0002;cursor:pointer}
+.personal-guide img{width:100%;height:100%;object-fit:contain}
+.personal-guide-panel{display:grid;gap:9px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);max-width:calc(100vw - 28px)}
+.personal-guide-panel a{font-size:14px;color:var(--accent-ink);padding:4px 0}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=off]) .personal-guide img{animation:personal-gesture .75s ease-out both}}
