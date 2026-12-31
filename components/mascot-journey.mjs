@@ -86,7 +86,7 @@ export function invitationSide(x,width){
 // Voluntary, private discovery routes. The visitor marks familiarity themselves;
 // this is not a measurement of faith, prayer, or spiritual growth.
 export const ADVENTURE_KEY="christinyou-daniil-adventure-v1"
-export const ADVENTURE_URL="/#daniil-adventure"
+export const ADVENTURE_URL="/activities"
 const stop=(id,title,text,label,href,image)=>({id,title,text,label,href,image})
 export const adventureRoutes=[
  {id:"discover",title:"Первое знакомство",description:"Даниил, вера и служение",image:0,stops:[

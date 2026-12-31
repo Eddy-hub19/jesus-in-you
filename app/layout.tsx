@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import "./globals.css"
 import "./visual-effects.css"
-import ThemeControls from "./ThemeControls"
+import ReadingSettings from "./ReadingSettings"
 import Script from "next/script"
 import { Suspense } from "react"
 import SiteDock from "@/components/SiteDock"
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: 'document.body.classList.remove("no-js")' }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <SkipToContent />
-        <ThemeControls />
+        <ReadingSettings />
         <ListeningProvider>
           <Suspense fallback={null}><AdventureCheckpoint/></Suspense>
           {children}
