@@ -143,8 +143,8 @@ export default async function Home() {
             <h1 id="h1">Христос<br />в тебе<span className="dot">.</span></h1>
             <p className="hero__sub">Меня зовут Даниил. Здесь я делюсь своей историей, служением, книгами и размышлениями о жизни со Христом.</p>
             <div className="hero__cta">
-              <a className="btn btn--lg btn--accent" href={primaryStoryIndex>=0?"#story":"/my-testimonies"}
-                >Моя история
+              <a className="btn btn--lg btn--accent" href="/about"
+                >Мой путь с Богом
                 <span className="circ"
                   ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
               ></a>
@@ -200,7 +200,7 @@ export default async function Home() {
         <section className="about" id="about" aria-label="Обо мне">
           <div className="container">
             <div className="sec-head reveal"><h2>Обо мне<span className="dot">.</span></h2></div>
-            <HomeTextPreview text={about} href="/about" label="Читать обо мне подробнее" />
+            <HomeTextPreview text={about} href="/ministry" label="Обо мне и служение" />
             <ProfileLinks/>
           </div>
         </section>

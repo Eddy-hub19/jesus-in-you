@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import styles from "./StoryScenes.module.css"
 
 const poses=[0,3,4,2,5,1]
-export default function StoryScenes({ scenes, full, storyId }: { scenes: ReactNode[]; full: ReactNode; storyId?: string }) {
+export default function StoryScenes({ scenes, full, storyId, compact=false }: { scenes: ReactNode[]; full: ReactNode; storyId?: string; compact?: boolean }) {
   const [mode,setMode]=useState(false),[index,setIndex]=useState(0),[finished,setFinished]=useState(false),[restored,setRestored]=useState(false)
   const heading=useRef<HTMLHeadingElement>(null), key=useRef("")
   const total=scenes.length
@@ -22,7 +22,7 @@ export default function StoryScenes({ scenes, full, storyId }: { scenes: ReactNo
   if(total<2)return <>{full}</>
   const pose=finished?5:index===0?0:index===total-1?1:poses[index%poses.length]
   return <section className={styles.story} aria-label="Режим чтения истории">
-    <div className={styles.intro}><div><strong>Как хочешь прочитать эту историю?</strong><p>Читай одним текстом или отправься в путешествие по небольшим сценам. Можно остановиться и продолжить позже на этом устройстве.</p></div><img src="/academy/mentor-0.webp" width="84" height="84" alt=""/></div>
+    {!compact&&<div className={styles.intro}><div><strong>Как хочешь прочитать эту историю?</strong><p>Читай одним текстом или отправься в путешествие по небольшим сценам. Можно остановиться и продолжить позже на этом устройстве.</p></div><img src="/academy/mentor-0.webp" width="84" height="84" alt=""/></div>}
     <div className={styles.switch}>
       <button type="button" className={styles.option} aria-pressed={!mode} onClick={()=>setMode(false)}>Весь текст</button>
       <button type="button" className={styles.option} aria-pressed={mode} onClick={()=>start()}>{!mode&&index>0?"Продолжить по сценам":"История по сценам"}</button>

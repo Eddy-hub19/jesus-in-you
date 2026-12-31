@@ -9,7 +9,7 @@ import { getTexts } from "@/lib/texts"
 
 export const revalidate = 60
 export const metadata: Metadata = {
-  title: "Моё служение",
+  title: "Обо мне и служение",
   description: "Служение Даниила, материалы, молитвенная поддержка и приглашения на встречи.",
   alternates: { canonical: "/ministry" },
 }
@@ -30,8 +30,11 @@ export default async function MinistryPage() {
           <a className="chip chip--sage" href="/audio-journey">Аудиоистория служения</a>
         </nav>
         <section className="ministry-page__intro">
-          <ReadingHeading title={texts.ministry_title} label="Христос в тебе · Служение" back="/#ministry" backLabel="На главную"/>
-          <Story text={texts.ministry_text} />
+          <ReadingHeading title="Обо мне и служение" label="Христос в тебе" back="/#ministry" backLabel="На главную"/>
+          <div className="prose"><p>Меня зовут Даниил Беликов. Я украинец, живу в Италии. Мне 23 года (на декабрь 2026 года). Я служу молодёжи, преподаю Божье Слово, проповедую и участвую в евангелизации.</p><p>Я благодарен Господу за возможность служить людям. Я продолжаю учиться, расти в вере и делиться тем, что Сам Бог открывает мне через Писание. Моё желание — чтобы люди через это служение познавали Христа.</p></div>
+          {texts.about && <Story text={texts.about}/>}
+          <h2>{texts.ministry_title}</h2><Story text={texts.ministry_text} />
+          <p><a className="textlink" href="/about">Мой путь с Богом →</a> · <a className="textlink" href="/my-testimonies">Мои свидетельства →</a></p>
         </section>
         <PersonalAlbumPreview context="ministry"/>
         {photos && photos.length > 0 && <section aria-labelledby="gallery-title" className="ministry-page__section">
