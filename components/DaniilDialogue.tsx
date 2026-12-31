@@ -119,7 +119,7 @@ export default function DaniilDialogue({mood,onClose,onSuggestion,onNavigate}:{m
   <GuideVoice text={activeTitle+" "+activeText} styleMood={mood} onSpeakingChange={setSpeaking}/>
   <div className={s.dialogueToolbar} data-ci-tip-copy="286"><button type="button" className={s.guideChip} onClick={async()=>{try{await navigator.clipboard.writeText(activeTitle+"\n"+activeText);setTipStatus("Подсказка скопирована.")}catch{setTipStatus("Копирование недоступно. Можно выделить текст вручную.")}}}>Копировать текущую подсказку</button><small role="status">{tipStatus}</small></div>
   <div className={s.dialogueToolbar}>{step>0?<button type="button" className={s.guideChip} onClick={()=>setHistory(old=>old.slice(0,-1))}>← Назад к выбору</button>:<button type="button" className={s.guideChip} onClick={onSuggestion}>Предложи занятие сам ✧</button>}</div>
-  <small>Это интерактивный сценарий навигации, не разговор с настоящим Даниилом или ИИ. Разговор не сохраняется. Маршрут можно сохранить на этом устройстве по своему выбору.</small>
+  <small>Это интерактивный сценарий навигации, не личный разговор с Даниилом. Разговор не сохраняется. Маршрут можно сохранить на этом устройстве по своему выбору.</small>
  </section>
 }
 
