@@ -2224,3 +2224,38 @@ html[data-ci-theme=night] .restored-card-grid [data-tone=blue]{--panel:#2b4056}
 @media(max-width:350px){.restored-card-grid .personal-card[data-layout=compact]{grid-column:1/-1;min-height:104px;grid-template-columns:74px minmax(0,1fr) 22px;grid-template-areas:"art copy arrow"}}
 @media(prefers-reduced-motion:reduce){.restored-hero :is(.hero__tilt,.hero-orbit,.float){animation:none!important}}
 html[data-motion=off] .restored-hero :is(.hero__tilt,.hero-orbit,.float){animation:none!important}
+
+/* v345 — the complete editorial homepage, daily scripture and an optional guide. */
+.home-daniil-moment,.daily-home,.home-reading-callout{min-width:0;border:1px solid var(--line);border-radius:34px 18px 34px 18px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card));padding:clamp(16px,3vw,30px)}
+.home-daniil-moment,.home-reading-callout{display:grid;grid-template-columns:clamp(88px,18vw,150px) minmax(0,1fr);gap:clamp(12px,3vw,26px);align-items:center}
+.home-daniil-moment img,.home-reading-callout img,.home-about-card>img{width:100%;height:auto;object-fit:contain}
+.home-daniil-moment h2,.home-reading-callout h2{margin:0 0 8px;font-size:clamp(21px,3vw,32px)}
+.home-daniil-moment p,.daily-home p,.home-reading-callout p{color:var(--muted-strong);line-height:1.55;margin:6px 0 12px}
+.daily-home{scroll-margin-top:155px;background:linear-gradient(135deg,color-mix(in srgb,#8ab9a0 18%,var(--card)),var(--card))}
+.daily-home .personal-section-head{align-items:flex-start;flex-wrap:wrap}
+.daily-home time{color:var(--muted-strong);font-size:.92rem;padding-top:5px}
+.daily-home-body{display:grid;grid-template-columns:clamp(90px,18vw,180px) minmax(0,1fr);gap:16px;align-items:start;margin-top:18px}
+.daily-home-body img{width:100%;height:auto;object-fit:contain}
+.daily-home-body h3{margin:0 0 10px;font-size:clamp(20px,3vw,30px)}
+.daily-home blockquote{margin:0;padding:10px 0 10px 15px;border-left:3px solid var(--accent-ink);font-size:clamp(18px,2.4vw,25px);line-height:1.45;color:var(--ink)}
+.daily-home cite{display:block;font-style:normal;font-size:.81rem;color:var(--muted-strong);margin-top:7px}
+.daily-prayer{padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.daily-prayer p{margin:5px 0 0;color:var(--ink)}
+.daily-home-links{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px}
+.daily-home-links .textlink{display:inline-flex;align-items:center;min-height:44px;background:transparent;border:0;cursor:pointer}
+.home-editorial-flow{display:grid;gap:clamp(20px,3vw,44px);padding-bottom:24px}
+.home-editorial-flow :is(section[id],[id="about"]){scroll-margin-top:155px}
+.home-topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.home-about-card{display:grid;grid-template-columns:clamp(90px,20vw,180px) minmax(0,1fr);align-items:center;gap:20px;padding:clamp(18px,3vw,32px)}
+.home-custom-section .story__card{padding:clamp(18px,4vw,34px);border-radius:26px}
+.home-editorial-flow .home-reading-callout .textlink{margin:8px 12px}
+.guide-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.guide-panel-heading button{border:1px solid var(--line);border-radius:50%;width:36px;height:36px;background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+.personal-guide-panel{width:min(318px,calc(100vw - 28px));max-height:calc(100dvh - 200px);overflow:auto}
+.personal-guide-panel p{margin:0;color:var(--muted-strong);font-size:.94rem;line-height:1.45}
+.personal-guide-panel a,.guide-quiz-link{display:block;text-align:left;background:transparent;border:0;min-height:44px;padding:10px 0;font:inherit;font-size:.94rem;font-weight:650;color:var(--accent-ink);cursor:pointer}
+.quiz-original-pose{width:100%;height:auto;object-fit:contain}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=off]) :is(.home-daniil-moment,.quiz-original-pose) .personal-pose,html:not([data-motion=off]) .quiz-original-pose{animation:personal-gesture .75s ease-out both}}
+@media(max-width:700px){.home-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.home-daniil-moment,.home-reading-callout,.home-about-card{grid-template-columns:84px minmax(0,1fr);gap:12px}.daily-home-body{grid-template-columns:1fr}.daily-home-body>img{width:86px;justify-self:start}.home-topic-grid{gap:10px}.home-daniil-moment .daily-home-links>*{width:100%;justify-content:center;text-align:center}.home-editorial-flow .sec-head{flex-wrap:wrap}}
+@media(max-width:350px){.home-topic-grid{grid-template-columns:1fr}}
