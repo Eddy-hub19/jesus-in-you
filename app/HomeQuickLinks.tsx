@@ -25,8 +25,8 @@ const directions: Tile[] = [
 ]
 const cards: Tile[] = [
   {title:"Мои книги",text:"Книжная полка и чтение",href:"/books",image:"/img/daniil-card-books-still.webp",animation:"/img/daniil-card-books.gif",motion:"read",tone:"sage"},
-  {title:"Мои свидетельства",text:"Истории моей жизни с Богом",href:"/my-testimonies",image:"/img/daniil-card-testimony.webp",motion:"think",tone:"violet"},
-  {title:"О моём служении",text:"Встречи и мой путь",href:"/ministry",image:"/img/daniil-card-ministry-still.webp",animation:"/img/daniil-card-ministry.gif",motion:"greet",tone:"peach"},
+  {title:"Мои свидетельства",text:"Отдельные свидетельства Божьей помощи",href:"/my-testimonies",image:"/img/daniil-card-testimony.webp",motion:"think",tone:"violet"},
+  {title:"Обо мне и служение",text:"Знакомство, церковь и служение",href:"/ministry",image:"/img/daniil-card-ministry-still.webp",animation:"/img/daniil-card-ministry.gif",motion:"greet",tone:"peach"},
   {title:"Во что я верю",text:"Моя вера и основания учения",href:"/faith",image:"/img/daniil-role-prayer-still.webp",animation:"/img/daniil-role-prayer.gif",motion:"think",tone:"blue"},
 ]
 const publications: Tile[] = [
