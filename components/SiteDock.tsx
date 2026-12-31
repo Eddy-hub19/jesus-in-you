@@ -6,7 +6,7 @@ import QuickSearch from "./QuickSearch"
 import { useEffect, useRef, useState } from "react"
 import { appendVisit, localSiteUrl, parseVisits, visitOnPop, type Visit } from "@/lib/site-navigation"
 import s from "./SiteDock.module.css"
-import {spaces,spaceFor} from "./ecosystem.mjs"
+import {publicSpaces as spaces,publicSpaceFor} from "@/lib/public-scope.mjs"
 
 const TRAIL="christinyou-navigation-trail-v1", POS="christinyou-navigation-positions-v1", SOUND="christinyou-interface-sound-v1"
 const tabs=spaces
@@ -147,9 +147,9 @@ export default function SiteDock() {
   if(admin)return null
   return <nav className={s.dock+" ci-site-dock"} aria-label="Быстрая навигация">
     <button type="button" className={s.action+" ci-dock-utility"} onClick={back} data-no-sound aria-label={canBack?"Назад к предыдущему месту":"На главную"}><Icon path="M19 12H5m7-7-7 7 7 7"/><span>Назад</span></button>
-    {tabs.map(t=><Link className="ci-dock-destination" key={t.href} href={t.href} prefetch={false} aria-label={t.label} aria-current={spaceFor(pathname,search)===t.id?"page":undefined} onClick={e=>{if(t.href!=="/"||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();tab(t.href)}}><Icon path={t.icon}/><span>{t.short}</span></Link>)}
+    {tabs.map(t=><Link className="ci-dock-destination" key={t.href} href={t.href} prefetch={false} aria-label={t.label} aria-current={publicSpaceFor(pathname)===t.id?"page":undefined} onClick={e=>{if(t.href!=="/"||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();tab(t.href)}}><Icon path={t.icon}/><span>{t.short}</span></Link>)}
     <QuickSearch navigate={href=>{save();navigateWithTransition(router,href)}}/>
-    <button type="button" className={s.action+" ci-dock-menu"} aria-label="Все разделы" aria-controls="burger-panel" onClick={()=>{if(document.getElementById("burger-panel"))dispatchEvent(new Event("ci-open-menu"));else router.push("/#site-navigation")}}><Icon path="M4 6h16M4 12h16M4 18h16"/><span>Меню</span></button>
+    <button type="button" className={s.action+" ci-dock-menu"} aria-label="Все разделы" aria-controls="burger-panel" onClick={()=>{if(document.getElementById("burger-panel"))dispatchEvent(new Event("ci-open-menu"));else router.push("/#home-start")}}><Icon path="M4 6h16M4 12h16M4 18h16"/><span>Меню</span></button>
     <button type="button" className={s.action+" ci-dock-utility"} onClick={toggleSound} data-no-sound aria-pressed={sound} aria-label={sound?"Выключить звуки интерфейса":"Включить звуки интерфейса"}>
       <Icon path={sound?"M3 9h4l5-4v14l-5-4H3zM16 8q5 4 0 8m2-11q8 7 0 14":"M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"}/><span>Звук</span>
     </button>

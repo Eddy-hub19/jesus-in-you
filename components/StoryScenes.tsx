@@ -22,14 +22,14 @@ export default function StoryScenes({ scenes, full, storyId, compact=false }: { 
   if(total<2)return <>{full}</>
   const pose=finished?5:index===0?0:index===total-1?1:poses[index%poses.length]
   return <section className={styles.story} aria-label="Режим чтения истории">
-    {!compact&&<div className={styles.intro}><div><strong>Как хочешь прочитать эту историю?</strong><p>Читай одним текстом или отправься в путешествие по небольшим сценам. Можно остановиться и продолжить позже на этом устройстве.</p></div><img src="/academy/mentor-0.webp" width="84" height="84" alt=""/></div>}
+    {!compact&&<div className={styles.intro}><div><strong>Как хочешь прочитать эту историю?</strong><p>Читай одним текстом или отправься в путешествие по небольшим сценам. Можно остановиться и продолжить позже на этом устройстве.</p></div><img src="/img/daniil-original-hello.webp" width="84" height="84" alt=""/></div>}
     <div className={styles.switch}>
       <button type="button" className={styles.option} aria-pressed={!mode} onClick={()=>setMode(false)}>Весь текст</button>
       <button type="button" className={styles.option} aria-pressed={mode} onClick={()=>start()}>{!mode&&index>0?"Продолжить по сценам":"История по сценам"}</button>
       {index>0&&<button type="button" className={styles.restart} onClick={()=>start(true)}>Сначала</button>}
     </div>
     {mode ? <div className={styles.panel}>
-      <div className={styles.visual} aria-hidden="true"><span/><img key={pose} src={"/academy/mentor-"+pose+".webp"} alt="" width="160" height="160"/></div>
+      <div className={styles.visual} aria-hidden="true"><span/><img key={pose} src={"/img/daniil-original-"+(["hello","think","quiet","guide","read","celebrate"][Number(pose)%6]||"hello")+".webp"} alt="" width="160" height="160"/></div>
       <div className={styles.scene}>
         <div className={styles.sceneTop}><h2 ref={heading} tabIndex={-1} aria-live="polite">{finished?"История прочитана!":`Сцена ${index+1} из ${total}`}</h2><span>{Math.round((index+1)/total*100)}%</span></div>
         <div className={styles.progress} role="progressbar" aria-label="Прогресс чтения" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index+1}><span style={{width:(index+1)/total*100+"%"}}/></div>
