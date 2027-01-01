@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Footer, Header, MainScript, Sprite } from "@/components/Chrome"
 import { isBlockStoragePath } from "@/lib/download-path"
 import ArticleDownload from "@/components/ArticleDownload"
@@ -16,7 +16,9 @@ export const revalidate = 60
 const load = async (slug: string) => (await getCards()).find((c) => c.slug === slug && c.content?.length)
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const c = await load((await params).slug)
+  const slug = (await params).slug
+  if (slug === "zhizn-s-bogom") return { title: "Мой путь с Богом", alternates: { canonical: "/about" } }
+  const c = await load(slug)
   if (!c) return { title: "Страница не найдена" }
   const text = plain(c.content!.flatMap((b) => (b.t === "text" ? [mdToHtml(b.v)] : [])).join(" "))
   const description = text.slice(0, 160) || c.text || undefined
@@ -32,7 +34,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function BlockPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ topic?: string; q?: string; page?: string }> }) {
-  const c = await load((await params).slug)
+  const slug = (await params).slug
+  if (slug === "zhizn-s-bogom") redirect("/about#personal-experience")
+  const c = await load(slug)
   if (!c) notFound()
   const isRevelations=c.slug==="otkroveniya"
   const filters=await searchParams
