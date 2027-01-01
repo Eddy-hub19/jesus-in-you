@@ -22,7 +22,7 @@ export default function HomeQuickLinks({dreamsHref,revelationsHref,materials,dai
   {title:"Откровения от Духа",text:"Мои размышления о Писании и жизни со Христом.",href:revelationsHref,pose:"read",tone:"sage"},
   {title:"Мои сны и пророчества",text:"Личные истории и сны, которыми я делюсь.",href:dreamsHref,pose:"quiet",tone:"violet"},
   {title:"Мои свидетельства",text:"Истории о Божьей любви и заботе.",href:"/my-testimonies",pose:"guide",tone:"peach"},
-  {title:"Мой путь с Богом",text:"От детства до сегодняшнего дня.",href:"/about",pose:"hello",tone:"peach"},
+  {title:"Мой путь с Богом",text:"Детство, встреча с Иисусом и мой личный опыт.",href:"/about",pose:"hello",tone:"peach"},
   {title:"Блог",text:"Мои статьи и публикации из Telegram.",href:"/blog",pose:"think",tone:"sage"},
   {title:"Мои книги",text:"Чтение и книжная полка.",href:"/books",pose:"read",tone:"blue"},
   {title:"Медиатека",text:"Проповеди, видео, фото и аудио.",href:"/media",pose:"celebrate",tone:"violet"},
@@ -40,7 +40,7 @@ export default function HomeQuickLinks({dreamsHref,revelationsHref,materials,dai
  },[])
  const step=(direction:number)=>setActive(n=>(n+direction+slides.length)%slides.length)
  const listed=new Set(navigationGroups.flatMap(g=>g.links.map(l=>l.href as string)))
- const extras=materials.filter((m,i)=>!listed.has(m.href)&&materials.findIndex(x=>x.href===m.href)===i)
+ const extras=materials.filter((m,i)=>m.href!=="/b/zhizn-s-bogom"&&!listed.has(m.href)&&materials.findIndex(x=>x.href===m.href)===i)
  const groups=[...navigationGroups.map(g=>({...g,links:[...g.links.map(l=>({...l,text:undefined as string|undefined})),...(g.id==="community"?[{title:"Поделиться свидетельством",href:"/community-testimonies#share-testimony",text:undefined}]:[])]})),{id:"additional",title:"Другие истории и материалы",description:"Все авторские темы и публикации",tone:"plum",links:extras}]
  return <div className={"personal-home-content container compact-home "+s.home335}>
   <nav className="compact-shortcuts" aria-label="Разделы главной страницы">
